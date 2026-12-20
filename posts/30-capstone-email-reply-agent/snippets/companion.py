@@ -13,8 +13,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-COMPANION = ROOT / "code" / "30-email-reply-agent"
+COMPANION = Path(__file__).resolve().parent / "project" / "email-reply-agent"
 SRC = COMPANION / "src" / "emailbot"
 
 

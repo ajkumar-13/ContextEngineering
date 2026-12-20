@@ -1,6 +1,5 @@
 """Post 30: what the triager saves, written out with illustrative per-call costs and an illustrative inbox.
 
-Run from the series root:  uv run python posts/30-capstone-email-reply-agent/snippets/triage_saving.py
 Standard library only. Every number below is illustrative, a stand-in for a reader's own prices and
 inbox mix: a triage call (a short prompt, a small model, a reply capped at 200 tokens) at a tenth of a
 cent, a drafter call at five cents, 90 threads of which 30 need a reply.

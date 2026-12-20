@@ -1,6 +1,5 @@
 """Post 30: the request the companion's drafter sends for thread t-001, assembled offline.
 
-Run from the series root:  uv run python posts/30-capstone-email-reply-agent/snippets/drafter_request.py
 No model is called and nothing leaves the machine. The memory bundle comes from the companion's own
 memory.py, writing three rows into a throwaway SQLite file (the rows are illustrative: the companion's
 runner writes none). The prior replies are the companion's two files in data/sent/, filtered to the

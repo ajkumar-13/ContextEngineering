@@ -514,8 +514,8 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Run `uv run python posts/30-capstone-email-reply-agent/snippets/drafter_request.py` from the series root. How many o200k_base tokens does it report for layer 04, retrieved chunks, and for the system message?",
+      "updated": "2026-12-20",
+      "prompt": "Run `drafter_request.py`. How many o200k_base tokens does it report for layer 04, retrieved chunks, and for the system message?",
       "answer": {
         "parts": [
           {

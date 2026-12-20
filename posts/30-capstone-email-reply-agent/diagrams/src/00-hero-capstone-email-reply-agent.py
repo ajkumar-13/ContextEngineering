@@ -7,6 +7,7 @@ sections 2, 8 and 9 of index.md, asserted below; what is in the companion is rea
 outlines are parts the companion implements; dashed outlines are live steps it does not include. Store cards
 carry the role band of the layer they fill (01 stable blue, 03 and 04 turn orange); a blocked draft is red.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -17,7 +18,8 @@ from figkit import Box, Figure  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 ROOT = POST.parents[1]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-SRC = ROOT / "code" / "30-email-reply-agent" / "src" / "emailbot"
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
+SRC = POST / "snippets" / "project" / "email-reply-agent" / "src" / "emailbot"
 for phrase in ("`GmailMailbox` is a stub", "only a `reply_needed` thread goes to the **drafter**",
                "a person approves, edits or rejects each draft in an approval interface",
                "only an approved draft reaches the send path, where the gate runs again",

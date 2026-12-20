@@ -19,7 +19,7 @@ from figkit import Figure, rich, span  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 ROOT = POST.parents[1]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-C = ROOT / "code" / "30-email-reply-agent"
+C = POST / "snippets" / "project" / "email-reply-agent"
 SRC = C / "src" / "emailbot"
 read = lambda p: p.read_text(encoding="utf-8")  # noqa: E731
 
@@ -54,7 +54,7 @@ SLUG = {p.name[:2]: p.name for p in (ROOT / "posts").iterdir() if p.is_dir()}
 for part, _, posts, _, ok in ROWS:
     assert ok, part
     for n in posts:
-        assert f"../{SLUG[f'{n:02d}']}/index.md" in BODY, (part, n)
+        assert f"(ctx-{n:03d})" in BODY, (part, n)
 
 desc = ("A table of twelve parts of the agent with the lever each uses, the posts that teach it and its state in "
         "the companion. Five-block system prompt: 01 System prompt, post 14, yes. Gmail tools: 02 Tools and MCP descriptions, post 15, a stub. Recipient memory: 03 Memory and "

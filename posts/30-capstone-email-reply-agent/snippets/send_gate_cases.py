@@ -1,7 +1,6 @@
 """Post 30: the companion's send gate on nine drafts, the blocks it makes and the ones it misses.
 
-Run from the series root:  uv run python posts/30-capstone-email-reply-agent/snippets/send_gate_cases.py
-Standard library only. It loads code/30-email-reply-agent/src/emailbot/send_gate.py from its file and
+Standard library only. It loads snippets/project/email-reply-agent/src/emailbot/send_gate.py from its file and
 calls send_gate(draft_body, thread, known_urls=...) as run.py does, with the operator's list empty (what
 known_urls_from_env() returns when EMAILBOT_KNOWN_URLS is unset). Thread A is the companion's t-001 (Anika
 asks about the 70/30 clause and a call); threads B and C are written here: B quotes a deposit of $500, C is
