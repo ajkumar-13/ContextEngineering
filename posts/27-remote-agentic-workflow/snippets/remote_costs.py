@@ -1,6 +1,5 @@
 """Post 27: what a remote agent costs a month, server against model.
 
-Run from the series root:  uv run python posts/27-remote-agentic-workflow/snippets/remote_costs.py
 Standard library only; no network, no model, no API key.
 
 Cited values, all consulted October 2026:

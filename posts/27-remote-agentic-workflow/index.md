@@ -2,7 +2,7 @@
 
 > **TL;DR.** A coding agent spends most of its time waiting on a model in the cloud, so the agent, the repository and the toolchain can live on a rented server while a laptop or phone only attaches to it. The stack is a cloud virtual machine behind a security group and a scoped instance role, SSH (Secure Shell) with keys only, the agent inside a `tmux` session that outlives every disconnect, and a chat bridge that notifies on three events and carries replies back. At the illustrative sizes of section 6 the model bill is several times the server's, so the case for going remote is the workflow, not the hardware.
 >
-> **Prerequisites:** [Post 26](../26-modern-agentic-workflow/index.md).
+> **Prerequisites:** [Post 26 - The modern agentic workflow](ctx-026).
 > **Safe to skip?** Skip it if a coding agent already runs on a remote server that survives a closed laptop, notifies only when it needs a person, and holds no credential that reaches production.
 >
 > **After reading, you will be able to:**
@@ -24,7 +24,7 @@
 A coding agent waits seconds on a model in the cloud and sends a few kilobytes of text per step, so nothing ties it to the machine the engineer holds. Moving it changes where the loop runs, not the window: the agent assembles the same six layers either way. Three reasons recur.
 
 - **Long-running tasks.** An agent that spends, say, 40 minutes refactoring a module (an illustrative figure) should not need the laptop to stay open. On a server the session runs on through closed lids, lost Wi-Fi and meetings.
-- **Bigger machines.** Tests that need 16 GB of memory and a Postgres and Redis stack are unpleasant on a laptop; a `c6i.4xlarge`, with 16 vCPUs (virtual processor threads) and 32 GiB, runs them comfortably (Amazon Web Services (AWS), "Amazon EC2 On-Demand Pricing", consulted October 2026).
+- **Bigger machines.** Tests that need 16 GB of memory and a Postgres and Redis stack are unpleasant on a laptop; a `c6i.4xlarge`, with 16 vCPUs (virtual processor threads) and 32 GiB, runs them comfortably (Amazon Web Services (AWS), ["Amazon EC2 On-Demand Pricing"](https://aws.amazon.com/ec2/pricing/on-demand/), consulted October 2026).
 - **Several devices.** A task started at the desk is answered from a phone; only the client changes.
 
 A fourth, for regulated or security-conscious teams the main one, is **separating compute from credentials**: the remote box holds tightly scoped credentials in a known network, and the laptop holds none.
@@ -42,7 +42,7 @@ A remote-agent stack has four boxes, drawn in the figure at the top of the post.
 - **Coding agent and toolchain.** Claude Code, Aider or Codex CLI in a `tmux` session, with the repository, the toolchain and the test environment.
 - **Model API** (application programming interface). The model, for example Claude Opus 4.6 (as of early 2026), reached over HTTPS from the server.
 
-Direction matters more than protocol. Only SSH comes **in**; the model calls, the package downloads and the chat bridge of section 5 all go **out**, and an EC2 security group is stateful, so responses to outbound requests flow back without an inbound rule (AWS, "Amazon EC2 security groups", consulted October 2026). The server therefore needs exactly one inbound rule.
+Direction matters more than protocol. Only SSH comes **in**; the model calls, the package downloads and the chat bridge of section 5 all go **out**, and an EC2 security group is stateful, so responses to outbound requests flow back without an inbound rule (AWS, ["Amazon EC2 security groups"](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html), consulted October 2026). The server therefore needs exactly one inbound rule.
 
 ---
 
@@ -61,10 +61,10 @@ A reproducible starter, in order:
    AllowUsers agent
    ```
 
-   Check the file with `sudo sshd -t` before restarting the server (Ubuntu, "OpenSSH server"), and keep the current session open while a second one tests the new port. To avoid long-lived keys on the laptop, EC2 Instance Connect lets IAM policies decide who may connect and pushes an SSH public key to the instance metadata, where it remains for 60 seconds (AWS, "Connect to your Linux instance using a public IP address and EC2 Instance Connect", consulted October 2026).
-3. **Restrict the network and the box's own permissions.** The **security group** is the instance's virtual firewall: inbound TCP only on the SSH port and only from a known address range (an office CIDR, Classless Inter-Domain Routing, block, or a bastion host), never `0.0.0.0/0`; outbound HTTPS for the model API and the package registries. The **IAM instance role** (Identity and Access Management) is the box's cloud identity: software on the instance gets temporary credentials from the role instead of stored access keys (AWS, "IAM roles for Amazon EC2", consulted October 2026), and the role grants only what the work needs, such as one S3 prefix.
+   Check the file with `sudo sshd -t` before restarting the server (Ubuntu, ["OpenSSH server"](https://ubuntu.com/server/docs/how-to/security/openssh-server/)), and keep the current session open while a second one tests the new port. To avoid long-lived keys on the laptop, EC2 Instance Connect lets IAM policies decide who may connect and pushes an SSH public key to the instance metadata, where it remains for 60 seconds (AWS, ["Connect to your Linux instance using a public IP address and EC2 Instance Connect"](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-eic.html), consulted October 2026).
+3. **Restrict the network and the box's own permissions.** The **security group** is the instance's virtual firewall: inbound TCP only on the SSH port and only from a known address range (an office CIDR, Classless Inter-Domain Routing, block, or a bastion host), never `0.0.0.0/0`; outbound HTTPS for the model API and the package registries. The **IAM instance role** (Identity and Access Management) is the box's cloud identity: software on the instance gets temporary credentials from the role instead of stored access keys (AWS, ["IAM roles for Amazon EC2"](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html), consulted October 2026), and the role grants only what the work needs, such as one S3 prefix.
 4. **Install the toolchain**: `git`, `tmux`, `node`, `python` (through `uv`), `docker`, `gh`, and whatever the project needs.
-5. **Install the agent.** Claude Code's documented native installer is `curl -fsSL https://claude.ai/install.sh | bash`; `npm install -g @anthropic-ai/claude-code` still works with Node.js 22 or later (Claude Code, "Advanced setup", consulted October 2026). The key goes in `ANTHROPIC_API_KEY`, read from a file only the agent's user can read, or from a secret manager.
+5. **Install the agent.** Claude Code's documented native installer is `curl -fsSL https://claude.ai/install.sh | bash`; `npm install -g @anthropic-ai/claude-code` still works with Node.js 22 or later (Claude Code, ["Advanced setup"](https://code.claude.com/docs/en/setup), consulted October 2026). The key goes in `ANTHROPIC_API_KEY`, read from a file only the agent's user can read, or from a secret manager.
 6. **Clone the repository** with a deploy key scoped to it, not a personal SSH key.
 7. **Set up `tmux`**: one long-lived session per project, the agent inside it. A minimal `~/.tmux.conf` keeps a long scrollback and shows which project is attached:
 
@@ -74,9 +74,9 @@ A reproducible starter, in order:
    set -g status-left "#S "
    ```
 
-8. **Connect from VS Code.** The Remote - SSH extension installs the VS Code Server on the remote machine and runs commands and extensions there (VS Code, "Remote Development using SSH", consulted October 2026).
+8. **Connect from VS Code.** The Remote - SSH extension installs the VS Code Server on the remote machine and runs commands and extensions there (VS Code, ["Remote Development using SSH"](https://code.visualstudio.com/docs/remote/ssh), consulted October 2026).
 
-Worth adding the same day: a progress file the agent writes at the end of each session, a write destination in [post 08](../08-write-strategies/index.md)'s sense that the next session reads back.
+Worth adding the same day: a progress file the agent writes at the end of each session, a write destination in [post 08](ctx-008)'s sense that the next session reads back.
 
 ---
 
@@ -91,7 +91,7 @@ claude                      # start the agent inside it
 tmux attach -t acme-api     # later, from any client: the same session
 ```
 
-Three things survive a disconnect. **The `tmux` session** outlives SSH. **The agent's conversation** survives because the process never stopped; if it does end (a crash, a reboot), Claude Code keeps each session's transcript on disk and `claude --continue` loads the most recent conversation in the directory (Claude Code, "CLI reference", consulted October 2026). **The shell history, working directory and processes in flight** stay alive in their panes.
+Three things survive a disconnect. **The `tmux` session** outlives SSH. **The agent's conversation** survives because the process never stopped; if it does end (a crash, a reboot), Claude Code keeps each session's transcript on disk and `claude --continue` loads the most recent conversation in the directory (Claude Code, ["CLI reference"](https://code.claude.com/docs/en/cli-reference), consulted October 2026). **The shell history, working directory and processes in flight** stay alive in their panes.
 
 So the engineer can disconnect, change device and pick up where the work stood; the agent cannot tell that the client changed. The figure below follows one session through a working day reached from three clients.
 
@@ -99,7 +99,7 @@ So the engineer can disconnect, change device and pick up where the work stood; 
 
 *Clients come and go; the session and the task inside it run on without them.*
 
-One habit keeps this tidy: **one `tmux` session per project**, so each agent's window holds one project's material and stays clear of the distraction of [post 06](../06-context-failure-modes/index.md).
+One habit keeps this tidy: **one `tmux` session per project**, so each agent's window holds one project's material and stays clear of the distraction of [post 06](ctx-006).
 
 ---
 
@@ -107,7 +107,7 @@ One habit keeps this tidy: **one `tmux` session per project**, so each agent's w
 
 The agent must reach out when it needs a person, and only then: **notify on three events**, task complete, blocked on a question, and an error that needs a person. Notifying on every step trains the reader to ignore the channel.
 
-In Claude Code two of the three are hook events ([post 26](../26-modern-agentic-workflow/index.md) introduces hooks). `Stop` fires when Claude finishes responding: task complete. `Notification` fires when Claude Code sends a notification, and a matcher on its type, such as `permission_prompt` or `idle_prompt`, picks out an agent waiting on a person: blocked (Claude Code, "Hooks reference", consulted October 2026). The third is explicit: the agent gets a `notify_user` tool for an error it cannot resolve. The hook or tool posts to a Telegram bot (*"Tests passing on PR #432, ready to merge?"*), Slack, Discord or email.
+In Claude Code two of the three are hook events ([post 26](ctx-026) introduces hooks). `Stop` fires when Claude finishes responding: task complete. `Notification` fires when Claude Code sends a notification, and a matcher on its type, such as `permission_prompt` or `idle_prompt`, picks out an agent waiting on a person: blocked (Claude Code, ["Hooks reference"](https://code.claude.com/docs/en/hooks), consulted October 2026). The third is explicit: the agent gets a `notify_user` tool for an error it cannot resolve. The hook or tool posts to a Telegram bot (*"Tests passing on PR #432, ready to merge?"*), Slack, Discord or email.
 
 The reply path is the fiddly half. A bridge cannot write to the agent's standard input, which is the terminal `tmux` holds. It either drives the terminal, typing the reply into the agent's `tmux` pane as a person would, or returns the reply as a tool result on the next turn. A loop of the first kind is short; `telegram_get_reply` stands for a function that long-polls the Telegram Bot API's `getUpdates` and keeps only the engineer's own chat:
 
@@ -122,15 +122,15 @@ while true; do
 done
 ```
 
-Without `-l`, `tmux` looks each argument up as a key name first, so a reply reading `C-c` would arrive as an interrupt. Polling matters too: the Bot API offers long polling with `getUpdates` or a webhook, which needs an inbound HTTPS port (443, 80, 88 or 8443) (Telegram, "Bot API", consulted October 2026); polling keeps section 2's single inbound rule.
+Without `-l`, `tmux` looks each argument up as a key name first, so a reply reading `C-c` would arrive as an interrupt. Polling matters too: the Bot API offers long polling with `getUpdates` or a webhook, which needs an inbound HTTPS port (443, 80, 88 or 8443) (Telegram, ["Bot API"](https://core.telegram.org/bots/api), consulted October 2026); polling keeps section 2's single inbound rule.
 
-Community bridges package the pattern: Claude-Code-Remote, a GitHub project (changelog to August 2025), notifies from the `Stop` hook by email, Telegram or LINE and injects replies into the `tmux` session or a pseudo-terminal after checking the sender's id. Anthropic's own Remote Control connects claude.ai/code or the Claude app to a Claude Code session on the engineer's machine, which makes outbound HTTPS requests only and never opens inbound ports; it needs a Pro, Max, Team or Enterprise plan and does not support API keys (Claude Code, "Remote Control", consulted October 2026). It is the stack's web access, and it fits the one-inbound-rule box.
+Community bridges package the pattern: [Claude-Code-Remote](https://github.com/JessyTsui/Claude-Code-Remote), a GitHub project (changelog to August 2025), notifies from the `Stop` hook by email, Telegram or LINE and injects replies into the `tmux` session or a pseudo-terminal after checking the sender's id. Anthropic's own Remote Control connects claude.ai/code or the Claude app to a Claude Code session on the engineer's machine, which makes outbound HTTPS requests only and never opens inbound ports; it needs a Pro, Max, Team or Enterprise plan and does not support API keys (Claude Code, ["Remote Control"](https://code.claude.com/docs/en/remote-control), consulted October 2026). It is the stack's web access, and it fits the one-inbound-rule box.
 
 ---
 
 ## 6. The cost model
 
-A remote setup has two bills. The server rates are AWS On-Demand Linux rates for US East (N. Virginia) and Hetzner's CPX31 price for new US orders from 15 June 2026, excluding VAT and the IPv4 address (AWS, "Amazon EC2 On-Demand Pricing"; Hetzner, "Price adjustment"; both consulted October 2026). The model is Claude Opus 4.6 at 5 dollars per million input tokens and 25 per million output, as of early 2026, with a five-minute cache write at 1.25 times and a cache read at 0.1 times the base input price, the rate for most models (Anthropic, "Pricing" and "Prompt caching", consulted October 2026; [post 05](../05-economics-of-context/index.md), sections 2 and 4). The task sizes are illustrative (64 calls per thirty-minute task, 90% of each call's input read from the cache and the rest written to it, four tasks a day on 22 working days). Run from the series root as `uv run python posts/27-remote-agentic-workflow/snippets/remote_costs.py`, the snippet prints:
+A remote setup has two bills. The server rates are AWS On-Demand Linux rates for US East (N. Virginia) and Hetzner's CPX31 price for new US orders from 15 June 2026, excluding VAT and the IPv4 address (AWS, "Amazon EC2 On-Demand Pricing"; Hetzner, ["Price adjustment"](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/); both consulted October 2026). The model is Claude Opus 4.6 at 5 dollars per million input tokens and 25 per million output, as of early 2026, with a five-minute cache write at 1.25 times and a cache read at 0.1 times the base input price, the rate for most models (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) and ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), consulted October 2026; [post 05](ctx-005), sections 2 and 4). The task sizes are illustrative (64 calls per thirty-minute task, 90% of each call's input read from the cache and the rest written to it, four tasks a day on 22 working days). [`remote_costs.py`](codebox) prints:
 
 ```text
 EC2 On-Demand, Linux, US East (N. Virginia), consulted October 2026
@@ -156,7 +156,7 @@ A server costs rate times hours: $0.17 \times 730 = 124.10$ dollars for a month 
 
 *The model bill outweighs a right-sized server several times over; only a large instance left running rivals it.*
 
-**Measure both sides**: the trace store of [post 22](../22-observability/index.md), section 2, records the model cost per call, and the cloud bill records the server. An idle server can be stopped outside working hours, at a price: a stopped instance loses its memory, so the `tmux` session and the agent end and the conversation returns only through `claude --continue`; it gets a new public IPv4 address at start unless an Elastic IP is attached; and its EBS (Elastic Block Store) volumes are still billed (AWS, "How EC2 instance stop and start works", consulted October 2026). If the model dominates, the levers are the series' own: a cached prefix ([post 05](../05-economics-of-context/index.md)), compression ([post 12](../12-compress-strategies/index.md)) and sub-agent budgets ([post 13](../13-isolate-strategies/index.md), section 5).
+**Measure both sides**: the trace store of [post 22](ctx-022), section 2, records the model cost per call, and the cloud bill records the server. An idle server can be stopped outside working hours, at a price: a stopped instance loses its memory, so the `tmux` session and the agent end and the conversation returns only through `claude --continue`; it gets a new public IPv4 address at start unless an Elastic IP is attached; and its EBS (Elastic Block Store) volumes are still billed (AWS, ["How EC2 instance stop and start works"](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-ec2-instance-stop-start-works.html), consulted October 2026). If the model dominates, the levers are the series' own: a cached prefix ([post 05](ctx-005)), compression ([post 12](ctx-012)) and sub-agent budgets ([post 13](ctx-013), section 5).
 
 ---
 
@@ -174,7 +174,7 @@ The box runs an agent with a shell and some credentials; the table below lists e
 - **MFA on SSH** (multi-factor authentication) for the human side.
 - **An audit log** of every command the agent ran, with timestamp and user, kept where the agent's user cannot edit it.
 
-These are [post 23](../23-security/index.md)'s defences on a box. The role, the mounts and the staging credentials bound each tool's blast radius (D2: a sandbox in [post 23](../23-security/index.md)'s security sense, not [post 13](../13-isolate-strategies/index.md)'s output-scoping sense), and the hook checks a proposed action in code (D1). The chat bridge adds a boundary a laptop lacks: a reply from the engineer's chat is `user` content in [post 23](../23-security/index.md)'s trust-tag terms, a message from anyone else is `external` and never reaches `send-keys` (D3, [post 23](../23-security/index.md), section 5).
+These are [post 23](ctx-023)'s defences on a box. The role, the mounts and the staging credentials bound each tool's blast radius (D2: a sandbox in [post 23](ctx-023)'s security sense, not [post 13](ctx-013)'s output-scoping sense), and the hook checks a proposed action in code (D1). The chat bridge adds a boundary a laptop lacks: a reply from the engineer's chat is `user` content in [post 23](ctx-023)'s trust-tag terms, a message from anyone else is `external` and never reaches `send-keys` (D3, [post 23](ctx-023), section 5).
 
 ---
 
@@ -183,7 +183,7 @@ These are [post 23](../23-security/index.md)'s defences on a box. The role, the 
 A **phone can be the thin client**, which works better than it sounds when the agent does most of the typing:
 
 - **An SSH client on the phone** (Termius, Blink Shell, JuiceSSH), attached to the `tmux` session.
-- **A skill** telling the agent its reader is on a phone: shorter answers, smaller code blocks, more confirmations. A skill is a directory with a `SKILL.md` whose name and description load up front ([post 14](../14-system-prompt-as-software/index.md), section 4).
+- **A skill** telling the agent its reader is on a phone: shorter answers, smaller code blocks, more confirmations. A skill is a directory with a `SKILL.md` whose name and description load up front ([post 14](ctx-014), section 4).
 - **The chat bridge or Remote Control** for quick replies without SSH.
 
 An engineer can then review a pull request, have the agent fix a typo and run the tests, and merge from a 6-inch screen: the agent works and the person approves.
@@ -224,5 +224,5 @@ The lab for this post, described as a procedure and not reported as a run: the m
 
 ## What to read next
 
-- **[Post 28 - Build #1: RAG chatbot from scratch](../28-build-rag-chatbot/index.md):** the first build, a natural first task to run on the remote box.
-- **[Post 23 - Security and prompt injection](../23-security/index.md):** the four defences behind section 7's controls and the trust tag the chat bridge needs.
+- **[Post 28 - Build #1: RAG chatbot from scratch](ctx-028):** the first build, a natural first task to run on the remote box.
+- **[Post 23 - Security and prompt injection](ctx-023):** the four defences behind section 7's controls and the trust tag the chat bridge needs.
