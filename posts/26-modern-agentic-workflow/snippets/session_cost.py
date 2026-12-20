@@ -1,7 +1,5 @@
 """The cost of one long agent session, with and without compaction (post 26, section 7).
 
-Run from the series root:  uv run python posts/26-modern-agentic-workflow/snippets/session_cost.py
-
 Every size is illustrative: a stable prefix (layers 01 and 02: the host's preamble, AGENTS.md, the tool
 schemas and the skill descriptions), and a loop in which each model call writes a tool call and gets back a
 tool result, both appended to layer 05. Every call re-reads the whole window. Prices are Claude Opus 4.6's as

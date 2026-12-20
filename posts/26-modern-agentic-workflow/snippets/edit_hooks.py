@@ -1,7 +1,5 @@
 """Two edit hooks in Claude Code's command-hook protocol, and a demo that drives them as the host does (post 26).
 
-Run from the series root:  uv run python posts/26-modern-agentic-workflow/snippets/edit_hooks.py
-
 As a hook, the host runs `python edit_hooks.py guard` before an Edit or Write tool call (PreToolUse) and
 `python edit_hooks.py compile_check` after one (PostToolUse). The host sends the event as JSON on standard
 input; the hook answers with its exit code, and on exit code 2 its standard error is the message the model
