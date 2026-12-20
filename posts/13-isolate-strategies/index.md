@@ -2,7 +2,7 @@
 
 > **TL;DR.** Isolate is the operation of write, select, compress, isolate (WSCI) that stops using a single context window and uses several. Its two recurring patterns are sub-agents, where a parent hands a scoped task to a child with a clean window of its own and gets back only a structured result, and sandboxing, where a tool runs in a process whose noisy output never enters the model's window. Isolation pays when a sub-task has a clean input and output contract, and costs more than it saves when it does not; this post gives the test, the topologies, the contract, the cost arithmetic and the case against splitting at all.
 >
-> **Prerequisites:** [Post 07](../07-write-select-compress-isolate/index.md).
+> **Prerequisites:** [Post 07 - Write, select, compress, isolate](ctx-007).
 > **Safe to skip?** Skip it if a sub-agent's input and output contract can already be written, a sandbox wrapper can already be built, and the token cost of a fan-out can already be set against that of a single agent.
 >
 > **After reading, you will be able to:**
@@ -15,17 +15,17 @@
 
 ![A parent window of 26 tokens sends a typed task to a worker window, which fills with three test-runner calls and their logs, 9 messages and 1,418 tokens. Only a validated result returns, and the parent grows by 33 tokens; none of the 85 log lines reaches it.](diagrams/01-subagent-isolation.svg)
 
-*The worker's window holds the noise; the parent's window holds the answer. Counts printed by snippets/orchestrator.py.*
+*The worker's window holds the noise; the parent's window holds the answer. Counts printed by [`orchestrator.py`](codebox).*
 
 ---
 
 ## 1. The question: when is one window not enough?
 
-A single context window comes under strain when the conversation is long, the toolbox large, several sub-tasks compete for attention, and at least one produces noisy output (logs, search results, file dumps). The other operations of [post 07](../07-write-select-compress-isolate/index.md) (tighter writing, harder selection, heavier compression) then give less and less, because all the work still shares one window; [post 06](../06-context-failure-modes/index.md) lists isolate among the fixes for lost-in-the-middle and tool-storm, two failures of one overloaded window. Isolation changes the structure instead: each piece of work runs in its own window, with its own tools and budget. The question of this post is when that split is worth what it costs.
+A single context window comes under strain when the conversation is long, the toolbox large, several sub-tasks compete for attention, and at least one produces noisy output (logs, search results, file dumps). The other operations of [post 07](ctx-007) (tighter writing, harder selection, heavier compression) then give less and less, because all the work still shares one window; [post 06](ctx-006) lists isolate among the fixes for lost-in-the-middle and tool-storm, two failures of one overloaded window. Isolation changes the structure instead: each piece of work runs in its own window, with its own tools and budget. The question of this post is when that split is worth what it costs.
 
-Anthropic's account of its Research feature ("How we built our multi-agent research system", June 2025) gives one measured answer for research tasks. A system with Claude Opus 4 as the lead agent and Claude Sonnet 4 sub-agents outperformed a single Claude Opus 4 agent by 90.2% on Anthropic's internal research evaluation; the same post reports that, in Anthropic's data, agents use about 4 times more tokens than chat interactions and multi-agent systems about 15 times more. Better answers and a larger bill arrive together.
+Anthropic's account of its Research feature (["How we built our multi-agent research system"](https://www.anthropic.com/engineering/built-multi-agent-research-system), June 2025) gives one measured answer for research tasks. A system with Claude Opus 4 as the lead agent and Claude Sonnet 4 sub-agents outperformed a single Claude Opus 4 agent by 90.2% on Anthropic's internal research evaluation; the same post reports that, in Anthropic's data, agents use about 4 times more tokens than chat interactions and multi-agent systems about 15 times more. Better answers and a larger bill arrive together.
 
-**Workflow versus agent.** A multi-call system takes one of two shapes. Anthropic's "Building Effective AI Agents" (December 2024) defines workflows as systems where models and tools are orchestrated through predefined code paths, and agents as systems where the model directs its own process and tool use. A workflow is predictable and cheaper to reason about; an agent is flexible and harder to bound. The same post recommends the simplest solution possible, adding complexity only when needed, and this post does the same.
+**Workflow versus agent.** A multi-call system takes one of two shapes. Anthropic's ["Building Effective AI Agents"](https://www.anthropic.com/engineering/building-effective-agents) (December 2024) defines workflows as systems where models and tools are orchestrated through predefined code paths, and agents as systems where the model directs its own process and tool use. A workflow is predictable and cheaper to reason about; an agent is flexible and harder to bound. The same post recommends the simplest solution possible, adding complexity only when needed, and this post does the same.
 
 ---
 
@@ -37,7 +37,7 @@ The parent sees the input it sent and the output it received, and nothing in bet
 
 That property is the point. A research sub-agent that reads ten long documents adds one short answer to the parent's window, not the documents; a debugging sub-agent that tries seven hypotheses adds the one that worked, not the six that failed.
 
-The snippet `snippets/orchestrator.py` shows the property without a framework. A release agent delegates a test run to a worker, the worker calls a test-runner tool on three files whose verbose logs fill its own window, and the parent appends only the worker's validated result to its own message list. The worker's model is a scripted stand-in that makes the tool calls a model would make, so the script runs offline with no application programming interface (API) key; it shows which tokens land in which window, counted with the `o200k_base` encoding of `tiktoken`. Running `uv run python posts/13-isolate-strategies/snippets/orchestrator.py` from the series root prints:
+The snippet [`orchestrator.py`](codebox) shows the property without a framework. A release agent delegates a test run to a worker, the worker calls a test-runner tool on three files whose verbose logs fill its own window, and the parent appends only the worker's validated result to its own message list. The worker's model is a scripted stand-in that makes the tool calls a model would make, so the script runs offline with no application programming interface (API) key; it shows which tokens land in which window, counted with the `o200k_base` encoding of `tiktoken`. It prints:
 
 ```text
 worker window: 9 messages, 1418 tokens (3 test logs, 85 log lines)
@@ -125,7 +125,7 @@ Constraints:
 
 The constraints are where first designs are weakest. A sub-agent allowed to return prose will sometimes return prose; one allowed to exceed its budget will sometimes exceed it.
 
-A prompt asks; code enforces. The other half of the contract is a check of the reply against the output schema at the boundary, before the parent uses it, so that a malformed reply fails loudly instead of propagating. In `snippets/orchestrator.py` both halves are a few lines of the standard library:
+A prompt asks; code enforces. The other half of the contract is a check of the reply against the output schema at the boundary, before the parent uses it, so that a malformed reply fails loudly instead of propagating. In [`orchestrator.py`](codebox) both halves are a few lines of the standard library:
 
 ```python
 @dataclass(frozen=True)
@@ -156,7 +156,7 @@ The last line of the output in section 2 is this check at work: a prose reply ("
 
 ## 6. The pattern: sandboxing
 
-Sandboxing is the second species of isolation, and it is structural rather than agentic. The principle: **run the tool somewhere whose noisy output never enters the model's window.** Sandboxing here means output-scoping, deciding what a tool result contributes to the window, not the security sense of containment and privilege separation, which [post 23](../23-security/index.md) covers.
+Sandboxing is the second species of isolation, and it is structural rather than agentic. The principle: **run the tool somewhere whose noisy output never enters the model's window.** Sandboxing here means output-scoping, deciding what a tool result contributes to the window, not the security sense of containment and privilege separation, which [post 23](ctx-023) covers.
 
 The motivating example is `npm install`. A coding agent runs it to set up a project; it prints pages of progress lines, deprecation warnings and peer-dependency complaints, of which the model needs one fact (it succeeded) or three (it failed, the failing package, the failing line). Pasting the whole output into the next call is wasteful and distracting.
 
@@ -167,7 +167,7 @@ The mechanism:
 - A small wrapper extracts the fields the model needs.
 - Only those fields return to the model.
 
-`snippets/sandbox.py` does exactly this with a stand-in install command (a child process that prints a package-manager-style log; nothing is installed). Its wrapper is one function, and `uv run python posts/13-isolate-strategies/snippets/sandbox.py` prints:
+[`sandbox.py`](codebox) does exactly this with a stand-in install command (a child process that prints a package-manager-style log; nothing is installed). Its wrapper is one function, and [`sandbox.py`](codebox) prints:
 
 ```text
 full log: 133 lines, 2385 tokens (kept in install.log)
@@ -177,7 +177,7 @@ returned to the model: {"ok": true, "exit_code": 0, "warnings": 12, "summary": "
 
 ![A child process prints a 133-line install log of 2,385 tokens to a file on disk; a wrapper passes a five-field result of 38 tokens, 63 times fewer, into the model's window.](diagrams/03-sandbox-wrapper.svg)
 
-*The model's window receives the five fields; the log stays on disk. Counts printed by snippets/sandbox.py.*
+*The model's window receives the five fields; the log stays on disk. Counts printed by [`sandbox.py`](codebox).*
 
 As the figure shows, for the model the rest of the output does not exist; for a human debugging the run, it is one file read away. The pattern generalises: a code interpreter can return the value, not the print stream; a web fetch, the cleaned text, not the raw markup; a database query, the rows, not the connection chatter. Any tool whose signal is small next to its noise is a candidate.
 
@@ -187,7 +187,7 @@ As the figure shows, for the model the rest of the output does not exist; for a 
 
 A sub-agent cut off from the parent's window still needs what earlier calls learned. Two patterns:
 
-- **Shared external memory.** The sub-agent has read access to the same memory store as the parent ([post 16](../16-memory-systems/index.md)) and writes its findings there with provenance, naming itself as the source. Best for episodic and semantic facts that later calls, by the parent or by other sub-agents, should benefit from.
+- **Shared external memory.** The sub-agent has read access to the same memory store as the parent ([post 16](ctx-016)) and writes its findings there with provenance, naming itself as the source. Best for episodic and semantic facts that later calls, by the parent or by other sub-agents, should benefit from.
 - **Hand-back summary.** The sub-agent's output contract includes a field of two or three sentences on what it learned, and the parent appends that to its own memory or scratchpad. Best for facts specific to this parent task.
 
 The wrong pattern is to pass the parent's full window into the sub-agent, which brings back every problem isolation was meant to remove.
@@ -196,7 +196,7 @@ The wrong pattern is to pass the parent's full window into the sub-agent, which 
 
 ## 8. The cost arithmetic
 
-Whether isolation lowers or raises the bill depends on one thing: whether the single agent would have re-read tokens that a worker can keep to itself. `snippets/isolation_cost.py` writes the arithmetic out for two cases with illustrative sizes: five independent pieces of work, a 2,000-token preamble (system prompt and tools) at the start of every window, and prices at Claude Sonnet 4.5's rates as of early 2026, 3 dollars per million input tokens and 15 dollars per million output tokens (Anthropic, "Pricing", consulted October 2026). One function prices any agent loop that re-reads its whole window on every call:
+Whether isolation lowers or raises the bill depends on one thing: whether the single agent would have re-read tokens that a worker can keep to itself. [`isolation_cost.py`](codebox) writes the arithmetic out for two cases with illustrative sizes: five independent pieces of work, a 2,000-token preamble (system prompt and tools) at the start of every window, and prices at Claude Sonnet 4.5's rates as of early 2026, 3 dollars per million input tokens and 15 dollars per million output tokens (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing), consulted October 2026). One function prices any agent loop that re-reads its whole window on every call:
 
 ```python
 def loop(prefix, steps, step_out, result, final_out):
@@ -228,7 +228,7 @@ agent loop
 
 *Fanning out a one-shot job only adds preambles and a merge; fanning out a loop stops every call re-reading every other piece's tool results.*
 
-In the one-shot case isolation costs more: the preamble is paid five times instead of once, five answers are written instead of one, and the merge call is extra, so the bill is 0.2610 dollars against 0.1410. In the loop case it costs less, 0.5940 dollars against 1.4940: every call the single agent makes on the fifth piece re-reads the sixteen tool results of the four pieces already finished, while a worker's calls read only its own results. The figure sets the two cases side by side. Prompt caching ([post 05](../05-economics-of-context/index.md)) bills a re-read prefix at a fraction of the input rate and so narrows the dollar gap of the loop case, but it does not shrink the window the model has to read.
+In the one-shot case isolation costs more: the preamble is paid five times instead of once, five answers are written instead of one, and the merge call is extra, so the bill is 0.2610 dollars against 0.1410. In the loop case it costs less, 0.5940 dollars against 1.4940: every call the single agent makes on the fifth piece re-reads the sixteen tool results of the four pieces already finished, while a worker's calls read only its own results. The figure sets the two cases side by side. Prompt caching ([post 05](ctx-005)) bills a re-read prefix at a fraction of the input rate and so narrows the dollar gap of the loop case, but it does not shrink the window the model has to read.
 
 The arithmetic holds the amount of work fixed, and real systems do not: in Anthropic's figures of section 1, multi-agent systems use about 15 times the tokens of a chat against about 4 for a single agent, so the saving here is a property of input scoping, not a forecast of a bill. That is the useful corollary: **good sub-agent design is largely good input scoping.** A design that stuffs the whole conversation into every sub-agent's prompt pays the single agent's re-reads once per worker, and is a sign that the problem cannot be cleanly isolated.
 
@@ -238,7 +238,7 @@ The arithmetic holds the amount of work fixed, and real systems do not: in Anthr
 
 Everything so far argues for isolation; the strongest argument against it deserves equal room.
 
-Walden Yan of Cognition, the team behind the Devin coding agent, published "Don't Build Multi-Agents" (June 2025). It rests on two principles, stated in the essay as "Share context, and share full agent traces, not just individual messages" and "Actions carry implicit decisions, and conflicting decisions carry bad results":
+Walden Yan of Cognition, the team behind the Devin coding agent, published ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (June 2025). It rests on two principles, stated in the essay as "Share context, and share full agent traces, not just individual messages" and "Actions carry implicit decisions, and conflicting decisions carry bad results":
 
 - **Context does not share cleanly.** When work is split across agents, each holds only a slice of the reasoning behind the others' outputs. In the essay's example, a task to build a Flappy Bird clone is split in two: one sub-agent builds a background in the style of a different game, the other a bird that looks and moves nothing like the original, and the agent that combines them inherits both misunderstandings.
 - **Parallel actions conflict.** Two sub-agents working at once each make assumptions the other cannot see; when their outputs are merged, the assumptions collide, and the essay concludes that "running multiple agents in collaboration only results in fragile systems."
@@ -284,5 +284,5 @@ The two positions agree more than they conflict. Every failure Cognition describ
 
 ## What to read next
 
-- **[Post 14 - The system prompt as software](../14-system-prompt-as-software/index.md):** opens Part III with layer 01, where a sub-agent's contract is written.
-- **[Post 26 - The modern agentic workflow](../26-modern-agentic-workflow/index.md):** sub-agents and the orchestrator pattern as coding hosts ship them.
+- **[Post 14 - The system prompt as software](ctx-014):** opens Part III with layer 01, where a sub-agent's contract is written.
+- **[Post 26 - The modern agentic workflow](ctx-026):** sub-agents and the orchestrator pattern as coding hosts ship them.

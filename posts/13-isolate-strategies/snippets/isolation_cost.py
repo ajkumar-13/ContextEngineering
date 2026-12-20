@@ -1,6 +1,5 @@
 # isolation_cost.py: tokens and dollars of one agent against an orchestrator with isolated workers
 #
-# Run from the series root:  uv run python posts/13-isolate-strategies/snippets/isolation_cost.py
 # Standard library only; no network call. Every token size below is illustrative.
 
 # Dollars per million tokens: Claude Sonnet 4.5 as of early 2026. Anthropic, "Pricing"

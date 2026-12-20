@@ -1,6 +1,5 @@
 # orchestrator.py: a framework-free orchestrator and one worker with a typed contract
 #
-# Run from the series root:  uv run python posts/13-isolate-strategies/snippets/orchestrator.py
 # Needs tiktoken (in the root environment, encodings cached); no network call and no API key.
 # The worker's model is a scripted stand-in that makes the tool calls a model would make, so the
 # snippet runs offline. What it shows is the bookkeeping: which tokens land in which window.

@@ -1,6 +1,5 @@
 # sandbox.py: run a noisy command in a child process and return only the structured result
 #
-# Run from the series root:  uv run python posts/13-isolate-strategies/snippets/sandbox.py
 # Needs tiktoken (in the root environment, encodings cached); no network call. The "install" is a
 # stand-in child process that prints a long, package-manager-style log; nothing is installed.
 import json
