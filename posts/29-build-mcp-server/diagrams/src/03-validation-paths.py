@@ -19,7 +19,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
-COMP = POST.parents[1] / "code" / "29-mcp-server-full"
+COMP = POST / "snippets" / "project" / "mcp-server-full"
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 sys.path.insert(0, str(COMP))
 import server  # noqa: E402

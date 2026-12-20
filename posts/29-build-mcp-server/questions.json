@@ -270,8 +270,8 @@
         "companion"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "From the series root, run `uv run --with pytest --with \"mcp==2.3.0\" --with pydantic python -m pytest -v -p no:cacheprovider code/29-mcp-server-full/tests`. How many tests are collected, and how many of them call `issue_refund`?",
+      "updated": "2026-12-20",
+      "prompt": "Open the companion's `test_server.py`. How many tests does it hold, and how many of them call `issue_refund`?",
       "answer": {
         "parts": [
           {

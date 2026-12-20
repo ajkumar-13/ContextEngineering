@@ -3,7 +3,7 @@
 Run from the series root (the companion needs the MCP SDK, which the series environment does not install):
     uv run --no-project --with "mcp==2.3.0" --with pydantic python posts/29-build-mcp-server/diagrams/src/02-permission-boundary.py
 Writes posts/29-build-mcp-server/diagrams/02-permission-boundary.svg.
-Every result in the table is computed by calling the companion's issue_refund (code/29-mcp-server-full/server.py)
+Every result in the table is computed by calling the companion's issue_refund (snippets/project/mcp-server-full/server.py)
 and asserted against the body; the order total (12,000) is read from its data/orders.json and the threshold
 (1,000) from REFUND_THRESHOLD. The four steps are section 5's: the host's approval is the specification's "human in
 the loop" and the hosts' documentation as the body quotes them. The boundary in code is the emphasised card.
@@ -17,7 +17,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
-COMP = POST.parents[1] / "code" / "29-mcp-server-full"
+COMP = POST / "snippets" / "project" / "mcp-server-full"
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 sys.path.insert(0, str(COMP))
 import server  # noqa: E402

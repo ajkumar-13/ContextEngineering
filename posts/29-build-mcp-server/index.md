@@ -1,8 +1,8 @@
 # 29 - Build #2: MCP server from scratch
 
-> **TL;DR.** A Model Context Protocol (MCP) server of about 130 lines of Python exposes three tools, one resource and one prompt to any MCP host, and each design choice in it applies [post 15](../15-tools-and-mcp/index.md) or [post 23](../23-security/index.md): descriptions that say when to call each tool, a refund threshold enforced in code rather than in a description, typed parameters that become the tool's schema, and structured results. The schema is checked when a host calls the tool over the protocol, not when Python calls the function, so the companion's tools also check their own inputs.
+> **TL;DR.** A Model Context Protocol (MCP) server of about 130 lines of Python exposes three tools, one resource and one prompt to any MCP host, and each design choice in it applies [post 15](ctx-015) or [post 23](ctx-023): descriptions that say when to call each tool, a refund threshold enforced in code rather than in a description, typed parameters that become the tool's schema, and structured results. The schema is checked when a host calls the tool over the protocol, not when Python calls the function, so the companion's tools also check their own inputs.
 >
-> **Prerequisites:** [Post 15](../15-tools-and-mcp/index.md), [Post 23](../23-security/index.md).
+> **Prerequisites:** [Post 15 - Tools and MCP](ctx-015), [Post 23 - Security and prompt injection](ctx-023).
 > **Safe to skip?** Skip it if an MCP server with typed tools, a permission boundary in code and tests of its safety rules has already been written and connected to a host.
 >
 > **After reading, you will be able to:**
@@ -21,7 +21,7 @@
 
 ## 1. The question: what does a production-shaped MCP server look like?
 
-[Post 15](../15-tools-and-mcp/index.md) placed MCP in the window: a host runs one client per server, a server exposes tools, resources and prompts, and each reaches the model only as text in a layer. [Post 23](../23-security/index.md) showed why a tool that acts on the world needs its permissions in code. This post builds one server that does both, for the imaginary Acme product of the retrieval-augmented generation (RAG) chatbot of `ctx-028`, and wires it into a host:
+[Post 15](ctx-015) placed MCP in the window: a host runs one client per server, a server exposes tools, resources and prompts, and each reaches the model only as text in a layer. [Post 23](ctx-023) showed why a tool that acts on the world needs its permissions in code. This post builds one server that does both, for the imaginary Acme product of the retrieval-augmented generation (RAG) chatbot of [post 28](ctx-028), and wires it into a host:
 
 - **Three tools**: a read tool (`search_orders`), a write tool with a permission boundary (`issue_refund`) and a workflow tool (`escalate_to_human`).
 - **One resource**, the refunds policy, and **one prompt**, the template `triage_intake`.
@@ -29,7 +29,7 @@
 - **A permission boundary**: a refund over 1,000 dollars is not made; the tool asks for confirmation.
 - **An `AGENTS.md`** documenting the server's rules.
 
-Out of scope: a real database, per-user permissions, a durable audit log and OAuth; section 10 says how each is added. Every listing below is an excerpt of a file in the companion, [`code/29-mcp-server-full`](../../code/29-mcp-server-full/).
+Out of scope: a real database, per-user permissions, a durable audit log and OAuth; section 10 says how each is added. Every listing below is an excerpt of a file in the post's companion project, which is in the [code panel](codebox).
 
 ---
 
@@ -37,7 +37,7 @@ Out of scope: a real database, per-user permissions, a durable audit log and OAu
 
 MCP messages are JSON-RPC 2.0 (JavaScript Object Notation remote procedure call): the caller names a method and passes `params`, and the server replies with a `result` or an `error`. A starter server answers `tools/list` and `tools/call`, `resources/list` and `resources/read`, `prompts/list` and `prompts/get`.
 
-How a conversation starts depends on the revision. In the specification's current revision, 2026-07-28 (modelcontextprotocol.io, consulted October 2026), there is no handshake: "Every request declares the protocol version it is using in its `_meta` field", and a client may call `server/discover` for the server's versions, capabilities and optional `instructions`. Revisions up to 2025-11-25 opened a session with an `initialize` handshake; the 2.x Python SDK under the companion answers both. The wire, the transports and the fallback between the two eras belong to the MCP series, whose `mcp-005` builds a first server on the 2.x SDK from first principles.
+How a conversation starts depends on the revision. In the specification's current revision, 2026-07-28 (modelcontextprotocol.io, consulted October 2026), there is no handshake: "Every request declares the protocol version it is using in its `_meta` field", and a client may call `server/discover` for the server's versions, capabilities and optional `instructions`. Revisions up to 2025-11-25 opened a session with an `initialize` handshake; the 2.x Python SDK under the companion answers both. The wire, the transports and the fallback between the two eras belong to the MCP series, which builds [a first MCP server](mcp-005) on the 2.x SDK from first principles in *What The Hell is MCP?*.
 
 The official Python software development kit (SDK), the `mcp` package, hides all of it: its `MCPServer` class, in `mcp.server.mcpserver`, turns plain functions into tools, resources and prompts through decorators. In the 1.x line it was `FastMCP`; the companion pins `mcp==2.3.0`.
 
@@ -47,15 +47,14 @@ The official Python software development kit (SDK), the `mcp` package, hides all
 
 *stdio reaches one user on one machine; HTTP reaches whatever can route to the port, so its checks come first.*
 
-For this build stdio is the right default: no port and no listener, and it is what Claude Desktop starts. It is not harmless: a stdio server runs with the user's own permissions, as Claude Desktop's "Connect to local MCP servers" guide (consulted October 2026) warns, so its tools reach whatever the user can. Streamable HTTP is for a server shared across machines or users, and choosing it is a security decision, not a configuration flag: the SDK binds 127.0.0.1 port 8000 at `/mcp` by default and checks `Origin` only on such a local bind, but authentication stays off until the server is given an authorisation provider, and without it anyone who can reach the port can call `issue_refund`.
+For this build stdio is the right default: no port and no listener, and it is what Claude Desktop starts. It is not harmless: a stdio server runs with the user's own permissions, as Claude Desktop's ["Connect to local MCP servers"](https://modelcontextprotocol.io/docs/develop/connect-local-servers) guide (consulted October 2026) warns, so its tools reach whatever the user can. Streamable HTTP is for a server shared across machines or users, and choosing it is a security decision, not a configuration flag: the SDK binds 127.0.0.1 port 8000 at `/mcp` by default and checks `Origin` only on such a local bind, but authentication stays off until the server is given an authorisation provider, and without it anyone who can reach the port can call `issue_refund`.
 
 ---
 
 ## 3. Layout
 
 ```text
-code/29-mcp-server-full/
-├── README.md
+mcp-server-full/
 ├── pyproject.toml               # mcp, pydantic; pytest as a dev extra
 ├── server.py                    # the whole server
 ├── AGENTS.md                    # how an agent should use this server
@@ -68,13 +67,13 @@ code/29-mcp-server-full/
     └── test_server.py           # six tests
 ```
 
-`server.py` is 133 lines, 105 of them not blank.
+[`server.py`](codebox) is 133 lines, 105 of them not blank.
 
 ---
 
 ## 4. The server
 
-The module loads the orders, fixes the threshold and creates the server (`server.py`):
+The module loads the orders, fixes the threshold and creates the server ([`server.py`](codebox)):
 
 ```python
 from __future__ import annotations
@@ -221,13 +220,13 @@ if __name__ == "__main__":
 
 Four things to notice.
 
-**The descriptions, against [post 15](../15-tools-and-mcp/index.md)'s six parts.** [Post 15](../15-tools-and-mcp/index.md), section 3, asks for a name, a summary, when to use the tool, when not to, described parameters and one example. `search_orders` has the first five; its last sentence is the "when not to" line naming `issue_refund`. `issue_refund` has no "when not to" line. `escalate_to_human` leaves both parameters undescribed, and its queue is a regular-expression `pattern` where [post 15](../15-tools-and-mcp/index.md) recommends an enum: `Literal["general", "billing", "engineering"]` would list the values in the schema. None has an example. With three tools the iron triangle of [post 15](../15-tools-and-mcp/index.md), section 2, is easy: rich descriptions fit in layer 02 without a selection step.
+**The descriptions, against [post 15](ctx-015)'s six parts.** [post 15](ctx-015), section 3, asks for a name, a summary, when to use the tool, when not to, described parameters and one example. `search_orders` has the first five; its last sentence is the "when not to" line naming `issue_refund`. `issue_refund` has no "when not to" line. `escalate_to_human` leaves both parameters undescribed, and its queue is a regular-expression `pattern` where [post 15](ctx-015) recommends an enum: `Literal["general", "billing", "engineering"]` would list the values in the schema. None has an example. With three tools the iron triangle of [post 15](ctx-015), section 2, is easy: rich descriptions fit in layer 02 without a selection step.
 
-**The threshold is in code.** The description tells the model that large refunds need confirmation; the `if amount > REFUND_THRESHOLD` line makes it true whatever the model does. It is D1 of [post 23](../23-security/index.md), section 5, the model is not the permission system, in its most literal form.
+**The threshold is in code.** The description tells the model that large refunds need confirmation; the `if amount > REFUND_THRESHOLD` line makes it true whatever the model does. It is D1 of [post 23](ctx-023), section 5, the model is not the permission system, in its most literal form.
 
 **Typed parameters become the input schema, checked on both paths.** The `Field` constraints are written into `inputSchema` (`exclusiveMinimum: 0` for `amount`, `minLength: 4` for `reason`, the `pattern` for `queue`), and the SDK validates every `tools/call` against it before the function runs; a bad argument returns what the specification calls a tool execution error, a result with `isError: true` the model can act on. A direct Python call skips that layer, so each tool also carries Pydantic's `validate_call`: without it, `issue_refund(order_id="ORD-9001", amount=-5, reason="x")` called from Python returns a refund. Section 8 shows where that matters.
 
-**Results are structured.** Each return type is a Pydantic model, which the SDK publishes as the tool's `outputSchema` and returns as `structuredContent`, with the same JSON as a text block "for backwards compatibility", as the specification recommends. It also notes that `structuredContent` "is unrelated to LLM 'structured outputs'", the constrained decoding of [post 21](../21-structured-output-guardrails/index.md): the server produces it, not the model.
+**Results are structured.** Each return type is a Pydantic model, which the SDK publishes as the tool's `outputSchema` and returns as `structuredContent`, with the same JSON as a text block "for backwards compatibility", as the specification recommends. It also notes that `structuredContent` "is unrelated to LLM 'structured outputs'", the constrained decoding of [post 21](ctx-021): the server produces it, not the model.
 
 ---
 
@@ -250,7 +249,7 @@ The host's prompt is the weakest check: a person who has approved a long run of 
 
 ## 6. The server's `AGENTS.md`
 
-The companion's `AGENTS.md` follows the five-block form of [post 14](../14-system-prompt-as-software/index.md). Its first three blocks:
+The companion's `AGENTS.md` follows the five-block form of [post 14](ctx-014). Its first three blocks:
 
 ```markdown
 # acme-support MCP server
@@ -270,7 +269,7 @@ It exposes three tools, one resource, and one prompt template.
 - After every tool call, summarise the structured result in one sentence before continuing.
 ```
 
-The Knowledge and Tools blocks restate the threshold and summarise each tool. **Who reads it matters.** `AGENTS.md` is a repository file for coding agents ([post 14](../14-system-prompt-as-software/index.md), section 4): an agent editing this server reads it. An MCP host does not; nothing in the protocol sends a repository file to the host. The protocol's channel is the server's `instructions`, "natural-language guidance for LLMs on how to use this server effectively", returned by `server/discover` in revision 2026-07-28 and by `initialize` before it, and passed to the SDK as `MCPServer("acme-support", instructions=...)`. The companion sets none, so for the host's model to see the Rules block it belongs there too; whether and where the host puts instructions in the window is the host's decision. Either way the file enforces nothing: every rule that must hold is also in code.
+The Knowledge and Tools blocks restate the threshold and summarise each tool. **Who reads it matters.** `AGENTS.md` is a repository file for coding agents ([post 14](ctx-014), section 4): an agent editing this server reads it. An MCP host does not; nothing in the protocol sends a repository file to the host. The protocol's channel is the server's `instructions`, "natural-language guidance for LLMs on how to use this server effectively", returned by `server/discover` in revision 2026-07-28 and by `initialize` before it, and passed to the SDK as `MCPServer("acme-support", instructions=...)`. The companion sets none, so for the host's model to see the Rules block it belongs there too; whether and where the host puts instructions in the window is the host's decision. Either way the file enforces nothing: every rule that must hold is also in code.
 
 ---
 
@@ -284,13 +283,13 @@ The Knowledge and Tools blocks restate the threshold and summarise each tool. **
     "acme-support": {
       "command": "uv",
       "args": ["run", "--no-project", "--with", "mcp==2.3.0", "--with", "pydantic",
-               "python", "/absolute/path/to/code/29-mcp-server-full/server.py"]
+               "python", "/absolute/path/to/mcp-server-full/server.py"]
     }
   }
 }
 ```
 
-The path must be absolute, and the application must be quit and restarted to read the file (Model Context Protocol, "Connect to local MCP servers", consulted October 2026). Cursor reads the same `mcpServers` object from `.cursor/mcp.json` in a project or `~/.cursor/mcp.json` (Cursor, "Model Context Protocol"). Continue lists servers in YAML under `mcpServers`, picks up JSON files from Claude Desktop or Cursor copied into `.continue/mcpServers/`, and uses MCP only in agent mode (Continue, "MCP"; both consulted October 2026).
+The path must be absolute, and the application must be quit and restarted to read the file (Model Context Protocol, "Connect to local MCP servers", consulted October 2026). Cursor reads the same `mcpServers` object from `.cursor/mcp.json` in a project or `~/.cursor/mcp.json` (Cursor, ["Model Context Protocol"](https://cursor.com/docs/context/mcp)). Continue lists servers in YAML under `mcpServers`, picks up JSON files from Claude Desktop or Cursor copied into `.continue/mcpServers/`, and uses MCP only in agent mode (Continue, ["MCP"](https://docs.continue.dev/customize/deep-dives/mcp); both consulted October 2026).
 
 **The live check.** After the restart the three tools appear, and two turns test the wiring:
 
@@ -308,7 +307,7 @@ The agent should call `issue_refund`, receive `requires_confirmation: true`, and
 
 ## 8. Tests
 
-The companion's six tests call the tools as plain functions, with no host and no network. Three of them, from `tests/test_server.py`:
+The companion's six tests call the tools as plain functions, with no host and no network. Three of them, from [`test_server.py`](codebox):
 
 ```python
 def test_refund_over_threshold_requires_confirmation():
@@ -345,11 +344,11 @@ The test was right and the function incomplete. The companion now decorates each
 
 ## 9. The security checklist
 
-The four architectural defences of [post 23](../23-security/index.md), section 5, applied to this server:
+The four architectural defences of [post 23](ctx-023), section 5, applied to this server:
 
 - **D1, the model is not the permission system.** The threshold lives in `issue_refund`. The refunds policy's 30-day window, by contrast, is enforced nowhere: the resource states it and no code checks a purchase date.
 - **D2, a bounded blast radius.** The server reads one JSON file and mints refund identifiers, nothing else. A real version runs as a database user that can read orders and write refunds only.
-- **D3, filter at trust boundaries.** Every call is validated, by the schema or by `validate_call`, and results are structured data from the server's own files. The prompt template puts the customer's message between two `---` lines, a weak wrapper; [post 23](../23-security/index.md)'s trust tag would mark that text `external`, data the model must not obey.
+- **D3, filter at trust boundaries.** Every call is validated, by the schema or by `validate_call`, and results are structured data from the server's own files. The prompt template puts the customer's message between two `---` lines, a weak wrapper; [post 23](ctx-023)'s trust tag would mark that text `external`, data the model must not obey.
 - **D4, never silently merge attacker text into trusted context.** The resource is a project file, and the server writes no memory. A tool returning customer-written text would need D3's tag on its result.
 
 The specification's Tools page adds four obligations: servers MUST validate all tool inputs, implement proper access controls, rate limit tool invocations and sanitise tool outputs. This build meets the first on both paths and the last by construction; with one identity it has no access control, and it has no rate limit.
@@ -359,7 +358,7 @@ The specification's Tools page adds four obligations: servers MUST validate all 
 ## 10. What this build leaves out, and how to add it
 
 - **Refund history.** The tool is stateless: two refunds of 750 dollars on ORD-9004 both succeed, together over the threshold. A real version checks the running total per order.
-- **An audit log** written by `issue_refund` and `escalate_to_human`: time, arguments, result, session. The trace store of [post 22](../22-observability/index.md) is the same idea on the model's side.
+- **An audit log** written by `issue_refund` and `escalate_to_human`: time, arguments, result, session. The trace store of [post 22](ctx-022) is the same idea on the model's side.
 - **Streamable HTTP.** `mcp.run(transport="streamable-http")` serves the same tools at `/mcp`; the SDK's other value, `"sse"`, selects the HTTP+SSE transport the specification has deprecated since 2025-03-26. Authentication comes first (section 2).
 - **Per-user permissions.** Over HTTP each request carries an OAuth bearer token, and the server scopes each tool to its user; over stdio, credentials come from the environment.
 - **Rate limits and real ticket ids.** The demo derives the ticket id from a SHA-256 (Secure Hash Algorithm) digest of the summary, so two escalations with the same summary share an id, and there are only 10,000 ids; a real ticketing system assigns the id.
@@ -374,7 +373,7 @@ A server that runs only from an absolute path on one laptop is not shipped. Thre
 
 - **Ship the repository**: the server, its `AGENTS.md` and a README with the `mcpServers` block, enough for one team.
 - **Package it.** A console entry point, which the companion does not define yet, lets the host run a command such as `uvx acme-support-mcp` instead of a path. Pin the SDK: the original companion declared `mcp>=1.2.0`, which today resolves to 2.x, where importing `mcp.server.fastmcp` fails; it now pins `mcp==2.3.0`.
-- **List it in a registry.** The MCP Registry, "currently in preview", is "the official centralized metadata repository for publicly accessible MCP servers": a `server.json` pointing to a package on PyPI, npm or Docker Hub under a verified namespace such as `io.github.user/server-name`. It is "not intended to be directly consumed by host applications"; marketplaces read it, and hosts read them (Model Context Protocol, "The MCP Registry", consulted October 2026).
+- **List it in a registry.** The MCP Registry, "currently in preview", is "the official centralized metadata repository for publicly accessible MCP servers": a `server.json` pointing to a package on PyPI, npm or Docker Hub under a verified namespace such as `io.github.user/server-name`. It is "not intended to be directly consumed by host applications"; marketplaces read it, and hosts read them (Model Context Protocol, ["The MCP Registry"](https://modelcontextprotocol.io/registry/about), consulted October 2026).
 
 At every level, **version the interface**: tool names, parameters and result shapes are a contract, and a rename is a breaking change.
 
@@ -388,15 +387,9 @@ An MCP server is the working shape of layer 02, tools and MCP descriptions. The 
 
 ## 13. Make it run
 
-From the series root, the six tests run with the pinned SDK installed for the run, in under a minute once the packages are cached:
+The six tests, in [`test_server.py`](codebox), all pass against the pinned SDK, in under a minute once its packages are cached. No test needs a key.
 
-```text
-uv run --with pytest --with "mcp==2.3.0" --with pydantic python -m pytest -q -p no:cacheprovider code/29-mcp-server-full/tests
-```
-
-They end `6 passed`; inside the companion, `uv run --extra dev pytest -q` runs the same tests. No test needs a key.
-
-The live steps need a host and have not been run for this post: install Claude Desktop or Cursor, add the block of section 7 with the absolute path to `server.py`, restart, check that the three tools are listed, and run the two turns of section 7. When a server does not appear, Claude Desktop's guide points to `mcp.log` and to `mcp-server-acme-support.log`, which holds the server's standard error.
+The live steps need a host and have not been run for this post: install Claude Desktop or Cursor, add the block of section 7 with the absolute path to [`server.py`](codebox), restart, check that the three tools are listed, and run the two turns of section 7. When a server does not appear, Claude Desktop's guide points to `mcp.log` and to `mcp-server-acme-support.log`, which holds the server's standard error.
 
 ---
 
@@ -413,8 +406,8 @@ The live steps need a host and have not been run for this post: install Claude D
 ## Common pitfalls
 
 1. **Permissions in the description.** The model follows them most of the time; that is not a control.
-2. **Tool names that look alike.** `get_order`, `get_orders` and `find_order` in one server are the confusion of [post 06](../06-context-failure-modes/index.md), section 3.
-3. **Verbose results.** Every byte enters the window; return the fields the model needs ([post 15](../15-tools-and-mcp/index.md), section 7).
+2. **Tool names that look alike.** `get_order`, `get_orders` and `find_order` in one server are the confusion of [post 06](ctx-006), section 3.
+3. **Verbose results.** Every byte enters the window; return the fields the model needs ([post 15](ctx-015), section 7).
 4. **A rule stated in a resource and enforced nowhere.** The policy is read as text; only code makes it hold.
 5. **Guidance that never reaches the host.** An `AGENTS.md` informs people and coding agents; the host's model sees the descriptions and the server's `instructions`.
 
@@ -434,5 +427,5 @@ The live steps need a host and have not been run for this post: install Claude D
 
 ## What to read next
 
-- **[Post 30 - Capstone: email reply agent](../30-capstone-email-reply-agent/index.md):** the capstone, whose email tools gate the send the way this server gates the refund.
-- **[Post 23 - Security and prompt injection](../23-security/index.md):** the threat model behind these boundaries, and what a host must add when it connects many servers.
+- **[Post 30 - Capstone: email reply agent](ctx-030):** the capstone, whose email tools gate the send the way this server gates the refund.
+- **[Post 23 - Security and prompt injection](ctx-023):** the threat model behind these boundaries, and what a host must add when it connects many servers.

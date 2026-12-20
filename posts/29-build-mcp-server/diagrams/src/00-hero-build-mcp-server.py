@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/29-build-mcp-server/diagrams/src/00-hero-build-mcp-server.py
 Writes posts/29-build-mcp-server/diagrams/00-hero-build-mcp-server.svg.
-Every name is read from the companion code/29-mcp-server-full/server.py and asserted; the threshold (1,000 dollars)
+Every name is read from the companion snippets/project/mcp-server-full/server.py and asserted; the threshold (1,000 dollars)
 is its REFUND_THRESHOLD and the line count its len(splitlines()). Where each primitive enters the window (tools in
 02, a resource in 04 when the host attaches it, a prompt in 06 when the user picks it) is post 15's table, which
 the body repeats; the transport is the companion's default, mcp.run() over stdio. Layer bands take their lifetime
@@ -18,7 +18,8 @@ from figkit import Figure, Box  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-SERVER = (POST.parents[1] / "code" / "29-mcp-server-full" / "server.py").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
+SERVER = (POST / "snippets" / "project" / "mcp-server-full" / "server.py").read_text(encoding="utf-8")
 SERVER = SERVER.replace("\r\n", "\n")
 
 TOOLS = re.findall(r"@mcp\.tool\([\s\S]*?\)\n(?:@\w+\n)*def (\w+)\(", SERVER)
