@@ -1,9 +1,9 @@
 """A minimal MCP server: one tool, one resource, one prompt.
 
-Run it:  python server.py     (speaks MCP over stdio)
+An MCP host starts this file and speaks MCP to it over stdio.
 
 It wraps the pure logic in ``mcp_quickstart.refunds`` so the interesting rules stay
-unit-testable without the MCP runtime. Requires the official SDK: ``pip install mcp``.
+unit-testable without the MCP runtime. Requires the official SDK, ``mcp``.
 Pin the version you test against, the SDK's API still moves.
 """
 from __future__ import annotations

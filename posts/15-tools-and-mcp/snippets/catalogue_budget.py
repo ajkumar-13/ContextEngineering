@@ -1,7 +1,6 @@
 """Post 15: the token budget of a fifty-tool catalogue, cut to five by a selection step.
 
-Run from the series root:  uv run python posts/15-tools-and-mcp/snippets/catalogue_budget.py
-It imports the companion package toolschemas from code/15-tool-schemas/src (no install needed) and
+It imports the companion package toolschemas from snippets/project/tool-schemas/src (no install needed) and
 tiktoken (o200k_base, cached offline). It calls no model and no network. The catalogue is a toy written
 for this post: ten services of an online shop, five operations each.
 """
@@ -14,8 +13,7 @@ from pathlib import Path
 
 import tiktoken
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "15-tool-schemas" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "project" / "tool-schemas" / "src"))
 from toolschemas import catalog_cost_usd, catalog_tokens, trim, validate  # noqa: E402
 
 SERVICES = ["order", "refund", "shipment", "invoice", "customer",

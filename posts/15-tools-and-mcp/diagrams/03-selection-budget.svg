@@ -133,7 +133,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="453">Selection keeps a tenth of the tokens</text>
-<text x="40" y="76" class="t-subtitle" data-w="723">One turn, a fifty-tool toy catalogue; estimates by code/15-tool-schemas at four characters per token.</text>
+<text x="40" y="76" class="t-subtitle" data-w="769">One turn, a fifty-tool toy catalogue; estimates by the tool-schemas companion at four characters per token.</text>
 <text x="40" y="120" class="t-head" data-w="295">Estimated tokens per call in layer 02</text>
 <g data-grid="skip">
 <path d="M208,136V424M276,136V424M344,136V424M412,136V424M480,136V424" class="gridline"/>

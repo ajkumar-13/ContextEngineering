@@ -6,7 +6,7 @@ dependency-free validator covering the subset of JSON Schema a tool call uses:
 and array ``items``. It returns a list of human-readable errors (empty = valid) so
 it slots straight into a validate-and-retry loop.
 
-For production use ``jsonschema`` or a Pydantic model (see README, the ``schema``
+For production use ``jsonschema`` or a Pydantic model (the ``schema``
 extra); this exists so the teaching example runs and tests with no dependencies.
 """
 from __future__ import annotations

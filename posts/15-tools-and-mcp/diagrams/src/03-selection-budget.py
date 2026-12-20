@@ -34,7 +34,7 @@ desc = (f"Left, a bar chart of estimated tokens per call in layer 02, from the c
         f"step {CHOSEN:,}. Right, the five tools kept for the turn about order A-4821: "
         f"{', '.join(NAMES[:-1])}, and {NAMES[-1]}, marked in red as a near miss that matched only the word order.")
 fig = Figure("03-selection-budget", "Selection keeps a tenth of the tokens", desc,
-             subtitle="One turn, a fifty-tool toy catalogue; estimates by code/15-tool-schemas at four characters per token.",
+             subtitle="One turn, a fifty-tool toy catalogue; estimates by the tool-schemas companion at four characters per token.",
              height=540, data_w=True)
 
 left, right = fig.row([3, 2])

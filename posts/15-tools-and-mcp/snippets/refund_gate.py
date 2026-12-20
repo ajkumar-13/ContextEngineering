@@ -1,14 +1,12 @@
 """Post 15: the refund rule of the MCP quickstart, enforced in code whatever the model asks.
 
-Run from the series root:  uv run python posts/15-tools-and-mcp/snippets/refund_gate.py
-It imports mcp_quickstart.refunds from code/15-mcp-quickstart/src, the pure module behind the
+It imports mcp_quickstart.refunds from snippets/project/mcp-quickstart/src, the pure module behind the
 companion's check_refund tool. It needs neither the mcp SDK nor a network: the server is not started.
 """
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "15-mcp-quickstart" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "project" / "mcp-quickstart" / "src"))
 from mcp_quickstart.refunds import Order, check_refund_eligibility  # noqa: E402
 
 REQUESTS = [  # (order, amount the model asks to refund)

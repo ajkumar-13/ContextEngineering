@@ -6,6 +6,7 @@ No numbers are drawn. The three goods (a large catalogue, rich descriptions, no 
 each pair and the failure of wanting all three are section 2's sentences, asserted below; the failure names are
 post 06's. The failure in the middle takes the error role; everything else is neutral.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 for phrase in ("A design gets any two of a large catalogue, rich descriptions and no selection machinery",
                "*Large catalogue and rich descriptions, no selection*: layer 02 outgrows its budget and the tool-storm",
                "*Large catalogue, no selection, descriptions cut to fit*: the model chooses from one-line summaries, "

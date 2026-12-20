@@ -4,7 +4,7 @@ Run from anywhere:  uv run python posts/15-tools-and-mcp/diagrams/src/00-hero-mc
 Writes posts/15-tools-and-mcp/diagrams/00-hero-mcp-roles.svg.
 No numbers are drawn. The roles (one client per server), the transports (stdio, Streamable HTTP) and the
 control of each primitive (model, application, user) are section 5's, from the MCP specification, revision
-2026-07-28; the server is the companion code/15-mcp-quickstart, whose tool, resource and prompt names are read
+2026-07-28; the server is the companion mcp-quickstart, whose tool, resource and prompt names are read
 from its server.py and asserted. Layer bands take their lifetime role colour; the arrow into each band takes it too.
 """
 import re
@@ -17,7 +17,7 @@ from figkit import Figure, Box  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-SERVER = (POST.parents[1] / "code" / "15-mcp-quickstart" / "server.py").read_text(encoding="utf-8")
+SERVER = (POST / "snippets" / "project" / "mcp-quickstart" / "server.py").read_text(encoding="utf-8")
 assert 'MCPServer("refunds-demo")' in SERVER
 assert re.search(r"@mcp\.tool\(\)\ndef check_refund\(", SERVER)
 assert '@mcp.resource("refunds://policy")' in SERVER

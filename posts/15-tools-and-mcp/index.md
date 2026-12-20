@@ -2,7 +2,7 @@
 
 > **TL;DR.** A tool is text in the prompt: its name, description and parameter schema ride in layer 02, tools and MCP descriptions, on every call. The iron triangle (catalogue size, description quality, runtime selection) names the trade every tool catalogue makes. The Model Context Protocol (MCP) standardises how a host loads tools from many servers, and leaves catalogue size, permissions and observability to the host.
 >
-> **Prerequisites:** [Post 09](../09-select-strategies/index.md), [Post 14](../14-system-prompt-as-software/index.md).
+> **Prerequisites:** [Post 09 - Select strategies](ctx-009), [Post 14 - The system prompt as software](ctx-014).
 > **Safe to skip?** Skip it if a six-part tool description can already be written, a catalogue priced per call and cut by selection without breaking the cache, and MCP's three roles placed in the six layers.
 >
 > **After reading, you will be able to:**
@@ -21,9 +21,9 @@
 
 ## 1. The question: why are tools a context-engineering topic?
 
-A tool, from the model's side, is text: a name, a description and a JavaScript Object Notation (JSON) Schema for its parameters, sent in layer 02, tools and MCP descriptions, on every call. OpenAI's "Function calling" guide (consulted October 2026) says function definitions are injected into the system message and "count against the model's context limit and are billed as input tokens". Anthropic's "Tool use with Claude" page (consulted October 2026) adds a tool-use system prompt that the application programming interface (API) writes whenever tools are present: 496 tokens for Claude Sonnet 4.5 with automatic tool choice, on top of the definitions.
+A tool, from the model's side, is text: a name, a description and a JavaScript Object Notation (JSON) Schema for its parameters, sent in layer 02, tools and MCP descriptions, on every call. OpenAI's ["Function calling"](https://developers.openai.com/api/docs/guides/function-calling) guide (consulted October 2026) says function definitions are injected into the system message and "count against the model's context limit and are billed as input tokens". Anthropic's ["Tool use with Claude"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) page (consulted October 2026) adds a tool-use system prompt that the application programming interface (API) writes whenever tools are present: 496 tokens for Claude Sonnet 4.5 with automatic tool choice, on top of the definitions.
 
-Every tool the model can see costs window space and money on every call, used or not; every tool it cannot see is a capability it lacks. The companion `code/15-tool-schemas` puts a number on it: fifty toy shop tools, each described as section 3 recommends, come to an estimated 6,348 tokens per call (section 4).
+Every tool the model can see costs window space and money on every call, used or not; every tool it cannot see is a capability it lacks. The companion package `toolschemas` puts a number on it: fifty toy shop tools, each described as section 3 recommends, come to an estimated 6,348 tokens per call (section 4).
 
 ---
 
@@ -41,8 +41,8 @@ Size and quality multiply: the tokens in layer 02 are roughly the tools shown ti
 
 *The trade is made whether or not anyone chooses it; choosing it deliberately is the difference.*
 
-- *Large catalogue and rich descriptions, no selection*: layer 02 outgrows its budget and the tool-storm of [post 06](../06-context-failure-modes/index.md) follows. A demo that connects every MCP server a team owns lands here.
-- *Large catalogue, no selection, descriptions cut to fit*: the model chooses from one-line summaries, the confusion of [post 06](../06-context-failure-modes/index.md).
+- *Large catalogue and rich descriptions, no selection*: layer 02 outgrows its budget and the tool-storm of [post 06](ctx-006) follows. A demo that connects every MCP server a team owns lands here.
+- *Large catalogue, no selection, descriptions cut to fit*: the model chooses from one-line summaries, the confusion of [post 06](ctx-006).
 - *Rich descriptions, no selection, a small catalogue*: the comfort zone, until the product needs more capabilities.
 
 Keeping a large catalogue and rich descriptions means paying for the third vertex: a selection pipeline, a retrieval step per turn, and a cache decision (section 4).
@@ -51,16 +51,16 @@ Keeping a large catalogue and rich descriptions means paying for the third verte
 
 ## 3. Designing a single tool
 
-Anthropic's "Define tools" page (consulted October 2026) calls detailed descriptions "by far the most important factor in tool performance" and asks for at least three to four sentences per tool. Six parts make a description a newcomer could use correctly; the figure below marks them on one tool of the toy catalogue.
+Anthropic's ["Define tools"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) page (consulted October 2026) calls detailed descriptions "by far the most important factor in tool performance" and asks for at least three to four sentences per tool. Six parts make a description a newcomer could use correctly; the figure below marks them on one tool of the toy catalogue.
 
 ![The JSON definition of search_shipments with six numbered markers: the name; the summary; when to use it; when not to, naming get_shipment; the parameters, with a status enum and additionalProperties false; and an input example.](diagrams/02-tool-anatomy.svg)
 
 *Parts 2 to 4 are sentences of the description, part 5 is the schema, part 6 an example; the model reads all of it on every call.*
 
-1. **Name.** A `verb_object` form: `search_shipments`, `get_order`, `cancel_subscription`, with one convention across the catalogue. `get_user`, `fetch_user` and `list_users` side by side are the near-identical names behind the confusion of [post 06](../06-context-failure-modes/index.md), section 3. When a catalogue spans services, the same page recommends a service prefix (`github_list_prs`).
+1. **Name.** A `verb_object` form: `search_shipments`, `get_order`, `cancel_subscription`, with one convention across the catalogue. `get_user`, `fetch_user` and `list_users` side by side are the near-identical names behind the confusion of [post 06](ctx-006), section 3. When a catalogue spans services, the same page recommends a service prefix (`github_list_prs`).
 2. **One-line summary.** What the tool does, in about 10 to 15 words; the model reads it to decide whether to reach for the tool at all.
 3. **When to use it.** One sentence naming the situation: *"Use it when the user describes shipments but gives no shipment id."*
-4. **When not to use it.** One sentence naming the tool to use instead: *"Do not use it when a shipment id is known; use get_shipment instead."* It is [post 06](../06-context-failure-modes/index.md)'s first fix for confusion.
+4. **When not to use it.** One sentence naming the tool to use instead: *"Do not use it when a shipment id is known; use get_shipment instead."* It is [post 06](ctx-006)'s first fix for confusion.
 5. **Parameters.** Each with a type, whether it is required, and a one-line description. A `status` free string that the model fills with "failed", "Failed" or "delivery failed" is a bug; an enum lets the schema reject all three, and `additionalProperties` set to false rejects an invented argument.
 6. **One worked example.** An input the tool accepts. Anthropic's API has a field for it, `input_examples`; each entry must validate against the schema and costs about 20 to 50 tokens for a simple example, the page says.
 
@@ -70,11 +70,11 @@ An anti-pattern: a 300-token description (an illustrative size) that is mostly d
 
 ## 4. The catalogue problem and runtime selection
 
-Loading every tool fails twice. The window fills: Anthropic's "Tool search tool" page (consulted October 2026) puts five MCP servers (GitHub, Slack, Sentry, Grafana and Splunk) at about 55,000 tokens of definitions before any work starts. And choice degrades: the same page says Claude's ability to pick the right tool degrades past 30 to 50 tools; OpenAI's guide suggests fewer than 20 functions at the start of a turn, as "a soft suggestion"; and [post 06](../06-context-failure-modes/index.md) recounts Breunig's report of a small model that failed with 46 tools and succeeded with 19.
+Loading every tool fails twice. The window fills: Anthropic's ["Tool search tool"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool) page (consulted October 2026) puts five MCP servers (GitHub, Slack, Sentry, Grafana and Splunk) at about 55,000 tokens of definitions before any work starts. And choice degrades: the same page says Claude's ability to pick the right tool degrades past 30 to 50 tools; OpenAI's guide suggests fewer than 20 functions at the start of a turn, as "a soft suggestion"; and [post 06](ctx-006) recounts Breunig's report of a small model that failed with 46 tools and succeeded with 19.
 
-The way out is the select operation of [post 09](../09-select-strategies/index.md) with tool schemas as the corpus: index each schema offline (name, description and parameter descriptions together, since names alone make every `search_` tool look alike), retrieve candidates for the rewritten turn, re-rank, and pack the survivors into layer 02. Agent Skills applies the same idea to instructions, loading only each skill's name and description up front ([post 08](../08-write-strategies/index.md)).
+The way out is the select operation of [post 09](ctx-009) with tool schemas as the corpus: index each schema offline (name, description and parameter descriptions together, since names alone make every `search_` tool look alike), retrieve candidates for the rewritten turn, re-rank, and pack the survivors into layer 02. Agent Skills applies the same idea to instructions, loading only each skill's name and description up front ([post 08](ctx-008)).
 
-The snippet `snippets/catalogue_budget.py` runs the smallest version against the companion's calculator, over ten services of a toy shop with five operations each. Its selection step scores each schema by the words it shares with the turn:
+The snippet [`catalogue_budget.py`](codebox) runs the smallest version against the companion's calculator, over ten services of a toy shop with five operations each. Its selection step scores each schema by the words it shares with the turn:
 
 ```python
 def select_tools(turn, catalogue, k=5):
@@ -87,7 +87,7 @@ def select_tools(turn, catalogue, k=5):
     return [catalogue[i] for i in ranked[:k]]
 ```
 
-Run from the series root as `uv run python posts/15-tools-and-mcp/snippets/catalogue_budget.py`, it prints:
+[`catalogue_budget.py`](codebox) prints:
 
 ```text
 catalogue: 50 tools; one turn: 'Order A-4821 shipped last week, but the tracking number shows no delivery. Where is it?'
@@ -110,19 +110,19 @@ validate {"shipment": "A-4821"}: ["$: additional property 'shipment' is not allo
 
 *Selection cuts layer 02 to about a tenth and keeps the tools that fit and one near miss, which is what a reranker is for.*
 
-Selection keeps 681 of 6,348 estimated tokens, 10.7 percent, and four of its five tools fit the turn, `search_orders` only by its rank; `create_order` got in on the word "order", the near miss a cross-encoder reranker ([post 09](../09-select-strategies/index.md), section 4) is there to demote. The companion's `trim` keeps the first five tools: 644 tokens, but three of them are wrong for the turn and no shipment tool is among them. Thin descriptions save less and pay in miscalls. Prices use Claude Sonnet 4.5's input rate as of early 2026, 3 dollars per million tokens ([post 05](../05-economics-of-context/index.md)). The estimates assume four characters per token; OpenAI's `o200k_base` encoding counts 9 to 15 percent fewer, and neither is Claude's tokeniser ([post 04](../04-tokens-windows-budgets/index.md)). The last lines are the companion's validator rejecting a near-miss value and an invented argument.
+Selection keeps 681 of 6,348 estimated tokens, 10.7 percent, and four of its five tools fit the turn, `search_orders` only by its rank; `create_order` got in on the word "order", the near miss a cross-encoder reranker ([post 09](ctx-009), section 4) is there to demote. The companion's `trim` keeps the first five tools: 644 tokens, but three of them are wrong for the turn and no shipment tool is among them. Thin descriptions save less and pay in miscalls. Prices use Claude Sonnet 4.5's input rate as of early 2026, 3 dollars per million tokens ([post 05](ctx-005)). The estimates assume four characters per token; OpenAI's `o200k_base` encoding counts 9 to 15 percent fewer, and neither is Claude's tokeniser ([post 04](ctx-004)). The last lines are the companion's validator rejecting a near-miss value and an invented argument.
 
-**Selection and the cache.** Layer 02 belongs to the stable prefix, so a tool list that changes every turn changes the prefix a prompt cache reuses ([post 09](../09-select-strategies/index.md), section 6). With a cache read at 0.1 times the base input price, the rule [post 05](../05-economics-of-context/index.md) states for most Claude models, the full fifty-tool catalogue read from cache costs 0.001904 dollars per call, less than the five selected tools sent uncached at 0.002043. When the catalogue caches, selection buys attention and window space, not money. To keep both, a design keeps a fixed core in the prefix and adds selected tools after it. Anthropic's tool search tool does this: tools marked `defer_loading` stay out of the prefix, Claude searches for them, and the API expands what it finds inline in the conversation; in the page's words, "The prefix is untouched, so prompt caching is preserved."
+**Selection and the cache.** Layer 02 belongs to the stable prefix, so a tool list that changes every turn changes the prefix a prompt cache reuses ([post 09](ctx-009), section 6). With a cache read at 0.1 times the base input price, the rule [post 05](ctx-005) states for most Claude models, the full fifty-tool catalogue read from cache costs 0.001904 dollars per call, less than the five selected tools sent uncached at 0.002043. When the catalogue caches, selection buys attention and window space, not money. To keep both, a design keeps a fixed core in the prefix and adds selected tools after it. Anthropic's tool search tool does this: tools marked `defer_loading` stay out of the prefix, Claude searches for them, and the API expands what it finds inline in the conversation; in the page's words, "The prefix is untouched, so prompt caching is preserved."
 
-**At larger scale.** Anthropic's "Code execution with MCP" (November 2025) presents MCP servers to the agent as code APIs in a file tree, so it reads a definition only when needed and filters tool results in code; its example task falls from 150,000 tokens to 2,000.
+**At larger scale.** Anthropic's ["Code execution with MCP"](https://www.anthropic.com/engineering/code-execution-with-mcp) (November 2025) presents MCP servers to the agent as code APIs in a file tree, so it reads a definition only when needed and filters tool results in code; its example task falls from 150,000 tokens to 2,000.
 
-**In production.** Always include a few essential tools whatever their score, as priority pruning never trims its P0 band ([post 12](../12-compress-strategies/index.md), section 5), and log every turn's selection with its scores in the trace, so that "why did the agent not use tool X?" can be answered afterwards.
+**In production.** Always include a few essential tools whatever their score, as priority pruning never trims its P0 band ([post 12](ctx-012), section 5), and log every turn's selection with its scores in the trace, so that "why did the agent not use tool X?" can be answered afterwards.
 
 ---
 
 ## 5. MCP: host, client and server
 
-The **Model Context Protocol** is the open standard, introduced by Anthropic in November 2024, through which a host application connects to servers that expose capabilities in one uniform way. This post follows the specification's revision of 2026-07-28 (modelcontextprotocol.io, consulted October 2026), as the MCP series does; its opening post, `mcp-001`, explains the problem the protocol solves. The hero figure draws the three roles:
+The **Model Context Protocol** is the open standard, introduced by Anthropic in November 2024, through which a host application connects to servers that expose capabilities in one uniform way. This post follows the specification's revision of 2026-07-28 (modelcontextprotocol.io, consulted October 2026), as the MCP series does; its opening post covers [what MCP is and the problem it solves](mcp-001) in *What The Hell is MCP?*. The hero figure draws the three roles:
 
 - **Host**: the application the user works in (Claude Desktop, Cursor, VS Code). It owns the model, the conversation and every consent decision.
 - **Client**: a connector inside the host; each client communicates with exactly one server.
@@ -143,12 +143,12 @@ One server reaches Claude Code, Cursor and a custom agent, where three adapters 
 What MCP does not solve:
 
 - **Catalogue size.** A server with 200 tools fills layer 02 like any 200 tools unless the host selects (section 4).
-- **Security.** In the specification's words, "MCP itself cannot enforce these security principles at the protocol level"; enforcement is the host's (section 6), and [post 23](../23-security/index.md) covers the attacks.
-- **Observability.** What the agent did with a tool, why and at what cost is the host's to record ([post 22](../22-observability/index.md)).
+- **Security.** In the specification's words, "MCP itself cannot enforce these security principles at the protocol level"; enforcement is the host's (section 6), and [post 23](ctx-023) covers the attacks.
+- **Observability.** What the agent did with a tool, why and at what cost is the host's to record ([post 22](ctx-022)).
 
 The mental model: **MCP is the bus, not the car.**
 
-The companion `code/15-mcp-quickstart` is a 49-line server with one tool, one resource (`refunds://policy`) and one prompt (`draft_refund_reply`) around a pure module of refund rules. Its tool, from `server.py`:
+The second companion, the MCP quickstart, is a 49-line server with one tool, one resource (`refunds://policy`) and one prompt (`draft_refund_reply`) around a pure module of refund rules. Its tool, from [`server.py`](codebox):
 
 ```python
 @mcp.tool()
@@ -175,7 +175,7 @@ A tool that acts on the world (issue a refund, send an email, deploy code) needs
 
 **Confirmation.** The agent proposes, the user confirms, the host executes: the default for any irreversible action, at the cost of one round trip. The MCP specification asks the same of hosts: they "must obtain explicit user consent before invoking any tool".
 
-**Capability scoping.** The tool cannot do more than its scope, whatever it is asked. The quickstart's rules are an example; `uv run python posts/15-tools-and-mcp/snippets/refund_gate.py` runs them on four requests and prints:
+**Capability scoping.** The tool cannot do more than its scope, whatever it is asked. The quickstart's rules are an example; [`refund_gate.py`](codebox) runs them on four requests and prints:
 
 ```text
 A-4821    120.00  eligible=True, manager=False   Eligible for automatic refund.
@@ -194,7 +194,7 @@ The rule: **the prompt is not a permission system.** "Do not call `delete_accoun
 
 ## 7. Sandboxing: keep tool noise out of the window
 
-Anything a tool returns enters the window on the next call, so verbose output (build logs, web pages, stack traces) can fill a window in a few turns. [Post 13](../13-isolate-strategies/index.md), section 6 gives the pattern, sandboxing in its output-scoping sense (the security sense is [post 23](../23-security/index.md)'s): its snippet kept a 2,385-token install log on disk and passed 38 tokens to the model.
+Anything a tool returns enters the window on the next call, so verbose output (build logs, web pages, stack traces) can fill a window in a few turns. [Post 13](ctx-013), section 6 gives the pattern, sandboxing in its output-scoping sense (the security sense is [post 23](ctx-023)'s): its snippet kept a 2,385-token install log on disk and passed 38 tokens to the model.
 
 - **Return structured results, not raw streams.** `{"ok": true, "duration_ms": 8742}` instead of pages of install output.
 - **Keep the verbose log on disk**, with its path in the result so a person can open it.
@@ -208,33 +208,19 @@ Anthropic's "Define tools" page agrees: "Bloated responses waste context and mak
 
 A tool call is the model emitting a JSON object that conforms to a schema so that code can run; structured output is the model emitting one so that code can parse the answer.
 
-**The guarantee comes from strict mode, not from the schema.** By default a schema is guidance. OpenAI's guide says that setting `strict` to true makes function calls "reliably adhere to the function schema, instead of being best effort"; its Responses API tries to normalise schemas into strict mode, while Chat Completions stays non-strict by default. Anthropic's equivalents are `strict: true` on a tool and `output_config.format` for a typed answer, which its "Structured outputs" page says guarantee schema-compliant responses through constrained decoding (all consulted October 2026).
+**The guarantee comes from strict mode, not from the schema.** By default a schema is guidance. OpenAI's guide says that setting `strict` to true makes function calls "reliably adhere to the function schema, instead of being best effort"; its Responses API tries to normalise schemas into strict mode, while Chat Completions stays non-strict by default. Anthropic's equivalents are `strict: true` on a tool and `output_config.format` for a typed answer, which its ["Structured outputs"](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) page says guarantee schema-compliant responses through constrained decoding (all consulted October 2026).
 
 **Constrained decoding** lets only tokens the schema's grammar allows be sampled at each step. Anthropic's page still lists exceptions (a refusal, a reply cut off at `max_tokens`, an enum value differing only in capitalisation), so a validator such as the companion's `validate` checks at the boundary and sends its errors back in a retry.
 
-**Tool or structured response?** The field is `response_format` in OpenAI's Chat Completions, `text.format` in its Responses API, and `output_config.format` in Anthropic's Messages API. When the answer has exactly one shape (a label, an extraction, a filled form), use that field; when the model chooses whether and which action to take, among several or none, use tools. OpenAI's "Structured Outputs" guide draws the same line. Forcing a single answer through a dummy tool works but muddies the trace: the model seems to have called something when it only answered.
+**Tool or structured response?** The field is `response_format` in OpenAI's Chat Completions, `text.format` in its Responses API, and `output_config.format` in Anthropic's Messages API. When the answer has exactly one shape (a label, an extraction, a filled form), use that field; when the model chooses whether and which action to take, among several or none, use tools. OpenAI's ["Structured Outputs"](https://developers.openai.com/api/docs/guides/structured-outputs) guide draws the same line. Forcing a single answer through a dummy tool works but muddies the trace: the model seems to have called something when it only answered.
 
-Pydantic, Instructor and Outlines are Python libraries for authoring and enforcing such schemas; [post 21](../21-structured-output-guardrails/index.md) goes deep on structured output and its guardrails.
+Pydantic, Instructor and Outlines are Python libraries for authoring and enforcing such schemas; [post 21](ctx-021) goes deep on structured output and its guardrails.
 
 ---
 
 ## 9. Make it run
 
-Both companions have an offline core whose tests need no key and no network. From the series root:
-
-```text
-uv run --with pytest python -m pytest code/15-tool-schemas/tests
-uv run --with pytest python -m pytest code/15-mcp-quickstart/tests
-```
-
-They end with `8 passed` and `7 passed`. The snippets import the same packages from each companion's `src` with no install:
-
-```text
-uv run python posts/15-tools-and-mcp/snippets/catalogue_budget.py
-uv run python posts/15-tools-and-mcp/snippets/refund_gate.py
-```
-
-The first is this post's lab at toy scale; rewording `TURN` shows what each wording selects. The lab's last step, starting the quickstart server in an MCP host, needs the `mcp` software development kit (SDK), which the series environment does not install, so it is not run here. The companion's README gives the install command and the host configuration, the same shape for Claude Desktop and Cursor:
+Both companions are in the [code panel](codebox), and each has an offline core whose tests need no key and no network: eight in [`test_toolschemas.py`](codebox) and seven in [`test_refunds.py`](codebox), all passing. The snippets [`catalogue_budget.py`](codebox) and [`refund_gate.py`](codebox) import the same packages. The first is this post's lab at toy scale; rewording `TURN` shows what each wording selects. The lab's last step, starting the quickstart server in an MCP host, needs the `mcp` software development kit (SDK), which the series environment does not install, so it is not run here. With the SDK installed, the host is pointed at [`server.py`](codebox) by this configuration, the same shape for Claude Desktop and Cursor:
 
 ```json
 {
@@ -259,7 +245,7 @@ The first is this post's lab at toy scale; rewording `TURN` shows what each word
 ## Common pitfalls
 
 1. **Loading every tool.** Size layer 02 to its budget and select the rest per turn.
-2. **Tool names that look alike.** `get_user`, `get_users`, `fetch_user` and `list_users` in one catalogue is [post 06](../06-context-failure-modes/index.md)'s confusion waiting to happen.
+2. **Tool names that look alike.** `get_user`, `get_users`, `fetch_user` and `list_users` in one catalogue is [post 06](ctx-006)'s confusion waiting to happen.
 3. **No "when not to use" line.** It is the cheapest line in a description, and it prevents miscalls between neighbouring tools.
 4. **Free strings where an enum exists.** A `status` the model fills with "open", "Open" and "OPEN" is three bugs.
 5. **Treating the prompt as the permission system.** Permissions are enforced in code, by the host and the tool.
@@ -280,5 +266,5 @@ The first is this post's lab at toy scale; rewording `TURN` shows what each word
 
 ## What to read next
 
-- **[Post 16 - Memory systems](../16-memory-systems/index.md):** layer 03, what an agent remembers between sessions and how it is retrieved.
-- **[Post 29 - Build #2: MCP server from scratch](../29-build-mcp-server/index.md):** a production-shaped MCP server with tools, a resource, a prompt and a permission boundary.
+- **[Post 16 - Memory systems](ctx-016):** layer 03, what an agent remembers between sessions and how it is retrieved.
+- **[Post 29 - Build #2: MCP server from scratch](ctx-029):** a production-shaped MCP server with tools, a resource, a prompt and a permission boundary.
