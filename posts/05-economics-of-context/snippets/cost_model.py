@@ -1,6 +1,5 @@
 # cost_model.py: price one agent turn at three tiers, with and without prompt caching
 #
-# Run from the series root:  uv run python posts/05-economics-of-context/snippets/cost_model.py
 # Standard library only; no network call. Every price is a constant below with its source.
 
 # Dollars per million tokens. Anthropic, "Pricing" (platform.claude.com/docs/en/about-claude/pricing),
