@@ -1,6 +1,5 @@
 # compaction_policy.py: replay one long agent session against a two-trigger compression policy
 #
-# Run from the series root:  uv run python posts/12-compress-strategies/snippets/compaction_policy.py
 # Standard library only; no network call, no model call. Every size below is a constant with its source.
 
 WINDOW = 200_000           # Claude Sonnet 4.5, Anthropic "Context windows" (consulted October 2026), as post 04 cites it

@@ -2,7 +2,7 @@
 
 > **TL;DR.** Compress is the operation that shrinks what is already in the context window. This post covers six techniques (windowing, summarisation, tool-result clearing, priority pruning, semantic chunking and token-level prompt compression), what each removes and what it costs in the facts the next turn needs, measured with the series' information retention ratio. A compression policy pairs the cheap techniques with the lossy ones under two triggers, and a replay set with listed key facts shows whether a change to it lost something.
 >
-> **Prerequisites:** [Post 07](../07-write-select-compress-isolate/index.md).
+> **Prerequisites:** [Post 07 - Write, select, compress, isolate](ctx-007).
 > **Safe to skip?** Skip it if a long-running agent's history can already be kept under budget with a stated policy, and the facts that policy drops can be counted on a replay set.
 >
 > **After reading, you will be able to:**
@@ -20,11 +20,11 @@
 
 ## 1. The question: what does compression buy, and what does it lose?
 
-Every long-running agent reaches a point where the next call no longer fits the budget. Layer 05, conversation history, is the growing tail of the window ([post 02](../02-six-layers-of-context/index.md)): every turn adds to it, and nothing leaves on its own. There are two kinds of move: drop something, which is cheap and lossy, or replace it with a smaller, denser representation, which costs a model call and loses less. This post asks which technique to use on which content, what each costs in the facts the next turn needs, and when to run it.
+Every long-running agent reaches a point where the next call no longer fits the budget. Layer 05, conversation history, is the growing tail of the window ([post 02](ctx-002)): every turn adds to it, and nothing leaves on its own. There are two kinds of move: drop something, which is cheap and lossy, or replace it with a smaller, denser representation, which costs a model call and loses less. This post asks which technique to use on which content, what each costs in the facts the next turn needs, and when to run it.
 
-Compression is needed before the window is full. [Post 04](../04-tokens-windows-budgets/index.md) treats the window as a ceiling rather than a target, and Liu et al. ("Lost in the Middle", arXiv 2023, TACL 2024) found that models used information in the middle of a long input less reliably than at its start or end; a long history can put the turns that matter in that middle.
+Compression is needed before the window is full. [Post 04](ctx-004) treats the window as a ceiling rather than a target, and Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), arXiv 2023, TACL 2024) found that models used information in the middle of a long input less reliably than at its start or end; a long history can put the turns that matter in that middle.
 
-Compress is one of the four operations of [post 07](../07-write-select-compress-isolate/index.md): it moves information out of the window, within one window. Lance Martin's essay "Context Engineering for Agents" (June 2025) names two compress techniques, summarisation and trimming. This post splits them into six, the series' own breakdown: windowing, priority pruning and tool-result clearing are forms of trimming, summarisation and semantic chunking are forms of summarising, and token-level prompt compression works below the level of whole turns.
+Compress is one of the four operations of [post 07](ctx-007): it moves information out of the window, within one window. Lance Martin's essay ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) (June 2025) names two compress techniques, summarisation and trimming. This post splits them into six, the series' own breakdown: windowing, priority pruning and tool-result clearing are forms of trimming, summarisation and semantic chunking are forms of summarising, and token-level prompt compression works below the level of whole turns.
 
 To compare them, the post uses a teaching construct of its own, the **information retention ratio** (IRR): the fraction of a list of key facts that a later turn could still read after a compression pass. It is not a standard metric; it puts the loss next to the token reduction.
 
@@ -76,7 +76,7 @@ The four categories give the summariser a checklist, and the cap keeps the summa
 
 **Rolling summarisation** keeps one running summary and folds each new batch of turns into it. **Hierarchical summarisation** summarises turns 1 to 20, then compresses that summary together with turns 21 to 40, and so on; it stays coherent over very long sessions but multiplies the model calls. **Structured summarisation**, one digest per topic, is semantic chunking (section 6).
 
-`snippets/rolling_summary.py` holds the rolling variant's fold step, with the model call passed in as a function, so the step runs offline and any provider can be plugged in:
+[`rolling_summary.py`](codebox) holds the rolling variant's fold step, with the model call passed in as a function, so the step runs offline and any provider can be plugged in:
 
 ```python
 def fold_prompt(summary: str, new_turns: list[str], target_tokens: int = 300) -> str:
@@ -97,7 +97,7 @@ def fold(summary, new_turns, complete, target_tokens=300):
     return complete(fold_prompt(summary, new_turns, target_tokens), target_tokens + 100)
 ```
 
-Run as `uv run python posts/12-compress-strategies/snippets/rolling_summary.py` from the series root, it prints the prompt the first fold of a four-turn batch would send and makes no model call. The same file holds `anthropic_complete`, which sends the prompt through the Anthropic Messages API (application programming interface) to Claude Sonnet 4.5, a running model of the series as of early 2026; it needs the Anthropic software development kit (SDK) and an API key.
+Run on its own, it prints the prompt the first fold of a four-turn batch would send and makes no model call. The same file holds `anthropic_complete`, which sends the prompt through the Anthropic Messages API (application programming interface) to Claude Sonnet 4.5, a running model of the series as of early 2026; it needs the Anthropic software development kit (SDK) and an API key.
 
 ---
 
@@ -113,7 +113,7 @@ A web-search tool returns, say, 8 KB of result snippets (an illustrative size). 
 
 **The principle.** Deterministic results that are cheap to fetch again are safe to clear. Expensive, non-deterministic or stateful results (a payment, a write, a call billed per request) are summarised instead, so the record of what happened survives.
 
-Claude Code works this way when its window fills: its documentation ("How Claude Code works", consulted 12 October 2026) says that it "clears older tool outputs first, then summarizes the conversation if needed". The simulation of section 9 shows why that order pays.
+Claude Code works this way when its window fills: its documentation (["How Claude Code works"](https://code.claude.com/docs/en/how-claude-code-works), consulted 12 October 2026) says that it "clears older tool outputs first, then summarizes the conversation if needed". The simulation of section 9 shows why that order pays.
 
 ---
 
@@ -152,7 +152,7 @@ Pruning is blind inside a class. On the toy replay set of section 10, pruning to
 
 **Cost.** The highest on this list: a clustering pass, then one summary call per topic. It is reserved for long-lived sessions where the cost is spread over many later turns.
 
-A simple implementation: every *N* turns, embed each turn, cluster the embeddings (HDBSCAN, agglomerative clustering, or k-means with a sensible number of clusters *k*), summarise each cluster with the prompt of section 3, and replace the turns with the summaries. The name is shared with an ingestion technique that splits documents at topic boundaries before indexing ([post 10](../10-data-ingestion-pipelines/index.md)); here it is applied to the history.
+A simple implementation: every *N* turns, embed each turn, cluster the embeddings (HDBSCAN, agglomerative clustering, or k-means with a sensible number of clusters *k*), summarise each cluster with the prompt of section 3, and replace the turns with the summaries. The name is shared with an ingestion technique that splits documents at topic boundaries before indexing ([post 10](ctx-010)); here it is applied to the history.
 
 ---
 
@@ -166,7 +166,7 @@ The five techniques above work on whole turns, tool results or topics. Token-lev
 
 **When it works.** Fixed, verbose context sent many times: long retrieved contexts, blocks of few-shot examples, long static instructions.
 
-**When it breaks.** Anything a human reads or quotes verbatim, and short prompts where the compressor's own call costs more than it saves. It also interacts badly with prompt caching: a prefix rewritten on every call never matches the cached one and loses the cache-read discount ([post 05](../05-economics-of-context/index.md), section 4), so the stable part is compressed once, reviewed, and then cached as it is.
+**When it breaks.** Anything a human reads or quotes verbatim, and short prompts where the compressor's own call costs more than it saves. It also interacts badly with prompt caching: a prefix rewritten on every call never matches the cached one and loses the cache-read discount ([post 05](ctx-005), section 4), so the stable part is compressed once, reviewed, and then cached as it is.
 
 **Token reduction.** The figures above are the papers' own, on their benchmarks; other traffic is measured before the technique is trusted, with the compressor's latency and cost added to the budget.
 
@@ -174,7 +174,7 @@ The five techniques above work on whole turns, tool results or topics. Token-lev
 
 ## 8. Two Claude Code commands: `/compact` and `/clear`
 
-Claude Code, Anthropic's coding agent, exposes two of these techniques as slash commands, described in its "Commands" reference and "How Claude Code works" page (both consulted 12 October 2026).
+Claude Code, Anthropic's coding agent, exposes two of these techniques as slash commands, described in its ["Commands"](https://code.claude.com/docs/en/commands) reference and "How Claude Code works" page (both consulted 12 October 2026).
 
 - **`/compact [instructions]`** is summarisation (section 3) of the conversation so far: the reference describes it as freeing context "by summarizing the conversation so far", with optional focus instructions (`/compact focus on the API changes` is the documentation's example). Claude Code also compacts automatically as the window approaches its limit, clearing older tool outputs before it summarises, and a "Compact Instructions" section in the project's `CLAUDE.md` steers what the summary keeps. The documentation gives the automatic trigger as a window size in tokens, adjustable with `/autocompact`, and states no default percentage, so the thresholds of section 9 are this series' policy values, not Claude Code's.
 - **`/clear`** starts "a new conversation with empty context" (aliases `/reset` and `/new`); the commands page notes that it keeps project memory. It is windowing (section 2) with a window of zero, for a genuine task boundary.
@@ -185,14 +185,14 @@ Neither is this post's tool-result clearing (section 4), which drops one verbose
 
 ## 9. The two triggers: 80 and 95 percent
 
-A compression policy is two thresholds and an action at each, measured against the input budget: the context window minus the output reserve that `max_tokens` holds back ([post 04](../04-tokens-windows-budgets/index.md)). The two numbers are illustrative defaults, a starting point and not a measured law.
+A compression policy is two thresholds and an action at each, measured against the input budget: the context window minus the output reserve that `max_tokens` holds back ([post 04](ctx-004)). The two numbers are illustrative defaults, a starting point and not a measured law.
 
 - **At 80 percent of the budget, the soft trigger.** Run the cheap operations, tool-result clearing and P3 pruning, oldest first, until the input is under 60 percent. No model is called.
 - **At 95 percent, the hard trigger.** Summarise, or semantically chunk, the older part of the conversation, keeping the most recent turns verbatim. The agent tells the user it is compressing earlier conversation, and the original turns go to a separate log for debugging.
 
 Both move down when token usage varies a lot from turn to turn (long tool outputs, deep retrieval) and up when it varies little.
 
-`snippets/compaction_policy.py` replays one illustrative session against this policy. The window is Claude Sonnet 4.5's 200,000 tokens (Anthropic, "Context windows", consulted October 2026, as [post 04](../04-tokens-windows-budgets/index.md) cites it), less [post 04](../04-tokens-windows-budgets/index.md)'s illustrative output reserve of 20,000, an input budget of 180,000 tokens. Layers 01 to 04 take 8,300 tokens on every call ([post 04](../04-tokens-windows-budgets/index.md)'s support agent), and every turn appends 1,400 tokens of messages and one tool result of 800 to 9,000 tokens to layer 05, all illustrative sizes. It prints:
+[`compaction_policy.py`](codebox) replays one illustrative session against this policy. The window is Claude Sonnet 4.5's 200,000 tokens (Anthropic, ["Context windows"](https://platform.claude.com/docs/en/build-with-claude/context-windows), consulted October 2026, as [post 04](ctx-004) cites it), less [post 04](ctx-004)'s illustrative output reserve of 20,000, an input budget of 180,000 tokens. Layers 01 to 04 take 8,300 tokens on every call ([post 04](ctx-004)'s support agent), and every turn appends 1,400 tokens of messages and one tool result of 800 to 9,000 tokens to layer 05, all illustrative sizes. It prints:
 
 ```text
 window 200000, output reserve 20000, input budget 180000
@@ -226,7 +226,7 @@ A summary that drops the fact the next turn needed is a regression. The way to c
 - **The metric.** Run each conversation through the policy, then check which key facts the compressed history still holds, or ask the next turn's question and score the answer. The IRR is the fraction that survive, reported beside the token reduction.
 - **The gate.** A new summary prompt or policy whose IRR falls by more than the run-to-run noise of the measurement blocks the merge.
 
-`snippets/retention.py` runs the first two steps on a toy replay set of three conversations with 22 key facts, counting tokens with tiktoken's `o200k_base` encoding. A fact survives when every word of it is still in the compressed history. The summariser is a rule-based stand-in for a model: it keeps what the section 3 prompt asks for (decisions, open questions, stated facts, tool conclusions), so its row measures the prompt's checklist, not a model. It prints:
+[`retention.py`](codebox) runs the first two steps on a toy replay set of three conversations with 22 key facts, counting tokens with tiktoken's `o200k_base` encoding. A fact survives when every word of it is still in the compressed history. The summariser is a rule-based stand-in for a model: it keeps what the section 3 prompt asks for (decisions, open questions, stated facts, tool conclusions), so its row measures the prompt's checklist, not a model. It prints:
 
 ```text
 replay set: 3 conversations, 22 key facts, encoding o200k_base
@@ -250,7 +250,7 @@ Two lessons hold beyond the toy. The token reduction says nothing about the loss
 
 *Each technique removes a different part of the history. The reduction column cannot rank them; the IRR column can.*
 
-For a public check, long-context benchmarks such as LongBench (Bai et al., arXiv 2023, ACL 2024), with question answering, summarisation and code tasks in English and Chinese, are where prompt compressors such as LLMLingua-2 report results. This is the same kind of gate as the evaluation of a retrieval pipeline ([post 11](../11-rag-in-depth/index.md)) and of a whole system ([post 20](../20-evaluation/index.md)).
+For a public check, long-context benchmarks such as LongBench (Bai et al., arXiv 2023, ACL 2024), with question answering, summarisation and code tasks in English and Chinese, are where prompt compressors such as LLMLingua-2 report results. This is the same kind of gate as the evaluation of a retrieval pipeline ([post 11](ctx-011)) and of a whole system ([post 20](ctx-020)).
 
 ---
 
@@ -262,7 +262,7 @@ For a public check, long-context benchmarks such as LongBench (Bai et al., arXiv
 - **Add token-level compression** only for large, fixed context sent many times, and only where it can coexist with caching.
 - **Use windowing alone** only when the task is genuinely local; otherwise with pinned turns.
 
-The order matters: clearing and pruning give the headroom that lets the expensive techniques run rarely, as section 9 shows. The technique also follows from the layer that is over budget and the failure mode it feeds, in [post 06](../06-context-failure-modes/index.md)'s names:
+The order matters: clearing and pruning give the headroom that lets the expensive techniques run rarely, as section 9 shows. The technique also follows from the layer that is over budget and the failure mode it feeds, in [post 06](ctx-006)'s names:
 
 | What is too large | Layer | Failure mode it feeds | Technique to try first |
 |---|---|---|---|
@@ -273,18 +273,18 @@ The order matters: clearing and pruning give the headroom that lets the expensiv
 | A long retrieved payload on every turn | 04 Retrieved chunks | lost-in-the-middle | RECOMP-style extraction, or pruning past the top three |
 | Few-shot examples, static instructions | 01 System prompt | none; a cost problem | token-level compression, once, then cached |
 
-Layer 06, the user instruction, is never compressed: it is the trigger of the call, small and last. [Post 06](../06-context-failure-modes/index.md)'s first fix for distraction remains a tighter select step; compression is the fix only when the distracting material is the session's own history.
+Layer 06, the user instruction, is never compressed: it is the trigger of the call, small and last. [Post 06](ctx-006)'s first fix for distraction remains a tighter select step; compression is the fix only when the distracting material is the session's own history.
 
 ---
 
 ## 12. When compression is the wrong answer
 
-Compression is lossy by construction, so sometimes the right move is to keep the material out of the window in the first place. That is the isolate operation ([post 13](../13-isolate-strategies/index.md)), the better answer whenever compression would throw away something the task cannot lose.
+Compression is lossy by construction, so sometimes the right move is to keep the material out of the window in the first place. That is the isolate operation ([post 13](ctx-013)), the better answer whenever compression would throw away something the task cannot lose.
 
 Isolate rather than compress when:
 
 - **The material is exact and irreplaceable.** Code, legal text, financial figures, tool outputs that will be quoted verbatim. Any lossy pass corrupts them; a sub-agent whose own window holds the full text does the work and returns only the conclusion.
-- **The context is really several unrelated jobs.** Compressing the combined history of three loosely related threads treats the distraction each causes the others ([post 06](../06-context-failure-modes/index.md)) without curing it; separate windows remove those tokens from each other's context entirely.
+- **The context is really several unrelated jobs.** Compressing the combined history of three loosely related threads treats the distraction each causes the others ([post 06](ctx-006)) without curing it; separate windows remove those tokens from each other's context entirely.
 - **Auditability is required.** A summariser that drops a fact leaves no trace; a sub-agent boundary makes the hand-off explicit and inspectable.
 
 The two are complementary: compress within a window, isolate across windows. A policy that keeps losing facts on the replay set however its prompt is tuned is the signal to isolate rather than compress harder.
@@ -326,5 +326,5 @@ The two are complementary: compress within a window, isolate across windows. A p
 
 ## What to read next
 
-- **[Post 13 - Isolate strategies](../13-isolate-strategies/index.md):** the operation to reach for when compression would lose what the task needs.
-- **[Post 30 - Capstone: email reply agent](../30-capstone-email-reply-agent/index.md):** the two-trigger policy and the structured summary prompt applied to long email threads.
+- **[Post 13 - Isolate strategies](ctx-013):** the operation to reach for when compression would lose what the task needs.
+- **[Post 30 - Capstone: email reply agent](ctx-030):** the two-trigger policy and the structured summary prompt applied to long email threads.

@@ -1,6 +1,5 @@
 # retention.py: token reduction and information retention ratio (IRR) of five compress techniques
 #
-# Run from the series root:  uv run python posts/12-compress-strategies/snippets/retention.py
 # Needs tiktoken (in the root environment, encodings cached); no network call, no model call.
 #
 # A toy replay set: three conversations (layer 05, conversation history), each with the key facts the next

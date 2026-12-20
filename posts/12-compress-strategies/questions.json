@@ -405,13 +405,8 @@
         "python"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "In `posts/12-compress-strategies/snippets/compaction_policy.py`, change `MESSAGES = 1_400` to `MESSAGES = 2_000` (a chattier session) and run it again from the series root. How many summaries does the summarise-only policy make in the 110 turns, and at which turn does the two-trigger policy make its first summary?",
-      "stimulus": {
-        "kind": "code",
-        "language": "text",
-        "content": "uv run python posts/12-compress-strategies/snippets/compaction_policy.py"
-      },
+      "updated": "2026-12-20",
+      "prompt": "In `compaction_policy.py`, change `MESSAGES = 1_400` to `MESSAGES = 2_000` (a chattier session) and run it again. How many summaries does the summarise-only policy make in the 110 turns, and at which turn does the two-trigger policy make its first summary?",
       "answer": {
         "parts": [
           {

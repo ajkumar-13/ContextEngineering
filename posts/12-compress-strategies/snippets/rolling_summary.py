@@ -1,6 +1,5 @@
 # rolling_summary.py: fold each new batch of turns into one running summary
 #
-# Run from the series root:  uv run python posts/12-compress-strategies/snippets/rolling_summary.py
 # Offline by default: it prints the prompt the first fold would send, and makes no model call. To fold with a
 # real model, install the Anthropic SDK, set ANTHROPIC_API_KEY, and pass anthropic_complete to fold().
 
