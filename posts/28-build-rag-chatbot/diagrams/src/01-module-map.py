@@ -16,7 +16,7 @@ from figkit import Figure  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 ROOT = POST.parents[1]
-COMP = ROOT / "code" / "28-rag-chatbot"
+COMP = POST / "snippets" / "project" / "rag-chatbot"
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 
 # file, function, (post, section, a word of that section's heading), departure, the body phrase behind it
@@ -68,7 +68,7 @@ desc = ("A table with one row per part of the companion and four columns: file, 
         "fixtures and no gate.")
 
 fig = Figure("01-module-map", "Every part traces to a post, and most depart from it", desc,
-             subtitle="The companion code/28-rag-chatbot, file by file; the last column is what hardening fixes.",
+             subtitle="The companion rag-chatbot, file by file; the last column is what hardening fixes.",
              data_w=True)
 fig.table(40, 112, table, [128, 184, 176, 392], row_h=36, highlight_row={6: "turn"})
 fig.caption("Only the packing matches its post exactly; every other row is something to harden.")

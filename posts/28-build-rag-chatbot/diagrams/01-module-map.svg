@@ -131,7 +131,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="627">Every part traces to a post, and most depart from it</text>
-<text x="40" y="76" class="t-subtitle" data-w="635">The companion code/28-rag-chatbot, file by file; the last column is what hardening fixes.</text>
+<text x="40" y="76" class="t-subtitle" data-w="570">The companion rag-chatbot, file by file; the last column is what hardening fixes.</text>
 <rect x="40" y="328" width="880" height="36" class="f-orange-soft" data-fit="skip"/>
 <rect x="40" y="112" width="128" height="36" class="nofill"/>
 <rect x="168" y="112" width="184" height="36" class="nofill"/>

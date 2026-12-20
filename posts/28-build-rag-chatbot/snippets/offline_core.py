@@ -1,8 +1,6 @@
 """Post 28: the companion's offline core, run with no API key, no vector store and no install.
 
-Run from the series root:  uv run python posts/28-build-rag-chatbot/snippets/offline_core.py
-
-Importing the companion code/28-rag-chatbot needs its runtime packages (chromadb, voyageai, cohere, openai,
+Importing the companion rag-chatbot needs its runtime packages (chromadb, voyageai, cohere, openai,
 rank-bm25, python-dotenv), though no key, since its clients are built on first use. This script reads the
 companion's source files instead, executes only their pure parts (the chunking constants, `split_sentences`,
 `chunk`, `rrf_merge`, `pack`) exactly as written, and prints what they do on the companion's sample corpus.
@@ -16,8 +14,7 @@ from pathlib import Path
 
 import tiktoken
 
-ROOT = Path(__file__).resolve().parents[3]
-COMP = ROOT / "code" / "28-rag-chatbot"
+COMP = Path(__file__).resolve().parent / "project" / "rag-chatbot"
 SRC = COMP / "src" / "rag"
 ENC = tiktoken.get_encoding("o200k_base")
 

@@ -1,4 +1,4 @@
-"""The chat loop. Single-turn for the starter; see README for multi-turn."""
+"""The chat loop. Single-turn for the starter; post 28, section 9, says how to add turns."""
 from __future__ import annotations
 
 from .llm import chat_llm

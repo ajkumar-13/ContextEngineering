@@ -18,8 +18,8 @@
         "offline-lane"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In the companion `code/28-rag-chatbot`, which entry point runs once per corpus change rather than once per question?",
+      "updated": "2026-12-20",
+      "prompt": "In the companion project, which entry point runs once per corpus change rather than once per question?",
       "select": "single",
       "options": [
         {
@@ -271,8 +271,8 @@
         "providers"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A fresh `.chroma` directory exists and the sample corpus has never been ingested. Which providers does `uv run python -m rag.ingest data/corpus` call? Select all that apply.",
+      "updated": "2026-12-20",
+      "prompt": "A fresh `.chroma` directory exists and the sample corpus has never been ingested. Which providers does ingesting `data/corpus` with the `rag.ingest` module call? Select all that apply.",
       "select": "multiple",
       "options": [
         {

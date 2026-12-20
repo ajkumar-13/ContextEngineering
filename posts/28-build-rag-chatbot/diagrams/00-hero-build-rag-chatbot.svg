@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-00-hero-build-rag-chatbot-title" aria-describedby="ctx-00-hero-build-rag-chatbot-desc">
 <title id="ctx-00-hero-build-rag-chatbot-title">Two lanes build and answer; a third replays them</title>
-<desc id="ctx-00-hero-build-rag-chatbot-desc">Three lanes of the companion code/28-rag-chatbot. Offline, run by python -m rag.ingest: corpus files (.md and .txt), chunk (500 words, 80 overlap), header (one sentence, OpenAI), embed (Voyage AI), into a Chroma collection that holds the chunks of layer 04. The collection is searched on every question by the online lane, run by answer(): candidates (dense with Voyage AI and BM25, top-50 each), fuse (RRF, k = 60, top-50), re-rank (Cohere, top-5), pack (layers 01, 04 and 06 in bookend order, in the per-turn colour) and generate (OpenAI, answer and sources). The evaluation lane: 3 fixtures, eval.py replaying them through answer(), Ragas computing four means with an OpenAI judge, and a regression gate on an absolute drop of 0.05, drawn dashed because the companion does not have it.</desc>
+<desc id="ctx-00-hero-build-rag-chatbot-desc">Three lanes of the companion rag-chatbot. Offline, run by the rag.ingest module: corpus files (.md and .txt), chunk (500 words, 80 overlap), header (one sentence, OpenAI), embed (Voyage AI), into a Chroma collection that holds the chunks of layer 04. The collection is searched on every question by the online lane, run by answer(): candidates (dense with Voyage AI and BM25, top-50 each), fuse (RRF, k = 60, top-50), re-rank (Cohere, top-5), pack (layers 01, 04 and 06 in bookend order, in the per-turn colour) and generate (OpenAI, answer and sources). The evaluation lane: 3 fixtures, eval.py replaying them through answer(), Ragas computing four means with an OpenAI judge, and a regression gate on an absolute drop of 0.05, drawn dashed because the companion does not have it.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -135,7 +135,7 @@
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="597">Two lanes build and answer; a third replays them</text>
 <text x="40" y="76" class="t-subtitle" data-w="675">Offline runs once per corpus change, online once per question. Dashed: not in the companion.</text>
-<text x="40" y="128" class="t-head" data-w="236">Offline: python -m rag.ingest</text>
+<text x="40" y="128" class="t-head" data-w="244">Offline: the rag.ingest module</text>
 <rect x="40" y="144" width="160" height="104" rx="8" class="card"/>
 <text x="56" y="176" class="t-head" data-w="99">Corpus files</text>
 <text x="56" y="208" class="t-label" data-w="91">data/corpus/,</text>
@@ -188,7 +188,7 @@
 <path d="M740,404 L757,404" class="flow" marker-end="url(#ctx-00-hero-build-rag-chatbot-arrow)"/>
 <path d="M840,248 L840,296 L176,296 L176,349" class="flow" marker-end="url(#ctx-00-hero-build-rag-chatbot-arrow)"/>
 <text x="192" y="288" class="t-note" data-w="396">searched on every question (dense embedding: Voyage AI)</text>
-<text x="40" y="512" class="t-head" data-w="249">Evaluation: python -m rag.eval</text>
+<text x="40" y="512" class="t-head" data-w="257">Evaluation: the rag.eval module</text>
 <rect x="40" y="528" width="160" height="104" rx="8" class="card"/>
 <text x="56" y="560" class="t-head" data-w="67">Fixtures</text>
 <text x="56" y="592" class="t-label" data-w="78">3 questions</text>
