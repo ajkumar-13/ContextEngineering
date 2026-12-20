@@ -1,14 +1,14 @@
 # 16 - Memory systems
 
-> **TL;DR.** An agent remembers across sessions only what the application writes to a store and selects back into layer 03, memory and state. This post asks why that store needs three kinds of memory, episodic (events), semantic (facts and preferences) and procedural (learned rules), and how each is written, retrieved, decayed and kept from corrupting the others. The three share [post 08](../08-write-strategies/index.md)'s nine-field row plus a trigger for rules, each has its own retrieval path in a fixed order, and four classes of bug, [post 08](../08-write-strategies/index.md)'s three plus the wrong kind, turn the store into a liability.
+> **TL;DR.** An agent remembers across sessions only what the application writes to a store and selects back into layer 03, memory and state. This post asks why that store needs three kinds of memory, episodic (events), semantic (facts and preferences) and procedural (learned rules), and how each is written, retrieved, decayed and kept from corrupting the others. The three share [post 08](ctx-008)'s nine-field row plus a trigger for rules, each has its own retrieval path in a fixed order, and four classes of bug, [post 08](ctx-008)'s three plus the wrong kind, turn the store into a liability.
 >
-> **Prerequisites:** [Post 08](../08-write-strategies/index.md).
+> **Prerequisites:** [Post 08 - Write strategies](ctx-008).
 > **Safe to skip?** Skip it if every memory an agent keeps already has a kind, a source, a retrieval path suited to that kind and a decay rule, and learned rules are kept apart from preferences and events.
 >
 > **After reading, you will be able to:**
 >
 > - Distinguish episodic, semantic and procedural memory, and route a piece of information to the right kind, or to no memory store at all.
-> - Specify the metadata each memory row needs: [post 08](../08-write-strategies/index.md)'s nine fields, how each kind uses them, and the trigger a procedural row adds.
+> - Specify the metadata each memory row needs: post 08's nine fields, how each kind uses them, and the trigger a procedural row adds.
 > - Retrieve from each kind by its own path (trigger match, background ranking, reference recall) in the orchestrator's order, with decay applied on read.
 > - Recognise the four classes of bug that turn a memory store into a liability, and the guard against each.
 > - Choose between a vector store, a temporal knowledge graph and tiered paging (Mem0, Zep, Letta) for a workload, or decide that no memory store is wanted.
@@ -25,10 +25,10 @@ A large language model (LLM) is stateless. The model weights do not change betwe
 
 That gives two distinct problems:
 
-- **Short-term memory** is the working set of the current task. The conversation history is layer 05: it sits in the window and costs tokens on every call. A scratchpad is a file outside the window that the agent writes between iterations and reads back by select ([post 08](../08-write-strategies/index.md), section 3); only the part read back costs tokens. Both end with the task.
+- **Short-term memory** is the working set of the current task. The conversation history is layer 05: it sits in the window and costs tokens on every call. A scratchpad is a file outside the window that the agent writes between iterations and reads back by select ([post 08](ctx-008), section 3); only the part read back costs tokens. Both end with the task.
 - **Long-term memory** is what survives across sessions: preferences, past events, learned rules. It lives in a store outside the window, and it costs tokens only for the slice selected into layer 03, memory and state, on a given turn.
 
-This post is about the long-term store; short-term memory belongs to [post 08](../08-write-strategies/index.md) (write) and [post 12](../12-compress-strategies/index.md) (compress). The question is why an agent that remembers needs three different memories, and how each is written, retrieved, decayed and kept from corrupting the others. The figure at the top of the post is the answer in outline.
+This post is about the long-term store; short-term memory belongs to [post 08](ctx-008) (write) and [post 12](ctx-012) (compress). The question is why an agent that remembers needs three different memories, and how each is written, retrieved, decayed and kept from corrupting the others. The figure at the top of the post is the answer in outline.
 
 ---
 
@@ -38,17 +38,17 @@ The temptation is to call the whole thing "memory" and keep it in one table. The
 
 Covering all three with one schema, one retrieval strategy and one decay policy serves each badly: the preference is buried under events, the event is treated as a standing fact, and the rule scores below an episode in a similarity search and never fires.
 
-The names come from cognitive psychology. Tulving (1972) separated episodic memory, of personally experienced events placed in time, from semantic memory, of general knowledge held without a record of when it was learned. Procedural memory, of how to do things, joined them later: Tulving's "How many memory systems are there?" (1985) arranged procedural, semantic and episodic memory as three systems. The three kinds reached language agents through the Cognitive Architectures for Language Agents framework (CoALA; Sumers et al., 2023), which gives an agent a working memory and three long-term memories: episodic, for experience from earlier decision cycles; semantic, for knowledge about the world and itself; procedural, held in the model's weights and the agent's code. Harrison Chase's "Memory for Agents" (LangChain, October 2024), which [post 08](../08-write-strategies/index.md) cites for the three kinds, takes them from CoALA. This series' procedural kind is narrower than CoALA's: it holds rules and how-tos written as text, not weights or code.
+The names come from cognitive psychology. Tulving (1972) separated episodic memory, of personally experienced events placed in time, from semantic memory, of general knowledge held without a record of when it was learned. Procedural memory, of how to do things, joined them later: Tulving's ["How many memory systems are there?"](https://doi.org/10.1037/0003-066X.40.4.385) (1985) arranged procedural, semantic and episodic memory as three systems. The three kinds reached language agents through the Cognitive Architectures for Language Agents framework (CoALA; [Sumers et al., 2023](https://arxiv.org/abs/2309.02427)), which gives an agent a working memory and three long-term memories: episodic, for experience from earlier decision cycles; semantic, for knowledge about the world and itself; procedural, held in the model's weights and the agent's code. Harrison Chase's ["Memory for Agents"](https://www.langchain.com/blog/memory-for-agents) (LangChain, October 2024), which [post 08](ctx-008) cites for the three kinds, takes them from CoALA. This series' procedural kind is narrower than CoALA's: it holds rules and how-tos written as text, not weights or code.
 
 ---
 
 ## 3. One row for all three kinds
 
-[Post 08](../08-write-strategies/index.md), section 2, fixes the row every memory store carries: `id`, `kind`, `subject`, `content`, `source`, `created_at`, `last_accessed_at`, `confidence` and `expires_at`. Episodic and semantic rows use the nine fields as they stand; a procedural row adds one field, `trigger`, keeps the rule in `content`, and uses `subject` as the rule's scope:
+[Post 08](ctx-008), section 2, fixes the row every memory store carries: `id`, `kind`, `subject`, `content`, `source`, `created_at`, `last_accessed_at`, `confidence` and `expires_at`. Episodic and semantic rows use the nine fields as they stand; a procedural row adds one field, `trigger`, keeps the rule in `content`, and uses `subject` as the rule's scope:
 
 | Field | Episodic | Semantic | Procedural |
 |---|---|---|---|
-| `id`, `kind`, `source` | [as post 08](../08-write-strategies/index.md) | [as post 08](../08-write-strategies/index.md) | [as post 08](../08-write-strategies/index.md) |
+| `id`, `kind`, `source` | [as post 08](ctx-008) | [as post 08](ctx-008) | [as post 08](ctx-008) |
 | `subject` | who the event is about | who the fact is about | the scope: the user, account or project the rule applies to |
 | `content` | the event, one sentence | the fact or preference | the rule |
 | `created_at` | when the event was written | when the fact was first asserted | when the rule was learned |
@@ -57,7 +57,7 @@ The names come from cognitive psychology. Tulving (1972) separated episodic memo
 | `expires_at` | rarely set | for knowingly short-lived facts | not used: a person removes a rule |
 | `trigger` (added) | none | none | the condition that fires the rule |
 
-A store may add fields (a sensitivity label for the governance filter of [post 24](../24-privacy-and-governance/index.md)); it never drops one of the nine. One use changes: [post 08](../08-write-strategies/index.md) updates `last_accessed_at` on every read, while this post updates it only for the rows an answer relied on, for the reason section 15 gives. The post's snippet, `snippets/memory_layer.py`, declares the row this way:
+A store may add fields (a sensitivity label for the governance filter of [post 24](ctx-024)); it never drops one of the nine. One use changes: [post 08](ctx-008) updates `last_accessed_at` on every read, while this post updates it only for the rows an answer relied on, for the reason section 15 gives. The post's snippet, [`memory_layer.py`](codebox), declares the row this way:
 
 ```python
 @dataclass
@@ -84,9 +84,9 @@ Its write method refuses a row with no `source`, an unknown `kind`, or a `trigge
 
 **When it is written.** At the end of an interaction, when something noteworthy happened. Deciding what is noteworthy is itself a small model judgement: did the user state a preference, take an action, react strongly, hit an error, reach a goal? If so, write an episode.
 
-**How it is retrieved.** Two access patterns. *Reference recall*: the user mentions an entity or a past exchange ("the issue from last week"), and retrieval pulls the episodes that mention it. *Background grounding*: the agent fetches the few most recent episodes about the subject as soft context for any turn. Both are the select pipeline of [post 09](../09-select-strategies/index.md) over `content`, with filters on `subject` and a `created_at` range. The snippet implements reference recall only, and only when the turn refers to the past; a word-overlap score stands in for an embedding search.
+**How it is retrieved.** Two access patterns. *Reference recall*: the user mentions an entity or a past exchange ("the issue from last week"), and retrieval pulls the episodes that mention it. *Background grounding*: the agent fetches the few most recent episodes about the subject as soft context for any turn. Both are the select pipeline of [post 09](ctx-009) over `content`, with filters on `subject` and a `created_at` range. The snippet implements reference recall only, and only when the turn refers to the past; a word-overlap score stands in for an embedding search.
 
-**Decay.** Episodes age: last spring's complaint rarely matters to this week's question. The snippet uses [post 08](../08-write-strategies/index.md)'s illustrative scheme, confidence lowered by 0.01 for every day without a read, and treats a row below an illustrative 0.4 as cold: kept in the store, never packed by default. A production cold tier stays searchable on an explicit request. Decay is a schedule the team chooses, not something that happens by itself.
+**Decay.** Episodes age: last spring's complaint rarely matters to this week's question. The snippet uses [post 08](ctx-008)'s illustrative scheme, confidence lowered by 0.01 for every day without a read, and treats a row below an illustrative 0.4 as cold: kept in the store, never packed by default. A production cold tier stays searchable on an explicit request. Decay is a schedule the team chooses, not something that happens by itself.
 
 ---
 
@@ -96,12 +96,12 @@ Its write method refuses a row with no `source`, an unknown `kind`, or a `trigge
 
 **When it is written.** On explicit assertion ("remember that I work in Pacific time") or on an observed pattern (the user has corrected the agent's tone twice in the same direction). Set the pattern threshold too low and the store fills with noise; too high, and obvious preferences are never captured.
 
-**How it is retrieved.** In the background: on every turn, or every few turns, the top-k semantic rows about the current subject are packed into layer 03. The layer is small, 5 to 10 percent of the input budget in [post 04](../04-tokens-windows-budgets/index.md)'s illustrative defaults (its section 6), so the ranking matters. The snippet ranks by decayed confidence and then by the last read, and packs the top 3. Generative Agents (Park et al., 2023) ranked its memory stream by a richer score: recency, an exponential decay over the sandbox game hours since a memory was last retrieved (decay factor 0.995), plus importance and relevance, each normalised and summed with equal weights.
+**How it is retrieved.** In the background: on every turn, or every few turns, the top-k semantic rows about the current subject are packed into layer 03. The layer is small, 5 to 10 percent of the input budget in [post 04](ctx-004)'s illustrative defaults (its section 6), so the ranking matters. The snippet ranks by decayed confidence and then by the last read, and packs the top 3. Generative Agents ([Park et al., 2023](https://arxiv.org/abs/2304.03442)) ranked its memory stream by a richer score: recency, an exponential decay over the sandbox game hours since a memory was last retrieved (decay factor 0.995), plus importance and relevance, each normalised and summed with equal weights.
 
 **Conflict.** Semantic memory has the hardest write semantics of the three. Three months ago the user asked for formal English; today they opened with a casual greeting. Two rules hold up:
 
-- **Never overwrite in place.** The new fact is a new row with its own source; the old row keeps its source and decays. Which one is packed is decided by the precedence rule of [post 06](../06-context-failure-modes/index.md), section 4 (the most recent wins; on a tie, the higher confidence), and the history of the change survives.
-- **Surface a doubtful fact instead of asserting it.** Below [post 08](../08-write-strategies/index.md)'s illustrative cutoff of 0.6, the snippet still packs the fact but marks it "unconfirmed: ask before relying on it". One question to the user costs one round trip; a wrong assertion costs trust.
+- **Never overwrite in place.** The new fact is a new row with its own source; the old row keeps its source and decays. Which one is packed is decided by the precedence rule of [post 06](ctx-006), section 4 (the most recent wins; on a tie, the higher confidence), and the history of the change survives.
+- **Surface a doubtful fact instead of asserting it.** Below [post 08](ctx-008)'s illustrative cutoff of 0.6, the snippet still packs the fact but marks it "unconfirmed: ask before relying on it". One question to the user costs one round trip; a wrong assertion costs trust.
 
 ---
 
@@ -109,10 +109,10 @@ Its write method refuses a row with no `source`, an unknown `kind`, or a `trigge
 
 **What it stores.** How-tos and rules learned about one user, account or project: for a client whose system needs comma-separated values (CSV) and rejects a Portable Document Format (PDF) file on its own, *"Export this client's reports as CSV first; their system rejects a PDF on its own."*
 
-**Where a rule lives.** Not every rule is procedural memory. [Post 08](../08-write-strategies/index.md) gives rules three homes, and this post keeps them apart:
+**Where a rule lives.** Not every rule is procedural memory. [Post 08](ctx-008) gives rules three homes, and this post keeps them apart:
 
-- A rule for every user and every turn, written by the team ("refunds above $1,000 go to the manager queue"), belongs in the rules block of layer 01, the system prompt ([post 14](../14-system-prompt-as-software/index.md)), or in the repository's `AGENTS.md` ([post 08](../08-write-strategies/index.md), section 4). People write it and review it like code.
-- A packaged capability with its own instructions belongs in a skill's `SKILL.md`, loaded only when a task needs it ([post 08](../08-write-strategies/index.md), section 4).
+- A rule for every user and every turn, written by the team ("refunds above $1,000 go to the manager queue"), belongs in the rules block of layer 01, the system prompt ([post 14](ctx-014)), or in the repository's `AGENTS.md` ([post 08](ctx-008), section 4). People write it and review it like code.
+- A packaged capability with its own instructions belongs in a skill's `SKILL.md`, loaded only when a task needs it ([post 08](ctx-008), section 4).
 - A rule learned from one user or account, which applies only when a condition holds, is a procedural row in the memory store. That is the procedural kind of this post.
 
 **When it is written.** Rarely: on an explicit instruction ("always send this client CSV"), or when the same correction recurs. Because a rule is obeyed rather than weighed, a new procedural row deserves a confirmation step before it is written: the agent repeats the rule back to the user, or a person approves it.
@@ -161,7 +161,7 @@ The three retrievals sit behind one call that returns a `MemoryContext`, a recor
         return MemoryContext(fired, facts_now, events)
 ```
 
-The figure below follows the snippet's second turn through the three paths. Each path is a select in [post 09](../09-select-strategies/index.md)'s sense over its own corpus, with its own query and its own ranking signal.
+The figure below follows the snippet's second turn through the three paths. Each path is a select in [post 09](ctx-009)'s sense over its own corpus, with its own query and its own ranking signal.
 
 ![One turn about ticket 4321 runs down three paths in order: the procedural path fires mem-09; the semantic path packs mem-02, mem-01 and mem-03, the last marked ask, and leaves mem-04 cold; the episodic path, run because the turn says back, recalls mem-05. The lists merge into one MemoryContext for 03 Memory and state.](diagrams/02-orchestrator.svg)
 
@@ -204,7 +204,7 @@ The event mem-07, a refund request written on 3 June and never read again, is co
 
 ![Confidence from 20 May to 12 October for four rows. The rule mem-10 stays at 1.00. The event mem-07 falls from 1.00 on 3 June, is cold from 3 August and falls to 0.00 by 11 September. The event mem-05 ends at 0.72; the fact mem-03 ends at 0.50, between the ask line at 0.6 and the cold line at 0.4.](diagrams/03-decay.svg)
 
-*Events and facts lose confidence with every idle day; a rule does not. The two lines are [post 08](../08-write-strategies/index.md)'s ask cutoff and this post's cold threshold, both illustrative.*
+*Events and facts lose confidence with every idle day; a rule does not. The two lines are [post 08](ctx-008)'s ask cutoff and this post's cold threshold, both illustrative.*
 
 ---
 
@@ -225,17 +225,17 @@ The snippet renders the `MemoryContext` of its second turn as one block of layer
 
 The structure is deliberate: three labelled parts in the orchestrator's order, one line per item, each with its source and a date, and a doubtful fact marked as doubtful. The labels let the system prompt say how to treat each part: rules as instructions, facts as defaults the user may correct, events as background.
 
-The block is a per-turn injection: it follows the stable prefix of layer 01, the system prompt, and layer 02, tools and Model Context Protocol (MCP) descriptions, so changing it on every turn leaves the cached prefix intact ([post 05](../05-economics-of-context/index.md)). Of the carriers [post 02](../02-six-layers-of-context/index.md) names, two keep it there: a synthetic exchange at the start of the message list, or a block of the first user message; a block of the system prompt would change the cached prefix on every turn.
+The block is a per-turn injection: it follows the stable prefix of layer 01, the system prompt, and layer 02, tools and Model Context Protocol (MCP) descriptions, so changing it on every turn leaves the cached prefix intact ([post 05](ctx-005)). Of the carriers [post 02](ctx-002) names, two keep it there: a synthetic exchange at the start of the message list, or a block of the first user message; a block of the system prompt would change the cached prefix on every turn.
 
 ---
 
 ## 10. The four classes of bug
 
-[Post 08](../08-write-strategies/index.md) names three classes of bug; a store with three kinds adds a fourth.
+[Post 08](ctx-008) names three classes of bug; a store with three kinds adds a fourth.
 
-1. **No provenance** ([post 08](../08-write-strategies/index.md)). The user disputes a fact and nobody can find where the agent learned it. Its quieter form is the silent overwrite: a new fact replaces the old row in place, and the agent's behaviour changes with no record of why. Guard: a `source` and `created_at` on every row, and append-only writes.
-2. **The wrong content** ([post 08](../08-write-strategies/index.md)). A tool result, a turn of the live conversation, a secret, or a raw reasoning trace ([post 18](../18-reasoning-model-context/index.md)) is written into a long-lived store and read back as if it were still true, or leaked. Guard: a write gate, as [post 08](../08-write-strategies/index.md)'s `check_write`.
-3. **No expiry** ([post 08](../08-write-strategies/index.md)). Nothing decays, so old preferences override new ones: the agent insists the user works in Vim although the last six sessions were in VS Code. Guard: decay on read, a cold tier, and `expires_at` for facts known to be short-lived.
+1. **No provenance** ([post 08](ctx-008)). The user disputes a fact and nobody can find where the agent learned it. Its quieter form is the silent overwrite: a new fact replaces the old row in place, and the agent's behaviour changes with no record of why. Guard: a `source` and `created_at` on every row, and append-only writes.
+2. **The wrong content** ([post 08](ctx-008)). A tool result, a turn of the live conversation, a secret, or a raw reasoning trace ([post 18](ctx-018)) is written into a long-lived store and read back as if it were still true, or leaked. Guard: a write gate, as [post 08](ctx-008)'s `check_write`.
+3. **No expiry** ([post 08](ctx-008)). Nothing decays, so old preferences override new ones: the agent insists the user works in Vim although the last six sessions were in VS Code. Guard: decay on read, a cold tier, and `expires_at` for facts known to be short-lived.
 4. **The wrong kind** (this post). All three kinds share one table and one policy. A learned rule decays like a passing preference and disappears; a one-off event is packed every turn as a standing fact; a rule scores below an episode in a similarity search and never fires. Guard: a `kind` on every row, and a retrieval path and a decay policy per kind.
 
 ---
@@ -250,7 +250,7 @@ Few teams build the store from scratch. Three production designs show three stor
 
 **Tiered memory paged by the agent (Letta, formerly MemGPT).** MemGPT (Packer et al., October 2023) treats the window as main memory and external storage as disk, after an operating system's memory hierarchy, and lets the model move information between them with function calls. Letta's documentation (consulted October 2026) describes memory blocks pinned to the context window, which the agent edits through memory tools, and an archival memory, a searchable database outside the window that the agent queries through tools. Strength: the agent manages its own working set over very long sessions. Weakness: memory decisions sit inside the model's loop, which costs calls and is harder to audit than a store driven from application code.
 
-**ChatGPT's memory.** OpenAI's "Memory and new controls for ChatGPT" (13 February 2024, in its update of 10 April 2025) describes saved memories, which the user asks it to keep, and references to past conversations; either can be turned off. In this post's terms these are semantic rows written on explicit assertion and a form of episodic recall. OpenAI does not publish the storage design.
+**ChatGPT's memory.** OpenAI's ["Memory and new controls for ChatGPT"](https://openai.com/index/memory-and-new-controls-for-chatgpt/) (13 February 2024, in its update of 10 April 2025) describes saved memories, which the user asks it to keep, and references to past conversations; either can be turned off. In this post's terms these are semantic rows written on explicit assertion and a form of episodic recall. OpenAI does not publish the storage design.
 
 ---
 
@@ -261,7 +261,7 @@ The storage shape follows from the questions the agent must answer:
 - **Independent facts and preferences, "what does this user want?"**: an extracted fact store over a vector index, as in Mem0. The default; reach for it first.
 - **Relationships and change over time, "what changed, and what caused it?"**: a temporal knowledge graph, as in Zep.
 - **Very long single sessions where the agent must manage its own working set**: tiered memory paged by the agent, as in Letta.
-- **Rules written by people that change by review, not by observation**: not a memory store at all. They belong in the system prompt's rules block or in `AGENTS.md` ([post 08](../08-write-strategies/index.md), section 4).
+- **Rules written by people that change by review, not by observation**: not a memory store at all. They belong in the system prompt's rules block or in `AGENTS.md` ([post 08](ctx-008), section 4).
 
 A sensible path starts with the first and the three-kind discipline of sections 3 to 6, and adds a graph only once the relationship question a flat store cannot answer can be named.
 
@@ -272,7 +272,7 @@ A sensible path starts with the first and the three-kind discipline of sections 
 Some agents are better with no long-term memory at all:
 
 - **Stateless tools and single-turn use.** A calculator or a search box needs no memory; adding one adds bugs.
-- **Sensitive interactions.** Health, financial and legal conversations carry data that privacy regimes protect strictly. Store nothing, or store with explicit consent and a working deletion path ([post 24](../24-privacy-and-governance/index.md)).
+- **Sensitive interactions.** Health, financial and legal conversations carry data that privacy regimes protect strictly. Store nothing, or store with explicit consent and a working deletion path ([post 24](ctx-024)).
 - **Where people expect forgetting.** A journaling agent that forgets between entries can respect its user's privacy in a way that one that "remembers" does not.
 
 The strongest designs are explicit about what they remember and what they do not, and they tell the user.
@@ -281,13 +281,7 @@ The strongest designs are explicit about what they remember and what they do not
 
 ## 14. Make it run: a minimal memory layer
 
-The memory layer of sections 3 to 9 is one standard-library file. From the series root:
-
-```text
-uv run python posts/16-memory-systems/snippets/memory_layer.py
-```
-
-It runs in well under a second, with no network and no model call. It writes ten rows (four semantic, three episodic, three procedural), prints the decay table of section 8, answers three turns, prints the block of section 9, and checks this post's gate: a preference, an event and a rule each retrieved by its own path, and a stale event decayed while a rule did not. The first turn asks for a report: mem-08 fires and no episode is recalled. The second is the turn of section 7. The third asks about a refund on invoice 88: mem-10 fires, and the only matching episode, mem-07, is cold. The run ends:
+The memory layer of sections 3 to 9 is one standard-library file, [`memory_layer.py`](codebox). It runs in well under a second, with no network and no model call. It writes ten rows (four semantic, three episodic, three procedural), prints the decay table of section 8, answers three turns, prints the block of section 9, and checks this post's gate: a preference, an event and a rule each retrieved by its own path, and a stale event decayed while a rule did not. The first turn asks for a report: mem-08 fires and no episode is recalled. The second is the turn of section 7. The third asks about a refund on invoice 88: mem-10 fires, and the only matching episode, mem-07, is cold. The run ends:
 
 ```text
 gate: 5 of 5 checks pass
@@ -304,11 +298,11 @@ Three changes show the moving parts. Moving `TODAY` to 12 November drops mem-01 
 
 ## 15. What can go wrong?
 
-- **Background reads counted as confirmations.** [Post 08](../08-write-strategies/index.md) updates `last_accessed_at` on every read, so a fact packed as background on every turn never decays, however wrong it has become. The snippet's retrieval is read-only for this reason: count only the reads an answer relied on, or a confirmation by the user.
+- **Background reads counted as confirmations.** [post 08](ctx-008) updates `last_accessed_at` on every read, so a fact packed as background on every turn never decays, however wrong it has become. The snippet's retrieval is read-only for this reason: count only the reads an answer relied on, or a confirmation by the user.
 - **A trigger on words instead of intent.** A rule fires on the word "refund", so "I do not want a refund, just the invoice" starts the refund procedure. A trigger tests a classified fact of the turn (its intent, the account's tier, the tool about to run), not a substring.
-- **Episodic recall on every turn.** Old events are packed into turns that never referred to them, and the answer drifts toward a ticket closed in September: distraction, in [post 06](../06-context-failure-modes/index.md)'s terms.
-- **A learned rule against a team rule.** A procedural row says "skip the approval step for this account"; layer 01 says every refund above $1,000 needs approval. That is conflict ([post 06](../06-context-failure-modes/index.md), section 4) inside one window. The write step checks a new rule against the system prompt, and the system prompt states that its rules win.
-- **A cold tier forgotten at deletion time.** A user asks for their data to be erased; the live rows go, and the cold rows, kept "never deleted", stay. Deletion has to reach every tier ([post 24](../24-privacy-and-governance/index.md)).
+- **Episodic recall on every turn.** Old events are packed into turns that never referred to them, and the answer drifts toward a ticket closed in September: distraction, in [post 06](ctx-006)'s terms.
+- **A learned rule against a team rule.** A procedural row says "skip the approval step for this account"; layer 01 says every refund above $1,000 needs approval. That is conflict ([post 06](ctx-006), section 4) inside one window. The write step checks a new rule against the system prompt, and the system prompt states that its rules win.
+- **A cold tier forgotten at deletion time.** A user asks for their data to be erased; the live rows go, and the cold rows, kept "never deleted", stay. Deletion has to reach every tier ([post 24](ctx-024)).
 
 ---
 
@@ -339,5 +333,5 @@ Three changes show the moving parts. Moving `TODAY` to 12 November drops mem-01 
 
 ## What to read next
 
-- **[Post 17 - Advanced retrieval](../17-advanced-retrieval/index.md):** graph retrieval and the other techniques for questions a flat similarity search cannot answer.
-- **[Post 23 - Security and prompt injection](../23-security/index.md):** what changes when someone writes to the memory store on purpose: memory poisoning.
+- **[Post 17 - Advanced retrieval](ctx-017):** graph retrieval and the other techniques for questions a flat similarity search cannot answer.
+- **[Post 23 - Security and prompt injection](ctx-023):** what changes when someone writes to the memory store on purpose: memory poisoning.

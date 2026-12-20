@@ -1,6 +1,5 @@
 """Post 16: a minimal memory layer. Three kinds in one row schema, three retrieval paths, decay on read.
 
-Run from the series root:  uv run python posts/16-memory-systems/snippets/memory_layer.py
 Standard library only; no network, no model call. Ten rows of mixed kind are written, three turns are
 answered by the orchestrator, the layer 03 block of the second turn is printed, and the post's gate is
 checked. Retrieval is read-only here, so every turn sees the rows as written. The decay rate, the two
