@@ -42,7 +42,7 @@ The work changed before the name did: function calling shipped two years before 
 
 *The changes to the work sit below the axis and the naming above it; every date is one this section cites.*
 
-**Andrej Karpathy** popularised the term in a post on X on 25 June 2025, responding to Shopify's chief executive Tobi Lütke, and gave the short definition most often quoted:
+**Andrej Karpathy** popularised the term in a [post on X on 25 June 2025](https://x.com/karpathy/status/1937902205765607626), responding to Shopify's chief executive Tobi Lütke, and gave the short definition most often quoted:
 
 > *"+1 for 'context engineering' over 'prompt engineering'. People associate prompts with short task descriptions you'd give an LLM in your day-to-day use. When in every industrial-strength LLM app, context engineering is the delicate art and science of filling the context window with just the right information for the next step."*
 
