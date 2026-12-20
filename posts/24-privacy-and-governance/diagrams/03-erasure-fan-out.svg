@@ -136,7 +136,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="429">An erasure has to reach every copy</text>
-<text x="40" y="76" class="t-subtitle" data-w="724">One request for u-017 in snippets/governed_stores.py; the provider's copy is outside the application.</text>
+<text x="40" y="76" class="t-subtitle" data-w="657">One request for u-017 in governed_stores.py; the provider's copy is outside the application.</text>
 <rect x="40" y="248" width="168" height="104" rx="8" class="f-surface" data-fit="skip"/>
 <rect x="40" y="248" width="168" height="104" rx="8" class="emph s-ink" data-fit="skip"/>
 <text x="56" y="284" class="t-head" data-w="130">Erasure request</text>

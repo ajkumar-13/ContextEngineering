@@ -6,7 +6,7 @@ No numbers are drawn. The rule drawn is the one section 11 cites (Anthropic, "Pr
 an identical prefix, so reuse stops at the first entry that differs between the two calls. Which entries differ
 follows from section 3's lifetimes: 01 and 02 are the same on every call; 03 and 04 are assembled for each call;
 05 gains the previous turn; 06 is new. In the second layout a per-turn value (the time of the call) is written into
-01, the first pitfall of the post. The names come from snippets/context_inspector.py (LAYERS).
+01, the first pitfall of the post. The names come from context_inspector.py (LAYERS).
 """
 import runpy
 import sys

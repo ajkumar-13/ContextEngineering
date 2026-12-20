@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/04-tokens-windows-budgets/diagram
 Writes posts/04-tokens-windows-budgets/diagrams/01-window-and-budget.svg.
 
 Where every number comes from:
-- The token count of each layer and of the output: snippets/envelope.py (LAYERS, OUT_TOKENS), imported and
+- The token count of each layer and of the output: envelope.py (LAYERS, OUT_TOKENS), imported and
   asserted against the values section 5 states. They are illustrative, so the segments are drawn with dashed
   outlines and the subtitle says so.
 - The window, 200,000 tokens for Claude Sonnet 4.5: Anthropic, "Context windows", consulted October 2026, as

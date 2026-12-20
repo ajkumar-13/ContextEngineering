@@ -2,7 +2,7 @@
 
 Run from anywhere:  uv run python posts/13-isolate-strategies/diagrams/src/04-isolation-cost.py
 Writes posts/13-isolate-strategies/diagrams/04-isolation-cost.svg.
-Every value is computed by snippets/isolation_cost.py (its loop() function and its one_shot and looped tables, all
+Every value is computed by isolation_cost.py (its loop() function and its one_shot and looped tables, all
 sizes illustrative). The split of the isolated design into workers and orchestrator is recomputed here with the
 snippet's loop() and the snippet's arguments, and asserted to add up to the snippet's totals; the totals and the
 dollar figures are asserted against the output section 8 quotes.
@@ -41,7 +41,7 @@ desc = ("Two panels of horizontal bars of input tokens, illustrative sizes. One 
         "piece returning 2,000 tokens each: one agent reads 483,000 tokens; the orchestrator and workers read "
         "173,000, 155,000 in the workers and 18,000 in the orchestrator; 1.4940 against 0.5940 dollars.")
 fig = Figure("04-isolation-cost", "Isolation adds tokens to one shot and saves them in a loop", desc,
-             subtitle="Input tokens of five pieces of work. Illustrative sizes, computed by snippets/isolation_cost.py.",
+             subtitle="Input tokens of five pieces of work. Illustrative sizes, computed by isolation_cost.py.",
              height=720, data_w=True)
 
 COLORS = ["ink", "ink-muted", "stable"]

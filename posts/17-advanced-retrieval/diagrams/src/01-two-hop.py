@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/17-advanced-retrieval/diagrams/src/01-two-hop.py
 Writes posts/17-advanced-retrieval/diagrams/01-two-hop.svg.
 
-Every document id, entity name and recall value is computed by snippets/two_hop.py (imported) and asserted here:
+Every document id, entity name and recall value is computed by two_hop.py (imported) and asserted here:
 the single-hop top-3, the failed vendors read from the audit report, the edges walked, and both recalls. The
 short glosses of d2 and d7 paraphrase those documents' text, which is asserted to contain the drawn words.
 """

@@ -131,7 +131,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="609">Some routes pay offline, others on every question</text>
-<text x="40" y="76" class="t-subtitle" data-w="703">Computed by snippets/route_costs.py: Claude Sonnet 4.5 rates as of early 2026, illustrative sizes.</text>
+<text x="40" y="76" class="t-subtitle" data-w="636">Computed by route_costs.py: Claude Sonnet 4.5 rates as of early 2026, illustrative sizes.</text>
 <rect x="40" y="216" width="880" height="48" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="264" width="880" height="48" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="120" width="176" height="48" class="nofill"/>

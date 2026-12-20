@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/17-advanced-retrieval/diagrams/src/02-maxsim.py
 Writes posts/17-advanced-retrieval/diagrams/02-maxsim.svg.
 
-Every number is computed by snippets/maxsim.py (imported): the cosine similarity of each query token with each
+Every number is computed by maxsim.py (imported): the cosine similarity of each query token with each
 chunk token, each row's maximum, their sum (the MaxSim score) and the single-vector score of the pooled vectors.
 The values are rounded to two decimals as the snippet prints them, and the scores are asserted against index.md.
 """
@@ -53,7 +53,7 @@ desc = ("Two grids of cosine similarities between the query tokens fix, error an
 
 fig = Figure("02-maxsim", "MaxSim counts the rare-term match in full", desc,
              subtitle="Query \u201cfix error E-4012\u201d. Cosine similarity per token pair, toy vectors from "
-                      "snippets/maxsim.py.", height=720, data_w=True)
+                      "maxsim.py.", height=720, data_w=True)
 
 GX, CW, CH = 128, 64, 40
 tops = [168, 408]

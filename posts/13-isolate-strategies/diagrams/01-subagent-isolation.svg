@@ -147,7 +147,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="647">Only the structured result crosses back to the parent</text>
-<text x="40" y="76" class="t-subtitle" data-w="723">One delegated test run. Tokens per message, counted with o200k_base by snippets/orchestrator.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="656">One delegated test run. Tokens per message, counted with o200k_base by orchestrator.py.</text>
 <text x="592" y="116" class="t-head" data-w="240">Worker window: 1,418 tokens</text>
 <rect x="592" y="128" width="328" height="32" rx="4" class="f-blue-soft" data-fit="skip"/>
 <rect x="592" y="128" width="328" height="32" rx="4" class="w1 nofill s-blue-line" data-fit="skip"/>

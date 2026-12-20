@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/03-how-llms-read-context/diagrams/src/02-tokens-not-letters.py
 Writes posts/03-how-llms-read-context/diagrams/02-tokens-not-letters.svg.
-Every string, character count and token split is computed here by running snippets/tokens.py (tiktoken,
+Every string, character count and token split is computed here by running tokens.py (tiktoken,
 o200k_base) and asserted against what section 2 of the post quotes from that snippet's output.
 """
 import contextlib
@@ -52,7 +52,7 @@ fig = Figure(
     "space: 11 characters, 1 token. context engineering: 19 characters, 2 tokens, context and engineering with "
     "its leading space. tokenisation: 12 characters, 2 tokens, token and isation. The open-box sign marks a "
     "space character.",
-    subtitle="Printed by snippets/tokens.py (tiktoken, o200k_base). The sign \u2423 marks a space.",
+    subtitle="Printed by tokens.py (tiktoken, o200k_base). The sign \u2423 marks a space.",
     data_w=True)
 
 for t, x0, y in ROWS:

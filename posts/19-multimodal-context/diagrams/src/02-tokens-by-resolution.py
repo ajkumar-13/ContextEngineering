@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/19-multimodal-context/diagrams/src/02-tokens-by-resolution.py
 Writes posts/19-multimodal-context/diagrams/02-tokens-by-resolution.svg.
 
-Every number is computed by snippets/image_tokens.py (a4, resized, visual_tokens, TIERS), imported and asserted
+Every number is computed by image_tokens.py (a4, resized, visual_tokens, TIERS), imported and asserted
 against what it prints and the post quotes. The rule and the two tiers' caps are Anthropic's "Vision" and
 "Coordinates and bounding boxes" pages, consulted October 2026.
 """
@@ -33,7 +33,7 @@ fig = Figure(
     "both are resized to 924 by 1,307 pixels. On the high-resolution tier, capped at 4,784 tokens: 72 dpi costs "
     "682, 130 dpi 2,145, sent unchanged, and 300 dpi 4,756, resized to 1,623 by 2,296. A dotted line marks "
     "each cap.",
-    subtitle="One A4 page, computed by snippets/image_tokens.py with Anthropic's Vision rule (October 2026).",
+    subtitle="One A4 page, computed by image_tokens.py with Anthropic's Vision rule (October 2026).",
     data_w=True)
 
 left, right = fig.row(2, y=120, h=304)

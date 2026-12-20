@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/17-advanced-retrieval/diagrams/sr
 Writes posts/17-advanced-retrieval/diagrams/00-hero-router.svg.
 
 No number is drawn. The five shapes, the technique each is routed to, and the cue words on the left come from
-snippets/router.py (imported): every cue must match its own rule and no earlier one, and every example question
+router.py (imported): every cue must match its own rule and no earlier one, and every example question
 of a shape must route to the technique drawn beside it. The phrases are asserted against index.md.
 """
 import re
@@ -59,7 +59,7 @@ desc = ("A routing diagram in four columns. On the left, five question shapes wi
         "the per-turn colour.")
 
 fig = Figure("00-hero-router", "Route each question to the retriever its shape needs", desc,
-             subtitle="Cue words from the post's toy router, snippets/router.py. Hybrid RAG takes every question "
+             subtitle="Cue words from the post's toy router, router.py. Hybrid RAG takes every question "
                       "no rule claims.", height=720, data_w=True)
 
 SX, SW = 40, 216          # shapes

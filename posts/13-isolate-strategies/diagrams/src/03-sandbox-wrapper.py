@@ -2,7 +2,7 @@
 
 Run from anywhere:  uv run python posts/13-isolate-strategies/diagrams/src/03-sandbox-wrapper.py
 Writes posts/13-isolate-strategies/diagrams/03-sandbox-wrapper.svg.
-Every number and every log line drawn is produced here by running snippets/sandbox.py (run_sandboxed on its
+Every number and every log line drawn is produced here by running sandbox.py (run_sandboxed on its
 stand-in install command, tokens counted with o200k_base) and asserted against the output section 6 quotes.
 The log card is neutral (a file); the result card carries the history role, as a tool result the loop appends
 (the hero of this post uses the same role for tool results).
@@ -41,7 +41,7 @@ desc = (f"A child process running a stand-in install command prints a log of {N_
         f"{result['warnings']}, the summary line and the log file name, {N_RET} tokens, {RATIO} times fewer than the "
         f"full log.")
 fig = Figure("03-sandbox-wrapper", "The log stays on disk; five fields reach the model", desc,
-             subtitle="One sandboxed run of a stand-in install. Lines and tokens (o200k_base) from snippets/sandbox.py.",
+             subtitle="One sandboxed run of a stand-in install. Lines and tokens (o200k_base) from sandbox.py.",
              height=540, data_w=True)
 
 # 1. the child process and its output

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/16-memory-systems/diagrams/src/03-decay.py
 Writes posts/16-memory-systems/diagrams/03-decay.svg.
-Every plotted value is confidence_on() of snippets/memory_layer.py (loaded with runpy), evaluated day by day on the
+Every plotted value is confidence_on() of memory_layer.py (loaded with runpy), evaluated day by day on the
 snippet's own rows from their last read to 12 October; the two horizontal lines are the snippet's ASK_BELOW and
 COLD_BELOW. The rate and both thresholds are illustrative (the snippet and the body say so), which the subtitle
 repeats. The end values are asserted against the decay table the body quotes from the snippet's output.
@@ -64,7 +64,7 @@ desc = ("Confidence, from 0 to 1, against the date from 20 May to 12 October 202
         "ask line at 0.6 and the cold line at 0.4.")
 
 fig = Figure("03-decay", "Events and facts fade; a rule does not", desc,
-             subtitle="Decay on read in snippets/memory_layer.py: 0.01 per idle day; rate and lines illustrative.",
+             subtitle="Decay on read in memory_layer.py: 0.01 per idle day; rate and lines illustrative.",
              data_w=True)
 ax = fig.line_chart(Box(40, 104, 880, 372), series, x=(0, END, [day(t) for t in TICKS]), y=(0, 1, [0, 0.2, 0.4, 0.6, 0.8, 1]),
                     x_label="date, 2026", y_label="confidence", label_w=176,

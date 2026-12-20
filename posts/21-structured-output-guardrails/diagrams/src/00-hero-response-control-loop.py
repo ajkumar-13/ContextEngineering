@@ -2,9 +2,9 @@
 
 Run from anywhere:  uv run python posts/21-structured-output-guardrails/diagrams/src/00-hero-response-control-loop.py
 Writes posts/21-structured-output-guardrails/diagrams/00-hero-response-control-loop.svg.
-The loop is snippets/validate_retry.py's parse_with_retry (imported): the cap of 3 attempts is read from its
+The loop is validate_retry.py's parse_with_retry (imported): the cap of 3 attempts is read from its
 default and the three ways out of the loop (Refused, CutOff, Exhausted) are asserted to exist. The guardrail
-checks and their decisions are those snippets/output_guard.py prints (run and parsed). No colour marks a layer:
+checks and their decisions are those output_guard.py prints (run and parsed). No colour marks a layer:
 the boxes are neutral, and red marks the paths on which no record is delivered.
 """
 import contextlib
@@ -40,7 +40,7 @@ desc = (f"A chain of four boxes. The model returns a reply and a stop reason; pa
         f"or {CAP} failed attempts (counted). Below the guardrails, a red box: a reply flagged by moderation or "
         f"the leak check is blocked and the draft goes to a human.")
 fig = Figure("00-hero-response-control-loop", "Validate, retry with a cap, then guard", desc,
-             subtitle="The loop of snippets/validate_retry.py, then the checks of snippets/output_guard.py.",
+             subtitle="The loop of validate_retry.py, then the checks of output_guard.py.",
              data_w=True)
 
 TOP, H = 168, 136

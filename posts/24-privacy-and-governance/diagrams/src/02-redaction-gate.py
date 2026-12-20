@@ -1,4 +1,4 @@
-"""Post 24, section 3: one prompt (call-01) through the detect-and-redact gate of snippets/pii_gate.py.
+"""Post 24, section 3: one prompt (call-01) through the detect-and-redact gate of pii_gate.py.
 
 Run from anywhere:  python posts/24-privacy-and-governance/diagrams/src/02-redaction-gate.py
 Writes posts/24-privacy-and-governance/diagrams/02-redaction-gate.svg.
@@ -43,7 +43,7 @@ desc = (f"The prompt of call-01, a summarise task: \"{text}\" It passes three de
         + ", ".join(f"{k} = {v}" for k, v in vault.items()) + ".")
 
 fig = Figure("02-redaction-gate", "Detect cheapest first, then keep the values apart", desc,
-             subtitle="call-01 of snippets/pii_gate.py, a summarise task; every name and number is synthetic.",
+             subtitle="call-01 of pii_gate.py, a summarise task; every name and number is synthetic.",
              height=720, data_w=False)   # kit gap: text_width scores "<CARD_1>" as markup (width 0), so data-w
                                          # would flag every placeholder; Chrome still checks margins and boxes
 

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/12-compress-strategies/diagrams/src/02-what-each-pass-removes.py
 Writes posts/12-compress-strategies/diagrams/02-what-each-pass-removes.svg.
-Every bar is computed by snippets/compaction_policy.py: run("two-trigger", trace) records, for each turn with an
+Every bar is computed by compaction_policy.py: run("two-trigger", trace) records, for each turn with an
 event, the input split into layers 01-02, layers 03-04, the messages, notes and summary of layer 05, and the
 tool results of layer 05 still kept verbatim, before and after the pass. Sizes are the snippet's illustrative
 constants; the percentages the post states are asserted.

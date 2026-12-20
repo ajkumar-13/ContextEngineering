@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="489">The p95 doubles while the median holds</text>
-<text x="40" y="76" class="t-subtitle" data-w="724">1,000 synthetic sessions a week from snippets/dashboard.py; slow path 2% in week A, 8% in week B.</text>
+<text x="40" y="76" class="t-subtitle" data-w="657">1,000 synthetic sessions a week from dashboard.py; slow path 2% in week A, 8% in week B.</text>
 <text x="40" y="120" class="t-head" data-w="241">Latency per session, seconds</text>
 <g data-grid="skip">
 <path d="M120,136V404M212,136V404M304,136V404M396,136V404M488,136V404" class="gridline"/>

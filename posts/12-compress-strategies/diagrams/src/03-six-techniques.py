@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/12-compress-strategies/diagrams/src/03-six-techniques.py
 Writes posts/12-compress-strategies/diagrams/03-six-techniques.svg.
 The strips are schematic (no sizes are claimed): ten entries of layer 05, oldest left, and what each technique keeps,
-replaces or removes, following sections 2 to 7. The two right columns are printed by snippets/retention.py
+replaces or removes, following sections 2 to 7. The two right columns are printed by retention.py
 (measure(): token reduction and IRR pooled over its three conversations) and asserted against the post's table;
 semantic chunking and token-level compression need a model and are not run there.
 """

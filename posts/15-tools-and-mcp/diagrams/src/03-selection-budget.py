@@ -2,7 +2,7 @@
 
 Run from anywhere:  uv run python posts/15-tools-and-mcp/diagrams/src/03-selection-budget.py
 Writes posts/15-tools-and-mcp/diagrams/03-selection-budget.svg.
-Every number and name is produced here by running snippets/catalogue_budget.py (its catalogues, its
+Every number and name is produced here by running catalogue_budget.py (its catalogues, its
 select_tools on its TURN, and the companion's catalog_tokens estimate) and asserted against the output section 4
 quotes. The bars are one series, so they are ink; the near miss takes the error role.
 """

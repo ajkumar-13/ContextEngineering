@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/05-economics-of-context/diagrams/src/01-cache-miss-and-hit.py
 Writes posts/05-economics-of-context/diagrams/01-cache-miss-and-hit.svg.
-Every number is computed by snippets/cost_model.py (call_cost, RATES, the multipliers and the illustrative
+Every number is computed by cost_model.py (call_cost, RATES, the multipliers and the illustrative
 token counts of post 04's agent) and asserted against the values that script prints and the post quotes.
 Prices: Anthropic "Pricing" and "Prompt caching", consulted 12 October 2026.
 """

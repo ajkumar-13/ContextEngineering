@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="432">The model reads tokens, not letters</text>
-<text x="40" y="76" class="t-subtitle" data-w="586">Printed by snippets/tokens.py (tiktoken, o200k_base). The sign ␣ marks a space.</text>
+<text x="40" y="76" class="t-subtitle" data-w="518">Printed by tokens.py (tiktoken, o200k_base). The sign ␣ marks a space.</text>
 <text x="40" y="120" class="t-code" data-w="86">strawberry</text>
 <text x="360" y="120" text-anchor="end" class="t-note" data-w="156">10 characters, 3 tokens</text>
 <rect x="40" y="132" width="32" height="32" class="f-surface" data-fit="skip"/>

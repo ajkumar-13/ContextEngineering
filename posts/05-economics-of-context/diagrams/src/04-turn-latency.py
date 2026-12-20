@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/05-economics-of-context/diagrams/src/04-turn-latency.py
 Writes posts/05-economics-of-context/diagrams/04-turn-latency.svg.
 This is a mechanism drawing, not a timing chart: no latency is measured or cited, so no seconds are drawn.
-The prefill boxes are drawn to scale in tokens computed (10,500 against 5,900, from snippets/cost_model.py:
+The prefill boxes are drawn to scale in tokens computed (10,500 against 5,900, from cost_model.py:
 PREFIX + REST and REST); the decode box is the same 400 output tokens in both rows. The rule drawn is the one
 section 5 states (Pope et al., 2022; Anthropic, "Prompt caching"): prefill computes the uncached input before
 the first token, decode runs one forward pass per output token, and a cache hit skips the cached prefix.

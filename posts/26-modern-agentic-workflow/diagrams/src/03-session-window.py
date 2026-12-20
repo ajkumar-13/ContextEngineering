@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/26-modern-agentic-workflow/diagrams/src/03-session-window.py
 Writes posts/26-modern-agentic-workflow/diagrams/03-session-window.svg.
-Every plotted value is computed by snippets/session_cost.py (imported; its run() returns the window at each call),
+Every plotted value is computed by session_cost.py (imported; its run() returns the window at each call),
 from the illustrative sizes the post states. The numbers drawn are asserted against the snippet and the body.
 The run without compaction is red (a wasted budget, ctx_fig_design.md section 0); the compacted run is ink.
 """
@@ -40,8 +40,8 @@ fig = Figure(
     "compaction, in red, the window climbs in a straight line from 18,000 to 315,500 tokens. With compaction at "
     "100,000 tokens, in ink, it climbs to 95,500, falls back to 23,000 and climbs again, three times. A dotted line "
     "marks the 100,000-token limit. The caption gives the session's input: 20,010,000 tokens without compaction "
-    "and 7,254,000 with it. Values computed by snippets/session_cost.py.",
-    subtitle="Window at each model call, illustrative sizes. Computed by snippets/session_cost.py.",
+    "and 7,254,000 with it. Values computed by session_cost.py.",
+    subtitle="Window at each model call, illustrative sizes. Computed by session_cost.py.",
     height=540, data_w=True)
 
 body = fig.panel(fig.row(1)[0])

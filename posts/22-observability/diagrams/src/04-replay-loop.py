@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/22-observability/diagrams/src/04-replay-loop.py
 Writes posts/22-observability/diagrams/04-replay-loop.svg.
 
-Where every number comes from: snippets/replay.py, imported and run (FIXTURES, route, replay with PROMPT_V12
+Where every number comes from: replay.py, imported and run (FIXTURES, route, replay with PROMPT_V12
 and PROMPT_V13); the counts and the failing ids are asserted against what section 6 quotes. The fixtures and
 the stand-in model are a toy, so nothing here is a measurement.
 """
@@ -31,7 +31,7 @@ fig = Figure(
     "frozen; re-run on prompt v13; diff, routes 8 of 8 and rubric 5 of 8; gate, block v13. Bottom: the diff "
     "fixture by fixture, fx-01 to fx-08, each with its route. fx-02, fx-05 and fx-07, the refund questions, "
     "fail the rubric; the other five pass, and every route matches the recorded one.",
-    subtitle="snippets/replay.py: 8 fixtures, prompt v12 against the cleanup release v13; a toy, offline.",
+    subtitle="replay.py: 8 fixtures, prompt v12 against the cleanup release v13; a toy, offline.",
     data_w=True)
 
 STEPS = [

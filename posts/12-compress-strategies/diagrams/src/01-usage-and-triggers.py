@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/12-compress-strategies/diagrams/src/01-usage-and-triggers.py
 Writes posts/12-compress-strategies/diagrams/01-usage-and-triggers.svg.
-Every plotted value is computed by snippets/compaction_policy.py (run(policy): usage before and after each turn's
+Every plotted value is computed by compaction_policy.py (run(policy): usage before and after each turn's
 compression, as a share of the 180,000-token input budget); the session's sizes are the snippet's illustrative
 constants, and the triggers are section 9's illustrative policy values. The events the post states are asserted.
 """

@@ -135,7 +135,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="606">More pixels cost more tokens, up to the tier's cap</text>
-<text x="40" y="76" class="t-subtitle" data-w="707">One A4 page, computed by snippets/image_tokens.py with Anthropic's Vision rule (October 2026).</text>
+<text x="40" y="76" class="t-subtitle" data-w="640">One A4 page, computed by image_tokens.py with Anthropic's Vision rule (October 2026).</text>
 <text x="40" y="136" class="t-head" data-w="369">Standard tier: Opus 4.6, Sonnet 4.5, Haiku 4.5</text>
 <g data-grid="skip">
 <path d="M112,176V400M260,176V400M408,176V400" class="gridline"/>

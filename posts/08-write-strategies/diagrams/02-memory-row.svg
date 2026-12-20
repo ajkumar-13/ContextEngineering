@@ -133,7 +133,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="585">A memory row carries nine fields, not just a fact</text>
-<text x="40" y="76" class="t-subtitle" data-w="613">Three kinds of memory, and one semantic row as snippets/memory_store.py prints it.</text>
+<text x="40" y="76" class="t-subtitle" data-w="546">Three kinds of memory, and one semantic row as memory_store.py prints it.</text>
 <text x="40" y="128" class="t-head" data-w="95">Three kinds</text>
 <rect x="40" y="144" width="296" height="96" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="144" width="296" height="96" rx="8" class="w1 nofill s-border" data-fit="skip"/>

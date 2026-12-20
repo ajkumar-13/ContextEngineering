@@ -1,4 +1,4 @@
-"""Post 03, section 7: what an identical-prefix cache reuses, measured in tokens by snippets/prefix_reuse.py.
+"""Post 03, section 7: what an identical-prefix cache reuses, measured in tokens by prefix_reuse.py.
 
 Run from the series root:  uv run python posts/03-how-llms-read-context/diagrams/src/03-prefix-reuse.py
 Writes posts/03-how-llms-read-context/diagrams/03-prefix-reuse.svg.
@@ -62,11 +62,11 @@ SH = 48                                             # strip height
 fig = Figure(
     "03-prefix-reuse", "A cache reuses an identical prefix, or nothing",
     "Two panels, each drawing two consecutive calls as strips of the six layers, widths proportional to tokens "
-    "as printed by snippets/prefix_reuse.py. Layout A, stable layers first: call 2 has 166 tokens; its first "
+    "as printed by prefix_reuse.py. Layout A, stable layers first: call 2 has 166 tokens; its first "
     "109 tokens match call 1, and with the cache breakpoint after layer 02 its 99 tokens of layers 01 and 02 are "
     "read from the cache and 67 are computed. Layout B, the time of the call at the top of the system prompt: "
     "only the first 6 tokens match, so nothing is read from the cache and all 176 tokens of call 2 are computed.",
-    subtitle="Token counts printed by snippets/prefix_reuse.py (tiktoken, o200k_base); widths are to scale.",
+    subtitle="Token counts printed by prefix_reuse.py (tiktoken, o200k_base); widths are to scale.",
     height=720, data_w=True)
 
 

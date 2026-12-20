@@ -2,7 +2,7 @@
 
 Run from anywhere:  uv run python posts/21-structured-output-guardrails/diagrams/src/02-token-mask.py
 Writes posts/21-structured-output-guardrails/diagrams/02-token-mask.svg.
-Every token, count and result drawn is printed by snippets/constrained_decoding.py, which this script runs and
+Every token, count and result drawn is printed by constrained_decoding.py, which this script runs and
 parses; the body quotes the same print (asserted line by line). Masked steps are shaded in the error role (a
 rejected item, ctx_fig_design.md Section 0) and also say "masked" in words; tokens are in the code face.
 """
@@ -44,7 +44,7 @@ desc = ("A table of the eight steps of a toy constrained decoder: step, number o
             for s, n, f, e, mk in rows)
         + f" The output {result} parses. With max_tokens = 5 the output stops at {cut} and does not parse.")
 fig = Figure("02-token-mask", "The mask lets only the grammar's tokens through", desc,
-             subtitle="snippets/constrained_decoding.py: a fixed ranking stands in for the model; the grammar allows one shape.",
+             subtitle="constrained_decoding.py: a fixed ranking stands in for the model; the grammar allows one shape.",
              height=720, data_w=True)
 
 X, Y, RH = 40, 120, 48

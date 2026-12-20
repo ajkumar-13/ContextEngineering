@@ -133,7 +133,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="581">The same content, a different number of tokens</text>
-<text x="40" y="76" class="t-subtitle" data-w="677">Counted by snippets/count_tokens.py with OpenAI's cl100k_base and o200k_base encodings.</text>
+<text x="40" y="76" class="t-subtitle" data-w="609">Counted by count_tokens.py with OpenAI's cl100k_base and o200k_base encodings.</text>
 <text x="40" y="120" class="t-head" data-w="198">One ticket, three shapes</text>
 <g data-grid="skip">
 <path d="M176,136V428M260,136V428M344,136V428" class="gridline"/>

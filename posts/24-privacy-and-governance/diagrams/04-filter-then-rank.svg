@@ -138,7 +138,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="571">Ranking cannot keep tenants apart; a filter can</text>
-<text x="40" y="76" class="t-subtitle" data-w="659">Tenant B's first query in snippets/governed_stores.py; score is the number of shared words.</text>
+<text x="40" y="76" class="t-subtitle" data-w="592">Tenant B's first query in governed_stores.py; score is the number of shared words.</text>
 <rect x="40" y="104" width="880" height="48" rx="8" class="f-purple-soft" data-fit="skip"/>
 <rect x="40" y="104" width="880" height="48" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
 <text x="56" y="136" class="t-note" data-w="92">tenant-b asks</text>

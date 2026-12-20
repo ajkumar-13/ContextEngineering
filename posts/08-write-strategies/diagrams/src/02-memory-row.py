@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/08-write-strategies/diagrams/src/02-memory-row.py
 Writes posts/08-write-strategies/diagrams/02-memory-row.svg.
-The row is the one snippets/memory_store.py builds and prints (imported and run here, its printed JSON parsed
+The row is the one memory_store.py builds and prints (imported and run here, its printed JSON parsed
 and asserted against the drawn values); the field names are the dataclass's, asserted against the table of
 section 2; the three kinds and their examples are section 2's (asserted). No measured numbers are drawn.
 """
@@ -53,7 +53,7 @@ desc += ". Brackets group the fields as identity (id, kind, subject), content, p
 desc += "upkeep (last_accessed_at, confidence, expires_at)."
 
 fig = Figure("02-memory-row", "A memory row carries nine fields, not just a fact", desc,
-             subtitle="Three kinds of memory, and one semantic row as snippets/memory_store.py prints it.",
+             subtitle="Three kinds of memory, and one semantic row as memory_store.py prints it.",
              data_w=True)
 
 # the three kinds

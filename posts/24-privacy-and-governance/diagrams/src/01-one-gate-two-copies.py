@@ -3,7 +3,7 @@ goes to the model and, as a copy, to the trace store.
 
 Run from anywhere:  python posts/24-privacy-and-governance/diagrams/src/01-one-gate-two-copies.py
 Writes posts/24-privacy-and-governance/diagrams/01-one-gate-two-copies.svg.
-The layer names are post 02's (snippets/context_inspector.py, LAYERS); the channel-to-layer map is section 2 of
+The layer names are post 02's (context_inspector.py, LAYERS); the channel-to-layer map is section 2 of
 this post, asserted against the body. The figure shows no sizes and no numbers.
 """
 import runpy

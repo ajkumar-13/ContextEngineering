@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/09-select-strategies/diagrams/src/03-which-lever-moves.py
 Writes posts/09-select-strategies/diagrams/03-which-lever-moves.svg.
-Every plotted value is computed here by snippets/select_pipeline.py (evaluate), asserted against the table the post
+Every plotted value is computed here by select_pipeline.py (evaluate), asserted against the table the post
 quotes from its output. The values are measured on a toy corpus written to show the mechanism; the subtitle says so.
 """
 import runpy

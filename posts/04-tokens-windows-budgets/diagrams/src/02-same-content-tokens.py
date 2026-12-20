@@ -4,7 +4,7 @@ Run from the series root (needs the root environment's tiktoken):
     uv run python posts/04-tokens-windows-budgets/diagrams/src/02-same-content-tokens.py
 Writes posts/04-tokens-windows-budgets/diagrams/02-same-content-tokens.svg.
 
-Every count is measured here with the texts of snippets/count_tokens.py (imported) and the two OpenAI encodings
+Every count is measured here with the texts of count_tokens.py (imported) and the two OpenAI encodings
 it uses, and asserted against the counts section 1 quotes from the snippet's printed output. The counts are
 measured, so the bars are solid.
 """
@@ -44,7 +44,7 @@ fig = Figure(
     "indented JSON 183 (2.10 times), the "
     "same under both encodings. Right, one 57-character customer message: English 14 tokens under both "
     "encodings, Hindi 61 under cl100k_base and 22 under o200k_base.",
-    subtitle="Counted by snippets/count_tokens.py with OpenAI's cl100k_base and o200k_base encodings.",
+    subtitle="Counted by count_tokens.py with OpenAI's cl100k_base and o200k_base encodings.",
     data_w=True)
 
 left, right = fig.row(2)

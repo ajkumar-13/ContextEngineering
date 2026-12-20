@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/30-capstone-email-reply-agent/diagrams/src/02-drafter-request.py
 Writes posts/30-capstone-email-reply-agent/diagrams/02-drafter-request.svg.
-Every number is computed here by importing the post's snippet snippets/drafter_request.py, which assembles the
+Every number is computed here by importing the post's snippet drafter_request.py, which assembles the
 request with the companion's own functions and counts tokens with tiktoken's o200k_base; the counts are asserted
 against the values section 6 of index.md quotes. Bars take the role colour of their layer's lifetime class
 (01 and 02 stable, 03 and 04 turn, 05 history, 06 user), as ctx_fig_design.md Sections 0 and 5 fix.

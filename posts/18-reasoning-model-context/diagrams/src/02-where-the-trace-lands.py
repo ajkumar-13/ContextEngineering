@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/18-reasoning-model-context/diagrams/src/02-where-the-trace-lands.py
 Writes posts/18-reasoning-model-context/diagrams/02-where-the-trace-lands.svg.
 
-Where every number comes from: snippets/trace_cache.py (BASE, TRACE, with_trace, price_prefix), imported and
+Where every number comes from: trace_cache.py (BASE, TRACE, with_trace, price_prefix), imported and
 asserted against the table that script prints and section 5 quotes. Token counts are illustrative, so every
 segment has a dashed outline and the subtitle says so. Cache rule and multipliers: Anthropic, "Prompt caching",
 consulted October 2026; prices: Claude Opus 4.6, Anthropic "Pricing", as of early 2026.

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/16-memory-systems/diagrams/src/02-orchestrator.py
 Writes posts/16-memory-systems/diagrams/02-orchestrator.svg.
-Every id, confidence and word count is computed here by snippets/memory_layer.py (loaded with runpy): the second
+Every id, confidence and word count is computed here by memory_layer.py (loaded with runpy): the second
 turn's retrieve(), confidence_on() on 12 October, and words() for the overlap. The result is asserted against the
 layer 03 block the body quotes from the snippet's output.
 """
@@ -53,7 +53,7 @@ desc = (f"The turn \"{turn['text']}\", with intent=escalate, runs through three 
         "episodic=[mem-05]), which enters 03 Memory and state.")
 
 fig = Figure("02-orchestrator", "One turn, three retrieval paths, one context", desc,
-             subtitle="The second turn of snippets/memory_layer.py on 12 October; confidence after decay on read.",
+             subtitle="The second turn of memory_layer.py on 12 October; confidence after decay on read.",
              height=720, data_w=True)
 
 # the turn

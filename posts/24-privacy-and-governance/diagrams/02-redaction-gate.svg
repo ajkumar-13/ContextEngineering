@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title">Detect cheapest first, then keep the values apart</text>
-<text x="40" y="76" class="t-subtitle">call-01 of snippets/pii_gate.py, a summarise task; every name and number is synthetic.</text>
+<text x="40" y="76" class="t-subtitle">call-01 of pii_gate.py, a summarise task; every name and number is synthetic.</text>
 <rect x="40" y="104" width="880" height="56" rx="8" class="f-purple-soft" data-fit="skip"/>
 <rect x="40" y="104" width="880" height="56" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
 <text x="56" y="136" class="t-label">Summarise this ticket: Priya Raman (priya.raman@example.com) says her card 4111 1111 1111 1111 was charged twice.</text>

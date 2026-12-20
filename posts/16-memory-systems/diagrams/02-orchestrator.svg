@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="526">One turn, three retrieval paths, one context</text>
-<text x="40" y="76" class="t-subtitle" data-w="673">The second turn of snippets/memory_layer.py on 12 October; confidence after decay on read.</text>
+<text x="40" y="76" class="t-subtitle" data-w="606">The second turn of memory_layer.py on 12 October; confidence after decay on read.</text>
 <rect x="40" y="104" width="880" height="56" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="104" width="880" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="136" class="t-head" data-w="52">Turn 2</text>

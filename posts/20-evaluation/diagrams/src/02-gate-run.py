@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/20-evaluation/diagrams/src/02-gate-run.py
 Writes posts/20-evaluation/diagrams/02-gate-run.svg.
-Every value is computed here by running snippets/eval_gate.py (loaded with runpy, its print captured): the baseline
+Every value is computed here by running eval_gate.py (loaded with runpy, its print captured): the baseline
 and the three changed runs are rescored with the snippet's own functions, the gate is rerun, and the drops are
 asserted against the table the snippet printed and against the copy of that table in index.md.
 """
@@ -44,7 +44,7 @@ assert [r[1] for r in rows] == [0.025, 0.0, 0.075, 0.05, 0.15, 0.05]
 for phrase in ("recall falls by 0.075", "falls by exactly 0.05, one net case, and that metric passes"):
     assert phrase in BODY, phrase
 
-desc = ("A horizontal bar chart of the drop from the baseline, computed by snippets/eval_gate.py on twenty golden "
+desc = ("A horizontal bar chart of the drop from the baseline, computed by eval_gate.py on twenty golden "
         "cases, with a dashed vertical line at the gate's tolerance of 0.05. "
         + "; ".join(f"{lab} {v:.3f}" for lab, v, _ in rows)
         + ". Red bars are the metrics that block the change: recall@3 for headers dropped and for both dropped. "
@@ -52,7 +52,7 @@ desc = ("A horizontal bar chart of the drop from the baseline, computed by snipp
         "are blocked.")
 
 fig = Figure("02-gate-run", "A drop must pass the tolerance line to block a change", desc,
-             subtitle="Drop from the baseline on twenty golden cases, printed by snippets/eval_gate.py; tolerance 0.05.",
+             subtitle="Drop from the baseline on twenty golden cases, printed by eval_gate.py; tolerance 0.05.",
              data_w=True)
 fig.legend(40, 120, [dict(color="error", label="blocks the change"), dict(color="ink-muted", label="within tolerance")],
            direction="row")

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/14-system-prompt-as-software/diagrams/src/03-ci-gate.py
 Writes posts/14-system-prompt-as-software/diagrams/03-ci-gate.svg.
-Every result drawn is printed by snippets/prompt_ci.py, which this script runs and parses (asserted): the lint
+Every result drawn is printed by prompt_ci.py, which this script runs and parses (asserted): the lint
 lines, the pass counts, the failing case numbers with their expected and returned tools, and the two gate
 verdicts. Amounts are drawn with thousands separators (1,000), as the body writes them in prose.
 """
@@ -55,7 +55,7 @@ desc = ("Two rows of the same CI pipeline, each a chain of four boxes: pull requ
         "the gate blocks the merge. The failing boxes are outlined in red.")
 
 fig = Figure("03-ci-gate", "The gate blocks the contradictory rule twice over", desc,
-             subtitle="Both runs as snippets/prompt_ci.py prints them: a static lint, then ten regression cases.",
+             subtitle="Both runs as prompt_ci.py prints them: a static lint, then ten regression cases.",
              data_w=True)
 
 WID = [160, 264, 248, 136]

@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/18-reasoning-model-context/diagrams/src/03-interleaved-tool-turn.py
 Writes posts/18-reasoning-model-context/diagrams/03-interleaved-tool-turn.svg.
 
-Where every number comes from: snippets/trace_cache.py (BASE, STEPS, tool_turn), imported and asserted against
+Where every number comes from: trace_cache.py (BASE, STEPS, tool_turn), imported and asserted against
 the table that script prints and section 6 quotes. Token counts are illustrative, so the bars and the thinking
 blocks have dashed outlines and the subtitle says so. Turn structure and caching of thinking blocks: Anthropic,
 "Thinking" and "Prompt caching", consulted October 2026.

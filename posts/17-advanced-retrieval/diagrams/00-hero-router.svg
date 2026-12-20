@@ -132,7 +132,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="638">Route each question to the retriever its shape needs</text>
-<text x="40" y="76" class="t-subtitle" data-w="760">Cue words from the post's toy router, snippets/router.py. Hybrid RAG takes every question no rule claims.</text>
+<text x="40" y="76" class="t-subtitle" data-w="693">Cue words from the post's toy router, router.py. Hybrid RAG takes every question no rule claims.</text>
 <text x="40" y="120" class="t-head" data-w="128">Question shape</text>
 <text x="448" y="120" class="t-head" data-w="49">Route</text>
 <rect x="296" y="136" width="112" height="496" rx="8" class="card"/>

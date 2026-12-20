@@ -69,7 +69,7 @@ desc = ("Three ranked lists for the toy question 'Can I get a refund on a gift c
         + ". Lines join each chunk's places in the lists.")
 
 fig = Figure("03-rrf-fusion", "Fusion rewards a chunk ranked high in both lists", desc,
-             subtitle="The toy question \u201cCan I get a refund on a gift card?\u201d, ranked by snippets/toy_rag.py.",
+             subtitle="The toy question \u201cCan I get a refund on a gift card?\u201d, ranked by toy_rag.py.",
              height=540, data_w=True)
 
 CW, BH, STEP, Y0 = 256, 56, 72, 144

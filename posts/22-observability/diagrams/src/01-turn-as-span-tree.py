@@ -4,7 +4,7 @@ dashboard cards that aggregate every trace.
 Run from the series root:  uv run python posts/22-observability/diagrams/src/01-turn-as-span-tree.py
 Writes posts/22-observability/diagrams/01-turn-as-span-tree.svg.
 
-Where every number comes from: snippets/trace_store.py, imported and run (simulate_turn on its fake clock);
+Where every number comes from: trace_store.py, imported and run (simulate_turn on its fake clock);
 the start, end and cost of every span are read from the trace it stores and asserted against the tree that
 section 2 quotes. Timings and token counts are illustrative, so the bars have dashed outlines and the subtitle
 says so. The four card names are section 4's four numbers.
@@ -45,7 +45,7 @@ fig = Figure(
     "0.00050 dollars; hybrid_search 90; rerank 120; llm_call 3,800 ms, 0.02508 dollars; tool_call "
     "issue_refund 100; db_query 60. Right: four dashboard cards fed by every trace: cost per session at the "
     "median and p95, latency at p95, quality as the evaluation score of sampled traffic, and errors by kind.",
-    subtitle="A support-agent turn from snippets/trace_store.py; timings and token counts illustrative.",
+    subtitle="A support-agent turn from trace_store.py; timings and token counts illustrative.",
     height=720, data_w=True)
 
 NAME_X, BAR_X0, BAR_X1, MS_X, USD_X = 40, 224, 528, 600, 680

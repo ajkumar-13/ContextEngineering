@@ -1,4 +1,4 @@
-"""Post 10, section 8: the second ingest run of snippets/reindex.py, one row per page, and what was done to it.
+"""Post 10, section 8: the second ingest run of reindex.py, one row per page, and what was done to it.
 
 Run from anywhere:  python posts/10-data-ingestion-pipelines/diagrams/src/04-incremental-reindex.py
 Writes posts/10-data-ingestion-pipelines/diagrams/04-incremental-reindex.svg.
@@ -45,13 +45,13 @@ deleted = sum(1 for v, _ in run2 if v in ("delete", "replace"))
 assert (pages_now, embedded, deleted) == (5, 2, 3)
 assert "two were embedded (the edited page and the new document)" in BODY
 
-desc = ("A table of the second ingest run of snippets/reindex.py, one row per page or document, with the hash "
+desc = ("A table of the second ingest run of reindex.py, one row per page or document, with the hash "
         "check and the action: " + "; ".join(plain) +
         ". The two deleted faq.md rows are shaded red; the replace and embed actions are bold. Of the five pages "
         "in the corpus after the run, two were embedded.")
 
 fig = Figure("04-incremental-reindex", "A one-page edit re-embeds one page", desc,
-             subtitle="Run 2 of snippets/reindex.py: one page edited, one document retired, one document added.",
+             subtitle="Run 2 of reindex.py: one page edited, one document retired, one document added.",
              data_w=True)
 fig.table(40, 112, rows, [208, 304, 368], row_h=40, highlight_row=reds)
 fig.caption(f"Of the {pages_now} pages now in the corpus, {embedded} were embedded; the rest were skipped.")

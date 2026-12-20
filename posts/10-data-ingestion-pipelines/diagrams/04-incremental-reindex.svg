@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-incremental-reindex-title" aria-describedby="ctx-04-incremental-reindex-desc">
 <title id="ctx-04-incremental-reindex-title">A one-page edit re-embeds one page</title>
-<desc id="ctx-04-incremental-reindex-desc">A table of the second ingest run of snippets/reindex.py, one row per page or document, with the hash check and the action: refunds.pdf p1, page hash unchanged, skip; refunds.pdf p2, page hash changed, delete old chunk, embed new; refunds.pdf p3, page hash unchanged, skip; shipping.html, document hash unchanged, skip; shipping_copy.html, same hash as shipping.html, not indexed; warranty.md p1, not in the manifest, embed; faq.md p1, source retired, delete its chunk; faq.md p2, source retired, delete its chunk. The two deleted faq.md rows are shaded red; the replace and embed actions are bold. Of the five pages in the corpus after the run, two were embedded.</desc>
+<desc id="ctx-04-incremental-reindex-desc">A table of the second ingest run of reindex.py, one row per page or document, with the hash check and the action: refunds.pdf p1, page hash unchanged, skip; refunds.pdf p2, page hash changed, delete old chunk, embed new; refunds.pdf p3, page hash unchanged, skip; shipping.html, document hash unchanged, skip; shipping_copy.html, same hash as shipping.html, not indexed; warranty.md p1, not in the manifest, embed; faq.md p1, source retired, delete its chunk; faq.md p2, source retired, delete its chunk. The two deleted faq.md rows are shaded red; the replace and embed actions are bold. Of the five pages in the corpus after the run, two were embedded.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -131,7 +131,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="449">A one-page edit re-embeds one page</text>
-<text x="40" y="76" class="t-subtitle" data-w="662">Run 2 of snippets/reindex.py: one page edited, one document retired, one document added.</text>
+<text x="40" y="76" class="t-subtitle" data-w="595">Run 2 of reindex.py: one page edited, one document retired, one document added.</text>
 <rect x="40" y="392" width="880" height="40" class="f-red-soft" data-fit="skip"/>
 <rect x="40" y="432" width="880" height="40" class="f-red-soft" data-fit="skip"/>
 <rect x="40" y="112" width="208" height="40" class="nofill"/>

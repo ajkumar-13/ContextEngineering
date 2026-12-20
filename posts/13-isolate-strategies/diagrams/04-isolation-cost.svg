@@ -141,7 +141,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="718">Isolation adds tokens to one shot and saves them in a loop</text>
-<text x="40" y="76" class="t-subtitle" data-w="669">Input tokens of five pieces of work. Illustrative sizes, computed by snippets/isolation_cost.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="602">Input tokens of five pieces of work. Illustrative sizes, computed by isolation_cost.py.</text>
 <text x="40" y="128" class="t-head" data-w="399">One shot: five documents pasted in, no tool calls</text>
 <g data-grid="skip">
 <path d="M240,144V272M400,144V272M560,144V272M720,144V272" class="gridline"/>

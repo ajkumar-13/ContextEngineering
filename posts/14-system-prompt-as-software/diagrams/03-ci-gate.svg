@@ -135,7 +135,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="597">The gate blocks the contradictory rule twice over</text>
-<text x="40" y="76" class="t-subtitle" data-w="628">Both runs as snippets/prompt_ci.py prints them: a static lint, then ten regression cases.</text>
+<text x="40" y="76" class="t-subtitle" data-w="560">Both runs as prompt_ci.py prints them: a static lint, then ten regression cases.</text>
 <text x="40" y="128" class="t-head" data-w="89">Rules 1.2.0</text>
 <rect x="40" y="144" width="160" height="128" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="144" width="160" height="128" rx="8" class="w1 nofill s-border" data-fit="skip"/>

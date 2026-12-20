@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/04-tokens-windows-budgets/diagrams/src/04-layer-shares.py
 Writes posts/04-tokens-windows-budgets/diagrams/04-layer-shares.svg.
 
-Where every number comes from: snippets/envelope.py (imported): the layer token counts (LAYERS, illustrative)
+Where every number comes from: envelope.py (imported): the layer token counts (LAYERS, illustrative)
 give each share, and DEFAULT_SHARES gives each band (the section 6 table, illustrative defaults). The shares are
 asserted against the snippet output that section 6 quotes. The bands are illustrative defaults, so they have
 dashed outlines; a share outside its band is a red diamond, one inside an ink circle, so colour is never the only

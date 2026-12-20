@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/24-privacy-and-governance/diagrams/src/03-erasure-fan-out.py
 Writes posts/24-privacy-and-governance/diagrams/03-erasure-fan-out.svg.
-Every count and chunk id is computed here by snippets/governed_stores.py (loaded with runpy), repeating the
+Every count and chunk id is computed here by governed_stores.py (loaded with runpy), repeating the
 steps of its main(): the memory write gate, the retention rule, then mentions() before, after a memory-only
 deletion, and after erase(), and retrieve() for the query before and after. The counts are asserted against
 the erasure table the body quotes.
@@ -50,7 +50,7 @@ desc = ("One erasure request for u-017 (Priya Raman, tenant-a) fans out to five 
         f"{' and '.join(gone)} are gone from the index.")
 
 fig = Figure("03-erasure-fan-out", "An erasure has to reach every copy", desc,
-             subtitle="One request for u-017 in snippets/governed_stores.py; the provider's copy is outside the application.",
+             subtitle="One request for u-017 in governed_stores.py; the provider's copy is outside the application.",
              height=720, data_w=True)
 
 req = Box(40, 248, 168, 104)

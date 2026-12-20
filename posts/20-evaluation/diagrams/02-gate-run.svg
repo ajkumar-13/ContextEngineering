@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-gate-run-title" aria-describedby="ctx-02-gate-run-desc">
 <title id="ctx-02-gate-run-title">A drop must pass the tolerance line to block a change</title>
-<desc id="ctx-02-gate-run-desc">A horizontal bar chart of the drop from the baseline, computed by snippets/eval_gate.py on twenty golden cases, with a dashed vertical line at the gate's tolerance of 0.05. BM25 dropped, recall@3 0.025; BM25 dropped, answer match 0.000; headers dropped, recall@3 0.075; headers dropped, answer match 0.050; both dropped, recall@3 0.150; both dropped, answer match 0.050. Red bars are the metrics that block the change: recall@3 for headers dropped and for both dropped. The answer match drops of 0.050 sit exactly on the line and pass. BM25 dropped passes; the other two changes are blocked.</desc>
+<desc id="ctx-02-gate-run-desc">A horizontal bar chart of the drop from the baseline, computed by eval_gate.py on twenty golden cases, with a dashed vertical line at the gate's tolerance of 0.05. BM25 dropped, recall@3 0.025; BM25 dropped, answer match 0.000; headers dropped, recall@3 0.075; headers dropped, answer match 0.050; both dropped, recall@3 0.150; both dropped, answer match 0.050. Red bars are the metrics that block the change: recall@3 for headers dropped and for both dropped. The answer match drops of 0.050 sit exactly on the line and pass. BM25 dropped passes; the other two changes are blocked.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -136,7 +136,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="656">A drop must pass the tolerance line to block a change</text>
-<text x="40" y="76" class="t-subtitle" data-w="698">Drop from the baseline on twenty golden cases, printed by snippets/eval_gate.py; tolerance 0.05.</text>
+<text x="40" y="76" class="t-subtitle" data-w="631">Drop from the baseline on twenty golden cases, printed by eval_gate.py; tolerance 0.05.</text>
 <rect x="40" y="108" width="16" height="16" class="f-red s-red w1"/>
 <text x="72" y="120" class="t-label" data-w="122">blocks the change</text>
 <rect x="224" y="108" width="16" height="16" class="f-ink-muted s-ink-muted w1"/>

@@ -132,7 +132,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="593">Fusion rewards a chunk ranked high in both lists</text>
-<text x="40" y="76" class="t-subtitle" data-w="606">The toy question “Can I get a refund on a gift card?”, ranked by snippets/toy_rag.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="539">The toy question “Can I get a refund on a gift card?”, ranked by toy_rag.py.</text>
 <text x="40" y="128" class="t-head" data-w="114">BM25 ranking</text>
 <text x="352" y="128" class="t-head" data-w="94">RRF, <tspan class="i">k</tspan> = 60</text>
 <text x="664" y="128" class="t-head" data-w="130">Trigram ranking</text>

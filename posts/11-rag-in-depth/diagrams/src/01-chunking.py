@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/11-rag-in-depth/diagrams/src/01-c
 Writes posts/11-rag-in-depth/diagrams/01-chunking.svg.
 Every count is computed here: the section text is the snippet's CORPUS["refunds-policy.md"]["Approval limits"], the
 sentences come from the companion's split_sentences, the two chunks from its chunk(target_tokens=30,
-overlap_tokens=8) exactly as snippets/toy_rag.py calls it, and the fixed-length split is every 30 words. Widths are
+overlap_tokens=8) exactly as toy_rag.py calls it, and the fixed-length split is every 30 words. Widths are
 proportional to words (the companion approximates tokens by words). The counts the body states are asserted.
 """
 import contextlib

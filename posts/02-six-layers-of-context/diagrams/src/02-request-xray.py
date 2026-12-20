@@ -1,4 +1,4 @@
-"""Post 02, section 10: the request body that snippets/context_inspector.py prints, with each entry bracketed to its layer.
+"""Post 02, section 10: the request body that context_inspector.py prints, with each entry bracketed to its layer.
 
 Run from anywhere:  python posts/02-six-layers-of-context/diagrams/src/02-request-xray.py
 Writes posts/02-six-layers-of-context/diagrams/02-request-xray.svg.
@@ -54,13 +54,13 @@ ROLE = {"01": "stable", "02": "stable", "03": "turn", "04": "turn", "05": "histo
 
 fig = Figure(
     "02-request-xray", "Layers 03 to 06 share one messages list, in order",
-    "The request body that snippets/context_inspector.py prints, in Anthropic Messages shape, with a bracket "
+    "The request body that context_inspector.py prints, in Anthropic Messages shape, with a bracket "
     "from each entry to its layer. The system field is 01 System prompt. The one tool object in the tools list "
     "is 02 Tools and MCP descriptions. In the messages list, the memory message and the assistant reply "
     "Acknowledged are 03 Memory and state, the chunk message is 04 Retrieved chunks, the earlier question about "
     "webhooks and its answer are 05 Conversation history, and the last user message, asking how to rotate the "
     "signing secret, is 06 User instruction. The model and max_tokens fields are call settings, not a layer.",
-    subtitle="The body printed by snippets/context_inspector.py, in Anthropic Messages shape.",
+    subtitle="The body printed by context_inspector.py, in Anthropic Messages shape.",
     height=720, data_w=True)
 
 X, Y0, LEAD = 40, 128, 24

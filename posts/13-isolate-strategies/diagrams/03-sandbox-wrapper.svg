@@ -135,7 +135,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="597">The log stays on disk; five fields reach the model</text>
-<text x="40" y="76" class="t-subtitle" data-w="712">One sandboxed run of a stand-in install. Lines and tokens (o200k_base) from snippets/sandbox.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="645">One sandboxed run of a stand-in install. Lines and tokens (o200k_base) from sandbox.py.</text>
 <rect x="40" y="120" width="552" height="208" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="120" width="552" height="208" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="152" class="t-head" data-w="245">Child process: stand-in install</text>

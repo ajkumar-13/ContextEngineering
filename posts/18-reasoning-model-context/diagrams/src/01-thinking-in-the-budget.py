@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/18-reasoning-model-context/diagrams/src/01-thinking-in-the-budget.py
 Writes posts/18-reasoning-model-context/diagrams/01-thinking-in-the-budget.svg.
 
-Where every number comes from: snippets/thinking_budget.py (LAYERS, ANSWER, THINKING, RATE, turn_cost),
+Where every number comes from: thinking_budget.py (LAYERS, ANSWER, THINKING, RATE, turn_cost),
 imported and asserted against the values that script prints and section 4 quotes. The token counts are
 illustrative, so every segment has a dashed outline and the subtitle says so. Prices: Claude Opus 4.6,
 Anthropic "Pricing", as of early 2026 (consulted October 2026, as post 05 quotes them).

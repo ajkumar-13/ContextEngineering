@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/17-advanced-retrieval/diagrams/src/03-route-costs.py
 Writes posts/17-advanced-retrieval/diagrams/03-route-costs.svg.
 
-Every number is computed from snippets/route_costs.py (imported), from its cited rates (Claude Sonnet 4.5 as of
+Every number is computed from route_costs.py (imported), from its cited rates (Claude Sonnet 4.5 as of
 early 2026, Anthropic's cache multipliers, ColBERT and ColBERTv2 bytes per vector, GraphRAG's chunking) and its
 illustrative sizes, and each printed string is asserted against the snippet's own output quoted in index.md.
 """
@@ -58,7 +58,7 @@ desc = ("A table of five retrieval routes, with the work each does offline for a
         f"offline; {d(uncached, 3)} uncached, {d(read, 4)} on a cache read.")
 
 fig = Figure("03-route-costs", "Some routes pay offline, others on every question", desc,
-             subtitle="Computed by snippets/route_costs.py: Claude Sonnet 4.5 rates as of early 2026, illustrative "
+             subtitle="Computed by route_costs.py: Claude Sonnet 4.5 rates as of early 2026, illustrative "
                       "sizes.", data_w=True)
 fig.table(40, 120, ROWS, [176, 360, 344], row_h=48, highlight_row={2: "neutral-soft", 3: "neutral-soft"})
 fig.text(40, 448, "Shaded: the two routes whose main cost is built offline, before any question arrives.", "note")

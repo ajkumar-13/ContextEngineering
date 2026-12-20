@@ -4,10 +4,10 @@ Run from the series root:  uv run python posts/19-multimodal-context/diagrams/sr
 Writes posts/19-multimodal-context/diagrams/01-page-in-the-window.svg.
 
 Where every number comes from:
-- The page: snippets/image_tokens.py (a4, resized, visual_tokens), imported and asserted: an A4 page at 130 dpi,
+- The page: image_tokens.py (a4, resized, visual_tokens), imported and asserted: an A4 page at 130 dpi,
   1075 x 1520 pixels, is resized on the standard tier to 924 x 1307, 33 x 47 patches, 1,551 tokens
   (Anthropic, "Vision" and "Coordinates and bounding boxes", consulted October 2026).
-- The text layers: post 04's illustrative support agent (posts/04-tokens-windows-budgets/snippets/envelope.py,
+- The text layers: post 04's illustrative support agent (envelope.py,
   LAYERS), imported and asserted; drawn dashed because they are illustrative.
 """
 import math

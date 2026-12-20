@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/14-system-prompt-as-software/diagrams/src/01-five-blocks.py
 Writes posts/14-system-prompt-as-software/diagrams/01-five-blocks.svg.
-No numbers are drawn. The block names and the example lines come from snippets/prompt_ci.py (BLOCKS and
+No numbers are drawn. The block names and the example lines come from prompt_ci.py (BLOCKS and
 PARTS_V1, imported and asserted); the one-clause jobs are section 2's, shortened (phrases asserted against
 index.md); the layer names are notation_guide.md's. Layers 01 and 02 are stable (blue); 03 and 04 turn
 (orange); 05 history (green); 06 user (purple), as ctx_fig_design.md section 0.

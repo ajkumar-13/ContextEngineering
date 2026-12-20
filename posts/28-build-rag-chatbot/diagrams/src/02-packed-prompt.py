@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/28-build-rag-chatbot/diagrams/src/02-packed-prompt.py
 Writes posts/28-build-rag-chatbot/diagrams/02-packed-prompt.svg.
 The packed order, the message roles, the system prompt's blocks and its token count are read from what the post's
-snippet (snippets/offline_core.py, which runs the companion's own pack) prints, and asserted. The ranks are
+snippet (offline_core.py, which runs the companion's own pack) prints, and asserted. The ranks are
 ranks, not measurements. The question is the one the snippet packs.
 """
 import re

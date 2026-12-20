@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/27-remote-agentic-workflow/diagrams/src/02-cost-of-a-month.py
 Writes posts/27-remote-agentic-workflow/diagrams/02-cost-of-a-month.svg.
 
-Where every number comes from: snippets/remote_costs.py, imported, its values asserted against what it prints
+Where every number comes from: remote_costs.py, imported, its values asserted against what it prints
 and what section 6 quotes. Server bars are cited hourly or monthly rates times hours (AWS "Amazon EC2 On-Demand
 Pricing", US East (N. Virginia), Linux; Hetzner "Price adjustment", US locations from 15 June 2026; both consulted
 October 2026): solid outlines. The model bar rests on illustrative task sizes on cited Claude Opus 4.6 prices

@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/02-six-layers-of-context/diagrams/src/01-six-layer-stack.py
 Writes posts/02-six-layers-of-context/diagrams/01-six-layer-stack.svg.
-The layer names come from snippets/context_inspector.py (LAYERS), the post's fixed vocabulary; the clauses
+The layer names come from context_inspector.py (LAYERS), the post's fixed vocabulary; the clauses
 are section 3's purpose column, shortened; the four lifetime classes are section 3's. The figure shows no sizes:
 the post's sizes are illustrative, and this figure is about order and lifetime, not size.
 """

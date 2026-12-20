@@ -2,7 +2,7 @@
 
 Run from anywhere:  uv run python posts/13-isolate-strategies/diagrams/src/01-subagent-isolation.py
 Writes posts/13-isolate-strategies/diagrams/01-subagent-isolation.svg.
-Every number is computed here by running snippets/orchestrator.py (orchestrate() and tokens(), o200k_base) and
+Every number is computed here by running orchestrator.py (orchestrate() and tokens(), o200k_base) and
 asserted against the output that section 2 of index.md quotes. Row colours follow the series roles: a system
 prompt is the stable prefix (blue), the triggering message the user instruction (purple), and what a loop appends
 (tool calls, tool results, replies) the growing tail (green).
@@ -44,7 +44,7 @@ desc = (f"Two context windows drawn as lists of messages with their token counts
         f"returns to the parent, which grows by {P_AFTER - P_BEFORE} tokens to {P_AFTER}; none of the {log_lines} "
         f"log lines reaches it.")
 fig = Figure("01-subagent-isolation", "Only the structured result crosses back to the parent", desc,
-             subtitle="One delegated test run. Tokens per message, counted with o200k_base by snippets/orchestrator.py.",
+             subtitle="One delegated test run. Tokens per message, counted with o200k_base by orchestrator.py.",
              height=540, data_w=True)
 
 ROW_H, GAP = 32, 4

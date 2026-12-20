@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/30-capstone-email-reply-agent/diagrams/src/03-send-gate.py
 Writes posts/30-capstone-email-reply-agent/diagrams/03-send-gate.svg.
-Every verdict is computed here: the script imports the post's snippet snippets/send_gate_cases.py, which loads
+Every verdict is computed here: the script imports the post's snippet send_gate_cases.py, which loads
 the companion's send_gate.py, and calls the gate on the snippet's nine cases; the verdicts and the gate's hours
 are asserted against the printed table that section 9 of index.md quotes. A harmful draft the gate passes is
 drawn in the error colour (ctx_fig_design.md Section 0: red is a failure, never a layer).

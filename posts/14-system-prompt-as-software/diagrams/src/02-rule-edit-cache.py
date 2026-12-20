@@ -5,7 +5,7 @@ Writes posts/14-system-prompt-as-software/diagrams/02-rule-edit-cache.svg.
 The mechanism is section 5's, from Anthropic's "Prompt caching" documentation as post 05 states it (consulted
 October 2026): the prefix runs tools, system, messages; a write costs 1.25 times and a read 0.1 times the base
 input price (most models). Both multipliers and the order are asserted against index.md. The edit is the
-snippet's (snippets/prompt_ci.py): only the Rules block differs between PARTS_V1 and PARTS_V2 (asserted).
+snippet's (prompt_ci.py): only the Rules block differs between PARTS_V1 and PARTS_V2 (asserted).
 No token counts are drawn; segment widths are not to scale.
 """
 import runpy

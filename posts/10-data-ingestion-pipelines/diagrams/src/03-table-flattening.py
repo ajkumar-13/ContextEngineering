@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/10-data-ingestion-pipelines/diagrams/src/03-table-flattening.py
 Writes posts/10-data-ingestion-pipelines/diagrams/03-table-flattening.svg.
-Every value is computed here by snippets/flatten_table.py (imported): the table, the flat stream, the grid read back
+Every value is computed here by flatten_table.py (imported): the table, the flat stream, the grid read back
 by position and the Markdown. The prices are the snippet's illustrative prices; the result lines are asserted
 against the output that section 4 quotes.
 """
@@ -40,7 +40,7 @@ desc = ("Left, the source table: header Product, Basic, Pro; Product A $10 and $
         "as Markdown, in which Product C's Basic cell stays empty and Pro is $25.")
 
 fig = Figure("03-table-flattening", "A flat stream keeps the numbers and loses the cells", desc,
-             subtitle="Illustrative prices, run through snippets/flatten_table.py.", data_w=True)
+             subtitle="Illustrative prices, run through flatten_table.py.", data_w=True)
 
 T_X, T_Y, ROW_H, COLS = 40, 136, 40, [112, 72, 72]
 fig.text(T_X, T_Y - 16, "The source table", "head")

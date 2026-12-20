@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/05-economics-of-context/diagrams/src/02-output-asymmetry.py
 Writes posts/05-economics-of-context/diagrams/02-output-asymmetry.svg.
 The two calls are the section 3 example (illustrative token counts); the dollars are computed by
-snippets/cost_model.py (call_cost at the Claude Sonnet 4.5 rates, Anthropic "Pricing", consulted 12 October 2026)
+cost_model.py (call_cost at the Claude Sonnet 4.5 rates, Anthropic "Pricing", consulted 12 October 2026)
 and asserted against the values it prints and the post quotes.
 """
 import runpy

@@ -131,7 +131,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="518">MaxSim counts the rare-term match in full</text>
-<text x="40" y="76" class="t-subtitle" data-w="681">Query “fix error E-4012”. Cosine similarity per token pair, toy vectors from snippets/maxsim.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="614">Query “fix error E-4012”. Cosine similarity per token pair, toy vectors from maxsim.py.</text>
 <text x="40" y="128" class="t-head" data-w="219">Chunk A: holds the answer</text>
 <rect x="128" y="168" width="64" height="40" class="cell"/>
 <rect x="192" y="168" width="64" height="40" class="cell"/>

@@ -140,7 +140,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="462">Events and facts fade; a rule does not</text>
-<text x="40" y="76" class="t-subtitle" data-w="632">Decay on read in snippets/memory_layer.py: 0.01 per idle day; rate and lines illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="565">Decay on read in memory_layer.py: 0.01 per idle day; rate and lines illustrative.</text>
 <g data-grid="skip">
 <path d="M96,428H744M96,368H744M96,308H744M96,248H744M96,188H744M96,128H744" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="19">0.0</text>

@@ -132,7 +132,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="448">Validate, retry with a cap, then guard</text>
-<text x="40" y="76" class="t-subtitle" data-w="609">The loop of snippets/validate_retry.py, then the checks of snippets/output_guard.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="474">The loop of validate_retry.py, then the checks of output_guard.py.</text>
 <rect x="40" y="168" width="136" height="136" rx="8" class="card"/>
 <text x="56" y="200" class="t-head" data-w="51">Model</text>
 <text x="56" y="232" class="t-label" data-w="63">reply and</text>

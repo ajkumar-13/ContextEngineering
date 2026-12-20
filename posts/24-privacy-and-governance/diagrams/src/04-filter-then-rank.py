@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/24-privacy-and-governance/diagrams/src/04-filter-then-rank.py
 Writes posts/24-privacy-and-governance/diagrams/04-filter-then-rank.svg.
-Every chunk id, tenant, score and pack is computed here by snippets/governed_stores.py (loaded with runpy):
+Every chunk id, tenant, score and pack is computed here by governed_stores.py (loaded with runpy):
 build() over its documents, words() for the overlap score, retrieve_unscoped() and retrieve(tenant_id="tenant-b")
 for the two packs. The unscoped pack is asserted against the leak-test line the body quotes.
 """
@@ -38,7 +38,7 @@ desc = (f"Tenant B asks \"{q}\". Word-overlap scores of every chunk that shares 
         f"{' and '.join(scoped)}, tenant B's returns policy and a tenant B ticket.")
 
 fig = Figure("04-filter-then-rank", "Ranking cannot keep tenants apart; a filter can", desc,
-             subtitle="Tenant B's first query in snippets/governed_stores.py; score is the number of shared words.",
+             subtitle="Tenant B's first query in governed_stores.py; score is the number of shared words.",
              height=720, data_w=True)
 
 qb = Box(40, 104, 880, 48)

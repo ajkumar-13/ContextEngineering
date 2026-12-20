@@ -2,7 +2,7 @@
 
 Run from anywhere:  python posts/05-economics-of-context/diagrams/src/03-write-premium-break-even.py
 Writes posts/05-economics-of-context/diagrams/03-write-premium-break-even.svg.
-Every plotted value is computed by snippets/cost_model.py (prefix_cost_over_calls: the 4,600-token prefix of
+Every plotted value is computed by cost_model.py (prefix_cost_over_calls: the 4,600-token prefix of
 layers 01 and 02 at the Claude Sonnet 4.5 input price, with the write and read multipliers of Anthropic's
 "Prompt caching" page, consulted 12 October 2026) and asserted against the table the script prints.
 """

@@ -2,7 +2,7 @@
 
 Run from anywhere:  uv run python posts/15-tools-and-mcp/diagrams/src/02-tool-anatomy.py
 Writes posts/15-tools-and-mcp/diagrams/02-tool-anatomy.svg.
-The tool is search_shipments exactly as snippets/catalogue_budget.py builds it (imported); every value drawn is
+The tool is search_shipments exactly as catalogue_budget.py builds it (imported); every value drawn is
 read from that dict and the description's three sentences are asserted to be its whole description. The listing
 is the JSON the tool serialises to, laid out over several lines for reading (the snippet sends it compact). The
 part names are section 3's. No colour carries meaning: the listing and the markers are neutral.

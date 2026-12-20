@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/04-tokens-windows-budgets/diagrams/src/03-latency-split.py
 Writes posts/04-tokens-windows-budgets/diagrams/03-latency-split.svg.
 
-Where every number comes from: snippets/envelope.py (imported): the call's 10,500 input and 400 output tokens
+Where every number comes from: envelope.py (imported): the call's 10,500 input and 400 output tokens
 (LAYERS, OUT_TOKENS) and the illustrative per-token rates (LATENCY_MS); the times are computed with its
 wall_time() and asserted against the values section 3 quotes from the snippet's output. The rates are
 illustrative, so every bar has a dashed outline and the subtitle says so.

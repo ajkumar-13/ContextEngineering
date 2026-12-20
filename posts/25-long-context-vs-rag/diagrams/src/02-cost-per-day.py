@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/25-long-context-vs-rag/diagrams/src/02-cost-per-day.py
 Writes posts/25-long-context-vs-rag/diagrams/02-cost-per-day.svg.
 
-Where every number comes from: snippets/cost_latency.py (rates, sizes, long_call, rag_call, day), imported and
+Where every number comes from: cost_latency.py (rates, sizes, long_call, rag_call, day), imported and
 asserted against the values that script prints and section 7 quotes. The sizes are illustrative, so every
 segment has a dashed outline and the subtitle says so. Prices: Claude Opus 4.6, Anthropic "Pricing" and
 "Prompt caching", as of early 2026 (consulted October 2026, as post 05 quotes them). The axis is broken for
