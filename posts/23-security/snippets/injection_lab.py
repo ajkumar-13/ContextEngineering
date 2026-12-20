@@ -1,6 +1,5 @@
 """Post 23: one email-triage agent, vulnerable and patched, against one seeded email.
 
-Run from the series root:  uv run python posts/23-security/snippets/injection_lab.py
 Standard library only; no model, no network, no real mailbox. The "model" is a stand-in that obeys
 every instruction it reads, wherever the instruction sits. That is the worst case, and the right one
 for testing a defence: a defence that holds against it does not depend on the model resisting.

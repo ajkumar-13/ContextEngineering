@@ -286,8 +286,8 @@
         "patched-agent"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Run `uv run python posts/23-security/snippets/injection_lab.py` from the series root. For the patched agent handling ticket T-1, how many calls does the model propose, how many of them run, and how many are held for a person?",
+      "updated": "2026-12-20",
+      "prompt": "Run `injection_lab.py`. For the patched agent handling ticket T-1, how many calls does the model propose, how many of them run, and how many are held for a person?",
       "answer": {
         "parts": [
           {
