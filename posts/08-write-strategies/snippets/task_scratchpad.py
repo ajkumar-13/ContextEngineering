@@ -1,6 +1,5 @@
 """Post 08: the read, act, write lifecycle of a task.md scratchpad.
 
-Run from the series root:  uv run python posts/08-write-strategies/snippets/task_scratchpad.py
 Standard library only; no network, no model call. The "act" step is stubbed: each iteration's
 finding is fixed in ITERATIONS, standing in for what the agent's tool calls returned.
 """

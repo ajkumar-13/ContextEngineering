@@ -423,7 +423,7 @@
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-20",
       "id": "ctx-008-q10",
       "type": "short",
       "track": "run",
@@ -437,7 +437,7 @@
         "write-gate",
         "snippet"
       ],
-      "prompt": "`check_write` in `snippets/memory_store.py` is offered a row whose `source` is the empty string and whose `content` is \"password: hunter2\", with origin `user_assertion`. Which reason does it return, and why that one?",
+      "prompt": "`check_write` in `memory_store.py` is offered a row whose `source` is the empty string and whose `content` is \"password: hunter2\", with origin `user_assertion`. Which reason does it return, and why that one?",
       "answer": {
         "model": "\"no provenance: the row has no source\", because the source check runs first and returns before the secret check is reached.",
         "accept": [

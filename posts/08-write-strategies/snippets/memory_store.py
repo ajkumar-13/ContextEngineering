@@ -1,6 +1,5 @@
 """Post 08: a memory row with the nine fields, a write gate, and confidence decay.
 
-Run from the series root:  uv run python posts/08-write-strategies/snippets/memory_store.py
 Standard library only; no network, no model call. The decay rate, the ask threshold and the
 dates are illustrative values chosen for the example, not measured constants.
 """
