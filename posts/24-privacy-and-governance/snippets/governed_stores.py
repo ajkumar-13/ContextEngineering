@@ -2,7 +2,6 @@
 cross-tenant leak test, a retention lifecycle for the trace store, and one erasure request fanned out to
 every store.
 
-Run from the series root:  uv run python posts/24-privacy-and-governance/snippets/governed_stores.py
 Standard library only; no network, no model call. Two tenants share one chunk store, one memory store and one
 trace store. A word-overlap score stands in for an embedding search. Every person, address and date is
 synthetic, and the retention windows (30 days at full fidelity, 180 days in all) are illustrative policy

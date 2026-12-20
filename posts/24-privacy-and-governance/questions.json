@@ -193,8 +193,8 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In the run of `snippets/pii_gate.py`, the order number 1234 5678 9012 3456 stays in the text while the card 4111 1111 1111 1111 is replaced, and \"the patient in bed 4 has a penicillin allergy\" reaches the trace store unchanged. Which reading of the run is right?",
+      "updated": "2026-12-20",
+      "prompt": "In the run of `pii_gate.py`, the order number 1234 5678 9012 3456 stays in the text while the card 4111 1111 1111 1111 is replaced, and \"the patient in bed 4 has a penicillin allergy\" reaches the trace store unchanged. Which reading of the run is right?",
       "select": "single",
       "options": [
         {
@@ -561,8 +561,8 @@
         "consent"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "The memory write gate of `snippets/governed_stores.py` sees a candidate row: \"mentioned a diabetes diagnosis\", marked special-category, with a lawful basis of consent recorded on the row, for a user who has no recorded opt-in for health data. What does the gate do?",
+      "updated": "2026-12-20",
+      "prompt": "The memory write gate of `governed_stores.py` sees a candidate row: \"mentioned a diabetes diagnosis\", marked special-category, with a lawful basis of consent recorded on the row, for a user who has no recorded opt-in for health data. What does the gate do?",
       "select": "single",
       "options": [
         {

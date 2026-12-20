@@ -1,6 +1,5 @@
 """Post 24: a detect-and-redact gate in front of the model and the trace store.
 
-Run from the series root:  uv run python posts/24-privacy-and-governance/snippets/pii_gate.py
 Standard library only; no network, no model call. Twenty synthetic prompts carry seeded personal data (names,
 email addresses, phone numbers, payment card numbers, National Insurance numbers). Each prompt passes the gate
 once: detectors run cheapest first, every hit becomes a typed placeholder, and the mapping goes to a separate
