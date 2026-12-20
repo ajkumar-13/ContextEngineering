@@ -1,6 +1,5 @@
 """Post 14: a five-block system prompt assembled from versioned parts, and the CI gate that guards it.
 
-Run from the series root:  uv run python posts/14-system-prompt-as-software/snippets/prompt_ci.py
 Standard library only; no network and no model. The "model" below is a stand-in that reads the rules
 block literally and picks a tool, so that the harness runs offline; a real suite sends each case to
 the model and scores its reply. The stand-in follows the last rule that matches a request, which is

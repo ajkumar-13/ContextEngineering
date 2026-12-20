@@ -506,7 +506,7 @@
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-20",
       "id": "ctx-014-q12",
       "type": "short",
       "track": "run",
@@ -520,7 +520,7 @@
         "regression",
         "snippet"
       ],
-      "prompt": "Under rules 1.3.0, `snippets/prompt_ci.py` reports cases 04 (1,001 dollars) and 05 (1,500 dollars) as failing, but case 06, a refund of 2,500 dollars, still passes. Why does case 06 still pass?",
+      "prompt": "Under rules 1.3.0, `prompt_ci.py` reports cases 04 (1,001 dollars) and 05 (1,500 dollars) as failing, but case 06, a refund of 2,500 dollars, still passes. Why does case 06 still pass?",
       "answer": {
         "model": "Because 2,500 dollars is outside the range of rule #481, which only reaches up to 2,000 dollars; only #412 matches it, so the case still goes to a manager as expected.",
         "accept": [

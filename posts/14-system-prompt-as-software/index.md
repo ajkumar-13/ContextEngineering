@@ -2,7 +2,7 @@
 
 > **TL;DR.** The system prompt, layer 01, is the standing specification of an agent, and it rots like any specification edited without discipline. This post asks what it means to treat it as software: five named blocks, six rules for writing rules, versioned files such as `AGENTS.md`, a layout that keeps the prefix cached, and a continuous integration (CI) gate that blocks a contradictory rule before it ships. A runnable snippet assembles a five-block prompt from versioned parts and shows the gate passing one version and blocking the next.
 >
-> **Prerequisites:** [Post 02](../02-six-layers-of-context/index.md).
+> **Prerequisites:** [Post 02 - The six layers of context](ctx-002).
 > **Safe to skip?** Skip it if every system prompt in production is already split into named blocks, kept in version control, reviewed in pull requests and guarded by a regression suite that runs on every change.
 >
 > **After reading, you will be able to:**
@@ -22,7 +22,7 @@
 
 ## 1. The question: what does it mean to treat the system prompt as software?
 
-A system prompt often starts as a few lines and grows by accretion: a sentence after each incident, edited in place, with no review and no tests. Months later nobody is willing to touch it, because nobody can say which sentence is still load-bearing, and the model reads every word of it on every call ([post 02](../02-six-layers-of-context/index.md)).
+A system prompt often starts as a few lines and grows by accretion: a sentence after each incident, edited in place, with no review and no tests. Months later nobody is willing to touch it, because nobody can say which sentence is still load-bearing, and the model reads every word of it on every call ([post 02](ctx-002)).
 
 The remedy is to treat the prompt as **code**: versioned in git, reviewed in pull requests, tested in continuous integration (CI, the automated checks that run on every change) and monitored in production.
 
@@ -30,9 +30,9 @@ The remedy is to treat the prompt as **code**: versioned in git, reviewed in pul
 
 ## 2. The five blocks
 
-[Post 02](../02-six-layers-of-context/index.md) lists five blocks that a system prompt typically covers, and this series uses them as its checklist for layer 01. They are a teaching structure, not an industry standard; what they buy is a place for every line and a way to notice what is missing. The figure at the top of the post places the five inside the window.
+[Post 02](ctx-002) lists five blocks that a system prompt typically covers, and this series uses them as its checklist for layer 01. They are a teaching structure, not an industry standard; what they buy is a place for every line and a way to notice what is missing. The figure at the top of the post places the five inside the window.
 
-The snippet of this post, `snippets/prompt_ci.py`, assembles a support agent's system prompt from five parts, each with its own version number, in the fixed order. It prints:
+The snippet of this post, [`prompt_ci.py`](codebox), assembles a support agent's system prompt from five parts, each with its own version number, in the fixed order. It prints:
 
 ```text
 ## Identity
@@ -58,7 +58,7 @@ Office hours are 9:00 to 18:00 IST, Monday to Saturday; the office is closed on 
 - handoff_to_human: anything outside billing, account and shipping.
 ```
 
-**Identity.** One short paragraph: who the agent is, whom it serves, where its scope ends. Anthropic's "Prompting best practices" (Claude documentation, consulted October 2026) states: "Setting a role in the system prompt focuses Claude's behavior and tone for your use case."
+**Identity.** One short paragraph: who the agent is, whom it serves, where its scope ends. Anthropic's ["Prompting best practices"](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) (Claude documentation, consulted October 2026) states: "Setting a role in the system prompt focuses Claude's behavior and tone for your use case."
 
 **Rules.** Hard constraints: what the agent must or must not do. Each carries the issue id of the incident that motivated it (`[#412]`), so a reader can tell a live constraint from a fossil. Section 3 is about writing them.
 
@@ -66,7 +66,7 @@ Office hours are 9:00 to 18:00 IST, Monday to Saturday; the office is closed on 
 
 **Knowledge.** Small, stable facts needed on almost every call: office hours, the fiscal year, the product's name. It is not where the FAQ goes; anything large or rarely needed is retrieved into layer 04, retrieved chunks, when a turn needs it.
 
-**Tool-use guidance.** When to reach for which tool, one line per tool. The schemas themselves are layer 02, tools and MCP descriptions, where MCP is the Model Context Protocol through which external tools reach a host ([post 15](../15-tools-and-mcp/index.md)); this block carries only the judgement the schemas cannot.
+**Tool-use guidance.** When to reach for which tool, one line per tool. The schemas themselves are layer 02, tools and MCP descriptions, where MCP is the Model Context Protocol through which external tools reach a host ([post 15](ctx-015)); this block carries only the judgement the schemas cannot.
 
 A prompt may lack a block, but its authors should be able to say which and why.
 
@@ -76,7 +76,7 @@ A prompt may lack a block, but its authors should be able to say which and why.
 
 ## 3. The six rules
 
-The blocks say where a line goes; the six rules say how to write one. They are the first fix [post 06](../06-context-failure-modes/index.md) gives for confusion, the right information handled under unclear rules, the failure mode of layers 01 and 02 (its section 3).
+The blocks say where a line goes; the six rules say how to write one. They are the first fix [post 06](ctx-006) gives for confusion, the right information handled under unclear rules, the failure mode of layers 01 and 02 (its section 3).
 
 1. **One concept per rule.** "Never refund over 1,000 dollars without manager approval and always cite sources" is two rules, and a model that follows one half has partly complied in a way nobody can see. Split them.
 2. **Motivated by failure, not by speculation.** A rule is added when a real interaction went wrong, not because a future one might; speculative rules accumulate and start to contradict each other. The issue id records the failure, and Anthropic's "Prompting best practices" adds that explaining why an instruction matters helps the model understand the goal.
@@ -97,7 +97,7 @@ The system prompt belongs in version control, in one of two layouts. **One file*
 prompt v1 (identity 1.0.0, rules 1.2.0, format 1.1.0, knowledge 1.0.0, tool-use guidance 1.0.0)
 ```
 
-For an agent that works on a repository, the same idea ships as files checked in beside the code. [Post 08](../08-write-strategies/index.md) treats them as a write destination (its section 4); here the question is how each reaches the window and how nested files resolve.
+For an agent that works on a repository, the same idea ships as files checked in beside the code. [Post 08](ctx-008) treats them as a write destination (its section 4); here the question is how each reaches the window and how nested files resolve.
 
 | File | Read by | How it reaches the window | Nested files |
 |---|---|---|---|
@@ -105,7 +105,7 @@ For an agent that works on a repository, the same idea ships as files checked in
 | `CLAUDE.md` | Claude Code | a user message after the system prompt | files from the root down to the working directory are concatenated at launch; a subdirectory's file loads when work reaches it |
 | `SKILL.md` | agents that support Agent Skills | name and description pre-loaded; the body read only when a task needs it | one file per skill directory |
 
-The agents.md site (consulted October 2026) gives the nesting rule in its FAQ: "The closest AGENTS.md to the edited file wins; explicit user chat prompts override everything." Claude Code resolves `CLAUDE.md` differently. Its documentation ("How Claude remembers your project", consulted October 2026) says that the files from the working directory up to the root are concatenated, not overridden, root first, so the closest is read last; that a subdirectory's file loads once Claude reads, writes or edits a file there; and that `CLAUDE.md` content "is delivered as a user message after the system prompt, not as part of the system prompt itself." It still does the job of layer 01, standing instructions for the session, wherever the host places it ([post 02](../02-six-layers-of-context/index.md)). The same page says Claude Code reads a repository's `AGENTS.md` when there is no `CLAUDE.md`, and that a `CLAUDE.md` can import it with an `@AGENTS.md` line, so one shared file serves every tool.
+The agents.md site (consulted October 2026) gives the nesting rule in its FAQ: "The closest AGENTS.md to the edited file wins; explicit user chat prompts override everything." Claude Code resolves `CLAUDE.md` differently. Its documentation (["How Claude remembers your project"](https://code.claude.com/docs/en/memory), consulted October 2026) says that the files from the working directory up to the root are concatenated, not overridden, root first, so the closest is read last; that a subdirectory's file loads once Claude reads, writes or edits a file there; and that `CLAUDE.md` content "is delivered as a user message after the system prompt, not as part of the system prompt itself." It still does the job of layer 01, standing instructions for the session, wherever the host places it ([post 02](ctx-002)). The same page says Claude Code reads a repository's `AGENTS.md` when there is no `CLAUDE.md`, and that a `CLAUDE.md` can import it with an `@AGENTS.md` line, so one shared file serves every tool.
 
 A minimal `AGENTS.md` for a coding agent, in the five-block form:
 
@@ -134,17 +134,17 @@ pull requests here. They do not deploy.
 
 The rules carry their issues (rule 2) and the first is positive (rule 3). Two rules of thumb follow from how such files load. **Keep them short**: Claude Code's documentation targets under 200 lines per `CLAUDE.md` and says "Longer files consume more context and reduce adherence." **Iterate from minimal**: start almost empty and add a rule only when a real failure motivates it.
 
-**Loading only the relevant part.** In Anthropic's Agent Skills format (Anthropic Engineering, "Equipping agents for the real world with Agent Skills", 16 October 2025), a skill is a directory with a `SKILL.md` whose front matter gives a `name` and a `description`; the agent pre-loads both for every installed skill and reads the full file only when a task matches. Nested `AGENTS.md` and `CLAUDE.md` files do the same for a monorepo: a call carries the slice its task needs, not the union of every slice.
+**Loading only the relevant part.** In Anthropic's Agent Skills format (Anthropic Engineering, ["Equipping agents for the real world with Agent Skills"](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills), 16 October 2025), a skill is a directory with a `SKILL.md` whose front matter gives a `name` and a `description`; the agent pre-loads both for every installed skill and reads the full file only when a task matches. Nested `AGENTS.md` and `CLAUDE.md` files do the same for a monorepo: a call carries the slice its task needs, not the union of every slice.
 
-**Who outranks whom.** OpenAI's "Model Spec" (version of 18 August 2026, consulted October 2026) orders instructions by levels of authority: root, system, developer, user and guideline, with assistant and tool messages and quoted or untrusted text carrying none. The developer's instructions outrank the user's message, which is why a rule belongs in layer 01 and why text arriving in a tool result or a retrieved chunk should never act as a rule ([post 23](../23-security/index.md) takes up the attack).
+**Who outranks whom.** OpenAI's ["Model Spec"](https://model-spec.openai.com/) (version of 18 August 2026, consulted October 2026) orders instructions by levels of authority: root, system, developer, user and guideline, with assistant and tool messages and quoted or untrusted text carrying none. The developer's instructions outrank the user's message, which is why a rule belongs in layer 01 and why text arriving in a tool result or a retrieved chunk should never act as a rule ([post 23](ctx-023) takes up the attack).
 
 ---
 
 ## 5. Caching and the prompt's cost
 
-A production prompt is resent on every call. **Prompt caching** removes most of that cost: the provider stores the processed state of a prefix, in effect its KV cache ([post 03](../03-how-llms-read-context/index.md), section 7), and reuses it when a later request starts with the same prefix. [Post 05](../05-economics-of-context/index.md) works through the rules and the arithmetic (its section 4); this section applies them to a prompt that changes by release.
+A production prompt is resent on every call. **Prompt caching** removes most of that cost: the provider stores the processed state of a prefix, in effect its KV cache ([post 03](ctx-003), section 7), and reuses it when a later request starts with the same prefix. [Post 05](ctx-005) works through the rules and the arithmetic (its section 4); this section applies them to a prompt that changes by release.
 
-The rules, from Anthropic's "Prompt caching" documentation as consulted in October 2026 and as [post 05](../05-economics-of-context/index.md) states them: a hit needs a prefix identical up to a cache breakpoint (a `cache_control` marker, at most four per request); the prefix is built in the order `tools`, `system`, `messages`; a cache write costs 1.25 times the base input price for the default five-minute lifetime and 2 times for the one-hour lifetime; a cache read costs 0.1 times the base input price on most models, with lower multipliers on some newer ones; and a prefix shorter than the model's minimum (1,024 tokens for Claude Sonnet 4.5, 4,096 for Claude Opus 4.6 and Claude Haiku 4.5) is not cached, with no error returned. OpenAI's "Prompt caching" guide (consulted October 2026) describes caching on by default for supported models, with cached input discounted by up to 95%, depending on the model.
+The rules, from Anthropic's ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) documentation as consulted in October 2026 and as [post 05](ctx-005) states them: a hit needs a prefix identical up to a cache breakpoint (a `cache_control` marker, at most four per request); the prefix is built in the order `tools`, `system`, `messages`; a cache write costs 1.25 times the base input price for the default five-minute lifetime and 2 times for the one-hour lifetime; a cache read costs 0.1 times the base input price on most models, with lower multipliers on some newer ones; and a prefix shorter than the model's minimum (1,024 tokens for Claude Sonnet 4.5, 4,096 for Claude Opus 4.6 and Claude Haiku 4.5) is not cached, with no error returned. OpenAI's ["Prompt caching"](https://developers.openai.com/api/docs/guides/prompt-caching) guide (consulted October 2026) describes caching on by default for supported models, with cached input discounted by up to 95%, depending on the model.
 
 Two consequences follow for a system prompt:
 
@@ -155,7 +155,7 @@ Two consequences follow for a system prompt:
 
 *A one-line rule edit costs one rewrite of the system prompt's cache entry; a breakpoint after the tools keeps the schemas reusable.*
 
-The figure above draws the second consequence for the snippet's change from rules 1.2.0 to 1.3.0, with [post 05](../05-economics-of-context/index.md)'s multipliers. The practical rule is [post 05](../05-economics-of-context/index.md)'s: batch prompt changes into deliberate releases, because each edit pays the write premium again and dents the cache-hit rate that monitoring watches (section 7).
+The figure above draws the second consequence for the snippet's change from rules 1.2.0 to 1.3.0, with [post 05](ctx-005)'s multipliers. The practical rule is [post 05](ctx-005)'s: batch prompt changes into deliberate releases, because each edit pays the write premium again and dents the cache-hit rate that monitoring watches (section 7).
 
 ---
 
@@ -164,7 +164,7 @@ The figure above draws the second consequence for the snippet's change from rule
 The minimum harness for a prompt change has three parts:
 
 - **A regression set.** Each case is an input and the behaviour the team has decided is right, taken from production interactions, edge cases caught in review, and the incidents behind each rule. An illustrative starting size is a few dozen to a couple of hundred cases; the snippet uses ten.
-- **A scoring rule.** Exact match for cases with one correct answer (a tool name, a number, a JSON shape); for a behaviour (tone, a citation, a due refusal), a model used as a judge with a written rubric ([post 20](../20-evaluation/index.md) covers judges and their failure modes).
+- **A scoring rule.** Exact match for cases with one correct answer (a tool name, a number, a JSON shape); for a behaviour (tone, a citation, a due refusal), a model used as a judge with a written rubric ([post 20](ctx-020) covers judges and their failure modes).
 - **A gate in CI.** Every pull request that touches the prompt runs the set, and a drop greater than the noise floor (the run-to-run variation of the unchanged prompt) blocks the merge. A failing case names exactly which behaviour broke.
 
 Some checks need no model. A linter over the prompt can confirm that every block is present, that every rule carries an issue id, and that no two rules contradict each other where the contradiction is mechanical. The last check of the snippet's `lint` turns the refund rules into ranges of amounts and reports any two that overlap with different actions:
@@ -183,7 +183,7 @@ Some checks need no model. A linter over the prompt can confirm that every block
 
 The ten cases pair a request with the one tool the prompt says it should lead to: refunds of 40, 999, 1,000, 1,001, 1,500 and 2,500 dollars, two questions about where an order is, a question the knowledge block answers directly, and a request outside the agent's scope. With no model offline, the snippet scores them against a stand-in that reads the rules block literally and follows the last rule that matches, one arbitrary way to settle two rules that disagree; Claude Code's documentation warns that with contradictory instructions the model "may pick one arbitrarily". A real suite sends each case to the model.
 
-Running `uv run python posts/14-system-prompt-as-software/snippets/prompt_ci.py` from the series root prints, for the prompt of section 2:
+[`prompt_ci.py`](codebox) prints, for the prompt of section 2:
 
 ```text
 sha256 of the prompt: 721901ca86e1
@@ -211,7 +211,7 @@ gate: blocked (1 lint finding, 2 failing cases)
 
 The figure above lays the two runs side by side; the changed hash is the cache event of section 5. The 2,500-dollar case still passes, because only `[#412]` covers it, and the case of exactly 1,000 dollars passes in both versions, because "above 1000" excludes it. Without the two cases inside the disputed range, the regression set alone would not have seen the contradiction: cases belong at the boundaries of each rule, with a static check beside them. The stand-in has no run-to-run noise, so its gate blocks on any failing case; with a real model, the threshold is the measured noise floor.
 
-The harness composes with the retrieval evaluation of [post 11](../11-rag-in-depth/index.md) (its section 6) and the retention measurement of [post 12](../12-compress-strategies/index.md) (its section 10): it can be the same harness with different fixtures.
+The harness composes with the retrieval evaluation of [post 11](ctx-011) (its section 6) and the retention measurement of [post 12](ctx-012) (its section 10): it can be the same harness with different fixtures.
 
 ---
 
@@ -223,10 +223,10 @@ A regression set only tests what someone thought to write down. The minimum moni
 - **Tool-call distribution.** A tool whose share falls to zero points at an edit to the tool-use guidance or the tool's description.
 - **Reply length**, average and 99th percentile: a direct test of a format rule such as "at most 150 words".
 - **Citation rate**, for agents that must cite. A drop means the format block is being ignored.
-- **Cache-hit rate**, the share of input tokens read from the cache ([post 05](../05-economics-of-context/index.md), section 7). A drop after a release is the fingerprint of a changed prefix.
+- **Cache-hit rate**, the share of input tokens read from the cache ([post 05](ctx-005), section 7). A drop after a release is the fingerprint of a changed prefix.
 - **User-reported quality**: ratings and complaints, segmented by release.
 
-None is sufficient alone; together they are a smoke alarm for changes that slipped past the regression set. [Post 22](../22-observability/index.md) instruments them.
+None is sufficient alone; together they are a smoke alarm for changes that slipped past the regression set. [Post 22](ctx-022) instruments them.
 
 ---
 
@@ -270,5 +270,5 @@ Edits become reviewable changes; a reviewer sees which cases moved, not only whi
 
 ## What to read next
 
-- **[Post 15 - Tools and MCP](../15-tools-and-mcp/index.md):** layer 02, where the schemas that the tool-use guidance block points at are designed and budgeted.
-- **[Post 20 - Evaluation](../20-evaluation/index.md):** the regression set and gate of section 6 grown into a full evaluation harness.
+- **[Post 15 - Tools and MCP](ctx-015):** layer 02, where the schemas that the tool-use guidance block points at are designed and budgeted.
+- **[Post 20 - Evaluation](ctx-020):** the regression set and gate of section 6 grown into a full evaluation harness.
