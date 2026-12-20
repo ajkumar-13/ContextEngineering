@@ -1,7 +1,6 @@
 """Post 20: the companion's regression gate (evalkit) run against post 11's toy RAG pipeline on a twenty-case golden set.
 
-Run from the series root:  uv run python posts/20-evaluation/snippets/eval_gate.py
-It imports evalkit from code/20-eval-ragas/src and loads post 11's toy pipeline (ragkit over a four-document
+It imports evalkit from snippets/project/eval-ragas/src and loads post 11's toy pipeline (ragkit over a four-document
 corpus) from posts/11-rag-in-depth/snippets/toy_rag.py, with that script's own print silenced. No model, no network.
 The answer is a stand-in for a generator: the text of the top-ranked chunk. The numbers show the mechanism of
 the gate, not the size of any effect on a real corpus.
@@ -14,7 +13,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "20-eval-ragas" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "project" / "eval-ragas" / "src"))
 from evalkit import DEFAULT_TOLERANCE, Case, check_regression, score_run  # noqa: E402
 
 with contextlib.redirect_stdout(io.StringIO()):

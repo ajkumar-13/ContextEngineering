@@ -2,7 +2,7 @@
 
 > **TL;DR.** A change to an LLM (large language model) system counts as an improvement only when a measurement says so, and evaluation makes that measurement routine. It is a pyramid of four tiers (unit, component, end-to-end, online), each scored by the cheapest metric family that can judge it (deterministic, LLM judge, human), with a golden set under the component and end-to-end tiers and a regression gate in CI (continuous integration) that blocks a drop larger than its tolerance. The judge is the workhorse and has four failure modes to manage: position, verbosity and self-preference, from the paper that named the method, and rubric drift.
 >
-> **Prerequisites:** [Post 11](../11-rag-in-depth/index.md).
+> **Prerequisites:** [Post 11 - RAG in depth](ctx-011).
 > **Safe to skip?** Skip it if a golden set, a judge calibrated against human labels and a CI gate that blocks regressions already guard every change to the system.
 >
 > **After reading, you will be able to:**
@@ -21,9 +21,9 @@
 
 ## 1. The question: what turns changing a system into improving it?
 
-A team without evaluation works in a loop: someone notices a bad output, edits the prompt, the bad case is fixed, and other cases regress unseen, until no one can say whether the last release was better than the one before. A fix can break cases far from it: a rule added to layer 01, the system prompt, can contradict an older rule, as two refund rules do in section 6 of [post 14](../14-system-prompt-as-software/index.md). The failure modes of [post 06](../06-context-failure-modes/index.md) name what breaks; only a measurement before and after a fix says whether it was cured.
+A team without evaluation works in a loop: someone notices a bad output, edits the prompt, the bad case is fixed, and other cases regress unseen, until no one can say whether the last release was better than the one before. A fix can break cases far from it: a rule added to layer 01, the system prompt, can contradict an older rule, as two refund rules do in section 6 of [post 14](ctx-014). The failure modes of [post 06](ctx-006) name what breaks; only a measurement before and after a fix says whether it was cured.
 
-The fix is structural: every component gets a fixed test set, a metric, and a gate that acts on the metric. [Post 11](../11-rag-in-depth/index.md) built the minimum version for a retrieval pipeline and [post 14](../14-system-prompt-as-software/index.md) one for a system prompt (each in its section 6); this post generalises both into one harness. It is the discipline classical software adopted with automated tests, with one difference: a model's output varies between runs and rarely has one correct string, so the tests need scores, tolerances and, for qualities no string comparison captures, a judge.
+The fix is structural: every component gets a fixed test set, a metric, and a gate that acts on the metric. [Post 11](ctx-011) built the minimum version for a retrieval pipeline and [post 14](ctx-014) one for a system prompt (each in its section 6); this post generalises both into one harness. It is the discipline classical software adopted with automated tests, with one difference: a model's output varies between runs and rarely has one correct string, so the tests need scores, tolerances and, for qualities no string comparison captures, a judge.
 
 ---
 
@@ -41,7 +41,7 @@ This post says "tier" for the levels of the pyramid, so that "layer" keeps its s
 
 With only end-to-end evaluation a team cannot tell which component broke; with only unit tests it ships components that pass alone and fail together. Frequency and cost in the figure are an order, not numbers.
 
-**Golden sets.** The component and end-to-end tiers rest on a golden set: a fixed, human-checked collection of inputs with the expected output that defines "correct" for that component, such as questions with the passages that should come back, or tasks with the answer, its source and the tool call. Grow it from real failures: every production incident becomes a new case (section 7). Keep it small and reviewed rather than large and generated; the author's rule of thumb is that fifty carefully labelled cases catch more regressions than a thousand noisy ones, because a wrong label fails a good change. Label each case by its answer phrase, not by chunk id, so that a chunker change cannot move the labels ([post 11](../11-rag-in-depth/index.md), section 10). The golden set is the asset; the harness is replaceable.
+**Golden sets.** The component and end-to-end tiers rest on a golden set: a fixed, human-checked collection of inputs with the expected output that defines "correct" for that component, such as questions with the passages that should come back, or tasks with the answer, its source and the tool call. Grow it from real failures: every production incident becomes a new case (section 7). Keep it small and reviewed rather than large and generated; the author's rule of thumb is that fifty carefully labelled cases catch more regressions than a thousand noisy ones, because a wrong label fails a good change. Label each case by its answer phrase, not by chunk id, so that a chunker change cannot move the labels ([post 11](ctx-011), section 10). The golden set is the asset; the harness is replaceable.
 
 ---
 
@@ -55,11 +55,11 @@ Each tier can be scored in three ways; the figure below places each family on th
 
 **Deterministic.** Exact match, JSON (JavaScript Object Notation) schema validity, a regular expression, citation validity, recall@N against labelled passages. Cheap, repeatable and narrow: usable wherever the right answers can be written down.
 
-**LLM judge.** A second model grades the output against a rubric: far cheaper than human labelling, noisier than a deterministic check, since the same output can score differently on two runs. On their benchmark, Zheng et al. (2023) found GPT-4 as a judge agreeing with human preferences over 80% of the time, the level at which humans agree with each other. With its failure modes managed (section 6), it carries the end-to-end tier.
+**LLM judge.** A second model grades the output against a rubric: far cheaper than human labelling, noisier than a deterministic check, since the same output can score differently on two runs. On their benchmark, [Zheng et al. (2023)](https://arxiv.org/abs/2306.05685) found GPT-4 as a judge agreeing with human preferences over 80% of the time, the level at which humans agree with each other. With its failure modes managed (section 6), it carries the end-to-end tier.
 
 **Human.** A person labels outputs against the rubric: slowest, most expensive, and the only ground truth for subjective qualities (tone, helpfulness). Its main job is calibration: a regular sample labelled by people and by the judge shows whether the judge still agrees; the author's rule of thumb is fifty to a hundred outputs per release (illustrative).
 
-**Absolute or pairwise.** Absolute scoring (Zheng et al. call it single answer grading) rates one output alone: "faithful: yes or no", "helpfulness: 1 to 5". Pairwise scoring shows two outputs and asks which is better. Zheng et al. state the trade: absolute results "may become unstable, as absolute scores are likely to fluctuate more than relative pairwise results if the judge model changes", while the number of pairs grows quadratically with the candidates. Chatbot Arena collects human preferences as pairwise votes (Chiang et al., 2024). A regression gate needs absolute scores, a number per output to threshold; a common arrangement picks between two variants pairwise and guards the winner absolutely.
+**Absolute or pairwise.** Absolute scoring (Zheng et al. call it single answer grading) rates one output alone: "faithful: yes or no", "helpfulness: 1 to 5". Pairwise scoring shows two outputs and asks which is better. Zheng et al. state the trade: absolute results "may become unstable, as absolute scores are likely to fluctuate more than relative pairwise results if the judge model changes", while the number of pairs grows quadratically with the candidates. Chatbot Arena collects human preferences as pairwise votes ([Chiang et al., 2024](https://arxiv.org/abs/2403.04132)). A regression gate needs absolute scores, a number per output to threshold; a common arrangement picks between two variants pairwise and guards the winner absolutely.
 
 ---
 
@@ -104,9 +104,9 @@ jobs:
       - run: python eval/check_regression.py   # exits non-zero on a regression
 ```
 
-The companion's `check_regression(current, baseline, tolerance=0.05)` fails when any baseline metric falls by more than the tolerance (an absolute drop on a score between 0 and 1; its README calls 0.05 a default to set per metric) or is missing. A failed gate exits non-zero, and the pull request cannot merge.
+The companion's `check_regression(current, baseline, tolerance=0.05)` fails when any baseline metric falls by more than the tolerance (an absolute drop on a score between 0 and 1; 0.05 is a default, to be set per metric) or is missing. A failed gate exits non-zero, and the pull request cannot merge.
 
-**The gate on a twenty-case golden set.** The snippet `eval_gate.py` runs that gate against the toy pipeline of [post 11](../11-rag-in-depth/index.md): BM25 (Best Matching 25) and a character-trigram ranker over headed chunks, fused by reciprocal rank fusion. The golden set is [post 11](../11-rag-in-depth/index.md)'s ten questions plus ten more over the same four documents, each labelled by a phrase only its answer-bearing chunks contain. With no model offline, the answer is a stand-in, the text of the top-ranked chunk, so `answer_match` (the companion's containment check: is the gold phrase inside the answer, ignoring case and spacing) asks whether the first chunk carries the answer. `context_recall@3` is the share of each case's relevant chunks in the top 3, averaged over cases. Three changes to [post 11](../11-rag-in-depth/index.md)'s pipeline drop the BM25 half, the contextual headers, or both. Running `uv run python posts/20-evaluation/snippets/eval_gate.py` from the series root prints:
+**The gate on a twenty-case golden set.** The snippet `eval_gate.py` runs that gate against the toy pipeline of [post 11](ctx-011): BM25 (Best Matching 25) and a character-trigram ranker over headed chunks, fused by reciprocal rank fusion. The golden set is [post 11](ctx-011)'s ten questions plus ten more over the same four documents, each labelled by a phrase only its answer-bearing chunks contain. With no model offline, the answer is a stand-in, the text of the top-ranked chunk, so `answer_match` (the companion's containment check: is the gold phrase inside the answer, ignoring case and spacing) asks whether the first chunk carries the answer. `context_recall@3` is the share of each case's relevant chunks in the top 3, averaged over cases. Three changes to [post 11](ctx-011)'s pipeline drop the BM25 half, the contextual headers, or both. [`eval_gate.py`](codebox) prints:
 
 ```text
 golden set: 20 cases (10 from post 11, 10 added), 17 chunks
@@ -128,7 +128,7 @@ The figure below draws each drop against the tolerance.
 
 *A drop has to pass the line to block; one case on twenty sits exactly on it.*
 
-Dropping the headers is blocked: recall falls by 0.075 as cases g03 and g17 lose some or all of their passages. Dropping BM25 passes, yet its mean hides four flips: `answer_match` fell on g02 and g07 and rose on g04 and g05. Reading the flipped cases, as [post 11](../11-rag-in-depth/index.md) recommends, shows that a passing change still broke two questions. Without the headers, `answer_match` falls by exactly 0.05, one net case, and that metric passes: the gate fires only on a drop larger than the tolerance, and on twenty cases one case is 0.05, so the size of the set sets the gate's resolution. Under a real model the tolerance must also clear run-to-run noise (section 5).
+Dropping the headers is blocked: recall falls by 0.075 as cases g03 and g17 lose some or all of their passages. Dropping BM25 passes, yet its mean hides four flips: `answer_match` fell on g02 and g07 and rose on g04 and g05. Reading the flipped cases, as [post 11](ctx-011) recommends, shows that a passing change still broke two questions. Without the headers, `answer_match` falls by exactly 0.05, one net case, and that metric passes: the gate fires only on a drop larger than the tolerance, and on twenty cases one case is 0.05, so the size of the set sets the gate's resolution. Under a real model the tolerance must also clear run-to-run noise (section 5).
 
 **Caching and sampling.** Model calls in the harness are cached by a hash of prompt, model and parameters, so a repeated fixture costs nothing. Pull requests run a subset (say 50 of 200 end-to-end tasks, illustrative), nightly runs the full set, and a release adds a human sample.
 
@@ -136,14 +136,14 @@ Dropping the headers is blocked: recall falls by 0.075 as cases g03 and g17 lose
 
 ## 5. The retrieval metrics (Ragas)
 
-Ragas began as a paper (Es et al., 2023) that defined three reference-free metrics: faithfulness, answer relevance and context relevance. The library's documentation (Ragas, "Available metrics", consulted October 2026) lists the four the series uses:
+Ragas began as a paper ([Es et al., 2023](https://arxiv.org/abs/2309.15217)) that defined three reference-free metrics: faithfulness, answer relevance and context relevance. The library's documentation (Ragas, ["Available metrics"](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/), consulted October 2026) lists the four the series uses:
 
 - **Faithfulness** "measures how factually consistent a response is with the retrieved context": the claims in the response that the context supports, divided by all its claims. It catches unsupported answers. Inputs: question, response, retrieved contexts.
 - **Answer relevancy** "measures how relevant a response is to the user input": a model writes questions the response would answer (three by default), and the score is the mean cosine similarity of their embeddings to the user's question. It catches answers that drift. Inputs: question, response.
 - **Context precision** evaluates "the retriever's ability to rank relevant chunks higher than irrelevant ones": the mean of precision@k at the position of each relevant retrieved chunk. It catches noise in layer 04, retrieved chunks, and good chunks ranked low. Inputs: question, retrieved contexts, and a reference answer (or the response, in a reference-free variant).
 - **Context recall** "measures how many of the relevant documents (or pieces of information) were successfully retrieved": with a judge, the share of the reference answer's claims that the retrieved context supports. It catches missed evidence, and it always needs a reference: an answer, reference contexts, or reference ids, in an ID-based variant that needs no model and that the companion's `context_recall@3` follows. Two deterministic checks complete a RAG dashboard: **citation validity** (every cited source id is in the retrieved set) and **citation presence** (the answer cites at least one source).
 
-**The noise floor.** Every judged metric has a noise floor: the spread between runs of the unchanged harness on the same fixtures. A drop smaller than the floor cannot be told from a re-roll, so the tolerance has to sit above it; measure it by running the unchanged suite several times with the cache off. The size of the golden set adds a second limit. On $n$ cases one case moves a mean by $1/n$, and [post 11](../11-rag-in-depth/index.md)'s standard error $\sqrt{p(1-p)/n}$ says how far a score on the set may sit from the score on all traffic: for $n = 20$ and $p = 0.75$, about 0.097, nearly two cases. A gate on twenty cases can say these twenty got worse, not that traffic got worse by less than about 0.1.
+**The noise floor.** Every judged metric has a noise floor: the spread between runs of the unchanged harness on the same fixtures. A drop smaller than the floor cannot be told from a re-roll, so the tolerance has to sit above it; measure it by running the unchanged suite several times with the cache off. The size of the golden set adds a second limit. On $n$ cases one case moves a mean by $1/n$, and [post 11](ctx-011)'s standard error $\sqrt{p(1-p)/n}$ says how far a score on the set may sit from the score on all traffic: for $n = 20$ and $p = 0.75$, about 0.097, nearly two cases. A gate on twenty cases can say these twenty got worse, not that traffic got worse by less than about 0.1.
 
 ---
 
@@ -169,7 +169,7 @@ The online tier is what the offline pyramid approximates. The signals worth watc
 - **Task completion.** Did the user get what they came for? Instrument it where a workflow has a success state; otherwise use end-of-session labels or a judge over sampled transcripts.
 - **Explicit feedback.** Thumbs up and down: cheap, sparse, and given only by users who choose to. A smoke alarm, not a primary metric.
 - **Refusal rate.** A sudden jump can mean a new prompt or rule is over-firing.
-- **Cost per session.** A rise may point at a context bug: bloat, repeated retrieval, sub-agent loops ([post 22](../22-observability/index.md) traces it).
+- **Cost per session.** A rise may point at a context bug: bloat, repeated retrieval, sub-agent loops ([post 22](ctx-022) traces it).
 - **Latency at the 95th percentile (p95).** An average hides the slowest request in twenty.
 
 The rule that joins the tiers: every online incident produces an offline fixture. The incident becomes a case in the golden set, and the case stays, so the same bug cannot return unseen.
@@ -184,17 +184,9 @@ With a gate in CI, a prompt edit is an ordinary diff that passes or fails, a pip
 
 ## 9. Make it run
 
-The companion [`code/20-eval-ragas`](../../code/20-eval-ragas/) holds `evalkit`: a dependency-free offline core (`load_golden_set`, `score_run`, `check_regression`, `recall_at_k`, `answer_match`) and a judge scaffold, `evalkit.judge.faithfulness(answer, context)`, that needs an API (application programming interface) key and is not run here; Ragas is an optional extra, not installed in the series environment. The six offline tests run from the series root:
+This post's companion project, in the [code panel](codebox), holds the package `evalkit`: a dependency-free offline core (`load_golden_set`, `score_run`, `check_regression`, `recall_at_k`, `answer_match`) and a judge scaffold, `evalkit.judge.faithfulness(answer, context)`, that needs an API (application programming interface) key and is not run here; Ragas is an optional extra, not installed in the series environment. The six offline tests, in [`test_evalkit.py`](codebox), pass in under a second.
 
-```text
-uv run --with pytest python -m pytest -p no:cacheprovider code/20-eval-ragas/tests
-```
-
-They end with `6 passed` in under a second. The companion's fixture `tests/fixtures/golden_set.json` holds three cases, enough for its tests; the twenty-case set of section 4 is built by the snippet, which imports `evalkit` from `code/20-eval-ragas/src` and [post 11](../11-rag-in-depth/index.md)'s pipeline from its snippet, and prints in under a second:
-
-```text
-uv run python posts/20-evaluation/snippets/eval_gate.py
-```
+The companion's fixture `tests/fixtures/golden_set.json` holds three cases, enough for its tests; the twenty-case set of section 4 is built by the snippet [`eval_gate.py`](codebox), which imports `evalkit` and [post 11](ctx-011)'s pipeline and runs in under a second.
 
 ---
 
@@ -204,7 +196,7 @@ uv run python posts/20-evaluation/snippets/eval_gate.py
 - **A passing mean that hides flips.** A change breaks two cases and fixes two others, and the gate passes. Print the cases that fell on every run and read them before merging.
 - **A noise floor measured with the cache on.** Every rerun returns the cached verdict, the floor reads as zero, and a tolerance set from it fails real reruns at random.
 - **A judge changed with the system.** Judge prompt and system prompt change in one pull request, and no one can say which moved the scores. Change one at a time, and re-score the baseline under a new judge.
-- **Tuning on the golden set.** Rules written while looking at the golden cases overstate quality on new traffic, as [post 17](../17-advanced-retrieval/index.md) shows for its router. Keep a held-out slice no one tunes against.
+- **Tuning on the golden set.** Rules written while looking at the golden cases overstate quality on new traffic, as [post 17](ctx-017) shows for its router. Keep a held-out slice no one tunes against.
 
 ---
 
@@ -231,5 +223,5 @@ uv run python posts/20-evaluation/snippets/eval_gate.py
 
 ## What to read next
 
-- **[Post 21 - Structured output and guardrails](../21-structured-output-guardrails/index.md):** the runtime checks that enforce on every response what this harness measures offline.
-- **[Post 22 - Observability, tracing, and cost](../22-observability/index.md):** the traces that turn online incidents into the golden cases of this post.
+- **[Post 21 - Structured output and guardrails](ctx-021):** the runtime checks that enforce on every response what this harness measures offline.
+- **[Post 22 - Observability, tracing, and cost](ctx-022):** the traces that turn online incidents into the golden cases of this post.

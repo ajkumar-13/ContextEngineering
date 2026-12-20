@@ -26,7 +26,7 @@ def faithfulness(answer: str, context: str, model: str = "claude-sonnet-4-5") ->
     Requires ANTHROPIC_API_KEY and the ``anthropic`` package.
     """
     if not os.getenv("ANTHROPIC_API_KEY"):
-        raise RuntimeError("ANTHROPIC_API_KEY not set: the judge is the online layer; see README.")
+        raise RuntimeError("ANTHROPIC_API_KEY not set: the judge is the online layer.")
     try:
         import anthropic
     except ImportError as e:  # pragma: no cover
