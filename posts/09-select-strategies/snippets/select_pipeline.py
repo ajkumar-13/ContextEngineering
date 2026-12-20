@@ -1,6 +1,5 @@
 """Post 09: the four levers of select on a toy corpus, with recall@N and precision@k.
 
-Run from the series root:  uv run python posts/09-select-strategies/snippets/select_pipeline.py
 Standard library only; no network, no model, no API key.
 
 The corpus is 36 one-sentence help-centre articles of a made-up invoicing app, with six questions and

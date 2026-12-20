@@ -2,7 +2,7 @@
 
 > **TL;DR.** Select decides which items enter the window for one call. Retrieval-augmented generation (RAG), tool selection, memory recall and few-shot picking are all select over different corpora, and all run the same four stages: construct a query, generate a broad candidate set for recall, re-rank it for precision, and pack the survivors into the layer they fill. Two numbers measure the pipeline, recall@N on the candidates and precision@k on what is packed, and a toy run shows which lever moves which.
 >
-> **Prerequisites:** [Post 07](../07-write-select-compress-isolate/index.md).
+> **Prerequisites:** [Post 07 - Write, select, compress, isolate](ctx-007).
 > **Safe to skip?** Skip it if a retrieval failure can already be traced to the query, the candidate set, the reranker or the packing, with recall@N and precision@k measured to show which.
 >
 > **After reading, you will be able to:**
@@ -21,13 +21,13 @@
 
 ## 1. The question: why is select one operation?
 
-A first reading of write, select, compress, isolate (WSCI, the operations of [post 07](../07-write-select-compress-isolate/index.md)) treats select and retrieval-augmented generation (RAG: fetching relevant text at query time and adding it to the prompt of a large language model, LLM) as synonyms. They are not: RAG is one application of select. Three other problems are select too:
+A first reading of write, select, compress, isolate (WSCI, the operations of [post 07](ctx-007)) treats select and retrieval-augmented generation (RAG: fetching relevant text at query time and adding it to the prompt of a large language model, LLM) as synonyms. They are not: RAG is one application of select. Three other problems are select too:
 
-- **Tool selection.** Out of a catalogue of, say, 100 tools, which five schemas should this turn see (illustrative counts; [post 15](../15-tools-and-mcp/index.md))?
-- **Memory recall.** Out of thousands of stored facts about this user, which handful go into this prompt ([post 16](../16-memory-systems/index.md))?
+- **Tool selection.** Out of a catalogue of, say, 100 tools, which five schemas should this turn see (illustrative counts; [post 15](ctx-015))?
+- **Memory recall.** Out of thousands of stored facts about this user, which handful go into this prompt ([post 16](ctx-016))?
 - **Few-shot example selection.** Out of dozens of curated examples, which two or three best resemble this query?
 
-Each is a select, and each runs the four-stage pipeline the figure at the top of the post draws. Two numbers run through it. **Top-N** is the candidate-set size, how many plausibly relevant items candidate generation passes on; **top-k** is the packed count, how many survive re-ranking and land in the window. N is set for recall and k is bounded by the budget. The series' illustrative starting values are top-50 and top-5; Anthropic's "Introducing Contextual Retrieval" (September 2024) re-ranked 150 candidates and passed 20 to the model, which shows how far real settings range.
+Each is a select, and each runs the four-stage pipeline the figure at the top of the post draws. Two numbers run through it. **Top-N** is the candidate-set size, how many plausibly relevant items candidate generation passes on; **top-k** is the packed count, how many survive re-ranking and land in the window. N is set for recall and k is bounded by the budget. The series' illustrative starting values are top-50 and top-5; Anthropic's ["Introducing Contextual Retrieval"](https://www.anthropic.com/news/contextual-retrieval) (September 2024) re-ranked 150 candidates and passed 20 to the model, which shows how far real settings range.
 
 The technology in each stage differs between documents, tool schemas, memory rows and examples; the engineering questions are the same.
 
@@ -51,13 +51,13 @@ The choice is empirical: rewriting is the cheapest and fixes follow-up turns; Hy
 
 The job of candidate generation is **recall**: get every plausibly relevant item into a candidate set small enough to re-rank. Three families of technique are in use, and this series combines them.
 
-**Dense retrieval.** Embed the corpus offline and the query at run time, and retrieve by approximate nearest-neighbour (ANN) search in a vector index, which this series treats as a black box with a recall and latency profile (Karpukhin et al., 2020, showed dense passage retrieval for open-domain question answering). It is strong on paraphrase and weak when the query hinges on an exact identifier (an error code, a product code, a function name) that the embedding model never learned to tell apart.
+**Dense retrieval.** Embed the corpus offline and the query at run time, and retrieve by approximate nearest-neighbour (ANN) search in a vector index, which this series treats as a black box with a recall and latency profile ([Karpukhin et al., 2020](https://arxiv.org/abs/2004.04906), showed dense passage retrieval for open-domain question answering). It is strong on paraphrase and weak when the query hinges on an exact identifier (an error code, a product code, a function name) that the embedding model never learned to tell apart.
 
 **Sparse retrieval.** BM25 (Best Match 25, a ranking function built on term frequency, inverse document frequency and document length; Robertson and Zaragoza, 2009) over an inverted index such as Elasticsearch, OpenSearch or tantivy. It is strong on exact tokens and rare terms, and weak on paraphrase ("cancel" against "terminate").
 
-**Metadata filtering.** Restrict candidates to items whose metadata matches a structured filter: date range, source, language, customer id. Items excluded by definition can no longer crowd out the relevant ones, provided the metadata was written at ingest ([post 10](../10-data-ingestion-pipelines/index.md)).
+**Metadata filtering.** Restrict candidates to items whose metadata matches a structured filter: date range, source, language, customer id. Items excluded by definition can no longer crowd out the relevant ones, provided the metadata was written at ingest ([post 10](ctx-010)).
 
-**Hybrid retrieval** runs dense and sparse retrieval in parallel, within the filter, and merges the ranked lists; this series uses **reciprocal rank fusion** (RRF; Cormack, Clarke and Büttcher, 2009): an item $d$ scores $\mathrm{RRF}(d) = \sum_i 1/(k + r_i(d))$ over the lists it appears in, where $r_i(d)$ is its rank in list $i$. The constant $k$ damps the weight of the very top ranks and is unrelated to top-k. The paper fixed $k = 60$ in a pilot experiment, found the choice not critical, and reported that RRF beat Condorcet fusion and, in most of its test collections, the best individual ranking. Because it uses only ranks, RRF needs no calibration between dense and sparse scores. The snippet of section 8 implements it:
+**Hybrid retrieval** runs dense and sparse retrieval in parallel, within the filter, and merges the ranked lists; this series uses **reciprocal rank fusion** (RRF; [Cormack, Clarke and Büttcher, 2009](https://doi.org/10.1145/1571941.1572114)): an item $d$ scores $\mathrm{RRF}(d) = \sum_i 1/(k + r_i(d))$ over the lists it appears in, where $r_i(d)$ is its rank in list $i$. The constant $k$ damps the weight of the very top ranks and is unrelated to top-k. The paper fixed $k = 60$ in a pilot experiment, found the choice not critical, and reported that RRF beat Condorcet fusion and, in most of its test collections, the best individual ranking. Because it uses only ranks, RRF needs no calibration between dense and sparse scores. The snippet of section 8 implements it:
 
 ```python
 def rrf(*ranked_lists, k=RRF_K):
@@ -71,7 +71,7 @@ def rrf(*ranked_lists, k=RRF_K):
 
 An item ranked first by BM25 and fourth by the dense retriever scores $1/61 + 1/64 \approx 0.0320$; an item ranked second by one list only scores $1/62 \approx 0.0161$. Agreement between the retrievers counts for more than a high rank in one. The series' illustrative starting default: dense top-30 and BM25 top-30, within the filter, fused into a top-50.
 
-One offline technique sharpens both halves at once. **Contextual retrieval**, Anthropic's name for it, prepends each chunk before indexing with a short, model-written note on where it sits in its document, so the context travels into both the embedding and the BM25 index. Anthropic's post reports the top-20-chunk retrieval failure rate (one minus recall@20) on its benchmarks falling from 5.7 percent to 3.7 percent with contextual embeddings, a 35 percent reduction, and to 2.9 percent with contextual BM25 added, a 49 percent reduction. [Post 11](../11-rag-in-depth/index.md) implements it.
+One offline technique sharpens both halves at once. **Contextual retrieval**, Anthropic's name for it, prepends each chunk before indexing with a short, model-written note on where it sits in its document, so the context travels into both the embedding and the BM25 index. Anthropic's post reports the top-20-chunk retrieval failure rate (one minus recall@20) on its benchmarks falling from 5.7 percent to 3.7 percent with contextual embeddings, a 35 percent reduction, and to 2.9 percent with contextual BM25 added, a 49 percent reduction. [Post 11](ctx-011) implements it.
 
 ---
 
@@ -91,7 +91,7 @@ Anthropic's post measured this step too: re-ranking 150 candidates over contextu
 
 Packing decides what of the top-k lands in the window, in what order and form.
 
-**Order matters.** Liu et al. ("Lost in the Middle", 2023) found that models used information at the start and the end of a long input more reliably than information in its middle ([post 03](../03-how-llms-read-context/index.md)). The **bookend layout** follows: the highest-ranked chunk first, the second-highest last, the rest in between. It puts the two best passages where use is most reliable; how much it helps a given system is measured, not assumed ([post 06](../06-context-failure-modes/index.md) draws the layout). The snippet's version:
+**Order matters.** Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), 2023) found that models used information at the start and the end of a long input more reliably than information in its middle ([post 03](ctx-003)). The **bookend layout** follows: the highest-ranked chunk first, the second-highest last, the rest in between. It puts the two best passages where use is most reliable; how much it helps a given system is measured, not assumed ([post 06](ctx-006) draws the layout). The snippet's version:
 
 ```python
 def bookend(ranked):
@@ -107,7 +107,7 @@ def bookend(ranked):
 
 **Cite while packing.** Give each chunk a stable header such as `[source: docs/refunds.md, chunk 3]`. Instructed to, the model quotes the headers in its answer, giving the application a citation to show and a trail to debug. This is not reliable: a model can attach the wrong header or invent one, so citation accuracy is measured (section 8).
 
-**Respect the budget.** If the top-k would exceed layer 04's budget ([post 04](../04-tokens-windows-budgets/index.md), section 6, gives 20 to 40 percent of the input as an illustrative default), drop the lowest-ranked chunk rather than truncating a higher one.
+**Respect the budget.** If the top-k would exceed layer 04's budget ([post 04](ctx-004), section 6, gives 20 to 40 percent of the input as an illustrative default), drop the lowest-ranked chunk rather than truncating a higher one.
 
 ---
 
@@ -119,9 +119,9 @@ The four levers apply to the other three select problems with small adaptations,
 
 *Swap the corpus and tune the stage that changes most; the pipeline stays. Only tool selection writes into the cached prefix.*
 
-**Tool selection.** The corpus is the tool catalogue, one schema (name, description, parameters) per item, embedded offline. At run time the rewritten user turn retrieves candidates by hybrid search over the schemas, a reranker orders them, and the surviving handful is packed into layer 02, tools and MCP descriptions (MCP is the Model Context Protocol, the open protocol through which external tools reach a host application). Selecting the few relevant tools per turn keeps the catalogue the model reads small, tool-storm's first fix in [post 06](../06-context-failure-modes/index.md) and the pattern [post 15](../15-tools-and-mcp/index.md) develops. The cost: layer 02 belongs to the stable prefix, and a catalogue that changes per turn changes the prefix a prompt cache reuses ([post 05](../05-economics-of-context/index.md)), so a design keeps a fixed core of tools in the prefix or selects among a few fixed groups.
+**Tool selection.** The corpus is the tool catalogue, one schema (name, description, parameters) per item, embedded offline. At run time the rewritten user turn retrieves candidates by hybrid search over the schemas, a reranker orders them, and the surviving handful is packed into layer 02, tools and MCP descriptions (MCP is the Model Context Protocol, the open protocol through which external tools reach a host application). Selecting the few relevant tools per turn keeps the catalogue the model reads small, tool-storm's first fix in [post 06](ctx-006) and the pattern [post 15](ctx-015) develops. The cost: layer 02 belongs to the stable prefix, and a catalogue that changes per turn changes the prefix a prompt cache reuses ([post 05](ctx-005)), so a design keeps a fixed core of tools in the prefix or selects among a few fixed groups.
 
-**Memory recall.** The corpus is the memory store, one row per item. The query is built from the intent of the turn ("what does this user usually want when they ask this?") rather than its surface text. Re-ranking mixes relevance with recency and confidence: a memory scored 0.9 for relevance from two years ago may rank below one scored 0.7 from yesterday (illustrative scores). Packing respects layer 03's small budget, 5 to 10 percent of the input in [post 04](../04-tokens-windows-budgets/index.md)'s illustrative defaults.
+**Memory recall.** The corpus is the memory store, one row per item. The query is built from the intent of the turn ("what does this user usually want when they ask this?") rather than its surface text. Re-ranking mixes relevance with recency and confidence: a memory scored 0.9 for relevance from two years ago may rank below one scored 0.7 from yesterday (illustrative scores). Packing respects layer 03's small budget, 5 to 10 percent of the input in [post 04](ctx-004)'s illustrative defaults.
 
 **Few-shot example selection.** The corpus is the bank of labelled examples, with the label class in the metadata. Retrieval is dense within a filter ("only examples of class C"). The series' starting rule is two or three examples: each extra one costs tokens on every call, and whether it still helps is measured. Examples picked per turn are per-turn content, so they travel with the retrieved material in layer 04, after the cached prefix; a fixed set that never changes can live in layer 01 and cache. Good selection re-ranks for diversity as well as relevance, so the model sees varied cases rather than three near copies. The usual mechanism is maximal marginal relevance (MMR; Carbonell and Goldstein, 1998): each candidate's relevance is penalised by its similarity to the examples already picked.
 
@@ -135,7 +135,7 @@ The dials, in the order this series turns them. The values are the series' illus
 2. **k, the packed count.** Start at 5; down to 3 for short factual answers, up to 10 for synthesis across sources. Beyond that, the series prefers better re-ranking to more chunks.
 3. **Top-N, the candidate set.** Start at 50; raise to 100 if recall@N is poor on rare queries, lower to 20 if re-ranking latency is tight.
 4. **Hybrid weighting.** RRF works without tuning; a weighted fusion can edge it out when there are offline labels to fit it on.
-5. **Chunk size.** Start at 400 to 600 tokens for prose and 200 to 300 for code, with 10 to 20 percent overlap, and tune by how often an answer's supporting fact sits entirely inside one chunk. Chunking strategies are [post 11](../11-rag-in-depth/index.md)'s subject.
+5. **Chunk size.** Start at 400 to 600 tokens for prose and 200 to 300 for code, with 10 to 20 percent overlap, and tune by how often an answer's supporting fact sits entirely inside one chunk. Chunking strategies are [post 11](ctx-011)'s subject.
 6. **Embedding model.** Switch only with an offline benchmark on the system's own queries; a public leaderboard ranks general-purpose models, not a particular corpus.
 7. **Query rewriting or HyDE.** Rewriting wherever there are follow-up turns; HyDE where questions and documents use different vocabularies.
 
@@ -148,15 +148,11 @@ The reranker and k come first because they act on precision directly; the embedd
 Two retrieval metrics come before any of the dials, one per half of the pipeline. With $R$ the set of items relevant to a query:
 
 - **Recall@N** $= |R \cap \mathrm{top}N| / |R|$, the share of the relevant items that reach the candidate set, averaged over a curated set of queries. It measures candidate generation and caps everything after it: an item missing from the top-N cannot be re-ranked or packed.
-- **Precision@k** $= |R \cap \mathrm{top}k| / k$, the share of the packed items that are relevant. It measures re-ranking and the choice of k; [post 06](../06-context-failure-modes/index.md) names a falling precision@k as the signal of distraction.
+- **Precision@k** $= |R \cap \mathrm{top}k| / k$, the share of the packed items that are relevant. It measures re-ranking and the choice of k; [post 06](ctx-006) names a falling precision@k as the signal of distraction.
 
-A third metric watches the answer. **Citation accuracy** asks whether the chunk the model cited contains the fact it asserted: a person labels a weekly sample of production answers (50 is an illustrative size). It catches packing and citation bugs that neither retrieval metric sees. End-to-end correctness on a held-out set closes the loop ([post 20](../20-evaluation/index.md)).
+A third metric watches the answer. **Citation accuracy** asks whether the chunk the model cited contains the fact it asserted: a person labels a weekly sample of production answers (50 is an illustrative size). It catches packing and citation bugs that neither retrieval metric sees. End-to-end correctness on a held-out set closes the loop ([post 20](ctx-020)).
 
-The snippet `snippets/select_pipeline.py` builds the pipeline over a toy corpus with the standard library and measures both retrieval metrics. Run from the series root:
-
-```text
-uv run python posts/09-select-strategies/snippets/select_pipeline.py
-```
+The snippet [`select_pipeline.py`](codebox) builds the pipeline over a toy corpus with the standard library and measures both retrieval metrics.
 
 The corpus is 36 one-sentence help-centre articles for a made-up invoicing application, with six questions and three relevant articles each. Two parts are stand-ins, not models: the "dense" retriever maps words to hand-written concept groups (so "terminate" matches "cancel") and knows nothing of identifiers such as `E-4012`; the re-rank step scores the query and one candidate together by the share of the query's concepts and identifiers the candidate covers. Each list is cut at its top 6, fused into a top-6, and the top 3 are packed. The run begins:
 
@@ -221,5 +217,5 @@ The corpus was written to show the mechanism, so the numbers say which lever mov
 
 ## What to read next
 
-- **[Post 10 - Data ingestion and document pipelines](../10-data-ingestion-pipelines/index.md):** the offline half that decides which text and metadata the select pipeline can ever find.
-- **[Post 11 - RAG in depth](../11-rag-in-depth/index.md):** the document-corpus instance end to end, with a companion that runs BM25 and reciprocal rank fusion.
+- **[Post 10 - Data ingestion and document pipelines](ctx-010):** the offline half that decides which text and metadata the select pipeline can ever find.
+- **[Post 11 - RAG in depth](ctx-011):** the document-corpus instance end to end, with a companion that runs BM25 and reciprocal rank fusion.
