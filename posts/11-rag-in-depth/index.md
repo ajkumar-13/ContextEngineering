@@ -1,8 +1,8 @@
 # 11 - RAG in depth
 
-> **TL;DR.** Retrieval-augmented generation (RAG) is the select operation of [post 09](../09-select-strategies/index.md) run over documents, and it fills layer 04, retrieved chunks. The gap between a demo and a production system is mostly a handful of choices: chunks that keep each fact whole, contextual retrieval, hybrid search fused by reciprocal rank fusion, a cross-encoder reranker, a prompt that demands citations, and an evaluation harness that says whether a change helped. The offline half sets the ceiling on quality; the online half decides how close each answer gets.
+> **TL;DR.** Retrieval-augmented generation (RAG) is the select operation of [post 09](ctx-009) run over documents, and it fills layer 04, retrieved chunks. The gap between a demo and a production system is mostly a handful of choices: chunks that keep each fact whole, contextual retrieval, hybrid search fused by reciprocal rank fusion, a cross-encoder reranker, a prompt that demands citations, and an evaluation harness that says whether a change helped. The offline half sets the ceiling on quality; the online half decides how close each answer gets.
 >
-> **Prerequisites:** [Post 09](../09-select-strategies/index.md), [Post 10](../10-data-ingestion-pipelines/index.md).
+> **Prerequisites:** [Post 09 - Select strategies](ctx-009), [Post 10 - Data ingestion and document pipelines](ctx-010).
 > **Safe to skip?** Skip it if a RAG pipeline can already be built and debugged stage by stage, with contextual chunk headers, fused hybrid retrieval, reranking, cited answers and a regression gate.
 >
 > **After reading, you will be able to:**
@@ -21,7 +21,7 @@
 
 ## 1. The question: what separates a demo RAG from a production one?
 
-Retrieval-augmented generation was named by Lewis et al. (2020): retrieve passages relevant to a question at query time and give them to the model with it. In this series' terms RAG is the select operation of [post 09](../09-select-strategies/index.md) over a corpus of documents, and its output is layer 04, retrieved chunks. A first version, which embeds the documents and fetches the nearest few, takes an afternoon. This post asks which offline and online choices account for most of the gap between that demo and a system that holds up on real traffic.
+Retrieval-augmented generation was named by [Lewis et al. (2020)](https://arxiv.org/abs/2005.11401): retrieve passages relevant to a question at query time and give them to the model with it. In this series' terms RAG is the select operation of [post 09](ctx-009) over a corpus of documents, and its output is layer 04, retrieved chunks. A first version, which embeds the documents and fetches the nearest few, takes an afternoon. This post asks which offline and online choices account for most of the gap between that demo and a system that holds up on real traffic.
 
 Every RAG system has two halves, drawn in the figure above. The **offline** half runs once per document: chunk, add context, embed, index. It decides what any query can find, so it sets the ceiling. The **online** half runs on every user turn: construct the query, generate candidates, re-rank, pack, generate. It decides how close an answer gets to the ceiling.
 
@@ -34,10 +34,10 @@ A chunk is the unit retrieval returns. If a fact is cut in half, or buried in a 
 **Splitter family.** Three families, in order of preference:
 
 1. **Structure-aware**: split on Markdown headings, HTML (HyperText Markup Language) sections, code symbols or PDF (Portable Document Format) pages. Best whenever the source has structure. For code, one function is one chunk, whatever its length.
-2. **Sentence-aware**: group whole sentences under a token budget. The default for prose; LlamaIndex's `SentenceSplitter` is one implementation, the companion's `chunk` another.
+2. **Sentence-aware**: group whole sentences under a token budget. The default for prose; LlamaIndex's [`SentenceSplitter`](https://docs.llamaindex.ai/) is one implementation, the companion's `chunk` another.
 3. **Fixed-length**: cut every *N* characters or tokens. The last resort, because it cuts sentences, and the facts in them, in half.
 
-**Chunk size.** The series' starting default for prose is 400 to 600 tokens with 10 to 20 percent overlap ([post 09](../09-select-strategies/index.md)): illustrative values to tune with the harness of section 6, not measurements. Small chunks (100 to 200 tokens, illustrative) are precise but often not self-contained. Large ones (over 1,000 tokens, illustrative) fill layer 04 with paragraphs that touch the answer rather than carry it, the distraction failure mode of [post 06](../06-context-failure-modes/index.md).
+**Chunk size.** The series' starting default for prose is 400 to 600 tokens with 10 to 20 percent overlap ([post 09](ctx-009)): illustrative values to tune with the harness of section 6, not measurements. Small chunks (100 to 200 tokens, illustrative) are precise but often not self-contained. Large ones (over 1,000 tokens, illustrative) fill layer 04 with paragraphs that touch the answer rather than carry it, the distraction failure mode of [post 06](ctx-006).
 
 **Overlap.** Adjacent chunks share their boundary sentences, so a fact on a boundary survives whole in at least one chunk, at the cost of a proportionally larger index.
 
@@ -47,9 +47,9 @@ The figure below runs both kinds of splitter over one 38-word section of the toy
 
 *Same text, same budget: the fixed-length split breaks a fact; the sentence-aware split keeps every sentence whole and shares one across the boundary.*
 
-**Parent-child and late chunking.** Parent-child retrieval searches small child chunks and hands the model the larger parent they belong to. Late chunking (Günther et al., 2024) embeds the whole document with a long-context model and only then pools the token embeddings into chunk vectors, so each vector reflects its neighbours. Both add complexity; they pay once plain chunking stops improving the golden set.
+**Parent-child and late chunking.** Parent-child retrieval searches small child chunks and hands the model the larger parent they belong to. Late chunking ([Günther et al., 2024](https://arxiv.org/abs/2409.04701)) embeds the whole document with a long-context model and only then pools the token embeddings into chunk vectors, so each vector reflects its neighbours. Both add complexity; they pay once plain chunking stops improving the golden set.
 
-**Contextual retrieval.** Anthropic's "Introducing Contextual Retrieval" (September 2024) prepends "chunk-specific explanatory context to each chunk before embedding", and builds the keyword index over the same contextualised chunks. A model reads the whole document and one chunk and writes a sentence or two that situate the chunk, usually 50 to 100 tokens; the page puts the one-time cost at $1.02 per million document tokens with prompt caching, under its stated assumptions (800-token chunks, 8,000-token documents).
+**Contextual retrieval.** Anthropic's ["Introducing Contextual Retrieval"](https://www.anthropic.com/news/contextual-retrieval) (September 2024) prepends "chunk-specific explanatory context to each chunk before embedding", and builds the keyword index over the same contextualised chunks. A model reads the whole document and one chunk and writes a sentence or two that situate the chunk, usually 50 to 100 tokens; the page puts the one-time cost at $1.02 per million document tokens with prompt caching, under its stated assumptions (800-token chunks, 8,000-token documents).
 
 BM25 (Best Matching 25; Robertson and Zaragoza, 2009) is the classic lexical ranking function: it scores a chunk by the query words it contains, weighted by their rarity. The page measures the effect as the top-20 retrieval failure rate (1 minus recall@20, averaged over its four knowledge domains with its best embedding configuration): contextual embeddings cut it by 35% (5.7% to 3.7%), adding contextual BM25 by 49% (to 2.9%), and adding a reranker by 67% (to 1.9%). The figure below draws the page's example chunk and its numbers.
 
@@ -57,7 +57,7 @@ BM25 (Best Matching 25; Robertson and Zaragoza, 2009) is the classic lexical ran
 
 *Every number is the page's own; each reduction is measured from the same 5.7% baseline, and the steps stack.*
 
-Part of a header costs nothing: the document title and section path are known at ingest ([post 10](../10-data-ingestion-pipelines/index.md) records them as provenance). The toy snippet prepends that free part to each chunk and keeps a bare copy for comparison:
+Part of a header costs nothing: the document title and section path are known at ingest ([post 10](ctx-010) records them as provenance). The toy snippet prepends that free part to each chunk and keeps a bare copy for comparison:
 
 ```python
 chunks, headed = [], []
@@ -74,30 +74,30 @@ The model-written sentences need a model call per chunk, so the offline snippet 
 
 ## 3. Offline: embedding model and index
 
-**Embedding model.** Choose a kind before a name, because names turn over fast: a hosted general model (OpenAI's `text-embedding-3-small`), a hosted family with domain variants (Voyage AI's documentation, consulted October 2026, lists models for law, finance and code), or an open-weight model (BAAI's `bge-large-en-v1.5`). Shortlist from a current ranking such as the MTEB leaderboard (Massive Text Embedding Benchmark; Muennighoff et al., 2022), then decide on the golden set of section 6, because a leaderboard averages over tasks that are not this corpus. Where a specialised variant exists for the domain or language, try it first.
+**Embedding model.** Choose a kind before a name, because names turn over fast: a hosted general model (OpenAI's `text-embedding-3-small`), a hosted family with domain variants (Voyage AI's documentation, consulted October 2026, lists models for law, finance and code), or an open-weight model (BAAI's `bge-large-en-v1.5`). Shortlist from a current ranking such as the MTEB leaderboard (Massive Text Embedding Benchmark; [Muennighoff et al., 2022](https://arxiv.org/abs/2210.07316)), then decide on the golden set of section 6, because a leaderboard averages over tasks that are not this corpus. Where a specialised variant exists for the domain or language, try it first.
 
 **Vector database.** In-process (Chroma, FAISS) for a prototype; `pgvector` on an existing Postgres for one production server; a dedicated store (Pinecone, Weaviate, Qdrant, Milvus) for many millions of vectors or many tenants (roughly ten million vectors and up, an illustrative threshold). Pick the lowest-burden option that meets the scale.
 
 **Sparse index alongside.** A BM25 index over the same chunks (Elasticsearch, OpenSearch, or the companion's `BM25` class), because hybrid retrieval needs both rankings.
 
-**Manifest table.** One row per source document: its hash, its chunk ids, the embedding-model version, the ingest time. Without it, "what changed in the index since last week?" has no answer. [Post 10](../10-data-ingestion-pipelines/index.md) shows how the hash drives incremental re-indexing.
+**Manifest table.** One row per source document: its hash, its chunk ids, the embedding-model version, the ingest time. Without it, "what changed in the index since last week?" has no answer. [Post 10](ctx-010) shows how the hash drives incremental re-indexing.
 
 ---
 
 ## 4. Online: the four levers, recapped
 
-[Post 09](../09-select-strategies/index.md) describes the online pipeline in full. In order, with the series' starting defaults (illustrative values to tune):
+[Post 09](ctx-009) describes the online pipeline in full. In order, with the series' starting defaults (illustrative values to tune):
 
-1. **Query.** Rewrite the user turn into a self-contained query; optionally embed a drafted answer instead (HyDE, hypothetical document embeddings; Gao et al., 2022) or issue a few paraphrases.
+1. **Query.** Rewrite the user turn into a self-contained query; optionally embed a drafted answer instead (HyDE, hypothetical document embeddings; [Gao et al., 2022](https://arxiv.org/abs/2212.10496)) or issue a few paraphrases.
 2. **Candidates.** Dense top-30 plus BM25 top-30 plus any metadata filter, merged by reciprocal rank fusion (RRF) into a top-50 candidate set.
 3. **Re-rank.** A cross-encoder reads the query and each candidate together and scores the pair; keep the top-5. Cohere Rerank and Voyage AI's rerankers are hosted; BAAI's `bge-reranker-v2-m3` is open-weight.
-4. **Pack.** Bookend layout (best first, second-best last; [post 06](../06-context-failure-modes/index.md)), drop near-duplicates, give each chunk a citation header, and keep to the budget of layer 04.
+4. **Pack.** Bookend layout (best first, second-best last; [post 06](ctx-006)), drop near-duplicates, give each chunk a citation header, and keep to the budget of layer 04.
 
 Top-5 is a starting point: Anthropic's tests passed the top 20 chunks and found 20 more effective than 10 or 5. The golden set decides. Three points are specific to RAG.
 
 **The query must carry the conversation.** Embedded alone, "and the second one?" retrieves nothing useful; rewrite it from the last few turns.
 
-**RRF takes ranks, not scores.** A candidate $d$ scores $\mathrm{RRF}(d) = \sum_i 1/(k + r_i(d))$ over the lists $i$ it appears in, where $r_i(d)$ is its rank in list $i$ and $k$ is a damping constant, 60 in Cormack et al. (2009) and unrelated to top-k. A cosine similarity and a BM25 score never have to share a scale, and the order in which lists are passed changes no score (the companion's `rrf` breaks exact ties by first appearance). The figure below fuses two rankings from the toy snippet, which uses a character-trigram ranker as an offline stand-in for the dense half.
+**RRF takes ranks, not scores.** A candidate $d$ scores $\mathrm{RRF}(d) = \sum_i 1/(k + r_i(d))$ over the lists $i$ it appears in, where $r_i(d)$ is its rank in list $i$ and $k$ is a damping constant, 60 in [Cormack et al. (2009)](https://doi.org/10.1145/1571941.1572114) and unrelated to top-k. A cosine similarity and a BM25 score never have to share a scale, and the order in which lists are passed changes no score (the companion's `rrf` breaks exact ties by first appearance). The figure below fuses two rankings from the toy snippet, which uses a character-trigram ranker as an offline stand-in for the dense half.
 
 ![For a toy question, BM25 ranks chunk 2 first and chunk 0, which holds the answer, second; the trigram ranker ranks chunk 0 first. Summed RRF scores put chunk 0 first.](diagrams/03-rrf-fusion.svg)
 
@@ -128,7 +128,7 @@ Answer using only the sources given with the question.
 Who signs off on a refund of 2,000 dollars?
 ```
 
-The **"say so" rule** stops the model filling gaps from training. **Machine-parseable citations** let the application check that the cited chunk contains the claim, and show the source. The **disagreement rule** is a cheap defence against the conflict failure mode of [post 06](../06-context-failure-modes/index.md): it lets the reader see the clash.
+The **"say so" rule** stops the model filling gaps from training. **Machine-parseable citations** let the application check that the cited chunk contains the claim, and show the source. The **disagreement rule** is a cheap defence against the conflict failure mode of [post 06](ctx-006): it lets the reader see the clash.
 
 ---
 
@@ -141,10 +141,10 @@ Every component change moves quality in some direction, and without measurement 
 **Three metrics on every change.**
 
 - **Recall@N** (retrieval): the share of questions whose gold passage is in the top-N candidates. Cheapest, and the ceiling on everything downstream; Anthropic's failure rate is 1 minus recall@20.
-- **Citation accuracy** (retrieval to generation): does each cited chunk contain its claim? An LLM (large language model) judge can grade it when human labels on every run cost too much; ARES (Saad-Falcon et al., 2023) builds such judges.
+- **Citation accuracy** (retrieval to generation): does each cited chunk contain its claim? An LLM (large language model) judge can grade it when human labels on every run cost too much; ARES ([Saad-Falcon et al., 2023](https://arxiv.org/abs/2311.09476)) builds such judges.
 - **Answer correctness** (end to end): does the answer agree with the gold answer? An LLM judge with a rubric, checked against human review on a sample.
 
-**A regression gate in CI** (continuous integration): every change runs the harness, and a drop larger than the noise blocks the merge. [Post 20](../20-evaluation/index.md) builds the full harness.
+**A regression gate in CI** (continuous integration): every change runs the harness, and a drop larger than the noise blocks the merge. [Post 20](ctx-020) builds the full harness.
 
 The toy snippet is the harness in miniature: ten questions phrased as a user would type them, each with a phrase only its answer-bearing chunks contain, scored at recall@1 and recall@3 for five retrievers over 17 chunks. It prints:
 
@@ -164,7 +164,7 @@ The headers lift the trigram ranker from 0.7 to 0.9 at recall@3, because "Lost p
 
 ## 7. Where production RAG goes wrong
 
-Common symptoms, each with the failure mode of [post 06](../06-context-failure-modes/index.md) it produces and its first fix:
+Common symptoms, each with the failure mode of [post 06](ctx-006) it produces and its first fix:
 
 | Symptom | Cause | Failure mode | First fix |
 |---|---|---|---|
@@ -181,29 +181,19 @@ Common symptoms, each with the failure mode of [post 06](../06-context-failure-m
 
 Three cases where retrieval is the wrong tool:
 
-- **The corpus fits.** Anthropic's contextual-retrieval page draws the line at a knowledge base "smaller than 200,000 tokens (about 500 pages of material)": below it, put the whole corpus in the prompt and cache it ([post 05](../05-economics-of-context/index.md) prices the cache).
+- **The corpus fits.** Anthropic's contextual-retrieval page draws the line at a knowledge base "smaller than 200,000 tokens (about 500 pages of material)": below it, put the whole corpus in the prompt and cache it ([post 05](ctx-005) prices the cache).
 - **The task needs all of it.** Summarising one 30-page document gains nothing from retrieval.
 - **The data lives in tables.** "All customers in California with a churn risk above 0.7" is a query for a database in SQL (Structured Query Language), not a vector index.
 
-A production system can route between RAG, a database query and whole-document loading by query type; [post 17](../17-advanced-retrieval/index.md) covers the router and [post 25](../25-long-context-vs-rag/index.md) the long-context decision.
+A production system can route between RAG, a database query and whole-document loading by query type; [post 17](ctx-017) covers the router and [post 25](ctx-025) the long-context decision.
 
 ---
 
 ## 9. Make it run
 
-The companion [`code/11-rag-from-scratch`](../../code/11-rag-from-scratch/) holds `ragkit`, a dependency-free offline core (`read_corpus`, `chunk`, `BM25`, `rrf`, `bookend_pack`) plus an online `generate` adapter that needs an API (application programming interface) key and is not run here. Its seven tests run offline from the series root:
+This post's companion project, in the [code panel](codebox), holds the package `ragkit`, a dependency-free offline core (`read_corpus`, `chunk`, `BM25`, `rrf`, `bookend_pack`) plus an online `generate` adapter that needs an API (application programming interface) key and is not run here. Its eight tests, in [`test_core.py`](codebox), run offline and pass in under a second.
 
-```text
-uv run --with pytest python -m pytest -q code/11-rag-from-scratch/tests
-```
-
-They end with `7 passed` in under a second. The toy snippet imports the same package from `code/11-rag-from-scratch/src`, with no install, and prints the table of section 6 in under a second:
-
-```text
-uv run python posts/11-rag-in-depth/snippets/toy_rag.py
-```
-
-Its last lines bookend-pack the fused top-5 for the first question. Rewording a question in `GOLDEN` or changing `target_tokens` shows which questions each change wins and loses; a real dense ranking joins `rrf` as one more list.
+The snippet [`toy_rag.py`](codebox) imports the same package and prints the table of section 6 in under a second. Its last lines bookend-pack the fused top-5 for the first question. Rewording a question in `GOLDEN` or changing `target_tokens` shows which questions each change wins and loses; a real dense ranking joins `rrf` as one more list.
 
 ---
 
@@ -236,11 +226,11 @@ Its last lines bookend-pack the fused top-5 for the first question. Rewording a 
 - Muennighoff, N. *et al.*, ["MTEB: Massive Text Embedding Benchmark"](https://arxiv.org/abs/2210.07316) (2022).
 - [Cohere](https://docs.cohere.com/docs/rerank), [Voyage AI](https://docs.voyageai.com/) and [BAAI](https://huggingface.co/BAAI/bge-reranker-v2-m3) reranker documentation.
 - Saad-Falcon, J. *et al.*, ["ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems"](https://arxiv.org/abs/2311.09476) (NAACL 2024).
-- Khattab, O. and Zaharia, M., ["ColBERT"](https://arxiv.org/abs/2004.12832) (SIGIR 2020): late interaction, in [post 17](../17-advanced-retrieval/index.md).
+- Khattab, O. and Zaharia, M., ["ColBERT"](https://arxiv.org/abs/2004.12832) (SIGIR 2020): late interaction, in [post 17](ctx-017).
 
 ---
 
 ## What to read next
 
-- **[Post 12 - Compress strategies](../12-compress-strategies/index.md):** what to do when retrieved chunks and history outgrow the budget.
-- **[Post 20 - Evaluation](../20-evaluation/index.md):** the full harness that section 6 sketches, with its judges and CI gate.
+- **[Post 12 - Compress strategies](ctx-012):** what to do when retrieved chunks and history outgrow the budget.
+- **[Post 20 - Evaluation](ctx-020):** the full harness that section 6 sketches, with its judges and CI gate.

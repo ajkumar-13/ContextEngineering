@@ -11,6 +11,7 @@ and contextual BM25, and 1.9% with reranking added; and the reductions as 35%, 4
 reduction from the two rates and asserts it against the stated percentage and against index.md. The example chunk
 and its contextualised form are quoted verbatim from the page.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,7 @@ CONTEXT = ("This chunk is from an SEC filing on ACME corp's performance in Q2 20
            "was $314 million.")
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 for phrase in ('Anthropic\'s "Introducing Contextual Retrieval" (September 2024)',
                "contextual embeddings cut it by 35% (5.7% to 3.7%), adding contextual BM25 by 49% (to 2.9%), and "
                "adding a reranker by 67% (to 1.9%)", "1 minus recall@20"):

@@ -10,6 +10,7 @@ the gold phrase are marked "answer".
 import contextlib
 import io
 import runpy
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -44,6 +45,7 @@ assert (rank(LEX, TOP_U[0]), rank(FUZ, TOP_U[0])) == (2, 1) and (rank(LEX, TOP_L
 section = lambda d: headed[d].split(" > ")[1].split("]")[0]  # noqa: E731
 
 BODY = (POST / "index.md").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 for phrase in ("$\\mathrm{RRF}(d) = \\sum_i 1/(k + r_i(d))$", "60 in Cormack et al. (2009)",
                "uses a character-trigram ranker as an offline stand-in for the dense half"):
     assert phrase in BODY, phrase

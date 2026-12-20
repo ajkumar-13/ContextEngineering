@@ -1,7 +1,6 @@
 """Post 11: the companion's offline core (ragkit) over a toy corpus and a ten-question golden set.
 
-Run from the series root:  uv run python posts/11-rag-in-depth/snippets/toy_rag.py
-It imports ragkit from code/11-rag-from-scratch/src (no install needed), calls no model and no network.
+It imports ragkit from snippets/project/rag-from-scratch/src (no install needed), calls no model and no network.
 The corpus is a toy written for this post; its numbers show the mechanisms, not the size of the effects.
 """
 import math
@@ -9,8 +8,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "11-rag-from-scratch" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "project" / "rag-from-scratch" / "src"))
 from ragkit import BM25, bookend_pack, chunk, rrf  # noqa: E402
 
 CORPUS = {
