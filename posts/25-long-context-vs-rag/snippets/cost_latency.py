@@ -1,6 +1,5 @@
 """Post 25: what one workload costs a day, and how long the first token waits, under long context, RAG and a hybrid.
 
-Run from the series root:  uv run python posts/25-long-context-vs-rag/snippets/cost_latency.py
 Standard library only; no network, no model, no API key.
 
 Cited values: Claude Opus 4.6 at 5 dollars per million input tokens and 25 per million output tokens, as of
