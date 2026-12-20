@@ -1,6 +1,5 @@
 """Post 17: what each route costs, offline and per question, at stated sizes.
 
-Run from the series root:  uv run python posts/17-advanced-retrieval/snippets/route_costs.py
 Standard library only; no network, no model, no API key.
 
 Cited values: Claude Sonnet 4.5 at 3 dollars per million input tokens and 15 per million output tokens,

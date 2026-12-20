@@ -1,6 +1,5 @@
 """Post 17: a two-hop question that single-hop retrieval misses, answered by a graph built from the corpus.
 
-Run from the series root:  uv run python posts/17-advanced-retrieval/snippets/two_hop.py
 Standard library only; no network, no model, no API key.
 
 The corpus is eight one-sentence documents about a made-up supply chain. The question needs two facts

@@ -1,6 +1,5 @@
 """Post 17: a late-interaction (MaxSim) score against a single-vector score, on toy token vectors.
 
-Run from the series root:  uv run python posts/17-advanced-retrieval/snippets/maxsim.py
 Standard library only; no network, no model, no API key.
 
 The vectors are hand-written, not learned: six dimensions stand for "repair", "failure", "billing",

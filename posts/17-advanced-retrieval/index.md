@@ -1,8 +1,8 @@
 # 17 - Advanced retrieval
 
-> **TL;DR.** Hybrid retrieval-augmented generation (RAG), as [post 11](../11-rag-in-depth/index.md) builds it, answers a question from a few passages. Four shapes of question defeat it: multi-hop, whole-document, tabular, and those that hinge on a rare exact term. Each has its own technique (GraphRAG, long-context loading, text-to-SQL, late interaction) and its own cost, and a small router sends each question to the one its shape needs, with hybrid RAG as the default.
+> **TL;DR.** Hybrid retrieval-augmented generation (RAG), as [post 11](ctx-011) builds it, answers a question from a few passages. Four shapes of question defeat it: multi-hop, whole-document, tabular, and those that hinge on a rare exact term. Each has its own technique (GraphRAG, long-context loading, text-to-SQL, late interaction) and its own cost, and a small router sends each question to the one its shape needs, with hybrid RAG as the default.
 >
-> **Prerequisites:** [Post 11](../11-rag-in-depth/index.md).
+> **Prerequisites:** [Post 11 - RAG in depth](ctx-011).
 > **Safe to skip?** Skip it if failing questions can already be sorted by shape and routed to their technique, with each technique's cost estimated first.
 >
 > **After reading, you will be able to:**
@@ -21,11 +21,11 @@
 
 ## 1. The question: which questions defeat hybrid RAG?
 
-[Post 11](../11-rag-in-depth/index.md) built the standard pipeline: chunk, add context and index offline; rewrite the query, fuse dense and BM25 (Best Matching 25, a keyword ranking function) candidates by reciprocal rank fusion (RRF), rerank, and pack the top-k into layer 04, retrieved chunks. It answers a question whose answer sits in one or two passages that resemble the question.
+[Post 11](ctx-011) built the standard pipeline: chunk, add context and index offline; rewrite the query, fuse dense and BM25 (Best Matching 25, a keyword ranking function) candidates by reciprocal rank fusion (RRF), rerank, and pack the top-k into layer 04, retrieved chunks. It answers a question whose answer sits in one or two passages that resemble the question.
 
-This post asks which questions that pipeline cannot answer however well it is tuned, and which technique serves each at what cost. All four techniques are still the select operation of [post 07](../07-write-select-compress-isolate/index.md), filling layer 04 for one call; what changes is the unit retrieved (a path, a row, a document, a token). The figure at the top of the post is the answer in one picture.
+This post asks which questions that pipeline cannot answer however well it is tuned, and which technique serves each at what cost. All four techniques are still the select operation of [post 07](ctx-007), filling layer 04 for one call; what changes is the unit retrieved (a path, a row, a document, a token). The figure at the top of the post is the answer in one picture.
 
-The query-side patterns (rewriting, HyDE, decomposition) are in [post 09](../09-select-strategies/index.md), section 2. Loops in which the model decides when to retrieve and grades the results, such as Self-RAG (Asai et al., 2023) and Corrective RAG (Yan et al., 2024), are named here, not taught; they wrap any retriever below.
+The query-side patterns (rewriting, HyDE, decomposition) are in [post 09](ctx-009), section 2. Loops in which the model decides when to retrieve and grades the results, such as Self-RAG ([Asai et al., 2023](https://arxiv.org/abs/2310.11511)) and Corrective RAG ([Yan et al., 2024](https://arxiv.org/abs/2401.15884)), are named here, not taught; they wrap any retriever below.
 
 ---
 
@@ -48,7 +48,7 @@ None of the four replaces the default, and only a labelled sample of real questi
 
 **The ceiling.** The multi-hop question needs two facts: which vendors failed the audit, and who buys from them. The second sits in documents that never mention the audit, and each document is scored against the question alone.
 
-**The technique.** Offline, a model extracts entities as nodes and relations (supplies, owns, cites) as edges from each chunk, each edge keeping its source chunk. At query time the graph is walked a fixed number of hops from the entities in the question or the first documents retrieved, and the chunks behind the edges walked are packed into layer 04. The snippet `snippets/two_hop.py` runs this on an eight-document toy corpus, with a regular expression standing in for the extraction call:
+**The technique.** Offline, a model extracts entities as nodes and relations (supplies, owns, cites) as edges from each chunk, each edge keeping its source chunk. At query time the graph is walked a fixed number of hops from the entities in the question or the first documents retrieved, and the chunks behind the edges walked are packed into layer 04. The snippet [`two_hop.py`](codebox) runs this on an eight-document toy corpus, with a regular expression standing in for the extraction call:
 
 ```text
 single hop   packed d1, d2, d7   recall 0.00
@@ -62,21 +62,21 @@ Single-hop BM25 packs the audit report and two documents that share its words, a
 
 *The buyer documents never mention the audit, so no score against the question finds them; one hop along an extracted edge does.*
 
-The two-step run is the other fix: read the vendor names from the first document and retrieve again with them ([post 09](../09-select-strategies/index.md)'s decomposition). One bridge needs no graph; a graph pays where the same relations are asked repeatedly, or a chain is too long to follow one query at a time.
+The two-step run is the other fix: read the vendor names from the first document and retrieve again with them ([post 09](ctx-009)'s decomposition). One bridge needs no graph; a graph pays where the same relations are asked repeatedly, or a chain is too long to follow one query at a time.
 
-**Hop depth is the cost dial.** Each hop multiplies what is reached by roughly the links per entity: on a synthetic graph of 2,000 entities with four links each, the snippet reaches 4 entities within one hop, 20 within two, 82 within three and 308 within four, each bringing its source chunks into layer 04. Walking further than the question needs packs relations nobody asked about, the distraction failure mode of [post 06](../06-context-failure-modes/index.md).
+**Hop depth is the cost dial.** Each hop multiplies what is reached by roughly the links per entity: on a synthetic graph of 2,000 entities with four links each, the snippet reaches 4 entities within one hop, 20 within two, 82 within three and 308 within four, each bringing its source chunks into layer 04. Walking further than the question needs packs relations nobody asked about, the distraction failure mode of [post 06](ctx-006).
 
-**What Edge et al. measured.** Microsoft Research's GraphRAG (Edge et al., "From Local to Global", arXiv v2, February 2025) also groups related entities into communities, pre-writes a summary of each, and answers a global question ("what are the main themes?") by combining partial answers from every summary. On corpora of about 1 million and 1.7 million tokens, in 600-token chunks with 100-token overlap, pairwise comparisons judged by a model gave the global approaches win rates over vector RAG of 72 to 83% (podcast transcripts) and 72 to 80% (news articles) for comprehensiveness, and 75 to 82% and 62 to 71% for diversity. Vector RAG gave the most direct answers, and answering from the top-level summaries took over 97% fewer tokens than summarising the source text. These are numbers for global questions; a factoid lookup stays on the default.
+**What Edge et al. measured.** Microsoft Research's GraphRAG (Edge et al., ["From Local to Global"](https://arxiv.org/abs/2404.16130), arXiv v2, February 2025) also groups related entities into communities, pre-writes a summary of each, and answers a global question ("what are the main themes?") by combining partial answers from every summary. On corpora of about 1 million and 1.7 million tokens, in 600-token chunks with 100-token overlap, pairwise comparisons judged by a model gave the global approaches win rates over vector RAG of 72 to 83% (podcast transcripts) and 72 to 80% (news articles) for comprehensiveness, and 75 to 82% and 62 to 71% for diversity. Vector RAG gave the most direct answers, and answering from the top-level summaries took over 97% fewer tokens than summarising the source text. These are numbers for global questions; a factoid lookup stays on the default.
 
-**Cost.** A model call per chunk offline, plus the summaries, repeated as the corpus changes; section 8 prices it. A relation the extraction missed is an edge no walk can take. Memory stores face the same choice: [post 16](../16-memory-systems/index.md) covers Zep's temporal knowledge graph (Rasmussen et al., 2025).
+**Cost.** A model call per chunk offline, plus the summaries, repeated as the corpus changes; section 8 prices it. A relation the extraction missed is an edge no walk can take. Memory stores face the same choice: [post 16](ctx-016) covers Zep's temporal knowledge graph ([Rasmussen et al., 2025](https://arxiv.org/abs/2501.13956)).
 
 ---
 
 ## 4. Late interaction: when one rare token decides
 
-**The ceiling.** A bi-encoder, the dense half of hybrid retrieval ([post 09](../09-select-strategies/index.md)), embeds a chunk into one vector and the query into another and scores their similarity. Pooling averages away which token matched which. When the answer turns on one rare token (an error code, a part number, a gene name) inside a chunk about other things, a generic chunk that matches the query's common words can score higher. BM25 helps only when the corpus spells the term exactly as the query does.
+**The ceiling.** A bi-encoder, the dense half of hybrid retrieval ([post 09](ctx-009)), embeds a chunk into one vector and the query into another and scores their similarity. Pooling averages away which token matched which. When the answer turns on one rare token (an error code, a part number, a gene name) inside a chunk about other things, a generic chunk that matches the query's common words can score higher. BM25 helps only when the corpus spells the term exactly as the query does.
 
-**The technique.** ColBERT (Khattab and Zaharia, SIGIR 2020) keeps one vector per token for query and document and scores them with MaxSim: for each query token, its highest similarity to any document token, summed over the query, $s(q, d) = \sum_i \max_j \mathbf{q}_i \cdot \mathbf{d}_j$. A strong match on one rare token counts in full however long the chunk is. The snippet `snippets/maxsim.py` computes it on hand-written token vectors:
+**The technique.** ColBERT (Khattab and Zaharia, SIGIR 2020) keeps one vector per token for query and document and scores them with MaxSim: for each query token, its highest similarity to any document token, summed over the query, $s(q, d) = \sum_i \max_j \mathbf{q}_i \cdot \mathbf{d}_j$. A strong match on one rare token counts in full however long the chunk is. The snippet [`maxsim.py`](codebox) computes it on hand-written token vectors:
 
 ```python
 def maxsim(query, doc):
@@ -114,9 +114,9 @@ B matches "fix" and "error" exactly but E-4012 at best 0.28; A matches E-4012 ex
 **The technique.** Text-to-SQL: a model call translates the question into SQL (Structured Query Language) against a known schema, the application runs it, and the result rows go into layer 04. Four practices make it dependable:
 
 1. **Retrieve the schema.** The prompt holds only the tables relevant to this question, found by retrieval over schema descriptions. A 500-table warehouse at 60 tokens a table (illustrative sizes) is 30,000 tokens of mostly irrelevant schema per call.
-2. **A few worked examples.** Two or three pairs of question and SQL resembling this one, picked as [post 09](../09-select-strategies/index.md) picks few-shot examples.
+2. **A few worked examples.** Two or three pairs of question and SQL resembling this one, picked as [post 09](ctx-009) picks few-shot examples.
 3. **Validate before running.** The SQL is parsed and checked against the schema; an error goes back to the model for one repair.
-4. **Run it read-only.** A database user that cannot write turns an injected `DROP TABLE` into an error ([post 23](../23-security/index.md) covers prompt injection).
+4. **Run it read-only.** A database user that cannot write turns an injected `DROP TABLE` into an error ([post 23](ctx-023) covers prompt injection).
 
 **What the paper measured.** DIN-SQL (Pourreza and Rafiei, NeurIPS 2023) splits translation into schema linking, classification by complexity, generation and self-correction. It reports execution accuracy of 85.3% on the Spider holdout test set, against a previous best of 79.9%, and 55.9% on BIRD's, and that decomposition improved few-shot performance by roughly 10%. Schema linking is practice 1 under another name.
 
@@ -128,9 +128,9 @@ B matches "fix" and "error" exactly but E-4012 at best 0.28; A matches E-4012 ex
 
 **The ceiling.** A 50-page contract is asked "summarise the risks" and "what is the termination notice period?". Five chunks give the summary five fragments; loading all 50 pages for the notice period pays for the whole to read one clause.
 
-**The technique.** Route by question type: a rule or a short model call labels each question whole-document or local. Whole-document questions load the full source into layer 04 and skip retrieval; local ones take the default pipeline. Google's "Long context" page for the Gemini API (last updated 22 June 2026, consulted October 2026) notes windows of "1 million or more tokens", advises putting the query at the end, as this series places layer 06, the user instruction, and warns that accuracy is lower when several pieces of information must be found. A window that holds a document does not guarantee the model uses all of it ([post 06](../06-context-failure-modes/index.md)).
+**The technique.** Route by question type: a rule or a short model call labels each question whole-document or local. Whole-document questions load the full source into layer 04 and skip retrieval; local ones take the default pipeline. Google's ["Long context"](https://ai.google.dev/gemini-api/docs/long-context) page for the Gemini API (last updated 22 June 2026, consulted October 2026) notes windows of "1 million or more tokens", advises putting the query at the end, as this series places layer 06, the user instruction, and warns that accuracy is lower when several pieces of information must be found. A window that holds a document does not guarantee the model uses all of it ([post 06](ctx-006)).
 
-**Caching makes it affordable.** A document unchanged across a session goes at the front of layer 04, so the prefix up to and including it is identical on every call and can be cached ([post 05](../05-economics-of-context/index.md)). On Claude Sonnet 4.5 at 3 dollars per million input tokens as of early 2026 (Anthropic, "Pricing" and "Prompt caching", consulted October 2026), a five-minute cache write costs 1.25 times the input price and a read 0.1 times, the rate for most models. For the contract at an illustrative 500 tokens a page, 25,000 tokens, the first call pays $25{,}000 \times 3 \times 1.25 / 10^6 = 0.09375$ dollars for the document and each later read $25{,}000 \times 3 \times 0.1 / 10^6 = 0.0075$, against 0.075 uncached.
+**Caching makes it affordable.** A document unchanged across a session goes at the front of layer 04, so the prefix up to and including it is identical on every call and can be cached ([post 05](ctx-005)). On Claude Sonnet 4.5 at 3 dollars per million input tokens as of early 2026 (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) and ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), consulted October 2026), a five-minute cache write costs 1.25 times the input price and a read 0.1 times, the rate for most models. For the contract at an illustrative 500 tokens a page, 25,000 tokens, the first call pays $25{,}000 \times 3 \times 1.25 / 10^6 = 0.09375$ dollars for the document and each later read $25{,}000 \times 3 \times 0.1 / 10^6 = 0.0075$, against 0.075 uncached.
 
 **When to use it.** The questions need whole documents, the document fits with room to spare, and it is asked about often enough to stay cached; many documents each asked about once get no cache reads.
 
@@ -138,7 +138,7 @@ B matches "fix" and "error" exactly but E-4012 at best 0.28; A matches E-4012 ex
 
 ## 7. The router
 
-The router picks one retriever per question, with hybrid RAG as the fall-through. Its classifier is rules where the shapes are crisp, or a small model call with a rubric (one line and one example per route) where they are not. The snippet `snippets/router.py` is the rule version:
+The router picks one retriever per question, with hybrid RAG as the fall-through. Its classifier is rules where the shapes are crisp, or a small model call with a rubric (one line and one example per route) where they are not. The snippet [`router.py`](codebox) is the rule version:
 
 ```python
 RULES = [  # (shape, pattern), checked in this order; the first match wins
@@ -158,7 +158,7 @@ routed as labelled: 14 of 15
 questions per route: late interaction 3, text-to-SQL 4, GraphRAG 3, long-context load 3, hybrid RAG 2
 ```
 
-"How many" signals a count over rows in questions 7 and 9, but in question 15 it asks for one number in one clause, a local lookup. The rules were written with these questions in view, so 14 of 15 overstates their accuracy on new traffic. A router is evaluated like any component ([post 20](../20-evaluation/index.md)): labelled real questions, routing accuracy, and each misroute read.
+"How many" signals a count over rows in questions 7 and 9, but in question 15 it asks for one number in one clause, a local lookup. The rules were written with these questions in view, so 14 of 15 overstates their accuracy on new traffic. A router is evaluated like any component ([post 20](ctx-020)): labelled real questions, routing accuracy, and each misroute read.
 
 A wrong route costs more than a weaker answer: a count sent to vector search returns a confident number from whatever rows were retrieved, and a multi-hop question sent to the default returns "I could not find that" with the answer one hop away.
 
@@ -166,7 +166,7 @@ A wrong route costs more than a weaker answer: a count sent to vector search ret
 
 ## 8. Estimating the overhead before committing
 
-Each cost's order of magnitude can be estimated before anything is built. The snippet `snippets/route_costs.py` uses cited rates (Claude Sonnet 4.5 at 3 dollars per million input tokens and 15 per million output, as of early 2026; section 6's cache multipliers; 256 and 36 bytes per ColBERT and ColBERTv2 vector; GraphRAG's chunking) and the snippet's illustrative sizes, with a 1,000,000-token corpus. It prices only the retrieved material and the calls a route adds:
+Each cost's order of magnitude can be estimated before anything is built. The snippet [`route_costs.py`](codebox) uses cited rates (Claude Sonnet 4.5 at 3 dollars per million input tokens and 15 per million output, as of early 2026; section 6's cache multipliers; 256 and 36 bytes per ColBERT and ColBERTv2 vector; GraphRAG's chunking) and the snippet's illustrative sizes, with a 1,000,000-token corpus. It prices only the retrieved material and the calls a route adds:
 
 ```text
 dollars per question, retrieved material only (Claude Sonnet 4.5, as of early 2026)
@@ -203,22 +203,13 @@ A stack that serves all four shapes, in the order it is built:
 | GraphRAG | Extraction, a graph, a bounded walk | Multi-hop and global questions |
 | Late interaction | A per-token index (ColBERTv2 with PLAID) | Rare exact terms |
 
-Routes are added in the order the unanswered questions demand, cheapest first. Every route writes into layer 04, so [post 09](../09-select-strategies/index.md)'s packing rules (budget, bookend order, citation headers) apply to rows, subgraphs and documents too.
+Routes are added in the order the unanswered questions demand, cheapest first. Every route writes into layer 04, so [post 09](ctx-009)'s packing rules (budget, bookend order, citation headers) apply to rows, subgraphs and documents too.
 
 ---
 
 ## 10. Make it run
 
-The four snippets use the standard library only and each runs from the series root in under a second:
-
-```text
-uv run python posts/17-advanced-retrieval/snippets/two_hop.py
-uv run python posts/17-advanced-retrieval/snippets/maxsim.py
-uv run python posts/17-advanced-retrieval/snippets/router.py
-uv run python posts/17-advanced-retrieval/snippets/route_costs.py
-```
-
-Adding a question to `QUESTIONS` in `router.py`, or changing a size in `route_costs.py`, shows which route or cost moves.
+The four snippets, in the [code panel](codebox), are [`two_hop.py`](codebox), [`maxsim.py`](codebox), [`router.py`](codebox) and [`route_costs.py`](codebox). They use the standard library only, and each runs in under a second. Adding a question to `QUESTIONS` in `router.py`, or changing a size in `route_costs.py`, shows which route or cost moves.
 
 ---
 
@@ -256,5 +247,5 @@ Adding a question to `QUESTIONS` in `router.py`, or changing a size in `route_co
 
 ## What to read next
 
-- **[Post 18 - Context for reasoning models](../18-reasoning-model-context/index.md):** how thinking tokens change the budget that every route here fills.
-- **[Post 25 - Long context vs. RAG: a decision framework](../25-long-context-vs-rag/index.md):** the long-context route of section 6 grown into a full decision, with the benchmarks behind it.
+- **[Post 18 - Context for reasoning models](ctx-018):** how thinking tokens change the budget that every route here fills.
+- **[Post 25 - Long context vs. RAG: a decision framework](ctx-025):** the long-context route of section 6 grown into a full decision, with the benchmarks behind it.

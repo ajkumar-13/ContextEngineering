@@ -1,6 +1,5 @@
 """Post 17: a toy router that sends each question to a retriever by its shape.
 
-Run from the series root:  uv run python posts/17-advanced-retrieval/snippets/router.py
 Standard library only; no network, no model, no API key.
 
 Fifteen questions: three for each of the four shapes that defeat hybrid RAG (multi-hop, whole document,
