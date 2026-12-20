@@ -7,6 +7,7 @@ the source of each, and the script asserts that the post states the date in thos
 the year (the RAG paper) is placed at mid-year; a month at its middle. IBM Think (2025, undated on the page) and
 12-Factor Agents (2025) carry no month and are not placed.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 
 # (year, month or None, label above or below, date text, event, source, phrase the post must contain)
 EVENTS = [
