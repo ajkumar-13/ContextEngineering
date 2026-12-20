@@ -73,10 +73,10 @@ yarn-error.log*
 .review/
 
 # Authoring material (series-standard Section 3.1): kept on the author's machine, not published.
-# The website reads posts/, code/, series.yaml, poster/*.svg and the root reference pages only.
+# The website reads posts/, projects/, series.yaml, poster/*.svg, README.md and SETUP.md only.
 # assets/ holds the design tokens, the old diagram sources and the Excalidraw generator.
 /plan.md
-/CONTRIBUTING.md
+/notation_guide.md
 /verify/
 /tools/
 /templates/

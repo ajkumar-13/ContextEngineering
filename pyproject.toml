@@ -1,7 +1,7 @@
 [project]
 name = "context-engineering-posts"
 version = "0.1.0"
-description = "Root environment for the posts' snippets of the Context Engineering series (uv run python posts/NN-slug/snippets/<name>.py from this directory)."
+description = "Root environment for the posts' snippets of the Context Engineering series; the commands are in SETUP.md."
 requires-python = ">=3.11"
 dependencies = [
     "tiktoken>=0.9",
