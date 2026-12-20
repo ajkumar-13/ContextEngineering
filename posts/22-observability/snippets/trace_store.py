@@ -1,7 +1,5 @@
 """A minimal tracer and trace store for one agent turn, standard library only.
 
-Run from the series root:  uv run python posts/22-observability/snippets/trace_store.py
-
 Offline: the turn is simulated with a fake clock and illustrative token counts, so the run makes no model call
 and prints the same numbers every time. Rates are Anthropic's "Pricing" page as of early 2026, as post 05
 quotes them; the cache multipliers are Anthropic's "Prompt caching" page (consulted October 2026). The

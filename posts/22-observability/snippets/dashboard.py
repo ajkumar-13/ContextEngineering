@@ -1,7 +1,5 @@
 """The headline dashboard numbers over two weeks of synthetic sessions, standard library only.
 
-Run from the series root:  uv run python posts/22-observability/snippets/dashboard.py
-
 The traffic is synthetic and illustrative (seeded, so every run prints the same numbers): most sessions take
 the normal path, and a share take a slow path, an uncached prefix plus a retry. In week B a deploy sends more
 sessions down the slow path. Quality is not simulated: it comes from the evaluation harness of post 20.

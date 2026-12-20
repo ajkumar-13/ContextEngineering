@@ -1,7 +1,5 @@
 """Replay captured traces against a changed prompt and diff the results, standard library only.
 
-Run from the series root:  uv run python posts/22-observability/snippets/replay.py
-
 Offline: `stand_in_model` replaces the model call, so the run is deterministic and needs no key. It answers
 refund questions with the refund window only when the system prompt tells it to, which is the dependence a
 real model can have on an instruction nobody remembers writing. In a live replay the same loop calls the
