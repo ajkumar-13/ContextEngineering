@@ -2,7 +2,7 @@
 
 > **TL;DR.** On every call a large language model (LLM) receives one flat sequence of tokens, and in any real application that sequence is assembled from six layers: the system prompt, the tool and Model Context Protocol (MCP) descriptions, memory and state, retrieved chunks, the conversation history, and the user instruction. Each layer has its own job and its own lifetime, from the stable prefix that can be cached to the user instruction that is new on every call. This post shows the six layers in a raw request to three providers, explains why they are sent in that order, and turns them into a checklist for finding the layer at fault when an application misbehaves.
 >
-> **Prerequisites:** [Post 01](../01-why-context-engineering/index.md).
+> **Prerequisites:** [Post 01 - Why context engineering, and why now](ctx-001).
 > **Safe to skip?** Skip it if a raw request body can already be split into the six layers by eye, and the reason the stable layers go first is already familiar.
 >
 > **After reading, you will be able to:**
@@ -76,7 +76,7 @@ A system prompt typically covers five blocks:
 
 What does *not* belong in the system prompt: anything that changes per turn (that is layer 04 or 06), anything large (that is layer 04), and anything user-specific that varies between users of the same application (that is layer 03).
 
-[Post 14](../14-system-prompt-as-software/index.md) goes deep on system prompts, including the `CLAUDE.md` and `AGENTS.md` conventions.
+[Post 14](ctx-014) goes deep on system prompts, including the `CLAUDE.md` and `AGENTS.md` conventions.
 
 ---
 
@@ -90,7 +90,7 @@ Two practical consequences follow.
 
 **The Model Context Protocol (MCP)** is the open protocol through which a host application (Claude Desktop, Cursor, VS Code, a custom application) connects to external servers. An MCP server exposes three kinds of capability: **tools** (functions the model can call), **resources** (data the application can read), and **prompts** (reusable templates). The host's client lists a server's tools, and the host passes their names, descriptions and input schemas to the model in the request's tools field, where they become part of layer 02 like any other tool.
 
-[Post 15](../15-tools-and-mcp/index.md) covers tool design, MCP, and the question of how many tools is too many.
+[Post 15](ctx-015) covers tool design, MCP, and the question of how many tools is too many.
 
 ---
 
@@ -102,9 +102,9 @@ Anything that should persist beyond a single call but is not literally part of t
 - **Long-term memory**, in three kinds:
   - **Episodic**: past interactions ("on April 4 the user asked about webhooks"), stored as events and retrieved by similarity.
   - **Semantic**: distilled facts and preferences ("user prefers Python, stack is AWS"), curated and slowly changing.
-  - **Procedural**: rules and how-tos learned about one user or account, kept as memory rows; team rules live in `AGENTS.md` and packaged capabilities in a skill's `SKILL.md` ([post 16](../16-memory-systems/index.md), section 6).
+  - **Procedural**: rules and how-tos learned about one user or account, kept as memory rows; team rules live in `AGENTS.md` and packaged capabilities in a skill's `SKILL.md` ([post 16](ctx-016), section 6).
 
-Whatever the store, what reaches the model is text in the request. A common pattern, and the one this post's snippet uses (section 10), replays the selected memories as a synthetic exchange at the start of the message list: a user message the application writes, holding the stored facts, followed by a short assistant acknowledgement. Other applications put the same facts in a block of the system prompt or of the first user message. The model does not "remember" anything; it reads what is put there. [Post 16](../16-memory-systems/index.md) is an entire post on this.
+Whatever the store, what reaches the model is text in the request. A common pattern, and the one this post's snippet uses (section 10), replays the selected memories as a synthetic exchange at the start of the message list: a user message the application writes, holding the stored facts, followed by a short assistant acknowledgement. Other applications put the same facts in a block of the system prompt or of the first user message. The model does not "remember" anything; it reads what is put there. [Post 16](ctx-016) is an entire post on this.
 
 ---
 
@@ -119,7 +119,7 @@ The basic pipeline has four steps:
 3. **Rerank**: a cross-encoder (a model that scores the query and a chunk together, rather than comparing precomputed vectors) re-scores the candidates.
 4. **Pack**: the top-k chunks after reranking, usually a handful, are concatenated into the prompt as an evidence block.
 
-Each of these terms is defined properly in [post 09](../09-select-strategies/index.md); the one-line glosses here are enough to place the layer. This basic pipeline is the floor, not the ceiling. Contextual retrieval (Anthropic, September 2024), agentic retrieval (the model decides what to fetch next), GraphRAG and Self-RAG build on it; [post 11](../11-rag-in-depth/index.md) does the deep dive and [post 17](../17-advanced-retrieval/index.md) covers the graph and corpus-shape variants.
+Each of these terms is defined properly in [post 09](ctx-009); the one-line glosses here are enough to place the layer. This basic pipeline is the floor, not the ceiling. Contextual retrieval (Anthropic, September 2024), agentic retrieval (the model decides what to fetch next), GraphRAG and Self-RAG build on it; [post 11](ctx-011) does the deep dive and [post 17](ctx-017) covers the graph and corpus-shape variants.
 
 ---
 
@@ -133,7 +133,7 @@ Three strategies are in common use:
 - **Rolling summary**: keep a summary of older turns plus the most recent turns verbatim. Claude Code's `/compact` command is an instance: Anthropic's engineering post describes Claude Code passing the message history to the model to summarise and continuing from the summary.
 - **Selective recall**: embed the conversation and retrieve only the turns relevant to the current question. More work, often worth it.
 
-There is a fourth option: **keep no history at all.** For a stateless task (a one-shot translation, a fresh code review), starting fresh is often both the cheapest and the best behaviour. [Post 12](../12-compress-strategies/index.md) treats these strategies as compression.
+There is a fourth option: **keep no history at all.** For a stateless task (a one-shot translation, a fresh code review), starting fresh is often both the cheapest and the best behaviour. [Post 12](ctx-012) treats these strategies as compression.
 
 ---
 
@@ -153,7 +153,7 @@ When users complain about an LLM application, they describe the problem in the l
 
 ## 10. The six layers, in a real API call
 
-The layers become concrete in a request to an application programming interface (API). The sketch below is provider-agnostic Python that assembles a request body in the shape of the Anthropic Messages API and records which layer every entry belongs to. It is an excerpt of `snippets/context_inspector.py`:
+The layers become concrete in a request to an application programming interface (API). The sketch below is provider-agnostic Python that assembles a request body in the shape of the Anthropic Messages API and records which layer every entry belongs to. It is an excerpt of [`context_inspector.py`](codebox):
 
 ```python
 def assemble_context(
@@ -202,7 +202,7 @@ def assemble_context(
     return body, layer_map
 ```
 
-Running `python posts/02-six-layers-of-context/snippets/context_inspector.py` from the series root needs nothing beyond the standard library and makes no network call. It prints the assembled body, drawn below with each entry bracketed to its layer, and then the layer of every entry:
+[`context_inspector.py`](codebox) needs nothing beyond the standard library and makes no network call. It prints the assembled body, drawn below with each entry bracketed to its layer, and then the layer of every entry:
 
 ![The JSON request body printed by the snippet, in Anthropic Messages shape, with coloured brackets on the right: the system field is 01 System prompt, the one tool object is 02 Tools and MCP descriptions, the memory message and its acknowledgement are 03, the chunk message is 04, the earlier question and answer are 05, and the last user message is 06; model and max_tokens are bracketed as call settings, not a layer.](diagrams/02-request-xray.svg)
 
@@ -239,13 +239,13 @@ The same six jobs appear in OpenAI's Chat Completions and Responses APIs and in 
 
 Three reasons the layer order is not arbitrary.
 
-**Caching.** A prompt cache reuses only an identical prefix. Anthropic's "Prompt caching" documentation states that a cache hit requires the cached segments to be 100% identical, up to and including the block marked for caching, and that a cache read is billed at 0.1 times the base input price for most models (as consulted in October 2026; a cache write costs more than a normal input token). Layers 01 and 02 are the same on every call; if they sit at the front, they can be read from the cache on later calls, provided the prefix reaches the provider's minimum cacheable length and the calls fall within the cache's lifetime. Anything per-turn placed in front of them, or inside them, ends the reusable prefix at that point, and every token after it is billed at the full input rate. One detail differs by provider: Anthropic builds its cache prefix in the order `tools`, `system`, `messages`, so on that API the tool definitions sit even before the system prompt, and a changed system prompt leaves a cached tool list reusable; the principle is the same. [Post 05](../05-economics-of-context/index.md) walks the cost arithmetic.
+**Caching.** A prompt cache reuses only an identical prefix. Anthropic's ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) documentation states that a cache hit requires the cached segments to be 100% identical, up to and including the block marked for caching, and that a cache read is billed at 0.1 times the base input price for most models (as consulted in October 2026; a cache write costs more than a normal input token). Layers 01 and 02 are the same on every call; if they sit at the front, they can be read from the cache on later calls, provided the prefix reaches the provider's minimum cacheable length and the calls fall within the cache's lifetime. Anything per-turn placed in front of them, or inside them, ends the reusable prefix at that point, and every token after it is billed at the full input rate. One detail differs by provider: Anthropic builds its cache prefix in the order `tools`, `system`, `messages`, so on that API the tool definitions sit even before the system prompt, and a changed system prompt leaves a cached tool list reusable; the principle is the same. [Post 05](ctx-005) walks the cost arithmetic.
 
 ![Two panels of two consecutive calls drawn as strips of the six layers, with an equals or not-equals sign under each layer. With stable layers first, 01 and 02 are equal and read from the cache while 03 to 06 are billed at the full input rate. With the time of the call written into the system prompt, 01 already differs and nothing is read from the cache.](diagrams/03-prefix-cache.svg)
 
 *Two calls in a row under two layouts, cached in the layer order 01 to 06. Writing the time of the call into the system prompt, an innocent-looking change, costs the whole cached prefix; on Anthropic, which caches the tools first, only the tool definitions survive.*
 
-**Position.** Liu et al. ("Lost in the Middle", 2023) measured how well language models use information placed at different positions in a long input, on multi-document question answering and key-value retrieval. Accuracy was often highest when the relevant information sat at the start or the end of the input and dropped significantly when it sat in the middle. The user's question, the thing the answer must address, therefore belongs at the end; background the model should have read, but need not dwell on, can sit in the middle. [Post 03](../03-how-llms-read-context/index.md) shows the measured curve.
+**Position.** Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), 2023) measured how well language models use information placed at different positions in a long input, on multi-document question answering and key-value retrieval. Accuracy was often highest when the relevant information sat at the start or the end of the input and dropped significantly when it sat in the middle. The user's question, the thing the answer must address, therefore belongs at the end; background the model should have read, but need not dwell on, can sit in the middle. [Post 03](ctx-003) shows the measured curve.
 
 **Failure isolation.** A predictable layering makes debugging linear. If the system prompt is always in the same place and the user instruction is always last, a misbehaving application can be diagnosed by inspecting one layer at a time, rather than by reading tens of thousands of tokens of undifferentiated text.
 
@@ -259,14 +259,14 @@ The table below maps common complaints to the layer to inspect first. It is a st
 
 | Symptom the user reports | Most likely layer | Look at | Treated in |
 |---|---|---|---|
-| "It ignored an instruction it followed yesterday." | 01 System prompt | A rule was edited, truncated, or buried mid-prompt | [Post 14](../14-system-prompt-as-software/index.md) |
-| "It calls the wrong tool or invents parameters." | 02 Tools and MCP descriptions | Vague names or descriptions; too many tools competing | [Post 15](../15-tools-and-mcp/index.md) |
-| "It forgot a preference I set earlier." | 03 Memory and state | Nothing was persisted, or the memory was not replayed | [Post 16](../16-memory-systems/index.md) |
-| "The answer is confidently wrong on a fact in our docs." | 04 Retrieved chunks | The right chunk was never retrieved, or was reranked out | [Post 11](../11-rag-in-depth/index.md) |
-| "It loses the thread in long chats." | 05 Conversation history | The window overflowed, or the key turn fell out of the summary | [Post 12](../12-compress-strategies/index.md) |
-| "It answers a different question than I asked." | 06 User instruction | The request is buried above other content, not placed last | [Post 06](../06-context-failure-modes/index.md) |
+| "It ignored an instruction it followed yesterday." | 01 System prompt | A rule was edited, truncated, or buried mid-prompt | [post 14](ctx-014) |
+| "It calls the wrong tool or invents parameters." | 02 Tools and MCP descriptions | Vague names or descriptions; too many tools competing | [post 15](ctx-015) |
+| "It forgot a preference I set earlier." | 03 Memory and state | Nothing was persisted, or the memory was not replayed | [post 16](ctx-016) |
+| "The answer is confidently wrong on a fact in our docs." | 04 Retrieved chunks | The right chunk was never retrieved, or was reranked out | [post 11](ctx-011) |
+| "It loses the thread in long chats." | 05 Conversation history | The window overflowed, or the key turn fell out of the summary | [post 12](ctx-012) |
+| "It answers a different question than I asked." | 06 User instruction | The request is buried above other content, not placed last | [post 06](ctx-006) |
 
-The layers double as a checklist. Faced with any context bug, walk them from 01 to 06 and ask *"is this layer carrying what it should, and nothing it should not?"* Once the layers are named, the faulty one is often easy to spot. The failure modes themselves (distraction, confusion, conflict, lost-in-the-middle, tool-storm) get their own systematic treatment in [post 06](../06-context-failure-modes/index.md).
+The layers double as a checklist. Faced with any context bug, walk them from 01 to 06 and ask *"is this layer carrying what it should, and nothing it should not?"* Once the layers are named, the faulty one is often easy to spot. The failure modes themselves (distraction, confusion, conflict, lost-in-the-middle, tool-storm) get their own systematic treatment in [post 06](ctx-006).
 
 ---
 
@@ -304,5 +304,5 @@ The layers double as a checklist. Faced with any context bug, walk them from 01 
 
 ## What to read next
 
-- **[Post 03 - How LLMs actually read context](../03-how-llms-read-context/index.md):** the tokens, attention, positions and caching behind why the order of these layers matters.
-- **[Post 06 - Five context failure modes](../06-context-failure-modes/index.md):** turns the symptom table of section 12 into five named failures, each with a first fix.
+- **[Post 03 - How LLMs actually read context](ctx-003):** the tokens, attention, positions and caching behind why the order of these layers matters.
+- **[Post 06 - Five context failure modes](ctx-006):** turns the symptom table of section 12 into five named failures, each with a first fix.
