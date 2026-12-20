@@ -1,6 +1,5 @@
 # thinking_budget.py: one hard agent turn budgeted with a thinking line, at three effort levels
 #
-# Run from the series root:  uv run python posts/18-reasoning-model-context/snippets/thinking_budget.py
 # Standard library only; no network call. Every price is a constant below with its source; every token
 # count is illustrative (the thinking a real request spends is read from its usage block, not assumed).
 

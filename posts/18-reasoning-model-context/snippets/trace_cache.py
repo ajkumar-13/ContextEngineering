@@ -1,6 +1,5 @@
 # trace_cache.py: where the thinking text of one turn lands decides what the next call pays
 #
-# Run from the series root:  uv run python posts/18-reasoning-model-context/snippets/trace_cache.py
 # Standard library only; no network call. Token counts are illustrative; the cache is modelled at block
 # granularity, as Anthropic's "Prompt caching" page states the rule (consulted October 2026): a hit needs
 # the prompt identical up to a cache breakpoint, and the prefix is built in the order tools, system,

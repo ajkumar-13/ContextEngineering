@@ -2,7 +2,7 @@
 
 > **TL;DR.** A reasoning model spends thinking tokens before, and between, the tokens of its answer; they are billed as output, they occupy the window, and on some models they stay in the history. This post budgets thinking as its own line at three effort levels, shows how adaptive thinking is steered with an effort level instead of a fixed token budget, and keeps the text of a reasoning trace out of the application's layers, the cached prefix and long-term memory.
 >
-> **Prerequisites:** [Post 04](../04-tokens-windows-budgets/index.md).
+> **Prerequisites:** [Post 04 - Tokens, windows, and budgets](ctx-004).
 > **Safe to skip?** Skip it if every token budget already has a thinking line, and what a changed effort level or a copied trace does to the cache is already familiar.
 >
 > **After reading, you will be able to:**
@@ -21,19 +21,19 @@
 
 ## 1. The question: is a million-token reader a million-token reasoner?
 
-Claude Opus 4.6, this series' frontier model as of early 2026, has a context window of 1,000,000 tokens (Anthropic, "Context windows", consulted October 2026, as [post 04](../04-tokens-windows-budgets/index.md) cites it). It is tempting to read that number as a capacity for work. The window says how much one call may hold, not what the model can derive from it.
+Claude Opus 4.6, this series' frontier model as of early 2026, has a context window of 1,000,000 tokens (Anthropic, ["Context windows"](https://platform.claude.com/docs/en/build-with-claude/context-windows), consulted October 2026, as [post 04](ctx-004) cites it). It is tempting to read that number as a capacity for work. The window says how much one call may hold, not what the model can derive from it.
 
-The evidence the series already cites points the same way. Liu et al. ("Lost in the Middle", 2023) measured accuracy falling when the relevant document sat in the middle of inputs of about 3,000 tokens. RULER (Hsieh et al., 2024) added tracing, aggregation and question answering to the plain needle test and found that almost all the models it evaluated, despite nearly perfect needle scores, drop sharply as the context grows ([post 03](../03-how-llms-read-context/index.md)); in its main table, 16 of the 17 long-context models reach its threshold only at a length shorter than the window they claim ([post 06](../06-context-failure-modes/index.md)). Finding a fact and combining facts are different tasks, and the window size measures neither. Holding text is a storage question; combining it is a computation question.
+The evidence the series already cites points the same way. Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), 2023) measured accuracy falling when the relevant document sat in the middle of inputs of about 3,000 tokens. RULER ([Hsieh et al., 2024](https://arxiv.org/abs/2404.06654)) added tracing, aggregation and question answering to the plain needle test and found that almost all the models it evaluated, despite nearly perfect needle scores, drop sharply as the context grows ([post 03](ctx-003)); in its main table, 16 of the 17 long-context models reach its threshold only at a length shorter than the window they claim ([post 06](ctx-006)). Finding a fact and combining facts are different tasks, and the window size measures neither. Holding text is a storage question; combining it is a computation question.
 
-Computation has a unit. Each output token is one forward pass through the model ([post 05](../05-economics-of-context/index.md)), so, on one common account, a model that answers at once has only the passes of its answer in which to work. Wei et al. ("Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", 2022) showed that prompting large models with a few worked examples whose answers spell out intermediate steps improved their arithmetic, commonsense and symbolic reasoning. A reasoning model is trained to write such steps itself, as tokens, before it answers.
+Computation has a unit. Each output token is one forward pass through the model ([post 05](ctx-005)), so, on one common account, a model that answers at once has only the passes of its answer in which to work. Wei et al. (["Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"](https://arxiv.org/abs/2201.11903), 2022) showed that prompting large models with a few worked examples whose answers spell out intermediate steps improved their arithmetic, commonsense and symbolic reasoning. A reasoning model is trained to write such steps itself, as tokens, before it answers.
 
-If thinking is tokens, how does it change the budget, the cache and the hygiene of a prompt, and how is it steered? That is this post's question. [Post 25](../25-long-context-vs-rag/index.md) makes the storage case against loading everything; this post makes the computation case.
+If thinking is tokens, how does it change the budget, the cache and the hygiene of a prompt, and how is it steered? That is this post's question. [Post 25](ctx-025) makes the storage case against loading everything; this post makes the computation case.
 
 ---
 
 ## 2. What a reasoning model does
 
-A **reasoning model** generates intermediate tokens, its **thinking tokens**, before, and sometimes between, the tokens of its visible answer. DeepSeek-AI's R1 report (2025) is an open account of how one is trained: its first model, R1-Zero, was trained by large-scale reinforcement learning with no supervised fine-tuning as a preliminary step, and reasoning behaviours such as self-reflection and verification emerged during that training. Field names in this post come from Anthropic's application programming interface (API) documentation pages "Thinking", "Extended thinking", "Effort" and "Steering thinking", all consulted in October 2026.
+A **reasoning model** generates intermediate tokens, its **thinking tokens**, before, and sometimes between, the tokens of its visible answer. DeepSeek-AI's R1 report (2025) is an open account of how one is trained: its first model, R1-Zero, was trained by large-scale reinforcement learning with no supervised fine-tuning as a preliminary step, and reasoning behaviours such as self-reflection and verification emerged during that training. Field names in this post come from Anthropic's application programming interface (API) documentation pages ["Thinking"](https://platform.claude.com/docs/en/build-with-claude/thinking), ["Extended thinking"](https://platform.claude.com/docs/en/build-with-claude/extended-thinking), ["Effort"](https://platform.claude.com/docs/en/build-with-claude/effort) and ["Steering thinking"](https://platform.claude.com/docs/en/build-with-claude/steering-thinking), all consulted in October 2026.
 
 On that API, thinking arrives as `thinking` content blocks ahead of the answer's `text` blocks. Three properties of those blocks matter.
 
@@ -63,19 +63,19 @@ Its replacement is **adaptive thinking**, `thinking: {"type": "adaptive"}`: in t
 
 The "Effort" page lists five levels, `low`, `medium`, `high`, `xhigh` and `max`, and not every model accepts all five: Claude Opus 4.6 accepts `low`, `medium`, `high` and `max`, with `high` the default. At `low` the model minimises thinking and skips it for simple tasks; at `max` it thinks most readily, with no constraint on length ("Steering thinking"). Effort shapes every output token, so lower effort also means fewer and terser tool calls. It is a tendency, not a limit; in the "Thinking" page's words: "Effort is soft guidance. `max_tokens` is a strict limit."
 
-One rule turns "effort per task" into a design constraint. The thinking configuration and the effort level are rendered into the prompt, so changing either between requests invalidates cache breakpoints: message-level breakpoints always miss, and tool and system-prompt breakpoints can miss too, depending on the model ("Thinking", section "Thinking and prompt caching"). Some newer models accept a per-message effort change that keeps the cache (in beta); Claude Opus 4.6 does not. On it, effort per task means one level per workflow or conversation, or a separate call at another level, not a new level on each turn of a cached conversation. `snippets/thinking_budget.py` prices the worst case on the turn of section 4: at medium effort the input costs 0.03180 dollars with the prefix read from the cache and 0.05825 dollars if the 4,600-token prefix is written again.
+One rule turns "effort per task" into a design constraint. The thinking configuration and the effort level are rendered into the prompt, so changing either between requests invalidates cache breakpoints: message-level breakpoints always miss, and tool and system-prompt breakpoints can miss too, depending on the model ("Thinking", section "Thinking and prompt caching"). Some newer models accept a per-message effort change that keeps the cache (in beta); Claude Opus 4.6 does not. On it, effort per task means one level per workflow or conversation, or a separate call at another level, not a new level on each turn of a cached conversation. [`thinking_budget.py`](codebox) prices the worst case on the turn of section 4: at medium effort the input costs 0.03180 dollars with the prefix read from the cache and 0.05825 dollars if the 4,600-token prefix is written again.
 
 ---
 
 ## 4. Thinking tokens against the six-layer budget
 
-Thinking spends from the two accounts of [post 04](../04-tokens-windows-budgets/index.md), the window and the bill.
+Thinking spends from the two accounts of [post 04](ctx-004), the window and the bill.
 
-**The window.** Thinking of the current turn counts toward `max_tokens` and occupies the window for that turn; thinking of earlier turns follows the preservation rule of section 2 ("Thinking"). [Post 04](../04-tokens-windows-budgets/index.md)'s output reserve, set through `max_tokens`, now has to hold the thinking as well as the answer; the same page lists 128K tokens as the largest `max_tokens` Claude Opus 4.6 accepts.
+**The window.** Thinking of the current turn counts toward `max_tokens` and occupies the window for that turn; thinking of earlier turns follows the preservation rule of section 2 ("Thinking"). [Post 04](ctx-004)'s output reserve, set through `max_tokens`, now has to hold the thinking as well as the answer; the same page lists 128K tokens as the largest `max_tokens` Claude Opus 4.6 accepts.
 
-**The bill.** Thinking is billed at the output rate: for Claude Opus 4.6, 25 dollars per million output tokens against 5 per million input tokens (Anthropic, "Pricing", as of early 2026, as [post 05](../05-economics-of-context/index.md) quotes it), so one thinking token costs what five prompt tokens cost.
+**The bill.** Thinking is billed at the output rate: for Claude Opus 4.6, 25 dollars per million output tokens against 5 per million input tokens (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing), as of early 2026, as [post 05](ctx-005) quotes it), so one thinking token costs what five prompt tokens cost.
 
-`snippets/thinking_budget.py` adds a thinking line to one hard turn of [post 04](../04-tokens-windows-budgets/index.md)'s agent: the same six layers, 10,500 input tokens with the 4,600-token prefix read from the cache, a 1,500-token answer, and thinking at three effort levels. Every token count is illustrative: Anthropic's pages give no thinking counts per level, and a real request reports its own. Run as `uv run python posts/18-reasoning-model-context/snippets/thinking_budget.py` from the series root, it prints:
+[`thinking_budget.py`](codebox) adds a thinking line to one hard turn of [post 04](ctx-004)'s agent: the same six layers, 10,500 input tokens with the 4,600-token prefix read from the cache, a 1,500-token answer, and thinking at three effort levels. Every token count is illustrative: Anthropic's pages give no thinking counts per level, and a real request reports its own. It prints:
 
 ```text
 one hard turn on Claude Opus 4.6, illustrative token counts
@@ -113,7 +113,7 @@ Two rules follow. **Effort is a per-task decision.** Leaving every call at high 
 
 Two things go by the name of a reasoning trace. The **thinking blocks** belong to the provider's protocol: within a tool-use turn they must be passed back complete and unmodified, and a modified block is rejected with a 400 error; outside tool use the "Thinking" page allows earlier turns' thinking to be omitted, and recommends passing everything back. The **text** of the trace, the summary in a block's `thinking` field, is something the application can copy into layers it writes itself. That copy is what this section rules out. A raw trace is a working note, full of hypotheses tried and abandoned; its job ends with this turn's answer. Three places it must not go.
 
-**Not into the stable prefix.** Anthropic builds the cached prefix in the order tools, system, messages, and a hit needs the prompt identical up to a cache breakpoint ("Prompt caching", consulted October 2026; [post 05](../05-economics-of-context/index.md)). `snippets/trace_cache.py` prices the next call on Claude Opus 4.6 when 2,000 tokens of thinking text (an illustrative size) are copied into one layer, with breakpoints after the tools and after the system prompt:
+**Not into the stable prefix.** Anthropic builds the cached prefix in the order tools, system, messages, and a hit needs the prompt identical up to a cache breakpoint (["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), consulted October 2026; [post 05](ctx-005)). [`trace_cache.py`](codebox) prices the next call on Claude Opus 4.6 when 2,000 tokens of thinking text (an illustrative size) are copied into one layer, with breakpoints after the tools and after the system prompt:
 
 ```text
 next call's input, Claude Opus 4.6, 2000 tokens of turn 1 thinking text, illustrative sizes
@@ -126,11 +126,11 @@ spliced into layer 01                      1600           5000        5900  0.06
 
 The figure above draws the four rows. Spliced into layer 01, the system prompt, the trace leaves only the 1,600 tool tokens readable, and the 5,000 tokens of the new system prompt are written again at 1.25 times the base price: 0.06155 dollars against 0.03180, nearly double, and on every turn, because the trace is new every turn. Feeding the trace into the next request breaks the cached prefix exactly when it lands in front of a breakpoint.
 
-**Not into the next turn's other layers.** Appended to layer 06, the user instruction, the text leaves the cache intact but adds 2,000 full-price tokens to every call. The quality cost is worse: a trace carries rejected branches beside the accepted one, and out of context a rejected branch reads like a conclusion, so the next turn holds two statements that disagree, the conflict of [post 06](../06-context-failure-modes/index.md). What carries forward is the answer, with any decision or fact it produced.
+**Not into the next turn's other layers.** Appended to layer 06, the user instruction, the text leaves the cache intact but adds 2,000 full-price tokens to every call. The quality cost is worse: a trace carries rejected branches beside the accepted one, and out of context a rejected branch reads like a conclusion, so the next turn holds two statements that disagree, the conflict of [post 06](ctx-006). What carries forward is the answer, with any decision or fact it produced.
 
-**Not into long-term memory.** Saved to the memory store and read back into layer 03, memory and state, the trace costs the same tokens as in layer 06, and keeps costing them in later sessions. It is the second bug class of [post 08](../08-write-strategies/index.md), the wrong content: a transient value written into a long-lived store and read back as if it were still true. [Post 16](../16-memory-systems/index.md) routes what deserves to outlive a session into episodic, semantic or procedural memory; a deliberation is none of those. The outcome is written (the decision, the preference, the corrected rule), never the deliberation.
+**Not into long-term memory.** Saved to the memory store and read back into layer 03, memory and state, the trace costs the same tokens as in layer 06, and keeps costing them in later sessions. It is the second bug class of [post 08](ctx-008), the wrong content: a transient value written into a long-lived store and read back as if it were still true. [Post 16](ctx-016) routes what deserves to outlive a session into episodic, semantic or procedural memory; a deliberation is none of those. The outcome is written (the decision, the preference, the corrected rule), never the deliberation.
 
-On a keep-all model the thinking blocks themselves still accumulate in layer 05. Reclaiming that space is the compress operation of [post 12](../12-compress-strategies/index.md), at a price the API states: the "Context editing" page (consulted October 2026) offers a `clear_thinking_20251015` strategy, in beta under the header `context-management-2025-06-27`, that keeps the thinking of the last N assistant turns and clears the rest, and the cache is invalidated at the point where clearing occurs. A trace needed for debugging goes to the trace store of observability ([post 22](../22-observability/index.md)), never back into the window.
+On a keep-all model the thinking blocks themselves still accumulate in layer 05. Reclaiming that space is the compress operation of [post 12](ctx-012), at a price the API states: the ["Context editing"](https://platform.claude.com/docs/en/build-with-claude/context-editing) page (consulted October 2026) offers a `clear_thinking_20251015` strategy, in beta under the header `context-management-2025-06-27`, that keeps the thinking of the last N assistant turns and clears the rest, and the cache is invalidated at the point where clearing occurs. A trace needed for debugging goes to the trace store of observability ([post 22](ctx-022)), never back into the window.
 
 ---
 
@@ -142,7 +142,7 @@ On a keep-all model the thinking blocks themselves still accumulate in layer 05.
 
 **Interleaved thinking** lets the model think between tool calls within one assistant turn: reason about a tool result before deciding what to do next, and chain calls with reasoning in between ("Thinking"). With adaptive thinking it is automatic, with no beta header. Claude Opus 4.6 interleaves only in adaptive mode, and Claude Haiku 4.5 does not support it; some older models interleave in manual mode with the `interleaved-thinking-2025-05-14` beta header ("Extended thinking"). Consecutive tool calls do not require interleaving; what it changes is where the thinking sits.
 
-The "Thinking" page defines the unit that matters for budgeting: a tool-use loop is one assistant turn. Each request returns a thinking block and a tool call, the application sends the tool result, and the next request repeats everything before it, thinking blocks unmodified. Thinking blocks cannot carry `cache_control` themselves, but they are cached with the request content when the tool results go back, and they count as input tokens when read from the cache ("Prompt caching"). The second part of `snippets/trace_cache.py` follows one such turn, with a cache breakpoint on the last block of each request:
+The "Thinking" page defines the unit that matters for budgeting: a tool-use loop is one assistant turn. Each request returns a thinking block and a tool call, the application sends the tool result, and the next request repeats everything before it, thinking blocks unmodified. Thinking blocks cannot carry `cache_control` themselves, but they are cached with the request content when the tool results go back, and they count as input tokens when read from the cache ("Prompt caching"). The second part of [`trace_cache.py`](codebox) follows one such turn, with a cache breakpoint on the last block of each request:
 
 ```text
 one tool-use turn, three requests, thinking blocks passed back unchanged
@@ -154,7 +154,7 @@ input over the turn: 37300 tokens; cached 0.07385, uncached 0.18650
 output over the turn: 3400 tokens, of which thinking 2800 in 3 segments (82.4%); 0.08500
 ```
 
-The figure above draws the turn. First, **a loop has as many thinking segments as steps**: 2,800 of the turn's 3,400 output tokens are thinking, in three segments, and since each request in the loop has its own `max_tokens` ("Steering thinking"), the cap bounds a request, not the turn. [Post 04](../04-tokens-windows-budgets/index.md)'s per-turn budget multiplies the thinking per step by the expected number of steps. Second, **blocks passed back unchanged keep the loop cheap**: each request reads the one before it from the cache, so the turn's 37,300 input tokens cost 0.07385 dollars cached against 0.18650 uncached, at the snippet's sizes. The "Thinking" page adds that thinking-heavy tasks often outlast the default five-minute cache lifetime, and suggests the one-hour lifetime.
+The figure above draws the turn. First, **a loop has as many thinking segments as steps**: 2,800 of the turn's 3,400 output tokens are thinking, in three segments, and since each request in the loop has its own `max_tokens` ("Steering thinking"), the cap bounds a request, not the turn. [Post 04](ctx-004)'s per-turn budget multiplies the thinking per step by the expected number of steps. Second, **blocks passed back unchanged keep the loop cheap**: each request reads the one before it from the cache, so the turn's 37,300 input tokens cost 0.07385 dollars cached against 0.18650 uncached, at the snippet's sizes. The "Thinking" page adds that thinking-heavy tasks often outlast the default five-minute cache lifetime, and suggests the one-hour lifetime.
 
 A useful default: keep the trail of tool calls and tool results, the record of what the agent did and saw, at full fidelity, and treat the thinking between them as working memory, passed back unchanged within the turn and a candidate for clearing later, at the cache price of section 5.
 
@@ -162,13 +162,13 @@ A useful default: keep the trail of tool calls and tool results, the record of w
 
 ## 7. When reasoning replaces scaffolding, and when not to reach for it
 
-**Where it replaces scaffolding.** A capable reasoning model can absorb steps that older pipelines ran as separate prompts: splitting a many-part question into sub-queries (the decomposition of [post 09](../09-select-strategies/index.md)), multi-hop planning, self-critique, a pass that checks arithmetic. Anthropic's "Building effective agents" (December 2024) gives the general rule: "we recommend finding the simplest solution possible, and only increasing complexity when needed". The trade is real, though: logic moves from code that can be tested into a trace that is summarised at best, so steps that need determinism, tool access or an audit trail stay hand-built.
+**Where it replaces scaffolding.** A capable reasoning model can absorb steps that older pipelines ran as separate prompts: splitting a many-part question into sub-queries (the decomposition of [post 09](ctx-009)), multi-hop planning, self-critique, a pass that checks arithmetic. Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (December 2024) gives the general rule: "we recommend finding the simplest solution possible, and only increasing complexity when needed". The trade is real, though: logic moves from code that can be tested into a trace that is summarised at best, so steps that need determinism, tool access or an audit trail stay hand-built.
 
 **Where not to reach for it.**
 
 - **Simple, deterministic tasks.** A format conversion, a classification into known classes, a lookup. There is nothing to derive, and thinking costs output dollars and time; low effort, or thinking off (the default on Claude Opus 4.6 until `thinking` is set), is the right setting.
 - **Latency-sensitive paths.** Anything a user waits on pays the thinking as delay; higher effort belongs to background work. `display: "omitted"` brings the first text token sooner when streaming ("Thinking"), which lowers latency, not cost.
-- **Missing information, not missing reasoning.** If the answer needs a fact the model does not have, more thinking will not supply it. The fix is select: retrieval-augmented generation (RAG, [post 11](../11-rag-in-depth/index.md)) or a tool call, not a higher effort level.
+- **Missing information, not missing reasoning.** If the answer needs a fact the model does not have, more thinking will not supply it. The fix is select: retrieval-augmented generation (RAG, [post 11](ctx-011)) or a tool call, not a higher effort level.
 
 A system that thinks hard on every turn is not a smart system; it is an untuned one.
 
@@ -176,14 +176,7 @@ A system that thinks hard on every turn is not a smart system; it is an untuned 
 
 ## 8. Make it run
 
-Both snippets run from the series root with the standard library only and no network call:
-
-```text
-uv run python posts/18-reasoning-model-context/snippets/thinking_budget.py
-uv run python posts/18-reasoning-model-context/snippets/trace_cache.py
-```
-
-Their token counts are illustrative, so they show the shape of the trade, not a measurement. The measurement is a short live run: one hard task at `low`, `medium` and `high` effort, recording `usage.output_tokens_details.thinking_tokens`, the wall-clock time and correctness at each level; then a second turn sent once with the first turn's thinking text spliced into the system prompt and once without, comparing `cache_read_input_tokens` and `cache_creation_input_tokens`.
+Both snippets, [`thinking_budget.py`](codebox) and [`trace_cache.py`](codebox), are in the [code panel](codebox) and use the standard library only, with no network call. Their token counts are illustrative, so they show the shape of the trade, not a measurement. The measurement is a short live run: one hard task at `low`, `medium` and `high` effort, recording `usage.output_tokens_details.thinking_tokens`, the wall-clock time and correctness at each level; then a second turn sent once with the first turn's thinking text spliced into the system prompt and once without, comparing `cache_read_input_tokens` and `cache_creation_input_tokens`.
 
 ---
 
@@ -221,5 +214,5 @@ Their token counts are illustrative, so they show the shape of the trade, not a 
 
 ## What to read next
 
-- **[Post 19 - Multimodal context: images, PDF pages, and audio](../19-multimodal-context/index.md):** images and audio spend the same window and budget that thinking does.
-- **[Post 17 - Advanced retrieval](../17-advanced-retrieval/index.md):** the techniques to reach for when the answer lacks information rather than reasoning.
+- **[Post 19 - Multimodal context: images, PDF pages, and audio](ctx-019):** images and audio spend the same window and budget that thinking does.
+- **[Post 17 - Advanced retrieval](ctx-017):** the techniques to reach for when the answer lacks information rather than reasoning.

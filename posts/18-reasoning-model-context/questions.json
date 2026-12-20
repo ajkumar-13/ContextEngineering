@@ -226,7 +226,7 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-20",
       "prompt": "An agent on Claude Opus 4.6 has cache breakpoints after the tool definitions and after the system prompt. After each turn, the application copies the 2,000 tokens of returned thinking text somewhere. Which choice makes the next call write its system prompt to the cache again instead of reading it?",
       "select": "single",
       "options": [
@@ -255,7 +255,7 @@
           "feedback": "Blocks passed back unchanged keep the cache intact; they are part of the history after the cached prefix."
         }
       ],
-      "explanation": "Section 5: Anthropic builds the cached prefix as tools, system, messages, and a hit needs the prompt identical up to a breakpoint. Only a copy that lands in front of a breakpoint, here inside the system prompt, breaks the prefix; snippets/trace_cache.py prices that case at 0.06155 dollars against 0.03180.",
+      "explanation": "Section 5: Anthropic builds the cached prefix as tools, system, messages, and a hit needs the prompt identical up to a breakpoint. Only a copy that lands in front of a breakpoint, here inside the system prompt, breaks the prefix; `trace_cache.py` prices that case at 0.06155 dollars against 0.03180.",
       "hints": [
         "Find which of the four places lies in front of a cache breakpoint.",
         "The prefix is built in the order tools, system, messages."
