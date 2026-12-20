@@ -1,6 +1,5 @@
 """Post 10, section 4: a table flattened to text loses a cell; the same table as Markdown keeps it.
 
-Run from the series root:  uv run python posts/10-data-ingestion-pipelines/snippets/flatten_table.py
 Standard library only. The prices are illustrative.
 """
 

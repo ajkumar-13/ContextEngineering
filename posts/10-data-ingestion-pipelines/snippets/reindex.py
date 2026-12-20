@@ -1,6 +1,5 @@
 """Post 10, sections 7 and 8: a manifest with provenance, and incremental re-indexing by content hash.
 
-Run from the series root:  uv run python posts/10-data-ingestion-pipelines/snippets/reindex.py
 Standard library only. Embedding is not run: an "embed" line stands for parse, chunk, embed and write.
 The corpus is a toy; each page is already extracted text, and each page is one chunk.
 """

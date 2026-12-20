@@ -2,7 +2,7 @@
 
 > **TL;DR.** Retrieval can only find text that ingestion produced: a table cell the parser dropped, or two columns it scrambled, cannot be put back by any embedding model or reranker downstream. Of the six ingestion stages (source, parse, clean, enrich, chunk, index), the first four decide which text exists at all. This post covers them: choosing among born-digital extraction, optical character recognition (OCR) and a layout-aware parser, keeping tables, stripping boilerplate, attaching provenance, and re-indexing only what changed.
 >
-> **Prerequisites:** [Post 09](../09-select-strategies/index.md).
+> **Prerequisites:** [Post 09 - Select strategies](ctx-009).
 > **Safe to skip?** Skip it if every document type in the corpus already has a tested parser, tables survive parsing with their cells bound to their headers, every chunk carries its source, page and date, and a one-page edit re-indexes only that page.
 >
 > **After reading, you will be able to:**
@@ -21,9 +21,9 @@
 
 ## 1. The question: what decides which tokens can ever be retrieved?
 
-Retrieval-augmented generation (RAG) puts the chunks a retrieval pipeline selects into layer 04, retrieved chunks, of the window ([post 02](../02-six-layers-of-context/index.md)). [Post 09](../09-select-strategies/index.md) tunes that select step and [post 11](../11-rag-in-depth/index.md) builds it, and both assume the corpus is already clean text: paragraphs in reading order, tables that are still tables, no navigation menus or page numbers mixed into the content. Real corpora arrive as Portable Document Format (PDF) files exported from design tools, scans of paper, HyperText Markup Language (HTML) pages thick with cookie banners, slide decks, and spreadsheets whose meaning lives in the grid.
+Retrieval-augmented generation (RAG) puts the chunks a retrieval pipeline selects into layer 04, retrieved chunks, of the window ([post 02](ctx-002)). [Post 09](ctx-009) tunes that select step and [post 11](ctx-011) builds it, and both assume the corpus is already clean text: paragraphs in reading order, tables that are still tables, no navigation menus or page numbers mixed into the content. Real corpora arrive as Portable Document Format (PDF) files exported from design tools, scans of paper, HyperText Markup Language (HTML) pages thick with cookie banners, slide decks, and spreadsheets whose meaning lives in the grid.
 
-Ingestion is invisible until answers go wrong. A demonstration built on three tidy Markdown files retrieves well, ships, and meets a real document store, where the embedded chunk is half a table caption glued to a footer line and the answer sits in a cell the parser dropped. Nothing in the retrieval stack is broken: the embedding model, the reranker and the vector database all work. The tokens that carried the answer never entered the index, and recall@N, the share of the relevant chunks that reach the top-N candidates ([post 09](../09-select-strategies/index.md)), cannot recover a fact destroyed at parse time.
+Ingestion is invisible until answers go wrong. A demonstration built on three tidy Markdown files retrieves well, ships, and meets a real document store, where the embedded chunk is half a table caption glued to a footer line and the answer sits in a cell the parser dropped. Nothing in the retrieval stack is broken: the embedding model, the reranker and the vector database all work. The tokens that carried the answer never entered the index, and recall@N, the share of the relevant chunks that reach the top-N candidates ([post 09](ctx-009)), cannot recover a fact destroyed at parse time.
 
 Debugging attention flows to what is easy to instrument, such as retrieval scores, and away from parsing scripts nobody owns. The cheapest check comes first: **before tuning retrieval, read the text the parser actually produced.** The question of this post is what the parse, clean and enrich stages must do so that the right text exists, and how a corpus that changes daily is kept from going stale.
 
@@ -40,7 +40,7 @@ Every ingestion pipeline, whatever its sources, has the same six stages, drawn a
 - **Chunk**: split the cleaned, enriched text into the units retrieval returns.
 - **Index**: embed each chunk and write it to the dense (vector) index and the sparse index, a BM25 index (BM25 is the classic lexical ranking function).
 
-The last two stages are the subject of [post 11](../11-rag-in-depth/index.md): chunk size, overlap, splitter choice, contextual chunk headers and the sparse index are treated there and not repeated here. In the vocabulary of [post 07](../07-write-select-compress-isolate/index.md), the whole pipeline is a write operation, the offline write side of RAG that [post 08](../08-write-strategies/index.md) names: it moves information out of any window into a store, and every later select into layer 04 reads from that store.
+The last two stages are the subject of [post 11](ctx-011): chunk size, overlap, splitter choice, contextual chunk headers and the sparse index are treated there and not repeated here. In the vocabulary of [post 07](ctx-007), the whole pipeline is a write operation, the offline write side of RAG that [post 08](ctx-008) names: it moves information out of any window into a store, and every later select into layer 04 reads from that store.
 
 Separate stages make a failure diagnosable on its own: if the extracted text is wrong, no chunking strategy can fix it, so the stages are inspected in order, source first.
 
@@ -50,7 +50,7 @@ Separate stages make a failure diagnosable on its own: if the extracted text is 
 
 A PDF is not one format but at least three, and each needs a different extractor. Using one code path for all of them is an easy mistake, because it silently works on the first kind.
 
-**Born-digital text extraction.** A PDF exported from a word processor or a web page carries its text as character data with positions on the page. A library that reads this text layer directly, such as pdfminer.six, pdfplumber (built on pdfminer.six) or PyMuPDF, extracts it quickly and with no model (each project's documentation, consulted October 2026). It is close to free, so it is tried first. Its weakness is that it reads glyphs by position. On a two-column page, a reader that goes top to bottom and left to right crosses the gutter on every line, as `snippets/reading_order.py` shows on a toy page:
+**Born-digital text extraction.** A PDF exported from a word processor or a web page carries its text as character data with positions on the page. A library that reads this text layer directly, such as pdfminer.six, pdfplumber (built on pdfminer.six) or PyMuPDF, extracts it quickly and with no model (each project's documentation, consulted October 2026). It is close to free, so it is tried first. Its weakness is that it reads glyphs by position. On a two-column page, a reader that goes top to bottom and left to right crosses the gutter on every line, as [`reading_order.py`](codebox) shows on a toy page:
 
 ```text
 by position: Refunds over 500 dollars Shipping is free on orders need a manager's approval above 50 dollars to the within two working days. mainland only.
@@ -75,7 +75,7 @@ The decision procedure is simple enough to write into the pipeline, as the figur
 
 Tables are where naive extraction fails most destructively, and where the failure is easiest to miss, because the output still looks like text.
 
-Consider a pricing table with illustrative prices. To a reader it is a grid: rows are products, columns are tiers, and a cell's meaning comes from its row and column headers. A text-layer reader that takes every non-empty cell left to right and top to bottom turns the grid into a stream. This excerpt of `snippets/flatten_table.py` does that:
+Consider a pricing table with illustrative prices. To a reader it is a grid: rows are products, columns are tiers, and a cell's meaning comes from its row and column headers. A text-layer reader that takes every non-empty cell left to right and top to bottom turns the grid into a stream. This excerpt of [`flatten_table.py`](codebox) does that:
 
 ```python
 def flatten(header, rows):
@@ -109,7 +109,7 @@ The flat stream keeps every number and loses the grid. When every cell is full, 
 
 The fix is to keep the grid. A table-aware parser emits the table as **Markdown or HTML**, with rows, columns and headers explicit in the token stream, and the empty cell stays empty, so a model reading the chunk can bind each price to its product and tier. HTML is the better target when cells span several rows or columns (invoices and financial statements are full of them), because HTML's `rowspan` and `colspan` have no Markdown equivalent.
 
-Getting there requires a parser that detects table regions and reconstructs cell boundaries, the job of table-recognition models such as the Table Transformer, trained on the PubTables-1M dataset (Smock et al., 2022), and of the parsers of section 6. **When tables in the corpus carry answers, table fidelity is the first parsing capability to check**: read a parsed table and compare a cell with the source.
+Getting there requires a parser that detects table regions and reconstructs cell boundaries, the job of table-recognition models such as the Table Transformer, trained on the PubTables-1M dataset ([Smock et al., 2022](https://arxiv.org/abs/2110.00061)), and of the parsers of section 6. **When tables in the corpus carry answers, table fidelity is the first parsing capability to check**: read a parsed table and compare a cell with the source.
 
 Spreadsheets are the neighbouring case: a sheet is serialised as a grid (one row per record, headers kept), not as a run of cell values, and its sheet and column names go into the metadata.
 
@@ -119,14 +119,14 @@ Spreadsheets are the neighbouring case: a sheet is serialised as a grid (one row
 
 HTML is easy to extract and hard to extract well. Removing the tags is trivial; the problem is that much of a web page is not content. Navigation bars, footers, cookie banners, related-article rails and share buttons can outweigh the article itself, and every one of their tokens, once embedded, is a chance for retrieval to match on furniture instead of substance.
 
-The task is **main-content extraction**: isolate the article and discard the rest. Mature open-source tools exist. Mozilla's Readability is the library behind Firefox Reader View, and Trafilatura (Barbaresi, 2021) is built for extraction at corpus scale; both use heuristics over the page's structure, such as text length and link density, to find the main content. Trafilatura's paper reports that it performed significantly better than other open-source tools in its evaluation and in external benchmarks.
+The task is **main-content extraction**: isolate the article and discard the rest. Mature open-source tools exist. Mozilla's Readability is the library behind Firefox Reader View, and Trafilatura ([Barbaresi, 2021](https://trafilatura.readthedocs.io/)) is built for extraction at corpus scale; both use heuristics over the page's structure, such as text length and link density, to find the main content. Trafilatura's paper reports that it performed significantly better than other open-source tools in its evaluation and in external benchmarks.
 
 Two boilerplate patterns survive naive cleaning and deserve their own pass:
 
 - **Repeated headers and footers.** In a PDF, the running header and the page footer repeat on every page. Concatenate the pages and every chunk near a page boundary carries `Confidential, page 2 of 3`. The fix is to find lines that recur across many pages, with their page numbers masked, and drop them.
 - **Navigation duplicated across a crawl.** Every page of a documentation site shares the same sidebar. Embedded once per page, it fills the index with near-identical navigation chunks that match any query naming a section. Near-identical blocks are deduplicated across documents at clean time.
 
-The first pass fits in a few lines. This excerpt of `snippets/strip_furniture.py` masks the digits of each line and drops every line whose shape appears on at least 60 percent of the pages (an illustrative threshold):
+The first pass fits in a few lines. This excerpt of [`strip_furniture.py`](codebox) masks the digits of each line and drops every line whose shape appears on at least 60 percent of the pages (an illustrative threshold):
 
 ```python
 def shape(line):
@@ -179,7 +179,7 @@ Either way, a parser still errs on hard tables and unusual layouts, so the disci
 
 Provenance is captured at ingest or it is lost. Once a document has been parsed, cleaned, chunked and embedded, nothing can recover which page a chunk came from unless that fact was attached on the way through. So the enrich stage writes onto every chunk at least its **source** (path or URL), **page** (or slide, or sheet), **section** (the nearest heading), **timestamp** (when the source last changed) and **document type**, and a corpus in several languages adds the **language**. It costs almost nothing at ingest and cannot be backfilled afterwards.
 
-The manifest row that `snippets/reindex.py` (section 8) keeps for one page shows the shape, here for page 2 of a toy refunds policy after an edit:
+The manifest row that [`reindex.py`](codebox) (section 8) keeps for one page shows the shape, here for page 2 of a toy refunds policy after an edit:
 
 ```text
 manifest row for refunds.pdf p2:
@@ -188,11 +188,11 @@ manifest row for refunds.pdf p2:
 
 Provenance pays off in three places downstream:
 
-- **Citations.** [Post 11](../11-rag-in-depth/index.md) has the model cite the header of each packed chunk, a source the user can check. That header is built from the provenance captured here.
-- **Conflict.** When two chunks disagree, such as an old policy and its replacement, the timestamp and the source let the window say which one wins. Conflict is one of the five failure modes of [post 06](../06-context-failure-modes/index.md), and its first fix is exactly this: a provenance and recency stamp on every retrieved chunk, with a precedence rule in the system prompt ("when sources disagree, the most recent one wins").
-- **Filtered retrieval.** Metadata filtering, one of the ways [post 09](../09-select-strategies/index.md) narrows the candidate set, scopes a query to one document, date range, document type or language, but only if those fields rode along from ingest.
+- **Citations.** [post 11](ctx-011) has the model cite the header of each packed chunk, a source the user can check. That header is built from the provenance captured here.
+- **Conflict.** When two chunks disagree, such as an old policy and its replacement, the timestamp and the source let the window say which one wins. Conflict is one of the five failure modes of [post 06](ctx-006), and its first fix is exactly this: a provenance and recency stamp on every retrieved chunk, with a precedence rule in the system prompt ("when sources disagree, the most recent one wins").
+- **Filtered retrieval.** Metadata filtering, one of the ways [post 09](ctx-009) narrows the candidate set, scopes a query to one document, date range, document type or language, but only if those fields rode along from ingest.
 
-A **manifest** turns provenance into a record of the index: one row per source document (per page in the snippet) with its content hash and chunk ids; a production row adds the parser and embedding-model versions and the ingest time. [Post 11](../11-rag-in-depth/index.md) keeps the same table from the indexing side; it is the record that answers "what changed in the index, and what parsed it".
+A **manifest** turns provenance into a record of the index: one row per source document (per page in the snippet) with its content hash and chunk ids; a production row adds the parser and embedding-model versions and the ingest time. [Post 11](ctx-011) keeps the same table from the indexing side; it is the record that answers "what changed in the index, and what parsed it".
 
 ---
 
@@ -203,13 +203,13 @@ A corpus is a stream: documents are added, revised and retired, and an index tha
 The mechanism is **content hashing**. For each source document, the manifest stores a hash of its extracted text (or of its bytes); for each page, a hash of that page's text. On every ingest run, four cases fall out:
 
 - **Unchanged** (the document hash matches): skip it without embedding again. On a corpus that changes a little each day, most documents fall here, which is why incremental indexing is cheap.
-- **Changed** (the document hash differs): compare the page hashes, re-parse, re-chunk and re-embed only the changed pages, and *replace* their old chunks. Replacement is the step teams forget: if the old chunks stay, the agent can retrieve and cite a superseded policy, one of the ways [post 11](../11-rag-in-depth/index.md) lists for production RAG to go wrong.
+- **Changed** (the document hash differs): compare the page hashes, re-parse, re-chunk and re-embed only the changed pages, and *replace* their old chunks. Replacement is the step teams forget: if the old chunks stay, the agent can retrieve and cite a superseded policy, one of the ways [post 11](ctx-011) lists for production RAG to go wrong.
 - **Deleted** (in the manifest, absent from the source): remove its chunks from both indexes.
 - **New** (in the source, absent from the manifest): parse and index it.
 
 Hashing the extracted text rather than the bytes avoids a re-index when only a file's metadata changed, such as a PDF re-exported with a new creation date. Content hashing also gives exact deduplication for free: two documents with the same hash are the same text and are indexed once. Near-duplicates, such as the shared sidebars of section 5, have different hashes and need the clean-time deduplication described there.
 
-`snippets/reindex.py` runs a toy corpus through two ingest runs. The second run follows a day in which page 2 of `refunds.pdf` was edited, `faq.md` was retired and `warranty.md` was added; `shipping_copy.html` has the same text as `shipping.html`:
+[`reindex.py`](codebox) runs a toy corpus through two ingest runs. The second run follows a day in which page 2 of `refunds.pdf` was edited, `faq.md` was retired and `warranty.md` was added; `shipping_copy.html` has the same text as `shipping.html`:
 
 ```text
 run 2, the next day:
@@ -224,7 +224,7 @@ run 2, the next day:
   pages embedded: 1, replaced: 1, deleted: 2, skipped: 3
 ```
 
-![A table of the second run of snippets/reindex.py: two refunds.pdf pages and shipping.html skipped, refunds.pdf page 2 replaced, shipping_copy.html not indexed as a duplicate, warranty.md embedded, and both faq.md pages deleted, shaded red.](diagrams/04-incremental-reindex.svg)
+![A table of the second run of reindex.py: two refunds.pdf pages and shipping.html skipped, refunds.pdf page 2 replaced, shipping_copy.html not indexed as a duplicate, warranty.md embedded, and both faq.md pages deleted, shaded red.](diagrams/04-incremental-reindex.svg)
 
 *The manifest turns a day of edits into a short list of work: two pages embedded, three old chunks deleted, the rest untouched.*
 
@@ -234,16 +234,7 @@ Of the five pages in the corpus after the second run, two were embedded (the edi
 
 ## 9. Make it run: the four snippets
 
-The four snippets use the standard library only, make no network call, and run from the series root in well under a second each:
-
-```text
-uv run python posts/10-data-ingestion-pipelines/snippets/reading_order.py
-uv run python posts/10-data-ingestion-pipelines/snippets/flatten_table.py
-uv run python posts/10-data-ingestion-pipelines/snippets/strip_furniture.py
-uv run python posts/10-data-ingestion-pipelines/snippets/reindex.py
-```
-
-They print the outputs quoted in sections 3, 4, 5, 7 and 8. Every input is a toy written into the file; a real pipeline replaces it with a parser's output and keeps the checks.
+The four snippets, in the [code panel](codebox), are [`reading_order.py`](codebox), [`flatten_table.py`](codebox), [`strip_furniture.py`](codebox) and [`reindex.py`](codebox). They use the standard library only, make no network call, and run in well under a second each. They print the outputs quoted in sections 3, 4, 5, 7 and 8. Every input is a toy written into the file; a real pipeline replaces it with a parser's output and keeps the checks.
 
 ---
 
@@ -280,5 +271,5 @@ They print the outputs quoted in sections 3, 4, 5, 7 and 8. Every input is a toy
 
 ## What to read next
 
-- **[Post 11 - RAG in depth](../11-rag-in-depth/index.md):** takes the clean, dated text this post produces and turns chunking, embedding and indexing into a production pipeline.
-- **[Post 19 - Multimodal context: images, PDF pages, and audio](../19-multimodal-context/index.md):** the other way to send a PDF page, as an image rather than as extracted text, and when it wins.
+- **[Post 11 - RAG in depth](ctx-011):** takes the clean, dated text this post produces and turns chunking, embedding and indexing into a production pipeline.
+- **[Post 19 - Multimodal context: images, PDF pages, and audio](ctx-019):** the other way to send a PDF page, as an image rather than as extracted text, and when it wins.

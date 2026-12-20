@@ -1,6 +1,5 @@
 """Post 10, section 3: a two-column page read by position interleaves; read by column it does not.
 
-Run from the series root:  uv run python posts/10-data-ingestion-pipelines/snippets/reading_order.py
 Standard library only. The page is a toy: each word is (x, y, text), as a text-layer library reports glyph runs.
 """
 

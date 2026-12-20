@@ -1,6 +1,5 @@
 """Post 10, section 5: drop the lines that repeat on most pages (running headers and page footers).
 
-Run from the series root:  uv run python posts/10-data-ingestion-pipelines/snippets/strip_furniture.py
 Standard library only. The three pages are a toy policy document.
 """
 import re
