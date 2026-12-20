@@ -1,6 +1,5 @@
 """Image tokens, screenshots, pages and audio, counted with the providers' published rules.
 
-Run from the series root:  uv run python posts/19-multimodal-context/snippets/image_tokens.py
 Standard library only; no network call, no API key.
 
 Sources, consulted October 2026:
