@@ -716,13 +716,13 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In `snippets/constrained_decoding.py`, the model's ranking after `\"priority\": ` is changed as the stimulus shows, and nothing else. The grammar still allows only the digits 1 to 5 there. Run the constrained decoder (or trace it by hand): which priority does it emit, and at how many of its 8 steps does the mask override the model's first choice?",
+      "updated": "2026-12-20",
+      "prompt": "In `constrained_decoding.py`, the model's ranking after `\"priority\": ` is changed as the stimulus shows, and nothing else. The grammar still allows only the digits 1 to 5 there. Run the constrained decoder (or trace it by hand): which priority does it emit, and at how many of its 8 steps does the mask override the model's first choice?",
       "stimulus": {
         "kind": "code",
         "language": "python",
         "content": "RANK = {\n    ...\n    ('\"priority\": ',): ['8', '6', '2'],     # was ['7', '5', '4']\n    ('2',): [', ', '}'],                     # added\n    ...\n}",
-        "caption": "The two changed entries of RANK in snippets/constrained_decoding.py."
+        "caption": "The two changed entries of RANK in `constrained_decoding.py`."
       },
       "answer": {
         "parts": [

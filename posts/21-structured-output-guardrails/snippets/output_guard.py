@@ -1,8 +1,5 @@
 """An output guardrail layer at toy scale: refusal, moderation, leak, then PII, on a drafted reply.
 
-Run from the series root:
-    uv run python posts/21-structured-output-guardrails/snippets/output_guard.py
-
 The reply has already passed the schema check of validate_retry.py; this layer judges its content.
 The moderation check is a stand-in (a word list) for a moderation model such as OpenAI's
 omni-moderation-latest; the PII patterns are two regular expressions, enough to show the decision,

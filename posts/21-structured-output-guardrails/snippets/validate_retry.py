@@ -1,8 +1,5 @@
 """Validate, feed the error back, retry with a cap: the loop, then the plan's lab at toy scale.
 
-Run from the series root:
-    uv run python posts/21-structured-output-guardrails/snippets/validate_retry.py
-
 The task extracts four fields from a support ticket. The validator is a small JSON Schema subset
 (type, enum, required, additionalProperties, minimum, maximum) plus one cross-field rule the schema
 does not state. The model is a stub: its first reply for each input is scripted, and on a retry it

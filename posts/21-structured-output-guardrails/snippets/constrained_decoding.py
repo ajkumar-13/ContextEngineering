@@ -1,8 +1,5 @@
 """Constrained decoding at toy scale: a token mask that only lets valid JSON through.
 
-Run from the series root:
-    uv run python posts/21-structured-output-guardrails/snippets/constrained_decoding.py
-
 The "model" is a fixed ranking of next tokens, not a language model: for each context it lists the
 tokens it prefers, best first. Left alone it writes a preamble, a code fence, a capitalised enum value,
 a priority of 7 and an extra key. The grammar accepts exactly one shape,
