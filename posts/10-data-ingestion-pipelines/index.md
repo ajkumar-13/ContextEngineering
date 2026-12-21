@@ -188,7 +188,7 @@ manifest row for refunds.pdf p2:
 
 Provenance pays off in three places downstream:
 
-- **Citations.** [post 11](ctx-011) has the model cite the header of each packed chunk, a source the user can check. That header is built from the provenance captured here.
+- **Citations.** [Post 11](ctx-011) has the model cite the header of each packed chunk, a source the user can check. That header is built from the provenance captured here.
 - **Conflict.** When two chunks disagree, such as an old policy and its replacement, the timestamp and the source let the window say which one wins. Conflict is one of the five failure modes of [post 06](ctx-006), and its first fix is exactly this: a provenance and recency stamp on every retrieved chunk, with a precedence rule in the system prompt ("when sources disagree, the most recent one wins").
 - **Filtered retrieval.** Metadata filtering, one of the ways [post 09](ctx-009) narrows the candidate set, scopes a query to one document, date range, document type or language, but only if those fields rode along from ingest.
 

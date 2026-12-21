@@ -298,7 +298,7 @@ Three changes show the moving parts. Moving `TODAY` to 12 November drops mem-01 
 
 ## 15. What can go wrong?
 
-- **Background reads counted as confirmations.** [post 08](ctx-008) updates `last_accessed_at` on every read, so a fact packed as background on every turn never decays, however wrong it has become. The snippet's retrieval is read-only for this reason: count only the reads an answer relied on, or a confirmation by the user.
+- **Background reads counted as confirmations.** [Post 08](ctx-008) updates `last_accessed_at` on every read, so a fact packed as background on every turn never decays, however wrong it has become. The snippet's retrieval is read-only for this reason: count only the reads an answer relied on, or a confirmation by the user.
 - **A trigger on words instead of intent.** A rule fires on the word "refund", so "I do not want a refund, just the invoice" starts the refund procedure. A trigger tests a classified fact of the turn (its intent, the account's tier, the tool about to run), not a substring.
 - **Episodic recall on every turn.** Old events are packed into turns that never referred to them, and the answer drifts toward a ticket closed in September: distraction, in [post 06](ctx-006)'s terms.
 - **A learned rule against a team rule.** A procedural row says "skip the approval step for this account"; layer 01 says every refund above $1,000 needs approval. That is conflict ([post 06](ctx-006), section 4) inside one window. The write step checks a new rule against the system prompt, and the system prompt states that its rules win.
