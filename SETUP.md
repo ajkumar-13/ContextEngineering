@@ -1,6 +1,6 @@
 # Setting up and running the series
 
-Every command the series needs, kept in one place for setting up a server or a fresh machine. Readers run a post's scripts from its code panel; the posts carry no commands. Commands run from the series root unless a block changes directory.
+Every command the series needs, kept in one place for setting up a server or a fresh machine. Readers run a post's scripts from its code panel; the posts carry no commands. **For the axonn.in team:** the last section, "The website's code panel (for the axonn.in team)", lists everything the server needs for the code panel. Commands run from the series root unless a block changes directory.
 
 ## Environment
 
@@ -114,4 +114,80 @@ python ../series-standard/tools/validate.py . --posts 01 --strict # one post
 python tools/lint_repo.py                                         # validator plus the series checks
 python ../series-standard/tools/publish_rules.py .                # what is published
 python ../series-standard/tools/build_questions_html.py .         # question review viewer into .review/
+```
+
+## The website's code panel (for the axonn.in team)
+
+This section lists what the server needs so that the Run button works on all 50 scripts the posts show, which are the `.py` files at the top level of each `snippets/` folder. All 50 were run on 2026-12-22 on the author's Windows laptop with the locked environment, from a copy of the committed files, each from its own folder, with outgoing network connections refused and no API key set. All exited normally and printed a result. They were not run on Linux.
+
+### Files
+
+**The whole repository is the simplest choice.** Seven scripts read the companion project under their post's `snippets/project/`, which a copy of the top-level files would miss:
+
+| Script | Reads |
+|---|---|
+| post 11, `toy_rag.py` | `snippets/project/rag-from-scratch/` |
+| post 15, `catalogue_budget.py` and `refund_gate.py` | `snippets/project/tool-schemas/` and `snippets/project/mcp-quickstart/` |
+| post 20, `eval_gate.py` | post 11's `snippets/`, its `project/` folder included |
+| post 28, `offline_core.py` | `snippets/project/rag-chatbot/` |
+| post 30, `drafter_request.py` and `send_gate_cases.py` | `snippets/project/email-reply-agent/` |
+
+The companions need no installation: the scripts find them by their own position in the repository. No script writes into the repository, so it can be mounted read-only.
+
+### Packages
+
+Tested with Python 3.12.12. The versions are the ones `uv.lock` pins.
+
+| Package | Version tested | Needed by |
+|---|---|---|
+| `tiktoken` | 0.14.0 | 9 scripts, listed below |
+
+```bash
+pip install tiktoken==0.14.0
+```
+
+This also installs `regex` and `requests`. The other 41 scripts need only the standard library.
+
+### The tokeniser files
+
+`tiktoken` downloads an encoding's vocabulary the first time a script uses it. **On a server without network access, put the two files in place first.** Otherwise these nine scripts stop with a `ConnectionError` traceback and exit status 1: post 03 `prefix_reuse.py` and `tokens.py`, post 04 `count_tokens.py`, post 12 `retention.py`, post 13 `orchestrator.py` and `sandbox.py`, post 15 `catalogue_budget.py`, post 28 `offline_core.py`, and post 30 `drafter_request.py`.
+
+On a machine with network access, choose a folder and fill it:
+
+```bash
+export TIKTOKEN_CACHE_DIR=/opt/tiktoken-cache
+mkdir -p "$TIKTOKEN_CACHE_DIR"
+python -c "import tiktoken; [tiktoken.get_encoding(n) for n in ('o200k_base', 'cl100k_base')]"
+```
+
+It should then hold these two files, 5.3 MB together:
+
+| File | Encoding | Size |
+|---|---|---|
+| `fb374d419588a4632f3f557e76b4b70aebbca790` | `o200k_base` | 3.6 MB |
+| `9b5ad71b2ce5302211f9c61530b329a4922fc6a4` | `cl100k_base` | 1.7 MB |
+
+Set `TIKTOKEN_CACHE_DIR` to that folder whenever a script runs. Without the variable, `tiktoken` looks in a `data-gym-cache` folder inside the system's temporary directory, which is lost when each run gets a fresh `/tmp`. With the variable set and the network blocked, all 50 scripts gave the same output as before.
+
+### How to run a script
+
+- From the script's own folder, `posts/<post>/snippets/`: `python <file>.py`, with no arguments and no input.
+- Network: none, once the tokeniser files are in place. No script calls a model or needs an API key.
+- Writable space: a small `/tmp`. Post 13's `sandbox.py`, post 26's `edit_hooks.py` and post 30's `drafter_request.py` create a temporary folder there and remove it.
+- Allow child processes: `sandbox.py` and `edit_hooks.py` start a second Python.
+- Set `PYTHONDONTWRITEBYTECODE=1` if the checkout is read-only.
+
+### Limits
+
+The panel's limits of 180 seconds and 1 GB of memory are far more than enough. No script took more than 2 seconds or 120 MB.
+
+### Checking the installation
+
+Run this from the series root, with `TIKTOKEN_CACHE_DIR` set. It should print nothing:
+
+```bash
+for f in posts/*/snippets/*.py; do
+  out=$(cd "$(dirname "$f")" && python "$(basename "$f")" 2>&1) || echo "FAILED  $f"
+  [ -n "$out" ] || echo "EMPTY   $f"
+done
 ```
