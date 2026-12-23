@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-output-asymmetry-title" aria-describedby="ctx-02-output-asymmetry-desc">
 <title id="ctx-02-output-asymmetry-title">A sixth of the input, and still the dearer call</title>
-<desc id="ctx-02-output-asymmetry-desc">Two calls on Claude Sonnet 4.5, drawn in tokens on the left and in dollars on the right. The short prompt sends 2,000 input tokens and gets 2,500 output tokens; the long prompt sends 12,000 input tokens and gets 200. In dollars the short prompt costs $0.00600 for input plus $0.03750 for output, $0.04350, and the long prompt $0.03600 plus $0.00300, $0.03900, because an output token costs 5 times an input token.</desc>
+<desc id="ctx-02-output-asymmetry-desc">Two calls on Claude Sonnet 5.6, drawn in tokens on the left and in dollars on the right. The short prompt sends 2,000 input tokens and gets 2,500 output tokens; the long prompt sends 12,000 input tokens and gets 200. In dollars the short prompt costs $0.00400 for input plus $0.02500 for output, $0.02900, and the long prompt $0.02400 plus $0.00200, $0.02600, because an output token costs 5 times an input token.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="526">A sixth of the input, and still the dearer call</text>
-<text x="40" y="76" class="t-subtitle" data-w="767">Claude Sonnet 4.5: $3 per million input tokens, $15 per million output tokens (Anthropic, 12 October 2026).</text>
+<text x="40" y="76" class="t-subtitle" data-w="783">Claude Sonnet 5.6: $2 per million input tokens, $10 per million output tokens (Anthropic, 23 December 2026).</text>
 <text x="232" y="144" class="t-head" data-w="123">Tokens per call</text>
 <text x="584" y="144" class="t-head" data-w="122">Dollars per call</text>
 <text x="40" y="188" class="t-head" data-w="115">Short prompt,</text>
@@ -163,16 +163,16 @@
 </g>
 <g data-grid="skip">
 <path d="M601.07,216 L601.07,228" class="brace"/>
-<text x="601.07" y="244" text-anchor="middle" class="t-label" data-w="62">$0.00600</text>
+<text x="601.07" y="244" text-anchor="middle" class="t-label" data-w="62">$0.00400</text>
 </g>
 <g data-grid="skip">
 <rect x="618.13" y="168" width="213.33" height="48" class="f-ink-muted" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<text x="724.8" y="197" text-anchor="middle" class="t-value f-surface" data-w="64">$0.03750</text>
+<text x="724.8" y="197" text-anchor="middle" class="t-value f-surface" data-w="64">$0.02500</text>
 </g>
 <g data-grid="skip">
-<text x="843.47" y="197" class="t-value b" data-w="64">$0.04350</text>
+<text x="843.47" y="197" class="t-value b" data-w="64">$0.02900</text>
 </g>
 <text x="40" y="300" class="t-head" data-w="111">Long prompt,</text>
 <text x="40" y="320" class="t-head" data-w="107">short answer</text>
@@ -199,17 +199,17 @@
 <rect x="584" y="280" width="204.8" height="48" class="w1 nofill s-rule" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<text x="686.4" y="309" text-anchor="middle" class="t-value" data-w="64">$0.03600</text>
+<text x="686.4" y="309" text-anchor="middle" class="t-value" data-w="64">$0.02400</text>
 </g>
 <g data-grid="skip">
 <rect x="788.8" y="280" width="17.07" height="48" class="f-ink-muted" data-fit="skip"/>
 </g>
 <g data-grid="skip">
 <path d="M797.33,328 L797.33,340" class="brace"/>
-<text x="797.33" y="356" text-anchor="middle" class="t-label" data-w="62">$0.00300</text>
+<text x="797.33" y="356" text-anchor="middle" class="t-label" data-w="62">$0.00200</text>
 </g>
 <g data-grid="skip">
-<text x="817.87" y="309" class="t-value" data-w="64">$0.03900</text>
+<text x="817.87" y="309" class="t-value" data-w="64">$0.02600</text>
 </g>
 <rect x="40" y="380" width="24" height="16" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="380" width="24" height="16" class="w1 nofill s-rule" data-fit="skip"/>
@@ -217,5 +217,5 @@
 <rect x="240" y="380" width="24" height="16" class="f-ink-muted" data-fit="skip"/>
 <text x="276" y="392" class="t-label" data-w="93">output tokens</text>
 <text x="40" y="444" class="t-label" data-w="550">At 5 times the price, the 2,500 output tokens cost as much as 12,500 input tokens.</text>
-<text x="40" y="504" class="t-note" data-w="655">The bill follows the answer: trimming output saves five times what trimming input does, per token.</text>
+<text x="40" y="504" class="t-note" data-w="652">At these rates, a token trimmed from the answer saves as much as five trimmed from the prompt.</text>
 </svg>

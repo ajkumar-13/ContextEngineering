@@ -1,9 +1,32 @@
 # 05 - The economics of context: pricing, caching, and latency
 
-> **TL;DR.** A large language model (LLM) application that works in a notebook can still be unshippable, because its cost per call is multiplied by production volume. This post prices a call from its input and output tokens, explains why output costs more than input and why a long prompt delays the first token, takes prompt caching apart down to the write premium and the read discount, and works one agent turn at three tiers with and without caching. The arithmetic is done by a short script, so every dollar figure in the post can be rerun.
+> **TL;DR.** An application built on a large language model (LLM) can work well in a notebook and still cost too much to ship, because production multiplies the cost of every call. In this post we price one call, look at why an answer costs more per token than a prompt, and find out when prompt caching saves money and when it adds to the bill. The same reasoning explains why a long prompt keeps your users waiting. The prices will age, so take the method with you and look the rates up again.
+
+![Three horizontal bars price one agent call on Claude Sonnet 5.6, 10,500 input tokens and 400 output tokens. With no caching the call costs 0.02500 dollars; the first call, which writes the 4,600-token prefix of layers 01 and 02 to the cache, costs 0.02730; a later call that reads the prefix costs 0.01626. Only the prefix segment changes between the bars.](diagrams/01-cache-miss-and-hit.svg)
+
+*The same call, priced three ways. The cache changes only what the first two layers cost, and that is enough to take 35% off every later call that reads it.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **Volume decides the bill.** Our example call costs two and a half cents. At 200,000 calls a day, that is 5,000 dollars a day.
+- **Long answers are expensive.** An output token costs five times an uncached input token at every rate we use, so 2,500 tokens of answer cost as much as 12,500 tokens of prompt.
+- **Caching discounts only the part of the prompt that repeats.** On Claude Sonnet 5.6, a cache read takes 95% off a 4,600-token prefix, and 35% off the whole call.
+- **Caching can also raise the bill.** Writing to the cache costs 1.25 times the normal price. If the prefix changes on every call, or the calls come too far apart, you pay that premium each time and never get the discount.
+- **A cache hit shortens the wait as well.** The model skips the cached prefix, so the first word can come sooner. The rest of the answer takes as long as before.
+- **A cheap model can turn expensive.** On Claude Haiku 5.5, every rate is five times as high once the prompt passes 100,000 tokens, and cached tokens count.
+
+**Have ten minutes?** Read [Section 3](#3-input-against-output-prefill-and-decode) for the price of an answer, [Section 4](#4-prompt-caching-in-depth) for the rules of the cache, and [the case file](#case-file-the-lost-property-desk) for a bright idea that multiplies the bill.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 04 - Tokens, windows, and budgets](ctx-004).
-> **Safe to skip?** Skip it if a call can already be priced at any tier with and without a cache hit, and the reason a timestamp in the system prompt raises the bill is already familiar.
+>
+> **Safe to skip?** You can skip this post if you can price a call at any tier with and without a cache hit, and say why a request id in the system prompt raises the bill.
 >
 > **After reading, you will be able to:**
 >
@@ -13,107 +36,193 @@
 > - Decide whether caching a prefix pays for its write premium, from how often the prefix is reused within the cache lifetime.
 > - Set cost guardrails before launch: per-call budgets, model routing, a capped output length and cache-hit monitoring.
 
-![Three horizontal bars price one agent turn on Claude Sonnet 4.5, 10,500 input tokens and 400 output tokens. With no caching the call costs 0.03750 dollars; the first call, which writes the 4,600-token prefix of layers 01 and 02 to the cache, costs 0.04095; a later call that reads the prefix costs 0.02508. Only the prefix segment changes between the bars.](diagrams/01-cache-miss-and-hit.svg)
-
-*The same call, priced three ways. The cache changes only what the prefix costs, and that is enough to take a third off every later call.*
-
 ---
 
 ## 1. The question: why can a working demo not ship?
 
-A prototype that works in a notebook says little about whether it can ship. The gap between the two is often not quality. It is arithmetic.
+You have built a customer-support agent. You send it twenty questions, it answers well, and the whole afternoon costs you less than three dollars. Then somebody asks what it will cost when real customers use it.
 
-Consider the customer-support agent sized in [post 04](ctx-004): with illustrative token counts, about 10,500 input tokens and 400 output tokens per call. At the mid-tier rates of section 2 (3 dollars per million input tokens and 15 per million output tokens), one call costs $10{,}500 \times 3 / 10^6 + 400 \times 15 / 10^6 = 0.0315 + 0.006 = 0.0375$ dollars, under four cents. In a demo, at a handful of calls a day, that rounds to free. In production, at an illustrative 10,000 conversations a day, four turns each and five model calls per turn, it is 200,000 calls and $200{,}000 \times 0.0375 = 7{,}500$ dollars a day before any infrastructure. The demo and the deployment run identical code. Only the multiplier changed.
+It is the agent we sized in [post 04](ctx-004). With illustrative token counts, each call sends about 10,500 input tokens and gets 400 output tokens back. We will use a mid-tier model that charges 2 dollars per million input tokens and 10 per million output tokens. The input costs $10{,}500 \times 2 / 10^6 = 0.021$ dollars and the output $400 \times 10 / 10^6 = 0.004$. Together that is 0.025 dollars, two and a half cents.
 
-The unit cost is trivial and the volume is not. The question of this post is which properties of a call decide its cost and its latency, so that the re-engineering happens on a whiteboard rather than in an incident review. Three levers dominate: which tier a call is routed to, how the context is ordered so that it caches, and how long each generation runs. The figure at the top of the post is the second lever in one picture: the same call, priced without caching, on the call that writes the cache, and on every call that reads it.
+The agent goes live with 10,000 conversations a day. A conversation has four turns, and in each turn the agent calls the model five times (all illustrative). That makes $10{,}000 \times 4 \times 5 = 200{,}000$ calls and 5,000 dollars a day, before any infrastructure. The demo cost a few dollars, and only the multiplier changed. The gap between a demo and a product is often not quality. It is arithmetic.
+
+> **Predict first.** A developer adds one small safety check: a sixth call of the same size, in every turn. How much does it add to the daily bill?
+>
+> - **A.** About 250 dollars
+> - **B.** About 1,000 dollars
+> - **C.** About 5,000 dollars
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** There are $10{,}000 \times 4 = 40{,}000$ turns a day, so the check makes 40,000 more calls, and $40{,}000 \times 0.025 = 1{,}000$ dollars. Answer A counts conversations. Answer C is the price of all the other calls together. A check that costs two and a half cents adds about 30,000 dollars a month.
+
+</details>
+
+> **Watch out.** Price the deployment and not the demo. Conversations, turns and calls per turn multiply each other, and the last factor is easy to overlook, because the customer never sees those calls.
+
+Three things about a call matter most, and you control all of them: which model it goes to, how its context is ordered so that part of it can be cached, and how long the answer runs.
 
 ---
 
 ## 2. Cost per million tokens
 
-Providers price in dollars per million tokens, quoted separately for input (the prompt sent) and output (the tokens the model generates). The absolute numbers move often; the ratios between them are what a design is built against.
+Providers quote one rate for **input**, the prompt that you send, and another for **output**, the tokens that the model generates, its thinking included. These are the rates of the three models that the series uses as running examples, from Anthropic's ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) page as consulted on 23 December 2026:
 
-The table below gives the rates of this series' three running models as of early 2026, from Anthropic's ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) page as consulted on 12 October 2026. All three are still listed there, Claude Sonnet 4.5 marked as deprecated, alongside newer models at other rates.
-
-| Tier (early 2026) | Running model | Input, dollars per million tokens | Output, dollars per million tokens |
+| Tier | Running model | Input, dollars per million tokens | Output, dollars per million tokens |
 |---|---|---|---|
-| Frontier | Claude Opus 4.6 | 5 | 25 |
-| Mid | Claude Sonnet 4.5 | 3 | 15 |
-| Cheap | Claude Haiku 4.5 | 1 | 5 |
+| Frontier | Claude Opus 5.6 | 4 | 20 |
+| Mid | Claude Sonnet 5.6 | 2 | 10 |
+| Cheap | Claude Haiku 5.5, prompts up to 100,000 tokens | 0.10 | 0.50 |
 
-Two spreads matter more than any single cell. Down the table, the frontier tier costs five times the cheap tier for the same token (5 against 1 dollar for input, 25 against 5 for output), which is what makes model routing (section 7) worth the engineering. Across the table, output costs five times input in every row, which is the asymmetry section 3 unpacks.
+Read down the table, and the frontier tier costs forty times the cheap tier for the same token. That gap makes it worth sending easy work to a cheaper model (Section 7). Read across, and output costs five times input in every row.
 
-Everything downstream in this post is arithmetic on these three rows, so the rates are re-read from the provider's pricing page before any of these numbers goes into a budget.
+> **Watch out.** Claude Haiku 5.5 has two price lists. Once a prompt passes 100,000 tokens, cached ones included, the whole request costs five times as much: 0.50 dollars for input and 2.50 for output. The gap to the frontier tier shrinks from forty times to eight. Our other two models charge one price at every length.
+
+How long will this table hold? A generation ago, the same three tiers were Claude Opus 4.6 at 5 and 25 dollars, Claude Sonnet 4.5 at 3 and 15, and Claude Haiku 4.5 at 1 and 5. The gap between top and bottom was five times, and now it is forty. So look up the ratios again as well as the prices.
+
+A lower price can also mislead. Models from Claude 4.7 on cut the same text into about 30% more tokens. So the fall from 5 dollars to 4 on Opus saves you nothing on the same text.
 
 ---
 
 ## 3. Input against output: prefill and decode
 
-The horizontal spread is not a quirk of one table. It matches how the two halves of a call run on the hardware, as Pope et al. (["Efficiently Scaling Transformer Inference"](https://arxiv.org/abs/2211.05102), 2022) describe them.
+Why should a token cost five times as much on the way out as on the way in? Let's try the consequence first.
 
-Ingesting the prompt is **prefill**: the model processes all input tokens together, in parallel, and stores the key and value tensors of every position in its key-value (KV) cache ([post 03](ctx-003)). Generating the answer is **decode**: each output token needs its own forward pass through the model, and each pass depends on the token produced by the one before, so output cannot be parallelised the way input can. Per token, decode keeps the hardware far less busy than prefill. Providers do not publish their cost structure, so this is an explanation of the price ratio, not a statement from the price page, but it is the explanation the ratio is consistent with.
+> **Predict first.** Two calls go to Claude Sonnet 5.6. One sends a short prompt of 2,000 tokens and gets a long answer of 2,500. The other sends 12,000 tokens and gets a short answer of 200. Which costs more?
+>
+> - **A.** The short prompt with the long answer
+> - **B.** The long prompt with the short answer, by a little
+> - **C.** The long prompt with the short answer, by almost three times, because it has almost three times as many tokens in all
 
-The operational consequence is easy to miss: **a short prompt with a long answer can cost more than a long prompt with a short one.** Take two illustrative calls at the Claude Sonnet 4.5 rates. A 2,000-token prompt that produces a 2,500-token answer costs $2{,}000 \times 3 / 10^6 + 2{,}500 \times 15 / 10^6 = 0.006 + 0.0375 = 0.0435$ dollars. A 12,000-token prompt that produces a 200-token answer costs $12{,}000 \times 3 / 10^6 + 200 \times 15 / 10^6 = 0.036 + 0.003 = 0.039$ dollars. The first call sends a sixth of the input and still costs more, because its 2,500 output tokens cost as much as 12,500 input tokens would. The figure draws both calls twice, once in tokens and once in dollars.
+<details>
+<summary>Check your prediction</summary>
 
-![Two calls on Claude Sonnet 4.5 drawn in tokens and in dollars. The short prompt sends 2,000 input tokens and gets 2,500 output tokens, costing 0.00600 plus 0.03750, 0.04350 dollars. The long prompt sends 12,000 input tokens and gets 200, costing 0.03600 plus 0.00300, 0.03900 dollars.](diagrams/02-output-asymmetry.svg)
+**A.** For the first call, the input costs $2{,}000 \times 2 / 10^6 = 0.004$ dollars and the output $2{,}500 \times 10 / 10^6 = 0.025$, together 0.029. For the second, it is $12{,}000 \times 2 / 10^6 = 0.024$ and $200 \times 10 / 10^6 = 0.002$, together 0.026. The first call sends a sixth of the input and is still dearer, because its 2,500 output tokens cost as much as 12,500 input tokens would.
 
-*In tokens the long prompt dominates; in dollars the long answer does.*
+</details>
 
-Long generations therefore dominate cost in exactly the workloads that produce them: verbose chain-of-thought, agents that narrate every step, code assistants that regenerate a whole file to change one line. One of the cheapest optimisations is often a lower `max_tokens` and a system-prompt instruction to be terse, because it attacks the side of the ledger priced at five times the other. Trimming the prompt saves input dollars; trimming the answer saves output dollars, and at these rates each output token saved is worth five input tokens saved.
+![Two calls on Claude Sonnet 5.6 drawn in tokens and in dollars. The short prompt sends 2,000 input tokens and gets 2,500 output tokens, costing 0.00400 plus 0.02500, 0.02900 dollars. The long prompt sends 12,000 input tokens and gets 200, costing 0.02400 plus 0.00200, 0.02600 dollars.](diagrams/02-output-asymmetry.svg)
+
+*Both calls, drawn twice. In tokens the long prompt is the big one. In dollars it is the long answer.*
+
+The five-to-one ratio fits the way the two halves of a call run on the hardware, as Pope et al. (["Efficiently Scaling Transformer Inference"](https://arxiv.org/abs/2211.05102), 2022) describe them:
+
+- **Prefill** reads the prompt. The model processes all input tokens together, in parallel. It stores the key and value tensors of every position in its key-value (KV) cache, which we met in [post 03](ctx-003).
+- **Decode** writes the answer. Each output token needs its own forward pass through the model, and that pass depends on the token before it. So the tokens of one answer cannot be computed side by side as the input can.
+
+Per token, decode therefore keeps the hardware far less busy than prefill does. Providers do not publish what a call costs them, so this explanation fits the price ratio and is not a statement from the price page.
+
+The effect is largest where answers are long: a model that thinks aloud, an agent that narrates every step, a code assistant that writes a whole file again to change one line.
+
+> **Tip.** Ask for short answers in the system prompt, and set `max_tokens`, the limit on output length, thinking included, to fit the task.
 
 ---
 
 ## 4. Prompt caching in depth
 
-For any application that resends a stable prefix, prompt caching is a large lever on the input bill, and it rewards understanding it exactly. The provider stores the processed state of a prompt prefix (in effect, the KV cache of those positions) and reuses it when a later request starts with the same prefix, so the repeat call skips recomputing it. The rules below are Anthropic's, from its ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) documentation as consulted on 12 October 2026; other providers differ in the details named at the end of the section.
+Your agent sends the same system prompt and the same tool list again and again, and each time the model works through them from the start. **Prompt caching** ends that. The provider stores the processed state of the beginning of a prompt, the **prefix**, which is in effect the KV cache of those positions. When a later request starts with the same prefix, that state is reused.
 
-**A hit needs an identical prefix up to a breakpoint.** A request marks the end of a cacheable prefix with a cache breakpoint (a `cache_control` marker on a content block; up to four per request). The documentation states that cache hits require 100% identical prompt segments, including all text and images, up to and including the block marked with cache control. When the prefix at a breakpoint has no stored entry, the system walks back one block at a time, checking at most 20 positions including the breakpoint itself, for an earlier position where a previous request wrote an entry. So a change anywhere in a cached prefix makes that entry unusable, and only an entry that ends before the change, written there by an earlier request, can still be read. Everything after the reused part is computed again and billed as new input.
+The rules are strict, and a miss raises no error. Those below are Anthropic's, from its ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) documentation as consulted on 23 December 2026.
 
-**The prefix runs tools, then system, then messages.** Anthropic builds the cached prefix in the order `tools`, `system`, `messages`, and a change at one level invalidates that level and every level after it. In this series' layer numbers, the tool definitions (layer 02) come first, the system prompt (layer 01) second, and layers 03 to 06 follow in the message list. Editing the system prompt therefore leaves a cached tool list reusable, provided a breakpoint marks the end of the tools; changing a single tool definition invalidates everything after it. [Post 02](ctx-002) draws the same rule in the layer order: the reusable prefix ends at the first entry that differs from the previous call.
+### What counts as a hit
 
-**What caches and what does not.** Static, repeated content caches well: tool definitions, a frozen system prompt, long few-shot examples, a large document that several questions are asked about. Per-request content does not: the user's message, this turn's retrieved chunks, a timestamp. A current-time string near the front of an otherwise stable prompt changes the prefix on every call. Ji (["Context Engineering for AI Agents: Lessons from Building Manus"](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus), July 2025) gives the same warning about timestamps in the system prompt and recommends keeping the context append-only, with deterministic serialisation, so that nothing earlier in it changes silently.
+**The prefix has to be identical.** You mark where a cacheable prefix ends with a **cache breakpoint**, a `cache_control` marker on a content block. A request can carry up to four. A hit needs "100 percent identical prompt segments", text and images included, up to and including the marked block.
 
-**There is a minimum cacheable length.** Shorter prefixes are not cached even when marked, and the documentation states that such requests are processed without caching and that no error is returned. The minimum depends on the model: 1,024 tokens for Claude Sonnet 4.5 and 4,096 tokens for Claude Opus 4.6 and Claude Haiku 4.5, with values from 512 to 4,096 tokens across the models the page lists.
+If there is no stored entry at a breakpoint, the system walks back one block at a time and looks for an earlier one. It checks at most 20 positions, the breakpoint included. So a change inside a prefix makes that entry useless, and only an entry that ends before the change can still be read. Everything after the reused part is computed again, and billed as new input or as a cache write.
 
-**Two lifetimes.** A cache entry lives five minutes by default; a one-hour lifetime is also available. The documentation states that the cache is refreshed at no additional cost each time the cached content is used, so under steady traffic a prefix that is read every few seconds stays warm. The one-hour lifetime is for prefixes reused on a slower cadence, where five minutes would expire between hits.
+**The order is tools, then system, then messages.** A change at one level invalidates that level and all later ones. In the layer numbers of this series, the tool definitions (layer 02) come first and the system prompt (layer 01) second. Layers 03 to 06 follow in the messages.
 
-**The write premium and the read discount.** Writing a prefix to the cache costs more than sending it as normal input: 1.25 times the base input price for the five-minute lifetime and 2 times for the one-hour lifetime. Reading it costs 0.1 times the base input price on most models, and the multiplier is no longer one number across models: the page lists 0.05 times for Claude Opus 5.5 and Claude Sonnet 5.5, 0.025 times for Claude Fable 5.1 and Claude Mythos 5.1, and the standard 0.1 times for all other models, which include this series' three running models. At 0.1 times, Anthropic's "Pricing" page notes, caching pays off after one cache read for the five-minute lifetime and after two for the one-hour lifetime. The figure below draws that break-even for the 4,600-token prefix of the section 6 agent.
+So if you edit the system prompt, the cached tool list stays readable, provided that a breakpoint marks its end. If you change one tool definition, everything after it is lost. [Post 02](ctx-002) draws the same rule in layer order.
 
-![A line chart of the cumulative cost of a 4,600-token prefix over five calls on Claude Sonnet 4.5. Without caching it rises to 0.06900 dollars. A five-minute cache costs more on call 1 and less from call 2, ending at 0.02277. A one-hour cache costs more on calls 1 and 2 and less from call 3, ending at 0.03312. A cache that expires between calls ends highest, at 0.08625.](diagrams/03-write-premium-break-even.svg)
+**Put what repeats first and what changes last.** Tool definitions, a frozen system prompt, long worked examples, and a large document with several questions about it all cache well. The user's message, the chunks retrieved for this turn, and the current time do not.
 
-*Call 1 always pays more with caching than without; from then on each read costs a tenth of a full send. The only way to lose is to keep writing a prefix that is never read.*
+> **Watch out.** Put a request id near the front of the system prompt, and the prefix changes on every call. With one breakpoint after the system prompt, our agent then pays to write the cache each time and never reads it: 0.0273 dollars a call, against 0.0250 with no caching at all. A clock spoils the cache as often as it ticks, and a user's name splits it into one entry per user. Move such values into layer 03, 04 or 06.
 
-The line labelled "expires between calls" is the real trap. If calls arrive further apart than the cache lifetime, every call writes the prefix again and none reads it, so caching costs 1.25 times as much as not caching. A prefix that is reused at all within its lifetime repays the five-minute premium on its first read.
+Ji (["Context Engineering for AI Agents: Lessons from Building Manus"](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus), July 2025) gives the same warning about timestamps. The article also recommends an append-only context, where nothing earlier is rewritten, and deterministic serialisation, which means that the same data always turns into the same text.
 
-The architectural consequence is one word: **discipline.** Freeze the system prompt, fix the order of the tool list, and put every volatile byte last.
+> **Find the mistake.** An agent has the same eight tools on every call, and this code builds the list:
+>
+> ```python
+> TOOLS = {"search_orders", "issue_refund", "track_parcel",
+>          "find_customer", "open_ticket", "search_help",
+>          "send_email", "book_callback"}
+> tools = [SCHEMAS[name] for name in TOOLS]
+> ```
+>
+> On a developer's machine, in one long-running process, the cache works perfectly. In production, every call starts a fresh process, and almost every call misses.
 
-Other providers apply the same principle with different mechanics. OpenAI's ["Prompt caching"](https://developers.openai.com/api/docs/guides/prompt-caching) guide (consulted 12 October 2026) describes caching as enabled by default for supported models, with cached input tokens discounted by up to 95%, depending on the model. Google's Gemini application programming interface (API) documentation (["Context caching"](https://ai.google.dev/gemini-api/docs/caching), consulted 12 October 2026) describes implicit caching, enabled by default for Gemini 2.5 and newer models, and explicit caching, in which the application creates and manages cache objects. The lesson is the same everywhere: **order the context from stable to volatile, so that the expensive, unchanging tokens sit in front.**
+<details>
+<summary>Show the mistake</summary>
+
+**`TOOLS` is a set, and a set has no fixed order.** Python varies the hashing of strings from one process to the next, so two processes can list the same eight tools in different orders. When we tried it, 40 processes gave 40 different orders. The prompt means the same, but the text differs, and the tools stand at the very front of the prefix. Each order needs a cache entry of its own. Write `sorted(TOOLS)`, and fix the order of the keys in the JavaScript Object Notation (JSON) as well.
+
+</details>
+
+**Short prefixes are not cached.** The minimum depends on the model. It is 512 tokens for all three of our running models, and up to 4,096 for some others on the page.
+
+> **Watch out.** Nothing tells you that a prefix is too short. If you mark a 400-token system prompt, with no tools before it, nothing is cached and no error is returned. The only sign is in the usage numbers of the response: zero tokens written to the cache, zero read.
+
+### What a write and a read cost
+
+An entry lives for five minutes by default, and each use refreshes it at no extra cost, so a prefix that is read every few seconds stays warm. For slower traffic there is a lifetime of one hour. Writing and reading have their own prices:
+
+| Operation | Price, as a multiple of the base input price |
+|---|---|
+| Write, five-minute lifetime | 1.25 |
+| Write, one-hour lifetime | 2 |
+| Read, most models, Claude Haiku 5.5 included | 0.1 |
+| Read, Claude Opus 5.5 and 5.6, Claude Sonnet 5.5 and 5.6 | 0.05 |
+| Read, Claude Fable 5.1 and 5.2, Claude Mythos 5.1 and 5.2 | 0.025 |
+
+According to the "Pricing" page, the five-minute cache saves money after one read, and the one-hour cache after two. Here are both, for the 4,600-token prefix of our agent:
+
+![A line chart of the cumulative cost of a 4,600-token prefix over five calls on Claude Sonnet 5.6. Without caching it rises to 0.04600 dollars. A five-minute cache costs more on call 1 and less from call 2, ending at 0.01334. A one-hour cache costs more on calls 1 and 2 and less from call 3, ending at 0.02024. A cache that expires between calls ends highest, at 0.05750.](diagrams/03-write-premium-break-even.svg)
+
+*Call 1 costs more with caching than without. After that, each read costs a twentieth of a full send. The dotted line is what happens when no read ever comes.*
+
+### When caching costs more
+
+The dotted line, "expires between calls", is the trap. Think of a batch job that calls the model every ten minutes with the default lifetime of five. Each call finds the entry gone and writes it again. None of them ever reads it, so the prefix costs 1.25 times as much as it would without caching. For that rhythm, the one-hour lifetime or no caching at all is cheaper.
+
+### Other providers
+
+The principle is the same elsewhere. Both pages were consulted on 23 December 2026:
+
+- **OpenAI** enables caching by default on supported models, according to its ["Prompt caching"](https://developers.openai.com/api/docs/guides/prompt-caching) guide. Cached input is discounted by up to 95%, depending on the model. From GPT-5.6 on, a cache write costs 1.25 times the uncached rate there too, for the default lifetime of 30 minutes.
+- **Google** enables implicit caching by default for Gemini 2.5 and newer models, according to its Gemini application programming interface (API) documentation (["Context caching"](https://aistudio.google.com/docs/caching)). Gemini 2.5 and 3 models also offer explicit caching, in which your application creates and manages the cache objects. Gemini 4 models do not, and from 12 January 2027 they will charge 1.25 times the input rate for a cache write.
+
+With all three, the habit that pays is the same: **order the context from stable to volatile.**
 
 ---
 
-## 5. The latency of an agent turn
+## 5. The latency of a call
 
-Caching cuts latency as well as cost. To see why, the wall-clock time of a turn is split into the same two phases that explain the price (Pope et al., 2022):
+Meanwhile, your user looks at an empty screen. The two phases that explain the price also split the time of a call (Pope et al., 2022):
 
 $T_{\text{total}} = T_{\text{prefill}} + N_{\text{out}} \cdot T_{\text{decode}}$
 
-Here $N_{\text{out}}$ is the number of output tokens and $T_{\text{decode}}$ the time of one decode step. Prefill grows with the number of input tokens the model must compute: every prompt token is processed before the first output token can be produced, so a long context means a long wait for the **time to first token** (TTFT), the moment the user sees anything happen. Decode grows with the output length: each generated token adds one forward pass, at a roughly constant time per token for a given model and context length.
+Here $N_{\text{out}}$ is the number of output tokens, and $T_{\text{decode}}$ is the time of one decode step. The network and any queue come on top. A turn with five calls goes through all of this five times.
 
-Streaming hides decode time by showing tokens as they arrive, but it cannot hide prefill, which happens before the first token exists. This is why a long-context agent feels slow to start even with streaming on: the user waits through the prefill of the whole prompt.
+**Prefill decides when the answer starts.** Every prompt token has to be processed before the first output token can appear. So a long context means a long **time to first token** (TTFT), the wait until the user sees something happen.
 
-A cache hit removes the cached prefix from prefill. The model reuses the stored state for those positions instead of recomputing them, so on the section 6 turn, prefill computes 5,900 tokens instead of 10,500 while decode is unchanged. Anthropic's documentation says that time to first token generally improves for long documents and gives no figure; the size of the gain depends on the provider, the model and the load, and this post claims no timing. The figure draws the mechanism, not a measurement.
+**Decode decides how long it goes on.** Each generated token adds one forward pass. For a given model and context length, the time per token is roughly constant.
 
-![Two rows show one agent turn. On a cache miss, prefill computes 10,500 input tokens before the first token, then decode runs 400 passes, one per output token. On a cache hit, 4,600 prefix tokens are read from the cache, prefill computes 5,900 tokens, the first token comes sooner, and decode is the same 400 passes. Prefill boxes are to scale in tokens, not seconds.](diagrams/04-turn-latency.svg)
+Streaming shows the tokens as they arrive, so it hides decode well. It cannot hide prefill, because during prefill there is no token to show. That is why an agent with a long context feels slow to start even when it streams. If the model thinks before it answers, the user waits through that part of decode as well.
 
-*A hit shortens the part of the turn the user waits through before anything appears; the decode that follows is unchanged.*
+A cache hit takes the cached prefix out of prefill. On our agent's call, the model then computes 5,900 input tokens and not 10,500, while decode stays the same:
 
-Caching therefore buys the same move twice: cheaper and sooner on every hit.
+![Two rows show one agent call. On a cache miss, prefill computes 10,500 input tokens before the first token, then decode runs 400 passes, one per output token. On a cache hit, 4,600 prefix tokens are read from the cache, prefill computes 5,900 tokens, the first token comes sooner, and decode is the same 400 passes. Prefill boxes are to scale in tokens, not seconds.](diagrams/04-turn-latency.svg)
+
+*A hit shortens the part of the call before anything can appear.*
+
+> **Good to know.** How many seconds does a hit save? That depends on the provider, the model and the load, and we did not measure it. Anthropic gives no figure either, only that you "generally see improved time-to-first-token for long documents".
 
 ---
 
 ## 6. A worked example, with and without caching
 
-Take one turn of the section 1 agent and price it both ways. The per-layer breakdown uses [post 04](ctx-004)'s illustrative token counts, in this series' layer order:
+Now we can price one call of our agent both ways, with the illustrative token counts of [post 04](ctx-004):
 
 | Layer | Tokens | Changes between calls? |
 |---|---|---|
@@ -124,21 +233,24 @@ Take one turn of the section 1 agent and price it both ways. The per-layer break
 | 05 Conversation history (compressed) | 2,000 | yes |
 | 06 User instruction | 200 | yes |
 | **Input total** | **10,500** | |
-| Output (a typical reply) | 400 | |
+| Output (a short reply, thinking included) | 400 | |
 
-Layer 02 holds the tool schemas, including any exposed through the Model Context Protocol (MCP, [post 15](ctx-015)); layer 04 is filled by retrieval-augmented generation (RAG, [post 11](ctx-011)). Layers 01 and 02, 4,600 tokens, are the same on every call and form the cacheable prefix; 4,600 tokens clears the minimum cacheable length of all three running models. The other 5,900 tokens change on every call and pay the full input price.
+Layer 02 holds the tool schemas, including those that come through the Model Context Protocol (MCP, [post 15](ctx-015)). Layer 04 is filled by retrieval-augmented generation (RAG, [post 11](ctx-011)).
 
-The arithmetic lives in [`cost_model.py`](codebox). Its core is one function, which splits a call into the prefix, the rest of the input and the output, and applies the cache multiplier to the prefix only:
+Layers 01 and 02 are the cacheable prefix: 4,600 tokens, which clears the minimum of all three running models. We treat the other 5,900 tokens as new on every call, at the full input price. An agent that only appends to its context within a turn could cache more, with a second breakpoint further back.
+
+The core of [`cost_model.py`](codebox) is one function. It splits a call into the prefix, the rest of the input and the output, and applies the cache multiplier to the prefix only:
 
 ```python
 def call_cost(rate, prefix, rest, output, prefix_mode="none"):
     """Dollar cost of one call, split into its parts.
 
-    rate: {"input": $/M, "output": $/M}; prefix: tokens of the cacheable prefix;
-    rest: input tokens after it; prefix_mode: "none" (no caching), "write" (a
-    five-minute cache write) or "read" (a cache hit).
+    rate: {"input": $/M, "output": $/M, "cache_read": fraction of the input price};
+    prefix: tokens of the cacheable prefix; rest: input tokens after it;
+    prefix_mode: "none" (no caching), "write" (a five-minute cache write) or
+    "read" (a cache hit).
     """
-    factor = {"none": 1.0, "write": CACHE_WRITE_5M, "read": CACHE_READ}[prefix_mode]
+    factor = {"none": 1.0, "write": CACHE_WRITE_5M, "read": rate["cache_read"]}[prefix_mode]
     parts = {
         "prefix": prefix * rate["input"] * factor / 1e6,
         "rest": rest * rate["input"] / 1e6,
@@ -148,87 +260,180 @@ def call_cost(rate, prefix, rest, output, prefix_mode="none"):
     return parts
 ```
 
-[`cost_model.py`](codebox) needs nothing beyond the standard library and makes no network call. It prints:
+On Claude Sonnet 5.6, in dollars:
+
+| Call | Prefix | Layers 03 to 06 | Output | Total |
+|---|---|---|---|---|
+| No caching | 0.00920 | 0.01180 | 0.00400 | 0.02500 |
+| First call, writes the prefix | 0.01150 | 0.01180 | 0.00400 | 0.02730 |
+| Later call, reads the prefix | 0.00046 | 0.01180 | 0.00400 | 0.01626 |
+
+In the last row, the prefix is read at 0.10 dollars per million: $4{,}600 \times 0.10 / 10^6 = 0.00046$. So a discount of 95% on the prefix becomes a discount of 35% on the call.
+
+> **Predict first.** On Claude Sonnet 5.6, a cache read takes 35% off this call. We send the same tokens to all three running models. Where does caching take the smallest share off the call?
+>
+> - **A.** On Claude Opus 5.6, because its output costs the most
+> - **B.** On Claude Haiku 5.5, because its cache read has the smaller discount
+> - **C.** Nowhere, because output costs five times input on all three
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** It is 33.1% on Claude Haiku 5.5, and 35% on the other two. Opus costs exactly twice as much as Sonnet for input, output and cached input alike, so the shares stay the same. Haiku reads its cache at 0.1 times the input price and not 0.05, so a little less comes off.
+
+</details>
+
+As a share of the call, that gap can never pass five points. On the prefix alone, though, a read at 0.1 costs twice as much as a read at 0.05.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 input per call: 10500 tokens (prefix 01-02: 4600, layers 03-06: 5900); output: 400
 
 cost of one call, dollars
 model               no caching  cache write  cache read  saving
-Claude Opus 4.6        0.06250      0.06825     0.04180   33.1%
-Claude Sonnet 4.5      0.03750      0.04095     0.02508   33.1%
-Claude Haiku 4.5       0.01250      0.01365     0.00836   33.1%
+Claude Opus 5.6       0.050000     0.054600    0.032520   35.0%
+Claude Sonnet 5.6     0.025000     0.027300    0.016260   35.0%
+Claude Haiku 5.5      0.001250     0.001365    0.000836   33.1%
 
-Sonnet 4.5, none : prefix 0.01380 + layers 03-06 0.01770 + output 0.00600 = 0.03750
-Sonnet 4.5, write: prefix 0.01725 + layers 03-06 0.01770 + output 0.00600 = 0.04095
-Sonnet 4.5, read : prefix 0.00138 + layers 03-06 0.01770 + output 0.00600 = 0.02508
+Sonnet 5.6, none : prefix 0.00920 + layers 03-06 0.01180 + output 0.00400 = 0.02500
+Sonnet 5.6, write: prefix 0.01150 + layers 03-06 0.01180 + output 0.00400 = 0.02730
+Sonnet 5.6, read : prefix 0.00046 + layers 03-06 0.01180 + output 0.00400 = 0.01626
 cache-hit rate of a warm call: 4600 / 10500 = 43.8%
 
-Sonnet 4.5, 200000 calls a day: no caching 7500.00, cached 5016.02, difference 2483.98
+Sonnet 5.6, 200000 calls a day: no caching 5000.00, cached 3252.01, difference 1747.99
 
-Sonnet 4.5, cumulative prefix cost over calls 1 to 5, dollars
-  no caching 0.01380  0.02760  0.04140  0.05520  0.06900
-  5-minute   0.01725  0.01863  0.02001  0.02139  0.02277
-  1-hour     0.02760  0.02898  0.03036  0.03174  0.03312
-  lapsed     0.01725  0.03450  0.05175  0.06900  0.08625
+Sonnet 5.6, cumulative prefix cost over calls 1 to 5, dollars
+  no caching 0.00920  0.01840  0.02760  0.03680  0.04600
+  5-minute   0.01150  0.01196  0.01242  0.01288  0.01334
+  1-hour     0.01840  0.01886  0.01932  0.01978  0.02024
+  lapsed     0.01150  0.02300  0.03450  0.04600  0.05750
 
-Sonnet 4.5, 2000 in + 2500 out: 0.00600 + 0.03750 = 0.04350
-Sonnet 4.5, 12000 in + 200 out: 0.03600 + 0.00300 = 0.03900
+Sonnet 5.6, 2000 in + 2500 out: 0.00400 + 0.02500 = 0.02900
+Sonnet 5.6, 12000 in + 200 out: 0.02400 + 0.00200 = 0.02600
 ```
 
-On Claude Sonnet 4.5, the uncached call costs $0.0138 + 0.0177 + 0.006 = 0.0375$ dollars. On a cache hit the 4,600 prefix tokens are read at 0.1 times 3 dollars, 0.30 dollars per million, so the call costs $4{,}600 \times 0.30 / 10^6 + 5{,}900 \times 3 / 10^6 + 400 \times 15 / 10^6 = 0.00138 + 0.0177 + 0.006 = 0.02508$ dollars, 33.1% less, from ordering the context and freezing the prefix. The one call that writes the prefix costs 0.04095 dollars, more than no caching, which is the hero figure's middle bar. The saving is the same 33.1% at all three tiers, because the three rows of section 2 share the same ratio of output to input price: routing changes the size of the bill, and caching takes the same share off it.
+</details>
 
-Scale it. At the section 1 volume of 200,000 calls a day, the uncached bill is 7,500 dollars a day. With caching, the prefix is written once and then, refreshed by every read, stays warm all day, so one write and 199,999 reads cost 5,016.02 dollars, a difference of 2,483.98 dollars a day, or about 74,500 dollars over a 30-day month (all illustrative: these token counts, this volume, the section 2 rates). The write premium rounds away under sustained traffic; it matters only when traffic is too sparse to keep the prefix warm, the expiring case of section 4.
+### Back to the daily bill
 
-The cache-hit rate of a warm call, the share of its input tokens read from the cache, is 4,600 out of 10,500, or 43.8%, and that is the ceiling for this layout, because layers 03 to 06 change on every call. A layout that wrote the time of the call into the system prompt, with one breakpoint after it, would score 0% on every call.
+At 200,000 calls a day, the uncached bill was 5,000 dollars. If traffic never pauses for five minutes, the prefix is written once and then stays warm all day. One write and 199,999 reads cost 3,252.01 dollars. That is 1,747.99 dollars less per day, or about 52,400 over a 30-day month, at our illustrative counts and volume.
+
+How do you know that the cache works? Watch the **cache-hit rate**, the share of input tokens that are read from the cache.
+
+> **Find the mistake.** A teammate reads the usage numbers of this agent and reports: "Only 43.8% of our input tokens come from the cache. More than half of them miss. The cache is broken, and we should aim for 90%."
+
+<details>
+<summary>Show the mistake</summary>
+
+**For this layout, 43.8% is a perfect score.** The prefix is 4,600 of the 10,500 input tokens, and in this layout nothing after it is cached, so no call can read more than that. A target of 90% would need another layout, with far more of the input behind a breakpoint. Compare a hit rate with what the layout allows.
+
+</details>
 
 ---
 
 ## 7. Cost guardrails to ship
 
-Caching lowers the unit cost; guardrails keep the total from surprising anyone. Four are worth building before launch, not after the first invoice.
+Build these four guardrails before launch, and not after the first invoice.
 
-**Per-call and per-workflow budgets.** Each workflow gets an explicit token ceiling per layer (the allocation of [post 04](ctx-004)) and a dollar ceiling per call, enforced in code. The layers that grow on their own, retrieval and history in particular, take the other layers' share as soon as nobody is watching. A hard cap turns silent overspend into a loud, catchable error.
+**Give each workflow a budget, and enforce it in code.** Set a token ceiling for each layer, as [post 04](ctx-004) does, and a dollar ceiling for each call. Retrieval and history grow on their own when nobody is watching. A hard cap turns silent overspending into an error that somebody sees.
 
-**Cheaper models for sub-tasks.** Not every call needs the frontier tier. Short, well-defined steps (classification, intent detection, extraction, summarising old history) can go to the cheap tier, which costs a fifth as much per token (section 2), keeping the frontier tier for the reasoning that needs it. Two patterns recur: a **cascade** (try the cheap model, escalate only when a check flags the answer) and **plan and execute** (a frontier model writes the plan once, cheaper models run the steps). Both cut the average cost per task; whether quality holds is a question for an evaluation suite ([post 20](ctx-020)), not an assumption.
+**Send easy work to a cheaper model.** Classification, intent detection, extraction and summaries of old history are short, well-defined steps. In Section 2's table, the cheap tier does them for a fortieth of the frontier price per token. Two patterns are common:
 
-**Cache-hit monitoring.** A cache that cannot be observed cannot be trusted. Anthropic reports `cache_read_input_tokens`, `cache_creation_input_tokens` and `input_tokens` (the tokens after the last breakpoint) in the usage block of every response, and OpenAI reports `cached_tokens` among the input-token details. The **cache-hit rate**, cached input tokens over total input tokens, deserves a place beside latency and error rate; Ji (2025) calls the KV cache hit rate the single most important metric for a production-stage agent. A hit rate that drops after a deploy is the fingerprint of a prefix change: someone edited the system prompt, reordered the tools, or slipped a timestamp in front of the breakpoint, and every request now pays the full input price. Wiring these signals into traces and dashboards is the subject of [post 22](ctx-022); applying all of it to a real system is the RAG build of [post 28](ctx-028).
+- In a **cascade**, the cheap model tries first, and a stronger one takes over only when a check flags the answer.
+- In **plan and execute**, a frontier model writes the plan once, and cheaper models carry out the steps.
 
-**Set `max_tokens` deliberately.** Output is the side priced at five times input (section 3), so an unbounded generation is an unbounded bill. A per-workflow cap, with a truncation treated as a signal to redesign the task rather than to raise the ceiling, keeps it bounded.
+Both aim to cut the average cost of a task. Whether the quality holds is a question for an evaluation suite ([post 20](ctx-020)).
 
----
+**Watch the cache-hit rate.** A cache that you cannot observe is a cache that you cannot trust. In the usage block of every response, Anthropic reports the tokens read from the cache (`cache_read_input_tokens`), the tokens written to it (`cache_creation_input_tokens`), and those after the last breakpoint (`input_tokens`). OpenAI reports `cached_tokens`. Put the rate beside latency and errors on your dashboard. Ji (2025) calls the KV-cache hit rate "the single most important metric" for an AI agent in production. [Post 22](ctx-022) builds the traces and dashboards for it, and the RAG chatbot of [post 28](ctx-028) applies all of this to a real system.
 
-## 8. What can go wrong?
+> **Watch out.** When the hit rate drops right after a release, suspect a changed prefix first. Somebody may have edited the system prompt or reordered the tools. Even a good edit makes you pay for a new write, so collect prompt changes into planned releases.
 
-- **A per-call value sits in the prefix.** A timestamp, a request id or the user's name is formatted into the system prompt. With caching on and one breakpoint after the system prompt, every response reports `cache_creation_input_tokens` for the whole prefix and `cache_read_input_tokens` of 0, so every call pays the write premium and none reads it: on the section 6 turn, 0.04095 dollars a call instead of 0.03750 without caching. Moving the value into layer 03, 04 or 06 restores the reads.
-- **The prefix is below the minimum.** A 900-token system prompt marked for caching on Claude Haiku 4.5 is never cached. No error is returned; the usage block simply reports zero cache-write and zero cache-read tokens, and the expected saving never appears.
-- **Traffic is sparser than the cache lifetime.** A batch job that calls every ten minutes, with the default five-minute lifetime, writes the prefix on every call and never reads it, paying 1.25 times the uncached price for the prefix. The one-hour lifetime, or no caching, is cheaper for that cadence.
-- **The serialisation is not deterministic.** The tool list is built from an unordered collection, or JavaScript Object Notation (JSON) keys come out in a different order from one process to the next. The prompt means the same thing, but the bytes differ, so the cache misses after a deploy or between two servers. Sorting the tools and fixing the key order makes the prefix byte-stable.
+**Set `max_tokens` on purpose.** Output is the expensive side, so an answer without a limit is a bill without a limit. Choose a cap for each workflow, and leave room for thinking, which counts towards it. If answers keep hitting the cap, ask first whether the step does too much at once.
 
 ---
+
+## Case file: the lost-property desk
+
+A railway company has an assistant that answers questions such as "I left a green umbrella on the 8:15". The company and its token counts are invented.
+
+The assistant runs on Claude Sonnet 5.6 and makes 40,000 calls a day, spread evenly around the clock. Each call sends a stable prefix of 3,500 tokens and 1,500 tokens that change, and gets an answer of 1,000 tokens, because the model likes to recite the claims policy. Caching is off. A call costs 0.0200 dollars, and the day costs 800. You have been asked to bring that down.
+
+> **Case question 1.** You can make one change this week. Which saves the most per call?
+>
+> - **A.** Turn on caching for the prefix.
+> - **B.** Halve the 1,500 tokens that change.
+> - **C.** Get the answers down from 1,000 tokens to 300.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** Shorter answers save $700 \times 10 / 10^6 = 0.0070$ dollars per call. Caching saves 95% of the prefix price, $3{,}500 \times 1.90 / 10^6 = 0.00665$, once the prefix is warm. Halving the changing input saves $750 \times 2 / 10^6 = 0.0015$. Caching is a close second, and nothing stops you from doing it next week.
+
+</details>
+
+You make both changes, and the day costs about 254 dollars. Then an evaluation shows that Claude Haiku 5.5 answers these questions just as well. You switch, and the day costs about 13 dollars.
+
+Now a colleague has an idea. At one cent per million tokens, a cache read on this model is almost free. So why not put the whole claims manual, 110,000 tokens, into the stable prefix? The estimate says 57 dollars a day.
+
+> **Case question 2.** The manual goes in, it caches, and nothing else changes. What does the day cost?
+>
+> - **A.** About 57 dollars, as estimated
+> - **B.** About 287 dollars, more than on Claude Sonnet 5.6 without the manual
+> - **C.** About 2,330 dollars, because a prefix that long is billed at the full input price
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The prompt now has 115,000 tokens. That is over 100,000, and cached tokens count, so every rate is five times as high. The prefix costs $113{,}500 \times 0.05 / 10^6 = 0.005675$ dollars. The changing input and the answer add 0.00075 each. That is 0.007175 dollars a call, or 287 a day, five times the estimate. The cache works. The colleague used the price of a short prompt.
+
+</details>
+
+> **Case question 3.** Somebody finds 20,000 tokens of appendices in the manual that no traveller ever asks about. What happens to the bill if you take them out?
+>
+> - **A.** It falls to about 49 dollars a day.
+> - **B.** It falls by about a sixth, in line with the tokens.
+> - **C.** It hardly moves, because cached tokens cost next to nothing.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The prompt shrinks to 95,000 tokens and drops under the threshold, so every rate falls to a fifth. The prefix costs $93{,}500 \times 0.01 / 10^6 = 0.000935$ dollars, and the rest adds 0.0003. That is 0.001235 dollars a call. About a sixth fewer tokens, and 83% off the bill.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Shorten the answers, turn on caching, and move to the smaller model, since the evaluation supports it. Add the manual only if it makes the answers better: even the short version almost quadruples the bill, and every token competes for the model's attention. If you do add it, put a hard limit on the prompt, well below 100,000 tokens, so that a longer question or a new chapter cannot push you over the edge unnoticed.
+
+</details>
 
 ## Common pitfalls
 
-1. **Editing the system prompt on every deploy.** Each edit rewrites the cached prefix and pays the write premium again; batching prompt changes into deliberate releases keeps the prefix warm.
-2. **Optimising input tokens while ignoring output.** At these rates one output token costs as much as five input tokens, so the answer length is the first thing to check.
-3. **Assuming caching always saves money.** One read repays a five-minute write and two repay a one-hour write, but a prefix that expires before it is read costs 1.25 or 2 times as much as not caching.
-4. **Quoting one cache-read discount for every model.** The read multiplier is 0.1 for most Anthropic models but lower for some newer ones, and other providers use other rates; the current page decides.
-5. **Pricing the demo, not the deployment.** A few cents per call becomes thousands of dollars a day at production volume; the volume arithmetic is done before shipping.
-6. **Trusting last quarter's price table.** Rates and models change, and every downstream cost figure inherits a stale table; the provider's pricing page is re-read before a number goes into a budget.
+A last look at the traps, each of which you have now met:
+
+1. Pricing the demo and forgetting how many calls the deployment makes.
+2. Trimming the prompt while the answers, at five times the price per token, run on.
+3. Assuming that caching always saves money, although a prefix that is never read costs 1.25 or 2 times as much.
+4. Letting something that changes, such as a request id or an unstable tool order, slip into the prefix.
+5. Carrying one price over to another model, or to a longer prompt on the same model.
+6. Trusting last quarter's price table.
 
 ---
 
 ## Further reading
 
-- Anthropic, *["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing)* (consulted 12 October 2026): the per-token rates of the three running models in section 2 and the cache-write and cache-read prices.
-- Anthropic, *["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)* documentation (consulted 12 October 2026): the identical-prefix rule, breakpoints and lookback, the tools, system, messages order, the minimum cacheable lengths, the two lifetimes, the write and read multipliers and their per-model exceptions, and the usage fields.
-- Pope, R. *et al.*, *["Efficiently Scaling Transformer Inference"](https://arxiv.org/abs/2211.05102)* (2022): prefill and decode, behind the asymmetry of section 3 and the latency model of section 5.
-- Ji, Y. (Manus), *["Context Engineering for AI Agents: Lessons from Building Manus"](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)* (July 2025): the cache-hit rate as the agent metric to watch, and the case against timestamps in the prefix.
-- OpenAI, *["Prompt caching"](https://developers.openai.com/api/docs/guides/prompt-caching)* guide, and Google, *["Context caching"](https://ai.google.dev/gemini-api/docs/caching)* (Gemini API documentation), both consulted 12 October 2026: the other providers' caching in section 4.
+- Anthropic, *["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing)* (consulted 23 December 2026): the rates in Section 2, and the prices of cache writes and reads.
+- Anthropic, *["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)* documentation (consulted 23 December 2026): all the rules of Section 4, the multipliers with their exceptions, and the usage fields.
+- Pope, R. *et al.*, *["Efficiently Scaling Transformer Inference"](https://arxiv.org/abs/2211.05102)* (2022): prefill and decode, for Sections 3 and 5.
+- Ji, Y. (Manus), *["Context Engineering for AI Agents: Lessons from Building Manus"](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)* (July 2025): the hit rate as the number to watch, and the case against timestamps in the prefix.
+- OpenAI, *["Prompt caching"](https://developers.openai.com/api/docs/guides/prompt-caching)* guide, and Google, *["Context caching"](https://aistudio.google.com/docs/caching)* (Gemini API documentation), both consulted 23 December 2026: how the other two providers in Section 4 do it.
 
 ---
 
 ## What to read next
 
-- **[Post 06 - Five context failure modes](ctx-006):** what breaks in the answers when a context is laid out or budgeted badly, and the first fix for each failure.
-- **[Post 22 - Observability, tracing, and cost](ctx-022):** instruments the per-call cost and the cache-hit rate so that the guardrails of section 7 have data.
+- **[Post 06 - Five context failure modes](ctx-006):** what goes wrong in the answers when a context is laid out or budgeted badly, and the first fix for each failure.
+- **[Post 22 - Observability, tracing, and cost](ctx-022):** measures the cost per call and the cache-hit rate, so that the guardrails of Section 7 have data to work with.

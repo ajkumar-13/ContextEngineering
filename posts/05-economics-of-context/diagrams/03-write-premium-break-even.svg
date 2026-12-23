@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-write-premium-break-even-title" aria-describedby="ctx-03-write-premium-break-even-desc">
 <title id="ctx-03-write-premium-break-even-title">One cache read repays the five-minute write premium</title>
-<desc id="ctx-03-write-premium-break-even-desc">A line chart of the cumulative cost of the 4,600-token prefix over five calls on Claude Sonnet 4.5. Without caching it rises by $0.01380 a call, to $0.06900. A five-minute cache costs $0.01725 on call 1, more than no caching, and is already cheaper on call 2 at $0.01863, ending at $0.02277. A one-hour cache costs $0.02760 on call 1, is still dearer on call 2 and cheaper from call 3, ending at $0.03312. A cache that expires between calls is written again every time and ends at $0.08625, the most expensive line.</desc>
+<desc id="ctx-03-write-premium-break-even-desc">A line chart of the cumulative cost of the 4,600-token prefix over five calls on Claude Sonnet 5.6. Without caching it rises by $0.00920 a call, to $0.04600. A five-minute cache costs $0.01150 on call 1, more than no caching, and is already cheaper on call 2 at $0.01196, ending at $0.01334. A one-hour cache costs $0.01840 on call 1, is still dearer on call 2 and cheaper from call 3, ending at $0.02024. A cache that expires between calls is written again every time and ends at $0.05750, the most expensive line.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -140,14 +140,13 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="654">One cache read repays the five-minute write premium</text>
-<text x="40" y="76" class="t-subtitle" data-w="715">Cumulative cost of the 4,600-token prefix on Claude Sonnet 4.5; Anthropic prices, 12 October 2026.</text>
+<text x="40" y="76" class="t-subtitle" data-w="731">Cumulative cost of the 4,600-token prefix on Claude Sonnet 5.6; Anthropic prices, 23 December 2026.</text>
 <g data-grid="skip">
-<path d="M96,416H736M96,352H736M96,288H736M96,224H736M96,160H736" class="gridline"/>
+<path d="M96,416H736M96,320H736M96,224H736M96,128H736" class="gridline"/>
 <text x="88" y="420" text-anchor="end" class="t-tick" data-w="35">$0.00</text>
-<text x="88" y="356" text-anchor="end" class="t-tick" data-w="35">$0.02</text>
-<text x="88" y="292" text-anchor="end" class="t-tick" data-w="35">$0.04</text>
-<text x="88" y="228" text-anchor="end" class="t-tick" data-w="35">$0.06</text>
-<text x="88" y="164" text-anchor="end" class="t-tick" data-w="35">$0.08</text>
+<text x="88" y="324" text-anchor="end" class="t-tick" data-w="35">$0.02</text>
+<text x="88" y="228" text-anchor="end" class="t-tick" data-w="35">$0.04</text>
+<text x="88" y="132" text-anchor="end" class="t-tick" data-w="35">$0.06</text>
 <text x="96" y="436" text-anchor="middle" class="t-tick" data-w="8">1</text>
 <text x="256" y="436" text-anchor="middle" class="t-tick" data-w="8">2</text>
 <text x="416" y="436" text-anchor="middle" class="t-tick" data-w="8">3</text>
@@ -161,18 +160,18 @@
 <circle cx="416" cy="283.52" r="4" class="f-ink s-surface w1"/>
 <circle cx="576" cy="239.36" r="4" class="f-ink s-surface w1"/>
 <circle cx="736" cy="195.2" r="4" class="f-ink s-surface w1"/>
-<path d="M96,360.8 L256,356.38 L416,351.97 L576,347.55 L736,343.14" class="s-blue w15 nofill"/>
+<path d="M96,360.8 L256,358.59 L416,356.38 L576,354.18 L736,351.97" class="s-blue w15 nofill"/>
 <path d="M92.4,357.2 H99.6 V364.4 H92.4 Z" class="f-blue s-surface w1"/>
-<path d="M252.4,352.78 H259.6 V359.98 H252.4 Z" class="f-blue s-surface w1"/>
-<path d="M412.4,348.37 H419.6 V355.57 H412.4 Z" class="f-blue s-surface w1"/>
-<path d="M572.4,343.95 H579.6 V351.15 H572.4 Z" class="f-blue s-surface w1"/>
-<path d="M732.4,339.54 H739.6 V346.74 H732.4 Z" class="f-blue s-surface w1"/>
-<path d="M96,327.68 L256,323.26 L416,318.85 L576,314.43 L736,310.02" class="s-blue w15 nofill"/>
+<path d="M252.4,354.99 H259.6 V362.19 H252.4 Z" class="f-blue s-surface w1"/>
+<path d="M412.4,352.78 H419.6 V359.98 H412.4 Z" class="f-blue s-surface w1"/>
+<path d="M572.4,350.58 H579.6 V357.78 H572.4 Z" class="f-blue s-surface w1"/>
+<path d="M732.4,348.37 H739.6 V355.57 H732.4 Z" class="f-blue s-surface w1"/>
+<path d="M96,327.68 L256,325.47 L416,323.26 L576,321.06 L736,318.85" class="s-blue w15 nofill"/>
 <path d="M96,322.48 L100.5,330.28 L91.5,330.28 Z" class="f-blue s-surface w1"/>
-<path d="M256,318.06 L260.5,325.86 L251.5,325.86 Z" class="f-blue s-surface w1"/>
-<path d="M416,313.65 L420.5,321.45 L411.5,321.45 Z" class="f-blue s-surface w1"/>
-<path d="M576,309.23 L580.5,317.03 L571.5,317.03 Z" class="f-blue s-surface w1"/>
-<path d="M736,304.82 L740.5,312.62 L731.5,312.62 Z" class="f-blue s-surface w1"/>
+<path d="M256,320.27 L260.5,328.07 L251.5,328.07 Z" class="f-blue s-surface w1"/>
+<path d="M416,318.06 L420.5,325.86 L411.5,325.86 Z" class="f-blue s-surface w1"/>
+<path d="M576,315.86 L580.5,323.66 L571.5,323.66 Z" class="f-blue s-surface w1"/>
+<path d="M736,313.65 L740.5,321.45 L731.5,321.45 Z" class="f-blue s-surface w1"/>
 <path d="M96,360.8 L256,305.6 L416,250.4 L576,195.2 L736,140" class="s-red w15 nofill d-ref"/>
 <path d="M96,356 L100.8,360.8 L96,365.6 L91.2,360.8 Z" class="f-red s-surface w1"/>
 <path d="M256,300.8 L260.8,305.6 L256,310.4 L251.2,305.6 Z" class="f-red s-surface w1"/>
@@ -181,8 +180,8 @@
 <path d="M736,135.2 L740.8,140 L736,144.8 L731.2,140 Z" class="f-red s-surface w1"/>
 </g>
 <text x="748" y="200.2" class="t-note f-ink" data-w="73">no caching</text>
-<text x="748" y="348.14" class="t-note f-blue-ink" data-w="104">5-minute cache</text>
-<text x="748" y="315.02" class="t-note f-blue-ink" data-w="88">1-hour cache</text>
+<text x="748" y="356.97" class="t-note f-blue-ink" data-w="104">5-minute cache</text>
+<text x="748" y="323.85" class="t-note f-blue-ink" data-w="88">1-hour cache</text>
 <text x="748" y="145" class="t-note f-red-ink" data-w="144">expires between calls</text>
 </g>
 <text x="96" y="116" class="t-note" data-w="126">dollars, cumulative</text>

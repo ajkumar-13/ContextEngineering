@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-cache-miss-and-hit-title" aria-describedby="ctx-01-cache-miss-and-hit-desc">
-<title id="ctx-01-cache-miss-and-hit-title">A cache read takes a third off the same call</title>
-<desc id="ctx-01-cache-miss-and-hit-desc">Three horizontal bars price one agent turn on Claude Sonnet 4.5: 10,500 input tokens, of which 4,600 are layers 01 and 02, and 400 output tokens. With no caching the call costs $0.01380 for the prefix, $0.01770 for layers 03 to 06 and $0.00600 for output, $0.03750 in all. The first call that writes the prefix to the cache pays $0.01725 for it, $0.04095 in all. A later call that reads the prefix from the cache pays $0.00138 for it, $0.02508 in all. Layers 03 to 06 and the output cost the same in every bar. A note states that every later call saves 33.1% of the uncached price.</desc>
+<title id="ctx-01-cache-miss-and-hit-title">A cache read takes 35% off the same call</title>
+<desc id="ctx-01-cache-miss-and-hit-desc">Three horizontal bars price one agent call on Claude Sonnet 5.6: 10,500 input tokens, of which 4,600 are layers 01 and 02, and 400 output tokens. With no caching the call costs $0.00920 for the prefix, $0.01180 for layers 03 to 06 and $0.00400 for output, $0.02500 in all. The first call that writes the prefix to the cache pays $0.01150 for it, $0.02730 in all. A later call that reads the prefix from the cache pays $0.00046 for it, $0.01626 in all. Layers 03 to 06 and the output cost the same in every bar. A note states that every later call saves 35.0% of the uncached price.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -136,8 +136,8 @@
 <marker id="ctx-01-cache-miss-and-hit-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="526">A cache read takes a third off the same call</text>
-<text x="40" y="76" class="t-subtitle" data-w="602">One agent turn on Claude Sonnet 4.5. Anthropic prices, consulted 12 October 2026.</text>
+<text x="40" y="48" class="t-title" data-w="499">A cache read takes 35% off the same call</text>
+<text x="40" y="76" class="t-subtitle" data-w="613">One agent call on Claude Sonnet 5.6. Anthropic prices, consulted 23 December 2026.</text>
 <g data-grid="skip">
 <text x="340" y="136" text-anchor="middle" class="t-note" data-w="110">layers 01 and 02</text>
 </g>
@@ -152,19 +152,19 @@
 <rect x="248" y="152" width="184" height="48" class="f-blue-soft" data-fit="skip"/>
 <rect x="248" y="152" width="184" height="48" class="w1 nofill s-blue" data-fit="skip"/>
 <g data-grid="skip">
-<text x="340" y="181" text-anchor="middle" class="t-value f-blue-ink" data-w="64">$0.01380</text>
+<text x="340" y="181" text-anchor="middle" class="t-value f-blue-ink" data-w="64">$0.00920</text>
 </g>
 <rect x="432" y="152" width="236" height="48" class="f-neutral-soft" data-fit="skip"/>
 <rect x="432" y="152" width="236" height="48" class="w1 nofill s-rule" data-fit="skip"/>
 <g data-grid="skip">
-<text x="550" y="181" text-anchor="middle" class="t-value" data-w="64">$0.01770</text>
+<text x="550" y="181" text-anchor="middle" class="t-value" data-w="64">$0.01180</text>
 </g>
 <rect x="668" y="152" width="80" height="48" class="f-ink-muted" data-fit="skip"/>
 <g data-grid="skip">
-<text x="708" y="181" text-anchor="middle" class="t-value f-surface" data-w="64">$0.00600</text>
+<text x="708" y="181" text-anchor="middle" class="t-value f-surface" data-w="64">$0.00400</text>
 </g>
 <g data-grid="skip">
-<text x="760" y="181" class="t-value" data-w="64">$0.03750</text>
+<text x="760" y="181" class="t-value" data-w="64">$0.02500</text>
 </g>
 <text x="40" y="268" class="t-head" data-w="71">First call</text>
 <text x="40" y="288" class="t-note" data-w="154">writes the prefix, 1.25×</text>
@@ -175,7 +175,7 @@
 <rect x="248" y="248" width="230" height="48" class="w1 nofill s-blue" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<text x="363" y="277" text-anchor="middle" class="t-value f-blue-ink" data-w="64">$0.01725</text>
+<text x="363" y="277" text-anchor="middle" class="t-value f-blue-ink" data-w="64">$0.01150</text>
 </g>
 <g data-grid="skip">
 <rect x="478" y="248" width="236" height="48" class="f-neutral-soft" data-fit="skip"/>
@@ -184,47 +184,47 @@
 <rect x="478" y="248" width="236" height="48" class="w1 nofill s-rule" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<text x="596" y="277" text-anchor="middle" class="t-value" data-w="64">$0.01770</text>
+<text x="596" y="277" text-anchor="middle" class="t-value" data-w="64">$0.01180</text>
 </g>
 <g data-grid="skip">
 <rect x="714" y="248" width="80" height="48" class="f-ink-muted" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<text x="754" y="277" text-anchor="middle" class="t-value f-surface" data-w="64">$0.00600</text>
+<text x="754" y="277" text-anchor="middle" class="t-value f-surface" data-w="64">$0.00400</text>
 </g>
 <g data-grid="skip">
-<text x="806" y="277" class="t-value" data-w="64">$0.04095</text>
+<text x="806" y="277" class="t-value" data-w="64">$0.02730</text>
 </g>
 <text x="40" y="364" class="t-head" data-w="85">Later calls</text>
-<text x="40" y="384" class="t-note" data-w="136">read the prefix, 0.1×</text>
+<text x="40" y="384" class="t-note" data-w="145">read the prefix, 0.05×</text>
 <g data-grid="skip">
-<rect x="248" y="344" width="18.4" height="48" class="f-blue-soft" data-fit="skip"/>
+<rect x="248" y="344" width="9.2" height="48" class="f-blue-soft" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<rect x="248" y="344" width="18.4" height="48" class="w1 nofill s-blue" data-fit="skip"/>
+<rect x="248" y="344" width="9.2" height="48" class="w1 nofill s-blue" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<path d="M257.2,392 L257.2,404" class="brace"/>
-<text x="257.2" y="420" text-anchor="middle" class="t-label f-blue-ink" data-w="62">$0.00138</text>
+<path d="M252.6,392 L252.6,404" class="brace"/>
+<text x="252.6" y="420" text-anchor="middle" class="t-label f-blue-ink" data-w="62">$0.00046</text>
 </g>
 <g data-grid="skip">
-<rect x="266.4" y="344" width="236" height="48" class="f-neutral-soft" data-fit="skip"/>
+<rect x="257.2" y="344" width="236" height="48" class="f-neutral-soft" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<rect x="266.4" y="344" width="236" height="48" class="w1 nofill s-rule" data-fit="skip"/>
+<rect x="257.2" y="344" width="236" height="48" class="w1 nofill s-rule" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<text x="384.4" y="373" text-anchor="middle" class="t-value" data-w="64">$0.01770</text>
+<text x="375.2" y="373" text-anchor="middle" class="t-value" data-w="64">$0.01180</text>
 </g>
 <g data-grid="skip">
-<rect x="502.4" y="344" width="80" height="48" class="f-ink-muted" data-fit="skip"/>
+<rect x="493.2" y="344" width="80" height="48" class="f-ink-muted" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<text x="542.4" y="373" text-anchor="middle" class="t-value f-surface" data-w="64">$0.00600</text>
+<text x="533.2" y="373" text-anchor="middle" class="t-value f-surface" data-w="64">$0.00400</text>
 </g>
 <g data-grid="skip">
-<text x="594.4" y="373" class="t-value b" data-w="64">$0.02508</text>
+<text x="585.2" y="373" class="t-value b" data-w="64">$0.01626</text>
 </g>
-<text x="40" y="456" class="t-label" data-w="340">Every later call saves 33.1% of the uncached price.</text>
+<text x="40" y="456" class="t-label" data-w="340">Every later call saves 35.0% of the uncached price.</text>
 <text x="40" y="504" class="t-note" data-w="651">The prefix price changes with the cache; layers 03 to 06 and the output cost the same every time.</text>
 </svg>

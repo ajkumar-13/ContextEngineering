@@ -1,4 +1,4 @@
-"""Post 05, section 5: where the time of one agent turn goes, with and without a cache hit.
+"""Post 05, section 5: where the time of one agent call goes, with and without a cache hit.
 
 Run from anywhere:  python posts/05-economics-of-context/diagrams/src/04-turn-latency.py
 Writes posts/05-economics-of-context/diagrams/04-turn-latency.svg.
@@ -23,7 +23,7 @@ assert (PREFIX + REST, REST, OUT) == (10500, 5900, 400)
 
 fig = Figure(
     "04-turn-latency", "A cache hit shortens the wait for the first token",
-    "Two rows show one agent turn. On a cache miss, prefill computes all 10,500 input tokens in one parallel "
+    "Two rows show one agent call. On a cache miss, prefill computes all 10,500 input tokens in one parallel "
     "pass before the first token appears, then decode runs 400 forward passes in sequence, one per output "
     "token. On a cache hit, the 4,600 prefix tokens are read from the cache and prefill computes only 5,900, "
     "so the first token comes sooner; decode is the same 400 passes. Below, total time is prefill time plus "
@@ -61,5 +61,5 @@ for y, head, note, computed, hit in ROWS:
 
 fig.text(40, 448, rich(sub(var("T"), "total"), " = ", sub(var("T"), "prefill"), " + ", sub(var("N"), "out"),
                        f" {CDOT} ", sub(var("T"), "decode")), "math")
-fig.caption("Streaming shows decode as it happens; nothing shows the user anything before prefill ends.")
+fig.caption("Streaming shows decode as it happens; before prefill ends there is no token to stream.")
 fig.write()

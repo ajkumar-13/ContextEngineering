@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-005",
+  "questions": [
+    {
+      "id": "ctx-005-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o4"
+      ],
+      "section": "6",
+      "est_minutes": 10,
+      "tags": [
+        "prompt-caching",
+        "pricing",
+        "python"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`call_cost` should price one call: the cache multiplier (1.25 for a five-minute write, the model's own `cache_read` fraction for a read, 1 without caching) applies to the prefix tokens only, the input tokens after the prefix pay the base input price, and the output tokens pay the output price. The starter gets the uncached case right but the cached cases wrong. Fix it.",
+      "starter": "CACHE_WRITE_5M = 1.25   # times the base input price\n\n\ndef call_cost(rate, prefix, rest, output, mode=\"none\"):\n    \"\"\"Dollar cost of one call.\n\n    rate: {\"input\": dollars per million tokens, \"output\": dollars per million tokens,\n           \"cache_read\": fraction of the input price}\n    prefix: tokens of the cacheable prefix; rest: input tokens after it; output: output tokens\n    mode: \"none\" (no caching), \"write\" (a five-minute cache write) or \"read\" (a cache hit)\n    \"\"\"\n    factor = {\"none\": 1.0, \"write\": CACHE_WRITE_5M, \"read\": rate[\"cache_read\"]}[mode]\n    input_cost = (prefix + rest) * rate[\"input\"] * factor / 1e6\n    output_cost = output * rate[\"output\"] / 1e6\n    return input_cost + output_cost\n",
+      "solution": "CACHE_WRITE_5M = 1.25   # times the base input price\n\n\ndef call_cost(rate, prefix, rest, output, mode=\"none\"):\n    \"\"\"Dollar cost of one call.\n\n    rate: {\"input\": dollars per million tokens, \"output\": dollars per million tokens,\n           \"cache_read\": fraction of the input price}\n    prefix: tokens of the cacheable prefix; rest: input tokens after it; output: output tokens\n    mode: \"none\" (no caching), \"write\" (a five-minute cache write) or \"read\" (a cache hit)\n    \"\"\"\n    factor = {\"none\": 1.0, \"write\": CACHE_WRITE_5M, \"read\": rate[\"cache_read\"]}[mode]\n    prefix_cost = prefix * rate[\"input\"] * factor / 1e6\n    rest_cost = rest * rate[\"input\"] / 1e6\n    output_cost = output * rate[\"output\"] / 1e6\n    return prefix_cost + rest_cost + output_cost\n",
+      "tests": "from math import isclose\n\nsonnet = {\"input\": 2.0, \"output\": 10.0, \"cache_read\": 0.05}\nopus = {\"input\": 4.0, \"output\": 20.0, \"cache_read\": 0.05}\n\n# 1. Without caching every input token pays the base price (the post's section 6 call).\nassert isclose(call_cost(sonnet, 4600, 5900, 400, \"none\"), 0.025, rel_tol=1e-9), \"no caching: 0.025 dollars\"\n\n# 2. A cache read discounts the prefix only; the rest of the input and the output pay full price.\nassert isclose(call_cost(sonnet, 4600, 5900, 400, \"read\"), 0.01626, rel_tol=1e-9), \"cache read: 0.01626 dollars\"\n\n# 3. A cache write charges the premium on the prefix only.\nassert isclose(call_cost(sonnet, 4600, 5900, 400, \"write\"), 0.0273, rel_tol=1e-9), \"cache write: 0.0273 dollars\"\n\n# 4. Another tier and another split, so a hard-coded answer cannot pass.\nassert isclose(call_cost(opus, 6000, 4000, 500, \"read\"), 0.0272, rel_tol=1e-9), \"Opus read: 0.0272 dollars\"\nassert isclose(call_cost(opus, 6000, 4000, 500, \"write\"), 0.056, rel_tol=1e-9), \"Opus write: 0.056 dollars\"\n\nhaiku = {\"input\": 0.1, \"output\": 0.5, \"cache_read\": 0.1}\nassert isclose(call_cost(haiku, 4600, 5900, 400, \"read\"), 0.000836, rel_tol=1e-9), \"Haiku read: 0.000836 dollars\"\n\n# 5. With an empty prefix the mode makes no difference.\nfor mode in (\"none\", \"write\", \"read\"):\n    assert isclose(call_cost(opus, 0, 12000, 200, mode), 0.052, rel_tol=1e-9), \"empty prefix: 0.052 dollars\"\n\n# 6. The output price never takes a cache multiplier.\nassert isclose(call_cost(sonnet, 0, 0, 1000, \"read\"), 0.01, rel_tol=1e-9), \"output is never discounted\"\n\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 6: only the prefix is written or read; the 5,900 tokens after it are new on every call and pay the full input price. The starter multiplies the whole input by the cache factor, which overstates the read discount and the write premium.",
+      "hints": [
+        "Check which tokens the cache multiplier is applied to in the starter.",
+        "Price the prefix, the rest of the input and the output as three separate terms."
+      ]
+    }
+  ]
+}

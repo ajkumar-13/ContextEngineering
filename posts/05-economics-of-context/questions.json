@@ -18,21 +18,21 @@
         "input-output"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "In the table of the three running models (Claude Opus 4.6, Claude Sonnet 4.5 and Claude Haiku 4.5, as of early 2026), how does the price of an output token compare with the price of an input token on the same model?",
+      "updated": "2026-12-23",
+      "prompt": "In the table of the three running models (Claude Opus 5.6, Claude Sonnet 5.6 and Claude Haiku 5.5, as of December 2026), how does the price of an output token compare with the price of an input token on the same model?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "They are the same: a token is a token, whichever direction it travels.",
           "correct": false,
-          "feedback": "Providers quote input and output separately, and in all three rows the output rate is higher (25 against 5, 15 against 3, 5 against 1 dollar per million)."
+          "feedback": "Providers quote input and output separately, and in all three rows the output rate is higher (20 against 4, 10 against 2, 0.50 against 0.10 dollars per million)."
         },
         {
           "key": "b",
           "text": "Output costs five times input in every row.",
           "correct": true,
-          "feedback": "Right. 25/5, 15/3 and 5/1 are all 5, so at these rates one output token costs as much as five input tokens."
+          "feedback": "Right. 20/4, 10/2 and 0.50/0.10 are all 5, so at these rates one output token costs as much as five input tokens."
         },
         {
           "key": "c",
@@ -44,10 +44,10 @@
           "key": "d",
           "text": "Output costs five times input on the frontier tier only; the cheaper tiers charge the same for both.",
           "correct": false,
-          "feedback": "The cheap tier charges 1 dollar for input and 5 for output per million tokens, the same five-to-one ratio as the frontier tier."
+          "feedback": "The cheap tier charges 0.10 dollars for input and 0.50 for output per million tokens, the same five-to-one ratio as the frontier tier."
         }
       ],
-      "explanation": "Section 2's table, from Anthropic's \"Pricing\" page as consulted on 12 October 2026: Opus 4.6 is 5 and 25, Sonnet 4.5 is 3 and 15, Haiku 4.5 is 1 and 5 dollars per million input and output tokens. Output is five times input in every row.",
+      "explanation": "Section 2's table, from Anthropic's \"Pricing\" page as consulted on 23 December 2026: Opus 5.6 is 4 and 20, Sonnet 5.6 is 2 and 10, Haiku 5.5 is 0.10 and 0.50 dollars per million input and output tokens. Output is five times input in every row.",
       "hints": [
         "Divide the output rate by the input rate in each row of the table."
       ]
@@ -67,18 +67,18 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A classification step runs on Claude Haiku 4.5 at 1 dollar per million input tokens and 5 dollars per million output tokens. Each call sends 8,000 input tokens and returns 600 output tokens (illustrative numbers), with no caching. What do 1,000 such calls cost, in dollars?",
+      "updated": "2026-12-23",
+      "prompt": "A classification step runs on Claude Haiku 5.5 at 0.10 dollars per million input tokens and 0.50 dollars per million output tokens. Each call sends 8,000 input tokens and returns 600 output tokens (illustrative numbers), with no caching. What do 10,000 such calls cost, in dollars?",
       "answer": {
         "value": 11.0,
         "tolerance": 0.01,
         "unit": "USD"
       },
-      "precision_note": "1,000 x (8,000 x 1 / 1,000,000 + 600 x 5 / 1,000,000) = 1,000 x (0.008 + 0.003) = 11.00 dollars. Ignoring the output gives 8.00, and swapping the two rates gives 40.60, the nearest wrong methods.",
-      "explanation": "Sections 1 and 2: a call costs its input tokens at the input rate plus its output tokens at the output rate. One call is 0.008 + 0.003 = 0.011 dollars, so 1,000 calls cost 11 dollars.",
+      "precision_note": "10,000 x (8,000 x 0.10 / 1,000,000 + 600 x 0.50 / 1,000,000) = 10,000 x (0.0008 + 0.0003) = 11.00 dollars. Ignoring the output gives 8.00, and swapping the two rates gives 40.60, the nearest wrong methods.",
+      "explanation": "Sections 1 and 2: a call costs its input tokens at the input rate plus its output tokens at the output rate. One call is 0.0008 + 0.0003 = 0.0011 dollars, so 10,000 calls cost 11 dollars.",
       "hints": [
         "Price input and output separately, each at its own rate per million tokens.",
-        "One call costs 8,000 x 1 / 1,000,000 plus 600 x 5 / 1,000,000 dollars; multiply by 1,000."
+        "One call costs 8,000 x 0.10 / 1,000,000 plus 600 x 0.50 / 1,000,000 dollars; multiply by 10,000."
       ]
     },
     {
@@ -97,35 +97,35 @@
         "pricing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An agent on Claude Opus 4.6 (5 dollars per million input tokens, 25 per million output) sends a 6,000-token stable prefix (layers 01 and 02), then 4,000 tokens of layers 03 to 06, and gets 500 output tokens back. Cache writes cost 1.25 times the base input price and cache reads 0.1 times. Give the cost of 1,000 such calls, in dollars, in three cases: no caching; every call reads the prefix from the cache; every call writes the prefix to the cache.",
+      "updated": "2026-12-23",
+      "prompt": "An agent on Claude Opus 5.6 (4 dollars per million input tokens, 20 per million output) sends a 6,000-token stable prefix (layers 01 and 02), then 4,000 tokens of layers 03 to 06, and gets 500 output tokens back. Cache writes cost 1.25 times the base input price and cache reads 0.05 times. Give the cost of 1,000 such calls, in dollars, in three cases: no caching; every call reads the prefix from the cache; every call writes the prefix to the cache.",
       "answer": {
         "parts": [
           {
             "label": "no caching, 1,000 calls",
-            "value": 62.5,
+            "value": 50.0,
             "tolerance": 0.01,
             "unit": "USD"
           },
           {
             "label": "prefix read from the cache, 1,000 calls",
-            "value": 35.5,
+            "value": 27.2,
             "tolerance": 0.01,
             "unit": "USD"
           },
           {
             "label": "prefix written to the cache, 1,000 calls",
-            "value": 70.0,
+            "value": 56.0,
             "tolerance": 0.01,
             "unit": "USD"
           }
         ]
       },
-      "precision_note": "Per call: no caching 10,000 x 5 / 1,000,000 + 500 x 25 / 1,000,000 = 0.05 + 0.0125 = 0.0625; read 6,000 x 0.5 / 1,000,000 + 4,000 x 5 / 1,000,000 + 0.0125 = 0.003 + 0.02 + 0.0125 = 0.0355; write 6,000 x 6.25 / 1,000,000 + 0.02 + 0.0125 = 0.0375 + 0.02 + 0.0125 = 0.07. Times 1,000: 62.50, 35.50, 70.00 (the call_cost function of snippets/cost_model.py gives the same). Applying the read multiplier to the 4,000 tokens instead of the prefix gives 44.50, the nearest wrong method.",
-      "explanation": "Section 6: the cache multiplier applies to the prefix only; the tokens after it and the output pay the full price in every case. Reading the prefix saves 27 dollars per 1,000 calls, and writing it on every call costs 7.50 dollars more than not caching at all.",
+      "precision_note": "Per call: no caching 10,000 x 4 / 1,000,000 + 500 x 20 / 1,000,000 = 0.04 + 0.01 = 0.05; read 6,000 x 0.2 / 1,000,000 + 4,000 x 4 / 1,000,000 + 0.01 = 0.0012 + 0.016 + 0.01 = 0.0272; write 6,000 x 5 / 1,000,000 + 0.016 + 0.01 = 0.03 + 0.016 + 0.01 = 0.056. Times 1,000: 50.00, 27.20, 56.00 (the call_cost function of cost_model.py gives the same). Applying the read multiplier to the 4,000 tokens instead of the prefix gives 34.80, the nearest wrong method.",
+      "explanation": "Section 6: the cache multiplier applies to the prefix only; the tokens after it and the output pay the full price in every case. Reading the prefix saves 22.80 dollars per 1,000 calls, and writing it on every call costs 6 dollars more than not caching at all.",
       "hints": [
         "Split each call into the prefix, the rest of the input and the output, and price the three parts separately.",
-        "Only the 6,000 prefix tokens change price between the cases: 5, 0.5 or 6.25 dollars per million."
+        "Only the 6,000 prefix tokens change price between the cases: 4, 0.20 or 5 dollars per million."
       ]
     },
     {
@@ -143,8 +143,8 @@
         "write-premium"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A 10,000-token prefix is sent on Claude Haiku 4.5 at a base input price of 1 dollar per million tokens. With the one-hour cache, the first call writes it at 2 times the base price and later calls within the hour read it at 0.1 times. What is the smallest number of calls for which the one-hour cache costs less, in total for the prefix, than sending the prefix without caching? And what does the prefix cost over that many calls with the one-hour cache, in US cents?",
+      "updated": "2026-12-23",
+      "prompt": "A 10,000-token prefix is sent on Claude Sonnet 5.6 at a base input price of 2 dollars per million tokens. With the one-hour cache, the first call writes it at 2 times the base price and later calls within the hour read it at 0.05 times. What is the smallest number of calls for which the one-hour cache costs less, in total for the prefix, than sending the prefix without caching? And what does the prefix cost over that many calls with the one-hour cache, in US cents?",
       "answer": {
         "parts": [
           {
@@ -155,29 +155,29 @@
           },
           {
             "label": "prefix cost over those calls, one-hour cache",
-            "value": 2.2,
+            "value": 4.2,
             "tolerance": 0.01,
             "unit": "cents"
           }
         ]
       },
-      "precision_note": "One full send of the prefix costs 10,000 x 1 / 1,000,000 = 0.01 dollars. With the one-hour cache, n calls cost 0.01 x (2 + 0.1 x (n - 1)); without caching 0.01 x n. n = 2 gives 0.021 against 0.020 (still dearer); n = 3 gives 0.022 against 0.030, so 3 calls, costing 2.2 cents. Using the five-minute write premium (1.25) gives 2 calls, the nearest wrong method.",
-      "explanation": "Section 4: the one-hour write costs 2 times the base price, so one read (0.1) does not repay the extra full price it costs; after two reads the cache is ahead. Anthropic's \"Pricing\" page states the same break-even: one read for the five-minute lifetime, two for the one-hour lifetime.",
+      "precision_note": "One full send of the prefix costs 10,000 x 2 / 1,000,000 = 0.02 dollars. With the one-hour cache, n calls cost 0.02 x (2 + 0.05 x (n - 1)); without caching 0.02 x n. n = 2 gives 0.041 against 0.040 (still dearer); n = 3 gives 0.042 against 0.060, so 3 calls, costing 4.2 cents. Using the five-minute write premium (1.25) gives 2 calls, the nearest wrong method.",
+      "explanation": "Section 4: the one-hour write costs 2 times the base price, so one read (0.05) does not repay the extra full price it costs; after two reads the cache is ahead. Anthropic's \"Pricing\" page states the same break-even: one read for the five-minute lifetime, two for the one-hour lifetime.",
       "hints": [
         "Write the cumulative cost of the prefix for n calls with and without the cache, in units of one full send.",
-        "With the cache it is 2 + 0.1 x (n - 1) full sends; without, n. Find the first n where the first is smaller."
+        "With the cache it is 2 + 0.05 x (n - 1) full sends; without, n. Find the first n where the first is smaller."
       ]
     },
     {
       "id": "ctx-005-q05",
       "type": "numeric",
       "track": "edge",
-      "difficulty": 4,
+      "difficulty": 3,
       "outcomes": [
         "o3",
         "o4"
       ],
-      "section": "8",
+      "section": "4",
       "est_minutes": 7,
       "tags": [
         "prompt-caching",
@@ -185,29 +185,29 @@
         "diagnosis"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An agent turn on Claude Sonnet 4.5 sends a 4,600-token prefix (layers 01 and 02), 5,900 other input tokens and 400 output tokens, at 3 dollars per million input tokens and 15 per million output, with cache writes at 1.25 times and reads at 0.1 times the input price. Caching is switched on with one cache breakpoint at the end of the system prompt, and calls arrive every few seconds. Layout A writes the time of the call into the system prompt; layout B keeps the prefix identical. Give the total cost of 1,000 consecutive calls under each layout, in dollars.",
+      "updated": "2026-12-23",
+      "prompt": "An agent call on Claude Sonnet 5.6 sends a 4,600-token prefix (layers 01 and 02), 5,900 other input tokens and 400 output tokens, at 2 dollars per million input tokens and 10 per million output, with cache writes at 1.25 times and reads at 0.05 times the input price. Caching is switched on with one cache breakpoint at the end of the system prompt, and calls arrive every few seconds. Layout A writes the time of the call, to the millisecond, into the system prompt; layout B keeps the prefix identical. Give the total cost of 1,000 consecutive calls under each layout, in dollars.",
       "answer": {
         "parts": [
           {
             "label": "layout A, time in the system prompt, 1,000 calls",
-            "value": 40.95,
-            "tolerance": 0.01,
+            "value": 27.3,
+            "tolerance": 0.005,
             "unit": "USD"
           },
           {
             "label": "layout B, identical prefix, 1,000 calls",
-            "value": 25.1,
-            "tolerance": 0.01,
+            "value": 16.27,
+            "tolerance": 0.005,
             "unit": "USD"
           }
         ]
       },
-      "precision_note": "A: the prefix differs on every call, so every call writes it: 1,000 x (4,600 x 3.75 + 5,900 x 3 + 400 x 15) / 1,000,000 = 1,000 x 0.04095 = 40.95. B: one write, then 999 reads: 0.04095 + 999 x 0.02508 = 25.09587, about 25.10 (the per-call values are printed by snippets/cost_model.py). Treating layout A as uncached gives 37.50, and counting call 1 of layout B as a read gives 25.08, the nearest wrong methods.",
-      "explanation": "Sections 4 and 8: with caching on, a per-call value in the prefix means every call pays the write premium and none reads the prefix, so layout A costs more than switching caching off (37.50 dollars). Layout B pays one write and then reads, about 25.10 dollars.",
+      "precision_note": "A: the prefix differs on every call, so every call writes it: 1,000 x (4,600 x 2.50 + 5,900 x 2 + 400 x 10) / 1,000,000 = 1,000 x 0.0273 = 27.30. B: one write, then 999 reads: 0.0273 + 999 x 0.01626 = 16.27104, about 16.27 (the per-call values are printed by cost_model.py). Treating layout A as uncached gives 25.00, and counting call 1 of layout B as a read gives 16.26, the nearest wrong methods.",
+      "explanation": "Sections 4 and 6: with caching on, a per-call value in the prefix means every call pays the write premium and none reads the prefix, so layout A costs more than switching caching off (25 dollars). Layout B pays one write and then reads, about 16.27 dollars.",
       "hints": [
         "Decide, for each layout, whether each call writes the prefix or reads it.",
-        "Layout A writes on all 1,000 calls; layout B writes once and reads 999 times. The per-call costs are 0.04095 for a write and 0.02508 for a read."
+        "Layout A writes on all 1,000 calls; layout B writes once and reads 999 times. The per-call costs are 0.0273 for a write and 0.01626 for a read."
       ]
     },
     {
@@ -275,8 +275,8 @@
         "ttft"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An assistant streams its answers, yet users wait several seconds before the first word appears. Each request carries a 60,000-token context, of which 50,000 tokens (layers 01 and 02) are identical on every call and never cached, and answers average 300 tokens. Which change most directly shortens the wait for the first word?",
+      "updated": "2026-12-23",
+      "prompt": "An assistant streams its answers, yet users wait several seconds before the first word appears. Each request carries a 60,000-token context, of which 50,000 tokens (layers 01 and 02) are identical on every call and never cached, and answers average 300 tokens. The model does not think before it answers. Which change most directly shortens the wait for the first word?",
       "select": "single",
       "options": [
         {
@@ -356,7 +356,7 @@
         "anthropic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "Requests to the Anthropic Messages API. In the first three situations, the request has cache breakpoints at the end of the tool definitions and at the end of the system prompt, and both entries were written by the previous call a minute ago. Match each situation to what the next call can read from the cache.",
       "left": [
         {
@@ -379,7 +379,7 @@
       "right": [
         {
           "key": "a",
-          "text": "Nothing is read; the tools, the system prompt and the messages are all processed again."
+          "text": "Nothing is read, and new entries are written."
         },
         {
           "key": "b",
@@ -478,21 +478,21 @@
         "read-discount"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "According to Anthropic's \"Prompt caching\" and \"Pricing\" pages as consulted for this post, what does a cache read of a prefix cost on Claude Sonnet 4.5?",
+      "updated": "2026-12-23",
+      "prompt": "According to Anthropic's \"Prompt caching\" and \"Pricing\" pages as consulted for this post, what does a cache read of a prefix cost on Claude Haiku 5.5?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "0.1 times the base input price.",
           "correct": true,
-          "feedback": "Right. The pages list 0.1 times for all models except a few named newer ones, which include neither Sonnet 4.5 nor the other two running models."
+          "feedback": "Right. The pages list 0.1 times for all models except a few named ones. Those include Opus 5.6 and Sonnet 5.6, but not Haiku 5.5."
         },
         {
           "key": "b",
           "text": "0.05 times the base input price.",
           "correct": false,
-          "feedback": "The pages list 0.05 times for Claude Opus 5.5 and Claude Sonnet 5.5, not for Claude Sonnet 4.5."
+          "feedback": "The pages list 0.05 times for Claude Opus 5.6 and Claude Sonnet 5.6, not for Claude Haiku 5.5."
         },
         {
           "key": "c",
@@ -507,9 +507,9 @@
           "feedback": "A read is billed far below the base price; the discount, not only the latency, is what makes caching pay."
         }
       ],
-      "explanation": "Section 4: a cache read costs 0.1 times the base input price on most models, which include the three running models, with lower multipliers listed for some newer models (0.05 and 0.025). On Sonnet 4.5 that is 0.30 dollars per million tokens against 3.",
+      "explanation": "Section 4: a cache read costs 0.1 times the base input price on most models, Claude Haiku 5.5 among them, with lower multipliers listed for some models (0.05 for Opus 5.6 and Sonnet 5.6, 0.025 for a few others). On Haiku 5.5, for prompts of up to 100,000 tokens, that is 0.01 dollars per million tokens against 0.10.",
       "hints": [
-        "The multiplier is no longer the same on every model; check which group Sonnet 4.5 is in."
+        "The multiplier is not the same on every model; check which group Haiku 5.5 is in."
       ]
     },
     {
@@ -527,39 +527,39 @@
         "lifetime"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A nightly batch job calls the same model every ten minutes with an identical 20,000-token prefix marked for caching, using the default five-minute cache lifetime. What happens to the cost of the prefix?",
+      "updated": "2026-12-23",
+      "prompt": "A job on Claude Sonnet 5.6 makes only two calls, ten minutes apart, with the same 20,000-token prefix. A cache write costs 1.25 times the input price with the five-minute lifetime and 2 times with the one-hour lifetime, and a read costs 0.05 times. Which choice is cheapest for the prefix?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Every call writes the prefix again at 1.25 times the base price and none reads it, so the prefix costs more than without caching.",
-          "correct": true,
-          "feedback": "Right. The entry expires five minutes after the previous call, before the next one arrives, so each call is a write."
+          "text": "The five-minute lifetime, because its write premium is the smaller one.",
+          "correct": false,
+          "feedback": "The entry has expired when the second call arrives, so both calls write: 1.25 + 1.25 = 2.5 full sends. That is the dearest of the three."
         },
         {
           "key": "b",
-          "text": "The reads refresh the lifetime, so after the first write every call is a read at 0.1 times.",
+          "text": "The one-hour lifetime, because the second call reads the prefix at a twentieth of the price.",
           "correct": false,
-          "feedback": "A read refreshes the lifetime, but only a read that arrives within the five minutes; here no read ever arrives in time."
+          "feedback": "The second call does read it, but one read is not enough to repay a write at 2 times: 2 + 0.05 = 2.05 full sends, just above the 2 of no caching."
         },
         {
           "key": "c",
-          "text": "The entry expires, but the call is still billed at the read price because the prefix is identical.",
-          "correct": false,
-          "feedback": "An expired entry cannot be read; the call computes the prefix again and, being marked, writes it."
+          "text": "No caching.",
+          "correct": true,
+          "feedback": "Right. Two full sends cost 2, against 2.05 with the one-hour lifetime and 2.5 with the five-minute one. A third call within the hour would turn this around."
         },
         {
           "key": "d",
-          "text": "Switching to the one-hour lifetime would cost even more, because its write premium is 2 times.",
+          "text": "The one-hour and the five-minute lifetime cost the same, because each entry is written once.",
           "correct": false,
-          "feedback": "With the one-hour lifetime the prefix is written once and then read by the next calls, so after two reads it is cheaper than no caching."
+          "feedback": "With the five-minute lifetime the prefix is written twice, because the first entry is gone after five minutes."
         }
       ],
-      "explanation": "Section 4: a cache entry lives five minutes by default and is refreshed by each read within that time. Calls ten minutes apart never read it, so each pays the five-minute write premium of 1.25 times; the one-hour lifetime fits that cadence.",
+      "explanation": "Section 4: a five-minute entry is gone after ten minutes, so it is written twice (2.5 full sends). A one-hour entry pays off only after two reads, and here there is one (2.05). Without caching, the prefix is sent twice at the normal price (2).",
       "hints": [
-        "Compare the gap between calls with the cache lifetime.",
-        "A refresh needs a read, and a read needs an entry that has not expired."
+        "Count each choice in full sends of the prefix: a normal send is 1.",
+        "For each lifetime, ask whether the second call finds the entry, and whether one read repays the write."
       ]
     },
     {
@@ -570,7 +570,7 @@
       "outcomes": [
         "o3"
       ],
-      "section": "8",
+      "section": "4",
       "est_minutes": 4,
       "tags": [
         "prompt-caching",
@@ -578,7 +578,7 @@
         "usage-fields"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "Prompt caching is on, calls arrive every few seconds, and the prefix is well above the minimum length. Yet every response reports `cache_read_input_tokens: 0` and a `cache_creation_input_tokens` equal to the size of the prefix. In one sentence, what is the most likely cause?",
       "answer": {
         "model": "Something in the prefix differs on every call, such as a timestamp or request id in the system prompt or a tool list serialised in an unstable order, so each call writes a new entry and none matches.",
@@ -586,7 +586,7 @@
           "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\b(too short|below (the )?minimum|under (the )?minimum|minimum (cacheable )?length|not long enough)\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!never )(?<!no )\\b(expir\\w*|ttl|lifetime|time-?to-?live|times? out|evict\\w*))(?![\\s\\S]*\\b(prefix|system prompt|tools?|tool list|it) (does not|doesn'?t|never|did not|didn'?t) change\\b)(?![\\s\\S]*\\bnothing (in the prefix )?changes\\b)(?![\\s\\S]*\\bnot (in |at |inside )?(the )?(system prompt|prefix|tools?|tool list|start|front|beginning)\\b)(?![\\s\\S]*\\b(system prompt|prefix|tools?|tool list) (is|are) (fine|stable|unchanged|identical|the same)\\b)(?=[\\s\\S]*(timestamp|\\btime\\b|\\bdate\\b|clock|request[ -]?id|session[ -]?id|\\buuid\\b|\\bnonce\\b|user'?s? name|per[- ](call|request)|(chang|differ|var)\\w* (on |with |for |in )?(every|each) (call|request)|(every|each) (call|request) (changes?|differs?|varies)|non-?deterministic|unordered|unstable|\\bordering\\b|order of (the )?(tools|keys|tool list)|key order|reorder\\w*|shuffl\\w*|serialis\\w*|serializ\\w*|dynamic|volatile|random))(?=[\\s\\S]*\\b(prefix|system prompt|system|tools?|tool list|tool definitions?|front|start|beginning|top|cached part|first block)\\b)(?=[\\s\\S]*\\b(in|into|inside|is|are|was|has|have|contains?|includes?|holds?|changes?|differs?|varies|so|because|of|on|between|from|by|at|with)\\b)[\\s\\S]*\\s\\S"
         ]
       },
-      "explanation": "Section 8: a cache write on every call with no reads means the prefix is never identical twice. With frequent calls and a long enough prefix, expiry and the minimum are ruled out, which leaves a per-call value or unstable serialisation inside the prefix.",
+      "explanation": "Section 4: a cache write on every call with no reads means the prefix is never identical twice. With frequent calls and a long enough prefix, expiry and the minimum are ruled out, which leaves a per-call value or unstable serialisation inside the prefix.",
       "hints": [
         "A write without a later read means the next call did not find a matching entry.",
         "The prompt rules out two other causes; what is left is about the bytes of the prefix."
@@ -609,11 +609,11 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "kind": "design",
       "prompt": "A support assistant on the Anthropic Messages API builds its system prompt as \"Today is {date} {time}. You are the support assistant for Acme...\", loads its 12 tools from a dictionary filled in arrival order at start-up, places the retrieved help-centre chunks before the conversation history, and sends the user's message last. Its input bill did not fall when caching was switched on. Redesign the request so that the prefix caches, say where each moved piece goes and where the breakpoints go, and name the signal that shows the fix worked.",
       "answer_length": "half a page",
-      "solution": "1. **Move the date and time out of the system prompt.** It changes on every call, so it makes the system prompt, and everything after it, differ every time. Put it in the user turn (layer 06) or another late block, behind the breakpoints.\n2. **Make the tool list byte-stable.** A dictionary filled in arrival order can serialise in a different order on each process or deploy. Sort the tools by name and serialise with a fixed key order, so that the tool definitions (layer 02), which come first in Anthropic's prefix order, are identical on every call.\n3. **Breakpoints.** One at the end of the tool definitions and one at the end of the system prompt, so that a later edit to the system prompt still leaves the tools readable. Layers 03 to 06 come after, in the series' order: memory, retrieved chunks, history, then the user message last.\n4. **Check the minimum.** The tools and system prompt together must exceed the model's minimum cacheable length (1,024 tokens on Claude Sonnet 4.5, 4,096 on Claude Haiku 4.5), or nothing is cached and no error is returned.\n5. **Signal.** In the usage block, `cache_read_input_tokens` should become the prefix size on most calls and `cache_creation_input_tokens` should appear only after a deploy or a lapse; the cache-hit rate (cached input tokens over total input tokens) should rise from 0 to roughly the prefix's share of the input, and the cost per call should fall.",
+      "solution": "1. **Move the date and time out of the system prompt.** It changes on every call, so it makes the system prompt, and everything after it, differ every time. Put it in the user turn (layer 06) or another late block, behind the breakpoints.\n2. **Make the tool list byte-stable.** A dictionary filled in arrival order can serialise in a different order on each process or deploy. Sort the tools by name and serialise with a fixed key order, so that the tool definitions (layer 02), which come first in Anthropic's prefix order, are identical on every call.\n3. **Breakpoints.** One at the end of the tool definitions and one at the end of the system prompt, so that a later edit to the system prompt still leaves the tools readable. Everything that changes per call comes after them, with the user message last. The series' order is memory, retrieved chunks, history; putting the history before the chunks is also right, and better once you cache the history as well.\n4. **Check the minimum.** The tools and system prompt together must exceed the model's minimum cacheable length (512 tokens on the three running models, up to 4,096 on others), or nothing is cached and no error is returned.\n5. **Signal.** In the usage block, `cache_read_input_tokens` should become the prefix size on most calls and `cache_creation_input_tokens` should appear only after a deploy or a lapse; the cache-hit rate (cached input tokens over total input tokens) should rise from 0 to roughly the prefix's share of the input, and the cost per call should fall.",
       "rubric": [
         {
           "criterion": "Moves the date and time out of the prefix into a late layer, with the reason (it changes every call)",
@@ -624,7 +624,7 @@
           "points": 2
         },
         {
-          "criterion": "Places breakpoints after the tools and after the system prompt, and keeps layers 03 to 06 in order with the user message last",
+          "criterion": "Places breakpoints after the tools and after the system prompt, and keeps everything that changes per call behind them, with the user message last (history before the chunks is also right)",
           "points": 2
         },
         {
@@ -636,7 +636,7 @@
           "points": 2
         }
       ],
-      "explanation": "Sections 4, 7 and 8: a hit needs an identical prefix up to a breakpoint, in the order tools, system, messages. A per-call value in the system prompt and an unstable tool order both break it; the usage fields and the cache-hit rate show whether reads have returned.",
+      "explanation": "Sections 4 and 7: a hit needs an identical prefix up to a breakpoint, in the order tools, system, messages. A per-call value in the system prompt and an unstable tool order both break it; the usage fields and the cache-hit rate show whether reads have returned.",
       "hints": [
         "List every piece that can differ between two calls and check whether it sits before a breakpoint.",
         "On this API the tools are the first thing in the prefix, so their byte order matters most."
@@ -659,18 +659,18 @@
         "observability"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "kind": "connect",
       "connects": [
         "ctx-004",
         "ctx-022"
       ],
-      "prompt": "Post 04 sized the support agent at about 10,500 input and 400 output tokens per call, and post 22 instruments traces and dashboards. Using this post's rates and multipliers, propose the cost guardrails to set before launch for that agent at 200,000 calls a day on Claude Sonnet 4.5: a per-call dollar ceiling with its reasoning, a routing rule for the cheap tier, a `max_tokens` setting, and the cache-hit alert, with the numbers each one is based on. Say which numbers are illustrative.",
+      "prompt": "Post 04 sized the support agent at about 10,500 input and 400 output tokens per call, and post 22 instruments traces and dashboards. Using this post's rates and multipliers, propose the cost guardrails to set before launch for that agent at 200,000 calls a day on Claude Sonnet 5.6: a per-call dollar ceiling with its reasoning, a routing rule for the cheap tier, a `max_tokens` setting, and the cache-hit alert, with the numbers each one is based on. Say which numbers are illustrative.",
       "answer_length": "half a page",
-      "solution": "1. **Expected cost.** At 3 and 15 dollars per million, an uncached call costs 0.0375 dollars and a call that reads the 4,600-token prefix 0.02508 (`cost_model.py`); the daily bill is about 7,500 dollars uncached and about 5,016 dollars cached. All token counts and the volume are illustrative.\n2. **Per-call ceiling.** Set it above the normal cached cost with room for a cache write (0.04095) and a long answer, for example 0.06 dollars, enforced in code; a call that would exceed it is an error to investigate, not to pay silently. Per-layer token ceilings (post 04's allocation) stop retrieval or history from growing into the budget.\n3. **Routing.** Send short, well-defined steps (intent detection, extraction, summarising old history) to Claude Haiku 4.5, a fifth of the price per token, and escalate to Sonnet only when a check flags the answer (a cascade); quality is confirmed with an evaluation suite, not assumed.\n4. **max_tokens.** Output is five times the input price, so cap it near the typical reply (400 tokens) with some headroom, for example 600, and treat truncations as a design signal.\n5. **Cache-hit alert.** The best case for this layout is 4,600 / 10,500 = 43.8% of input tokens read from the cache. Following post 22, record `cache_read_input_tokens`, `cache_creation_input_tokens` and `input_tokens` per span, and alert when the hit rate falls well below that level (say under 30%) after a deploy, which is the fingerprint of a prefix change.",
+      "solution": "1. **Expected cost.** At 2 and 10 dollars per million, an uncached call costs 0.025 dollars and a call that reads the 4,600-token prefix 0.01626 (`cost_model.py`); the daily bill is about 5,000 dollars uncached and about 3,252 dollars cached. All token counts and the volume are illustrative.\n2. **Per-call ceiling.** Set it above the normal cached cost with room for a cache write (0.0273) and a long answer, for example 0.04 dollars, enforced in code; a call that would exceed it is an error to investigate, not to pay silently. Per-layer token ceilings (post 04's allocation) stop retrieval or history from growing into the budget.\n3. **Routing.** Send short, well-defined steps (intent detection, extraction, summarising old history) to Claude Haiku 5.5, a twentieth of the price per token, and escalate to Sonnet only when a check flags the answer (a cascade); quality is confirmed with an evaluation suite, not assumed.\n4. **max_tokens.** Output is five times the input price, so cap it near the typical output (400 tokens, thinking included) with some headroom, for example 600, and treat truncations as a design signal.\n5. **Cache-hit alert.** The best case for this layout is 4,600 / 10,500 = 43.8% of input tokens read from the cache. Following post 22, record `cache_read_input_tokens`, `cache_creation_input_tokens` and `input_tokens` per span, and alert when the hit rate falls well below that level (say under 30%) after a deploy, which is the fingerprint of a prefix change.",
       "rubric": [
         {
-          "criterion": "Computes the per-call and daily cost with and without caching from the stated rates (0.0375 and 0.02508; about 7,500 and 5,016 dollars a day)",
+          "criterion": "Computes the per-call and daily cost with and without caching from the stated rates (0.025 and 0.01626; about 5,000 and 3,252 dollars a day)",
           "points": 2
         },
         {
@@ -698,37 +698,6 @@
       "hints": [
         "Start from the per-call costs printed by the post's snippet and scale them to the daily volume.",
         "For the alert, work out the largest share of input tokens this layout can ever read from the cache."
-      ]
-    },
-    {
-      "id": "ctx-005-q16",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1",
-        "o4"
-      ],
-      "section": "6",
-      "est_minutes": 10,
-      "tags": [
-        "prompt-caching",
-        "pricing",
-        "python"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-12",
-      "kind": "fix",
-      "language": "python",
-      "prompt": "`call_cost` should price one call: the cache multiplier (1.25 for a five-minute write, 0.1 for a read, 1 without caching) applies to the prefix tokens only, the input tokens after the prefix pay the base input price, and the output tokens pay the output price. The starter gets the uncached case right but the cached cases wrong. Fix it.",
-      "starter": "CACHE_WRITE_5M = 1.25   # times the base input price\nCACHE_READ = 0.1        # times the base input price\n\n\ndef call_cost(rate, prefix, rest, output, mode=\"none\"):\n    \"\"\"Dollar cost of one call.\n\n    rate: {\"input\": dollars per million tokens, \"output\": dollars per million tokens}\n    prefix: tokens of the cacheable prefix; rest: input tokens after it; output: output tokens\n    mode: \"none\" (no caching), \"write\" (a five-minute cache write) or \"read\" (a cache hit)\n    \"\"\"\n    factor = {\"none\": 1.0, \"write\": CACHE_WRITE_5M, \"read\": CACHE_READ}[mode]\n    input_cost = (prefix + rest) * rate[\"input\"] * factor / 1e6\n    output_cost = output * rate[\"output\"] / 1e6\n    return input_cost + output_cost\n",
-      "solution": "CACHE_WRITE_5M = 1.25   # times the base input price\nCACHE_READ = 0.1        # times the base input price\n\n\ndef call_cost(rate, prefix, rest, output, mode=\"none\"):\n    \"\"\"Dollar cost of one call.\n\n    rate: {\"input\": dollars per million tokens, \"output\": dollars per million tokens}\n    prefix: tokens of the cacheable prefix; rest: input tokens after it; output: output tokens\n    mode: \"none\" (no caching), \"write\" (a five-minute cache write) or \"read\" (a cache hit)\n    \"\"\"\n    factor = {\"none\": 1.0, \"write\": CACHE_WRITE_5M, \"read\": CACHE_READ}[mode]\n    prefix_cost = prefix * rate[\"input\"] * factor / 1e6\n    rest_cost = rest * rate[\"input\"] / 1e6\n    output_cost = output * rate[\"output\"] / 1e6\n    return prefix_cost + rest_cost + output_cost\n",
-      "tests": "from math import isclose\n\nsonnet = {\"input\": 3.0, \"output\": 15.0}\nopus = {\"input\": 5.0, \"output\": 25.0}\n\n# 1. Without caching every input token pays the base price (the post's section 6 turn).\nassert isclose(call_cost(sonnet, 4600, 5900, 400, \"none\"), 0.0375, rel_tol=1e-9), \"no caching: 0.0375 dollars\"\n\n# 2. A cache read discounts the prefix only; the rest of the input and the output pay full price.\nassert isclose(call_cost(sonnet, 4600, 5900, 400, \"read\"), 0.02508, rel_tol=1e-9), \"cache read: 0.02508 dollars\"\n\n# 3. A cache write charges the premium on the prefix only.\nassert isclose(call_cost(sonnet, 4600, 5900, 400, \"write\"), 0.04095, rel_tol=1e-9), \"cache write: 0.04095 dollars\"\n\n# 4. Another tier and another split, so a hard-coded answer cannot pass.\nassert isclose(call_cost(opus, 6000, 4000, 500, \"read\"), 0.0355, rel_tol=1e-9), \"Opus read: 0.0355 dollars\"\nassert isclose(call_cost(opus, 6000, 4000, 500, \"write\"), 0.07, rel_tol=1e-9), \"Opus write: 0.07 dollars\"\n\n# 5. With an empty prefix the mode makes no difference.\nfor mode in (\"none\", \"write\", \"read\"):\n    assert isclose(call_cost(opus, 0, 12000, 200, mode), 0.065, rel_tol=1e-9), \"empty prefix: 0.065 dollars\"\n\n# 6. The output price never takes a cache multiplier.\nassert isclose(call_cost(sonnet, 0, 0, 1000, \"read\"), 0.015, rel_tol=1e-9), \"output is never discounted\"\n\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 6: only the prefix is written or read; the 5,900 tokens after it are new on every call and pay the full input price. The starter multiplies the whole input by the cache factor, which overstates the read discount and the write premium.",
-      "hints": [
-        "Check which tokens the cache multiplier is applied to in the starter.",
-        "Price the prefix, the rest of the input and the output as three separate terms."
       ]
     },
     {

@@ -1,13 +1,13 @@
 id: ctx-005
 slug: 05-economics-of-context
 title: "05 - The economics of context: pricing, caching, and latency"
-summary: "A call costs its input and output tokens at the tier's rates, and a cached prefix changes only what the prefix costs. Pricing one agent turn with and without caching shows what decides whether a working demo can ship."
+summary: "A call costs its input and output tokens at the tier's rates, and a cached prefix changes only what the prefix costs. Pricing one agent call with and without caching shows what decides whether a working demo can ship."
 date: 2026-05-14
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: intermediate
-reading_time: 19
+reading_time: 18
 tags: [context-engineering, economics, pricing, prompt-caching, latency, model-routing, kv-cache]
 hero: diagrams/01-cache-miss-and-hit.svg
 prerequisites: [ctx-004]

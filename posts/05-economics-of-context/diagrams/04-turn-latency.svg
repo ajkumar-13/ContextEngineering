@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-turn-latency-title" aria-describedby="ctx-04-turn-latency-desc">
 <title id="ctx-04-turn-latency-title">A cache hit shortens the wait for the first token</title>
-<desc id="ctx-04-turn-latency-desc">Two rows show one agent turn. On a cache miss, prefill computes all 10,500 input tokens in one parallel pass before the first token appears, then decode runs 400 forward passes in sequence, one per output token. On a cache hit, the 4,600 prefix tokens are read from the cache and prefill computes only 5,900, so the first token comes sooner; decode is the same 400 passes. Below, total time is prefill time plus the number of output tokens times the time per decode step.</desc>
+<desc id="ctx-04-turn-latency-desc">Two rows show one agent call. On a cache miss, prefill computes all 10,500 input tokens in one parallel pass before the first token appears, then decode runs 400 forward passes in sequence, one per output token. On a cache hit, the 4,600 prefix tokens are read from the cache and prefill computes only 5,900, so the first token comes sooner; decode is the same 400 passes. Below, total time is prefill time plus the number of output tokens times the time per decode step.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -221,5 +221,5 @@
 <text x="248" y="380" class="t-label f-blue-ink" data-w="395">+ 4,600 prefix tokens read from the cache, not recomputed</text>
 </g>
 <text x="40" y="448" class="t-math" data-w="236"><tspan class="i">T</tspan><tspan class="sub" dy="4">total</tspan><tspan dy="-4">​</tspan> = <tspan class="i">T</tspan><tspan class="sub" dy="4">prefill</tspan><tspan dy="-4">​</tspan> + <tspan class="i">N</tspan><tspan class="sub" dy="4">out</tspan><tspan dy="-4">​</tspan> · <tspan class="i">T</tspan><tspan class="sub" dy="4">decode</tspan><tspan dy="-4">​</tspan></text>
-<text x="40" y="504" class="t-note" data-w="619">Streaming shows decode as it happens; nothing shows the user anything before prefill ends.</text>
+<text x="40" y="504" class="t-note" data-w="582">Streaming shows decode as it happens; before prefill ends there is no token to stream.</text>
 </svg>

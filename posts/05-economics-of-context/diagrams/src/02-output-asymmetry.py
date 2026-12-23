@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/05-economics-of-context/diagrams/src/02-output-asymmetry.py
 Writes posts/05-economics-of-context/diagrams/02-output-asymmetry.svg.
 The two calls are the section 3 example (illustrative token counts); the dollars are computed by
-cost_model.py (call_cost at the Claude Sonnet 4.5 rates, Anthropic "Pricing", consulted 12 October 2026)
+cost_model.py (call_cost at the Claude Sonnet 5.6 rates, Anthropic "Pricing", consulted 23 December 2026)
 and asserted against the values it prints and the post quotes.
 """
 import runpy
@@ -16,13 +16,13 @@ from figkit import Figure, Box, num  # noqa: E402
 
 SNIP = Path(__file__).resolve().parents[2] / "snippets" / "cost_model.py"
 M = runpy.run_path(str(SNIP), run_name="snippet")
-RATE = M["RATES"]["Claude Sonnet 4.5"]
-assert RATE == {"input": 3.00, "output": 15.00}
+RATE = M["RATES"]["Claude Sonnet 5.6"]
+assert (RATE["input"], RATE["output"]) == (2.00, 10.00)
 CALLS = [("Short prompt,", "long answer", 2000, 2500), ("Long prompt,", "short answer", 12000, 200)]
 COST = [M["call_cost"](RATE, 0, i, o) for _, _, i, o in CALLS]
-assert [f"{c['total']:.5f}" for c in COST] == ["0.04350", "0.03900"]
-assert [f"{c['rest']:.5f}" for c in COST] == ["0.00600", "0.03600"]
-assert [f"{c['output']:.5f}" for c in COST] == ["0.03750", "0.00300"]
+assert [f"{c['total']:.5f}" for c in COST] == ["0.02900", "0.02600"]
+assert [f"{c['rest']:.5f}" for c in COST] == ["0.00400", "0.02400"]
+assert [f"{c['output']:.5f}" for c in COST] == ["0.02500", "0.00200"]
 RATIO = RATE["output"] / RATE["input"]
 assert RATIO == 5
 
@@ -33,15 +33,15 @@ def usd(v):
 
 fig = Figure(
     "02-output-asymmetry", "A sixth of the input, and still the dearer call",
-    "Two calls on Claude Sonnet 4.5, drawn in tokens on the left and in dollars on the right. The short "
+    "Two calls on Claude Sonnet 5.6, drawn in tokens on the left and in dollars on the right. The short "
     "prompt sends 2,000 input tokens and gets 2,500 output tokens; the long prompt sends 12,000 input tokens "
-    "and gets 200. In dollars the short prompt costs $0.00600 for input plus $0.03750 for output, $0.04350, "
-    "and the long prompt $0.03600 plus $0.00300, $0.03900, because an output token costs 5 times an input token.",
-    subtitle="Claude Sonnet 4.5: $3 per million input tokens, $15 per million output tokens (Anthropic, 12 October 2026).",
+    "and gets 200. In dollars the short prompt costs $0.00400 for input plus $0.02500 for output, $0.02900, "
+    "and the long prompt $0.02400 plus $0.00200, $0.02600, because an output token costs 5 times an input token.",
+    subtitle="Claude Sonnet 5.6: $2 per million input tokens, $10 per million output tokens (Anthropic, 23 December 2026).",
     data_w=True)
 
 TX0, TSCALE = 232, 288 / 12200          # token bars
-DX0, DSCALE = 584, 256 / 0.045           # dollar bars
+DX0, DSCALE = 584, 256 / 0.030           # dollar bars
 BAR_H = 48
 ROW_Y = [168, 280]
 STYLE = {"in": ("neutral-soft", "rule"), "out": ("ink-muted", None)}
@@ -91,5 +91,5 @@ EQUIV = CALLS[0][3] * RATIO
 assert EQUIV == 12500
 fig.text(40, 444, f"At 5 times the price, the 2,500 output tokens cost as much as {num(int(EQUIV))} input tokens.",
          "label")
-fig.caption("The bill follows the answer: trimming output saves five times what trimming input does, per token.")
+fig.caption("At these rates, a token trimmed from the answer saves as much as five trimmed from the prompt.")
 fig.write()
