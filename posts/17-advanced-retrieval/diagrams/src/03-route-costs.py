@@ -3,8 +3,8 @@
 Run from the series root:  uv run python posts/17-advanced-retrieval/diagrams/src/03-route-costs.py
 Writes posts/17-advanced-retrieval/diagrams/03-route-costs.svg.
 
-Every number is computed from route_costs.py (imported), from its cited rates (Claude Sonnet 4.5 as of
-early 2026, Anthropic's cache multipliers, ColBERT and ColBERTv2 bytes per vector, GraphRAG's chunking) and its
+Every number is computed from route_costs.py (imported), from its cited rates (Claude Sonnet 5.6 as of
+23 December 2026, Anthropic's cache multipliers, ColBERT and ColBERTv2 bytes per vector, GraphRAG's chunking) and its
 illustrative sizes, and each printed string is asserted against the snippet's own output quoted in index.md.
 """
 import math
@@ -30,7 +30,7 @@ colbert, colbert_v2 = rc.CORPUS * rc.COLBERT_BYTES / 1e6, rc.CORPUS * rc.COLBERT
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for s in (f"{rag:.5f}", f"{uncached:.5f}", f"{read:.5f}", f"one call {sql:.5f}", f"{chunks:,} extraction calls",
           f"{build:.2f} dollars", f"per chunk {single:.2f} MB", f"ColBERT {colbert:.0f} MB", f"ColBERTv2 {colbert_v2:.0f} MB",
-          "The figure below lays the routes side by side."):
+          "does it for Claude Sonnet 5.6"):
     assert s in BODY, s
 
 
@@ -45,12 +45,13 @@ ROWS = [
     ["Late interaction", f"one vector per token: {colbert:.0f} MB, {colbert_v2:.0f} MB compressed",
      "MaxSim over the candidates"],
     ["Text-to-SQL", "schema descriptions indexed", f"{d(sql, 4)}, {d(2 * sql, 4)} with a repair"],
-    ["Long-context load", "nothing", f"{d(uncached, 3)} uncached, {d(read, 4)} cached"],
+    ["Long-context load", "nothing", f"{d(uncached, 3)} uncached, {d(read, 4)} from the cache"],
 ]
-assert f"{rag:.3f}" == "0.006" and f"{sql:.4f}" == "0.0087" and f"{read:.4f}" == "0.0075"
+assert f"{rag:.3f}" == "0.004" and f"{sql:.4f}" == "0.0058" and f"{read:.4f}" == "0.0025"
+assert f"{uncached:.3f}" == "0.050" and f"{build:.2f}" == "12.40"
 
 desc = ("A table of five retrieval routes, with the work each does offline for a 1,000,000-token corpus and the cost "
-        "it adds per question, computed at illustrative sizes on Claude Sonnet 4.5 rates as of early 2026. Hybrid "
+        "it adds per question, computed at illustrative sizes on Claude Sonnet 5.6 rates of 23 December 2026. Hybrid "
         f"RAG: one vector per chunk, {single:.2f} MB; {rc.TOP_K * rc.CHUNK:,} tokens, {d(rag, 3)}. GraphRAG: "
         f"{chunks:,} extraction calls, {d(build, 2)}; a walk that grows with hop depth. Late interaction: one vector "
         f"per token, {colbert:.0f} MB, or {colbert_v2:.0f} MB compressed; MaxSim over the candidates. Text-to-SQL: "
@@ -58,9 +59,9 @@ desc = ("A table of five retrieval routes, with the work each does offline for a
         f"offline; {d(uncached, 3)} uncached, {d(read, 4)} on a cache read.")
 
 fig = Figure("03-route-costs", "Some routes pay offline, others on every question", desc,
-             subtitle="Computed by route_costs.py: Claude Sonnet 4.5 rates as of early 2026, illustrative "
-                      "sizes.", data_w=True)
+             subtitle="Claude Sonnet 5.6 rates of 23 December 2026, illustrative sizes. Thinking is not "
+                      "included.", data_w=True)
 fig.table(40, 120, ROWS, [176, 360, 344], row_h=48, highlight_row={2: "neutral-soft", 3: "neutral-soft"})
 fig.text(40, 448, "Shaded: the two routes whose main cost is built offline, before any question arrives.", "note")
-fig.caption("Long context costs most per question until it is cached; GraphRAG and late interaction pay up front.")
+fig.caption("The cached price of the long-context load holds only after a first call that writes the cache.")
 fig.write()

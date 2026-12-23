@@ -18,38 +18,38 @@
         "structured-data"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A support analytics assistant is asked: \"What was the average refund amount per region in 2025?\" Which shape of question is this, in the sense of the four ceilings of hybrid RAG?",
+      "updated": "2026-12-23",
+      "prompt": "A courier has a record of each of this year's 40,000 deliveries. Its assistant is asked: \"On which weekday are we late most often?\" Which of the four shapes that defeat hybrid RAG does this question have?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Multi-hop: the answer joins facts from several documents.",
           "correct": false,
-          "feedback": "No relation has to be followed from one document to another; the question asks for a number computed over many records."
+          "feedback": "No relation leads from one delivery to another. The answer comes from grouping and counting all of them."
         },
         {
           "key": "b",
           "text": "Structured data: the answer is computed over rows in a table.",
           "correct": true,
-          "feedback": "Right. An average per region is an aggregate over rows; it is computed by a database query, not found in a passage."
+          "feedback": "Right. The late deliveries are counted for each weekday, and the counts are compared. No passage states the result."
         },
         {
           "key": "c",
           "text": "Whole document: the answer needs every page of one document.",
           "correct": false,
-          "feedback": "The data is not one document to be read end to end; it is a set of records to be aggregated."
+          "feedback": "The question does need all the records, but they are rows to be counted, and not one document to be read."
         },
         {
           "key": "d",
           "text": "Rare exact term: the answer hinges on one identifier the embedding model has not seen.",
           "correct": false,
-          "feedback": "The question contains no rare identifier; \"refund\", \"region\" and \"2025\" are ordinary words and a year."
+          "feedback": "There is no rare identifier here. \"Weekday\" and \"late\" are ordinary words."
         }
       ],
-      "explanation": "Section 2: a structured-data question is answered by computing over rows, here an average grouped by region. Retrieving the nearest rows cannot guarantee every qualifying row is included, so the route is text-to-SQL.",
+      "explanation": "Section 2: a question about structured data is answered by computing over rows, here a count of late deliveries for each weekday. The rows nearest to the question need not include every row that counts, so the route is text-to-SQL.",
       "hints": [
-        "Ask whether the answer is written anywhere, or has to be computed."
+        "Is the answer written down anywhere, or does it have to be computed?"
       ]
     },
     {
@@ -68,24 +68,24 @@
         "techniques"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "Match each question to the technique that serves its shape. One technique on the right matches no question.",
       "left": [
         {
           "key": "a",
-          "text": "Which services depend on libraries maintained by the team that left in March?"
+          "text": "Which bridges were inspected by engineers whose licence was withdrawn later?"
         },
         {
           "key": "b",
-          "text": "Summarise how the tone of this 80-page report changes from start to end."
+          "text": "How does the narrator's opinion of the sea change over this 80-page travel diary?"
         },
         {
           "key": "c",
-          "text": "How many enterprise customers in EMEA churned last quarter?"
+          "text": "How many trains reached the main station late in March?"
         },
         {
           "key": "d",
-          "text": "Which firmware fixes the fault on part AX-7731?"
+          "text": "What does warning W-7731 on the pump controller mean?"
         }
       ],
       "right": [
@@ -116,9 +116,9 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Section 2's table: a chain from team to libraries to services is multi-hop (GraphRAG); a change across a whole report needs the whole document (long-context load); a count over customers is structured (text-to-SQL); a part number the embedding model never learned is a rare exact term (late interaction). HyDE is a query-side pattern from post 09 and serves none of the four ceilings.",
+      "explanation": "Section 2's table. A chain from withdrawn licences to engineers to bridges is multi-hop (GraphRAG). A change across a whole diary needs the whole document (long-context load). A count over arrivals is structured data (text-to-SQL). A warning code that the embedding model never learned is a rare exact term (late interaction). HyDE rewrites the query, as post 09 explains, and removes none of the four ceilings.",
       "hints": [
-        "For each question, ask what unit the answer is made of: a path, a whole document, rows, or one token."
+        "What is the answer to each question made of: a path, a whole document, rows, or one token?"
       ]
     },
     {
@@ -137,39 +137,39 @@
         "multi-hop"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A team sees one multi-hop question fail: \"Who buys from the vendors that failed the 2024 audit?\" It is asked a few times a month, the audit report names the vendors, and no other relation questions appear in the logs. What is the cheapest fix that answers it?",
+      "updated": "2026-12-23",
+      "prompt": "One multi-hop question keeps failing: \"Which firms are downstream of the vendors that failed the 2024 audit?\" It is asked a few times a month. The audit report names the vendors, and the logs show no other questions about relations. What is the cheapest fix that answers it?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Build a knowledge graph of the whole corpus and walk it one hop from the vendors.",
           "correct": false,
-          "feedback": "It works, but it buys a model call per chunk for one rare question; a graph pays where the same relations are asked about repeatedly."
+          "feedback": "This works, but it pays for a model call per chunk to answer one rare question. A graph pays when the same relations are asked about repeatedly."
         },
         {
           "key": "b",
           "text": "Retrieve once, read the vendor names from the audit report, and retrieve again with them.",
           "correct": true,
-          "feedback": "Right. One bridge needs no graph: this two-step retrieval, post 09's decomposition, found both buyers in the post's toy run."
+          "feedback": "Right. One bridge needs no graph. This two-step search, post 09's decomposition, found both buyers in the post's toy run."
         },
         {
           "key": "c",
-          "text": "Raise top-k from 3 to 10 so the buyer documents make it into the window.",
+          "text": "Raise top-k from 3 to 10, so that the buyer documents make it into the window.",
           "correct": false,
-          "feedback": "The buyer documents share no word with the question, so they score nothing; a larger k packs more unrelated documents, not them."
+          "feedback": "The buyer documents share no word with the question, so a keyword search gives them no score. A larger k mostly packs more unrelated documents."
         },
         {
           "key": "d",
           "text": "Switch the dense retriever to a late-interaction model.",
           "correct": false,
-          "feedback": "Late interaction sharpens token matches; the buyer documents still contain none of the question's tokens."
+          "feedback": "Late interaction sharpens the matches between tokens, but the buyer documents contain none of the question's words."
         }
       ],
-      "explanation": "Section 3 runs three strategies on the toy corpus: single hop finds neither buyer, while both the two-step run and the graph find both. For one bridge asked rarely, the two-step query is the cheaper fix; the graph earns its build cost when the same kinds of relation are asked about again and again.",
+      "explanation": "Section 3 tries three strategies on the toy corpus. A single search finds neither buyer, while the two-step run and the graph both find the two. For one bridge that is rarely asked about, the second query is cheaper. A graph earns its building cost when the same kinds of relation are asked about again and again.",
       "hints": [
-        "Count what each fix costs before the first question and on each question.",
-        "Ask whether the second fact can be reached by a second query built from the first answer."
+        "For each fix, count what it costs before the first question and on every question.",
+        "Could a second query, built from the first answer, reach the second fact?"
       ]
     },
     {
@@ -187,8 +187,8 @@
         "late-interaction"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A two-token query is scored against two documents of three tokens each. The cosine similarities (rows: query tokens 1 and 2; columns: document tokens 1 to 3) are: document X, row 1: 0.2, 0.9, 0.1; row 2: 0.3, 0.4, 0.6. Document Y, row 1: 0.6, 0.6, 0.5; row 2: 0.5, 0.5, 0.4. Compute the MaxSim score of each document.",
+      "updated": "2026-12-23",
+      "prompt": "A query of two tokens is scored against two documents of three tokens each. These are the cosine similarities, with one row per query token and one column per document token. Document X, row 1: 0.2, 0.9, 0.1. Row 2: 0.3, 0.4, 0.6. Document Y, row 1: 0.6, 0.6, 0.5. Row 2: 0.5, 0.5, 0.4. What is the MaxSim score of each document?",
       "answer": {
         "parts": [
           {
@@ -205,11 +205,11 @@
           }
         ]
       },
-      "precision_note": "MaxSim = sum over query tokens of the row maximum: X = 0.9 + 0.6 = 1.5; Y = 0.6 + 0.5 = 1.1, as maxsim() in snippets/maxsim.py computes it. Taking the largest column sum instead gives 1.3 for X.",
-      "explanation": "Section 4: for each query token take its highest similarity to any document token, then add. X wins 1.5 to 1.1 although Y's similarities are higher on average (0.52 against 0.42): MaxSim rewards one strong match per query token, which is how a single exact match on a rare term survives.",
+      "precision_note": "MaxSim adds the maximum of each row, one row per query token: X = 0.9 + 0.6 = 1.5 and Y = 0.6 + 0.5 = 1.1, as maxsim() in snippets/maxsim.py computes it. Taking the largest column sum gives 1.3 for X, which is wrong.",
+      "explanation": "Section 4: for each query token, take its highest similarity to any document token, then add. X wins by 1.5 to 1.1, although Y's similarities are higher on average (0.52 against 0.42). MaxSim rewards one strong match per query token, and that is how a single exact match on a rare term survives.",
       "hints": [
-        "Work row by row: one maximum per query token.",
-        "Add the two row maxima for each document."
+        "Work row by row: each query token has one maximum.",
+        "Add the two row maxima of each document."
       ]
     },
     {
@@ -227,17 +227,17 @@
         "pooling"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "In one sentence: why can a single-vector retriever rank a generic chunk above a chunk that contains the query's rare identifier?",
+      "updated": "2026-12-23",
+      "prompt": "In one sentence: why can a retriever with one vector per chunk rank a generic chunk above a chunk that contains the query's rare identifier?",
       "answer": {
         "model": "Because the chunk is pooled into one vector, the strong match on the one rare token is averaged with all the chunk's other tokens and diluted, so a chunk that matches the query's common words scores higher.",
         "accept": [
-          "^(?=(?:\\S+\\s+){4}\\S)(?![\\s\\S]*\\b(rare|identifier|e-4012)\\b[^.;]{0,30}\\b(dominat\\w*|stands? out|wins?)\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(maxsim|late[- ]interaction|colbert)\\b[^.;]{0,40}\\b(averag\\w*|pool\\w*|dilut\\w*|wash\\w*)\\b)(?![\\s\\S]*\\b(does not|doesn'?t|do not|don'?t|never|isn'?t|is not|aren'?t|are not|not|without|cannot|can'?t|won'?t)\\b[^.;]{0,15}\\b(pool\\w*|averag\\w*|dilut\\w*|wash\\w*|los[et]\\w*|mean)\\b)(?![\\s\\S]*\\b(keeps|preserves|retains) (every|each|all)\\b)(?=[\\s\\S]*\\b(pool\\w*|averag\\w*|mean(ed|s)?\\b|one vector|single vector|one embedding|single embedding|compress\\w*|collaps\\w*|squash\\w*|summed)\\b)(?=[\\s\\S]*\\b(dilut\\w*|wash\\w*|drown\\w*|swamp\\w*|outweigh\\w*|lost|loses?|hidden|hides?|hide|blur\\w*|smear\\w*|overwhelm\\w*|outnumber\\w*|small share|counts? (for )?little|other (words|tokens)|rest of the (chunk|tokens|words)|common words|generic words|many other|away)\\b)[\\s\\S]*\\S"
+          "^(?=(?:\\S+\\s+){4}\\S)(?![\\s\\S]*\\b(rare|identifier|e-4012)\\b[^.;]{0,30}(?<!not )(?<!n't )(?<!longer )\\b(dominat\\w*|stands? out|wins?)\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(maxsim|late[- ]interaction|colbert)\\b[^.;]{0,40}\\b(averag\\w*|pool\\w*|dilut\\w*|wash\\w*)\\b)(?![\\s\\S]*\\b(does not|doesn'?t|do not|don'?t|never|isn'?t|is not|aren'?t|are not|not|without|cannot|can'?t|won'?t)\\b[^.;]{0,15}\\b(pool\\w*|averag\\w*|dilut\\w*|wash\\w*|los[et]\\w*|mean)\\b)(?![\\s\\S]*\\b(keeps|preserves|retains) (every|each|all)\\b)(?=[\\s\\S]*\\b(pool\\w*|averag\\w*|mean(ed|s)?\\b|one vector|single vector|one embedding|single embedding|compress\\w*|collaps\\w*|squash\\w*|summed)\\b)(?=[\\s\\S]*\\b(dilut\\w*|wash\\w*|drown\\w*|fad(e|es|ed|ing)|disappear\\w*|vanish\\w*|weak\\w*|hardly|barely|little weight|averaged out|(not|no longer) stand out|no longer stands out|small part|swamp\\w*|outweigh\\w*|lost|loses?|hidden|blur\\w*|smear\\w*|overwhelm\\w*|outnumber\\w*|small share|counts? (for )?little|(averag\\w*|pool\\w*|mean|mix\\w*)\\b[^.;]{0,60}\\b(other|common) (words|tokens)|away)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Section 4: a bi-encoder pools the whole chunk into one vector, which averages away which token matched which. In the toy run chunk B, which matches \"fix\" and \"error\", beats chunk A, which holds E-4012, 0.55 to 0.51; MaxSim, which keeps every token's best match, reverses the order.",
+      "explanation": "Section 4: the whole chunk is pooled into one vector, and which token matched which is averaged away. In the toy run, chunk B matches \"fix\" and \"error\" and beats chunk A, which holds E-4012, by 0.55 to 0.51. MaxSim keeps the best match of every query token and reverses the order.",
       "hints": [
-        "Think about what happens to one token's contribution when a whole chunk becomes one vector."
+        "What happens to the contribution of one token when a whole chunk becomes one vector?"
       ]
     },
     {
@@ -255,7 +255,7 @@
         "formula"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "With query token vectors $\\mathbf{q}_i$ and document token vectors $\\mathbf{d}_j$, which expression is ColBERT's MaxSim score?",
       "select": "single",
       "options": [
@@ -263,30 +263,30 @@
           "key": "a",
           "text": "$\\sum_i \\max_j \\mathbf{q}_i \\cdot \\mathbf{d}_j$",
           "correct": true,
-          "feedback": "Right: each query token keeps its best match anywhere in the document, and the maxima are summed over the query."
+          "feedback": "Right. Each query token keeps its best match anywhere in the document, and the maxima are added over the query."
         },
         {
           "key": "b",
           "text": "$\\max_j \\sum_i \\mathbf{q}_i \\cdot \\mathbf{d}_j$",
           "correct": false,
-          "feedback": "This picks the single document token that best matches the whole query; one token cannot match \"fix\", \"error\" and an identifier at once."
+          "feedback": "This picks the one document token that best matches the whole query. One token cannot match \"fix\", \"error\" and an identifier at once."
         },
         {
           "key": "c",
           "text": "$\\sum_j \\max_i \\mathbf{q}_i \\cdot \\mathbf{d}_j$",
           "correct": false,
-          "feedback": "This sums over document tokens, so a long document gains score just by being long, whatever the query asks."
+          "feedback": "This adds over the document's tokens, so a long document gains score by being long."
         },
         {
           "key": "d",
           "text": "$\\bar{\\mathbf{q}} \\cdot \\bar{\\mathbf{d}}$, the product of the two mean vectors",
           "correct": false,
-          "feedback": "That is the pooled single-vector score that late interaction replaces; it is what washes out a rare-term match."
+          "feedback": "This is the pooled score with one vector per text. It washes out a match on a rare term, and late interaction replaces it."
         }
       ],
-      "explanation": "Section 4 and the notation guide: $s(q, d) = \\sum_i \\max_j \\mathbf{q}_i \\cdot \\mathbf{d}_j$. The maximum is taken per query token over the document's tokens, and the sum runs over the query, so the score has one term per query token.",
+      "explanation": "Section 4: $s(q, d) = \\sum_i \\max_j \\mathbf{q}_i \\cdot \\mathbf{d}_j$. The maximum runs over the document's tokens and the sum over the query's, so the score has one term for each query token.",
       "hints": [
-        "How many terms should the score have: one per query token, or one per document token?"
+        "How many terms should the sum have: one per query token, or one per document token?"
       ]
     },
     {
@@ -305,29 +305,29 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A 40,000-token contract is loaded whole for a session of 8 questions on Claude Sonnet 4.5 at 3 dollars per million input tokens (as of early 2026). A five-minute cache write costs 1.25 times the input price and a cache read 0.1 times. All 8 questions arrive within the cache lifetime. Counting only the document's tokens, what does the session cost without caching, and with caching (the first call writes, the other 7 read)?",
+      "updated": "2026-12-23",
+      "prompt": "A contract of 40,000 tokens is loaded whole for a session of 8 questions on Claude Sonnet 5.6, at 2 dollars per million input tokens (23 December 2026). A five-minute cache write costs 1.25 times the input price and a cache read 0.05 times. The questions come one after another, never more than five minutes apart. Count only the document's tokens. What does the session cost without caching, and with caching, when the first call writes and the other 7 read?",
       "answer": {
         "parts": [
           {
             "label": "without caching",
-            "value": 0.96,
+            "value": 0.64,
             "tolerance": 0.0005,
             "unit": "dollars"
           },
           {
             "label": "with caching",
-            "value": 0.234,
-            "tolerance": 0.005,
+            "value": 0.128,
+            "tolerance": 0.0025,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "Uncached: 8 x 40,000 x 3 / 10^6 = 0.96. Cached: 40,000 x 3 x 1.25 / 10^6 = 0.15 for the write, plus 7 x 40,000 x 3 x 0.1 / 10^6 = 0.084 for the reads, 0.234 in all; the arithmetic of dollars() in snippets/route_costs.py. Forgetting the write premium gives 0.204, and eight reads 0.246; 0.23, rounded to cents, is accepted.",
-      "explanation": "Section 6: the first call pays the write premium on the whole document and every later call within the lifetime pays a tenth of the input price for it. Caching cuts this session's document cost by about three quarters, which is what makes the long-context route affordable for a document asked about repeatedly.",
+      "precision_note": "Uncached: 8 x 40,000 x 2 / 10^6 = 0.64. Cached: 40,000 x 2 x 1.25 / 10^6 = 0.10 for the write, plus 7 x 40,000 x 2 x 0.05 / 10^6 = 0.028 for the reads, 0.128 in all. This is the arithmetic of dollars() in snippets/route_costs.py. Forgetting the write premium gives 0.108 and counting eight reads gives 0.132, and both are wrong. 0.13, rounded to cents, is accepted.",
+      "explanation": "Section 6: the first call pays the write premium on the whole document. Every later call within the lifetime pays a twentieth of the input price for it. In this session, caching takes 80% off what the document costs.",
       "hints": [
-        "Price one uncached call of the document first.",
-        "The cached session is one write at 1.25 times plus seven reads at 0.1 times."
+        "First price one uncached call of the document.",
+        "The cached session is one write at 1.25 times the input price and seven reads at 0.05 times."
       ]
     },
     {
@@ -346,8 +346,8 @@
         "colbert"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A corpus of 2,000,000 tokens is indexed two ways. Single-vector: 500-token chunks, one 768-dimension vector per chunk at 4 bytes per dimension. Late interaction: one vector per token, at 256 bytes per vector (ColBERT) or 36 bytes (ColBERTv2 with 2-bit residuals). Using 1 MB = 1,000,000 bytes, how large is the ColBERT index, the ColBERTv2 index, and how many times larger is the ColBERT index than the single-vector one?",
+      "updated": "2026-12-23",
+      "prompt": "A corpus of 2,000,000 tokens is indexed in two ways. The single-vector index has chunks of 500 tokens and one vector of 768 dimensions per chunk, at 4 bytes per dimension. Late interaction stores one vector per token, at 256 bytes per vector (ColBERT) or 36 bytes (ColBERTv2 with 2 bits per dimension). With 1 MB = 1,000,000 bytes, how large are the ColBERT index and the ColBERTv2 index? And how many times as large as the single-vector index is the ColBERT index?",
       "answer": {
         "parts": [
           {
@@ -370,41 +370,11 @@
           }
         ]
       },
-      "precision_note": "ColBERT: 2,000,000 x 256 = 512,000,000 bytes, 512 MB. ColBERTv2: 2,000,000 x 36 = 72 MB. Single-vector: 4,000 chunks x 768 x 4 = 12,288,000 bytes, 12.288 MB; 512 / 12.288 = 41.67. The same arithmetic as snippets/route_costs.py with these sizes. Comparing ColBERTv2 instead gives 5.86, and reading 'times larger' as 'larger by' 40.67; 42 is accepted.",
-      "explanation": "Section 8: late interaction stores one vector per token rather than per chunk, so its index grows with the token count; compression narrows the gap (here from about 42 times to about 6) without closing it. The per-vector byte counts are the ones Santhanam et al. (2022) give.",
+      "precision_note": "ColBERT: 2,000,000 x 256 = 512,000,000 bytes, 512 MB. ColBERTv2: 2,000,000 x 36 = 72 MB. Single-vector: 4,000 chunks x 768 x 4 = 12,288,000 bytes, 12.288 MB, and 512 / 12.288 = 41.67. This is the arithmetic of snippets/route_costs.py with other sizes. Comparing ColBERTv2 gives 5.86, which is wrong. 42 is accepted.",
+      "explanation": "Section 8: late interaction stores one vector per token and not one per chunk, so its index grows with the number of tokens. Compression narrows the gap, here from about 42 times to about 6, and does not close it. The bytes per vector are those of Santhanam et al. (2022).",
       "hints": [
-        "Count vectors first: one per token for late interaction, one per chunk for the single-vector index.",
-        "Multiply by the bytes per vector, then divide the two sizes."
-      ]
-    },
-    {
-      "id": "ctx-017-q09",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o5"
-      ],
-      "section": "7",
-      "est_minutes": 10,
-      "tags": [
-        "router",
-        "rules",
-        "regex"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "`route` should return the technique of the first rule in `RULES` whose pattern matches the question, and `DEFAULT` when none matches. The starter lets a later rule override an earlier one, so \"How many tickets mention error E-4012?\" goes to text-to-SQL instead of late interaction. Fix it without changing `RULES`.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import re\n\nRULES = [  # (technique, pattern), checked in this order; the first match wins\n    (\"late interaction\", r\"\\b[A-Z]{1,4}-?\\d{3,}\\b\"),\n    (\"text-to-SQL\", r\"(?i)\\b(how many|average|total)\\b\"),\n    (\"GraphRAG\", r\"(?i)\\b(downstream|depend on|managed by)\\b\"),\n    (\"long-context load\", r\"(?i)\\b(summari[sz]e|main themes|whole)\\b\"),\n]\nDEFAULT = \"hybrid RAG\"\n\n\ndef route(question):\n    \"\"\"The technique of the first rule in RULES whose pattern matches the question, or DEFAULT if none does.\"\"\"\n    chosen = DEFAULT\n    for technique, pattern in RULES:\n        if re.search(pattern, question):\n            chosen = technique\n    return chosen\n",
-      "solution": "import re\n\nRULES = [  # (technique, pattern), checked in this order; the first match wins\n    (\"late interaction\", r\"\\b[A-Z]{1,4}-?\\d{3,}\\b\"),\n    (\"text-to-SQL\", r\"(?i)\\b(how many|average|total)\\b\"),\n    (\"GraphRAG\", r\"(?i)\\b(downstream|depend on|managed by)\\b\"),\n    (\"long-context load\", r\"(?i)\\b(summari[sz]e|main themes|whole)\\b\"),\n]\nDEFAULT = \"hybrid RAG\"\n\n\ndef route(question):\n    \"\"\"The technique of the first rule in RULES whose pattern matches the question, or DEFAULT if none does.\"\"\"\n    for technique, pattern in RULES:\n        if re.search(pattern, question):\n            return technique\n    return DEFAULT\n",
-      "tests": "# One rule matches: its technique.\nassert route(\"Which suppliers are downstream of the failed vendors?\") == \"GraphRAG\"\nassert route(\"Summarise the main themes of this filing.\") == \"long-context load\"\nassert route(\"What was the average refund per region?\") == \"text-to-SQL\"\n\n# No rule matches: the default.\nassert route(\"How do I reset my password?\") == \"hybrid RAG\"\n\n# Two rules match: the earlier rule wins.\nassert route(\"How many tickets mention error E-4012?\") == \"late interaction\"\nassert route(\"Summarise the total spend downstream of each vendor.\") == \"text-to-SQL\"\nfor n in range(100, 105):\n    assert route(\"What is the total for order SKU-%d?\" % n) == \"late interaction\", n\n\n# The order comes from RULES, not from the function body.\nRULES.insert(0, (\"GraphRAG\", r\"(?i)\\bhow many\\b\"))\ntry:\n    assert route(\"How many tickets mention error E-4012?\") == \"GraphRAG\"\nfinally:\n    RULES.pop(0)\nassert route(\"How many tickets mention error E-4012?\") == \"late interaction\"\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 7: a rule router checks its rules in a fixed order and the first match wins, with hybrid RAG as the fall-through. The starter keeps overwriting its choice, so the last match wins; returning at the first match restores the order the rules were written in, and the order stays a property of `RULES`, which the tests check by inserting a rule.",
-      "hints": [
-        "Trace the starter on a question that two rules match.",
-        "Stop at the first match instead of remembering the last one."
+        "Count the vectors first: one per token for late interaction, one per chunk for the other index.",
+        "Multiply by the bytes per vector, and then divide the two sizes."
       ]
     },
     {
@@ -422,8 +392,8 @@
         "build-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Put the steps of building a retrieval stack that serves all four shapes in the order the post recommends.",
+      "updated": "2026-12-23",
+      "prompt": "Put these steps in the order in which the post would build a retrieval stack for all four shapes.",
       "items": [
         {
           "key": "a",
@@ -448,9 +418,9 @@
         "c",
         "a"
       ],
-      "explanation": "Section 9: the default and its golden set come first, because nothing can be shown to help without them; then the router; then the routes, added in the order the unanswered questions demand, cheapest first.",
+      "explanation": "Section 9: first the default, then its evaluation, because without it nothing can be shown to help. Then the router, and then the other routes, as the unanswered questions demand and cheapest first.",
       "hints": [
-        "Which step makes every later change measurable?"
+        "Which step lets you measure every later change?"
       ]
     },
     {
@@ -469,11 +439,11 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A legal team's assistant has three sources: about 3,000 contracts as text, a matters database (client, matter type, open and close dates, fees), and a clause library where clauses are cited by ids such as CL-2291. Design its router: name the routes, say how each kind of question is recognised and where it goes, what the fall-through is, and how the router itself is evaluated. Give one example question per route.",
+      "updated": "2026-12-23",
+      "prompt": "A legal team's assistant has three sources: about 3,000 contracts as text, a database of matters (client, type of matter, opening and closing dates, fees), and a clause library in which clauses have ids such as CL-2291. Design its router. Name the routes, and say how each kind of question is recognised and where it goes. What happens to a question that no rule claims, and how do you evaluate the router itself? Give one example question for each route.",
       "kind": "design",
       "answer_length": "half a page",
-      "solution": "**Routes.** (1) Text-to-SQL over the matters database for counts, sums and filters (\"How many employment matters closed in 2025?\"), with schema retrieval, validation and a read-only user. (2) Late interaction, or at least an exact-match index, for questions that cite a clause id (\"Which contracts use CL-2291?\"), recognised by an identifier pattern. (3) Long-context load for whole-contract questions (\"Summarise the risks in the Hartley supply agreement\"), with the contract cached at the front of layer 04 while it is being discussed. (4) GraphRAG only if relation questions recur (\"Which clients share a guarantor with Hartley?\"); otherwise a two-step query. (5) Hybrid RAG as the fall-through for local lookups (\"What notice period does the Hartley agreement give?\").\n\n**Recognition.** Rules where shapes are crisp (an identifier pattern, aggregate words), a small model call with a rubric of one line and one example per route for the rest; rules first, the model call when no rule fires or two disagree. \"How many days of notice\" is a known trap: a count word in a local lookup.\n\n**Evaluation.** A labelled set of real questions with the route each should take; routing accuracy on it; misroutes read one by one; plus a golden set per route so a drop can be traced to the router or to one route (post 20).",
+      "solution": "**Routes.** (1) Text-to-SQL over the matters database for counts, sums and filters (\"How many employment matters closed in 2025?\"), with schema retrieval, validation and a read-only user. (2) Late interaction, or at least an exact-match index, for questions that cite a clause id (\"What does clause CL-2291 say about liability?\"), recognised by an identifier pattern. (3) Long-context load for whole-contract questions (\"Summarise the risks in the Hartley supply agreement\"), with the contract cached at the front of layer 04 while it is being discussed. (4) GraphRAG only if relation questions recur (\"Which clients share a guarantor with Hartley?\"); otherwise a two-step query. (5) Hybrid RAG as the fall-through for local lookups (\"What notice period does the Hartley agreement give?\").\n\n**Recognition.** Rules where the shapes are easy to tell apart (an identifier pattern, words such as \"average\"). For the rest, a small model call with one line and one example per route. The rules go first, and the model decides when no rule fires or two disagree. \"How many days of notice\" is a known trap: it sounds like a count and is a local lookup.\n\n**Evaluation.** A labelled set of real questions with the route that each should take, scored for each shape and not only in total, with every misroute read. In addition a golden set per route, so that a drop can be traced to the router or to one route (post 20).",
       "rubric": [
         {
           "criterion": "Routes structured questions to text-to-SQL with schema retrieval and a read-only user",
@@ -496,10 +466,10 @@
           "points": 2
         }
       ],
-      "explanation": "Sections 2 to 7: each shape has a technique, the router recognises shapes by rules or a rubric-driven model call with hybrid RAG as the default, and the router is evaluated like any component, on labelled questions with its misroutes read.",
+      "explanation": "Sections 2 to 7: each shape has its technique, and the router recognises the shape by rules or by a small model call, with hybrid RAG as the default. The router is evaluated like any other component, on labelled questions, with its misroutes read.",
       "hints": [
-        "Start from the four ceilings and ask which of the three sources each one touches.",
-        "Decide what happens to a question no rule claims, and how a misroute would be noticed."
+        "Start from the four ceilings. Which of the three sources does each one touch?",
+        "What happens to a question that no rule claims, and how would you notice a misroute?"
       ]
     },
     {
@@ -520,88 +490,67 @@
         "caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Two workloads: (1) analysts ask about 20 questions each about one 30,000-token annual report, within an hour; (2) an assistant answers one question each about 5,000 different 30,000-token reports a day. For each, choose long-context loading or hybrid RAG, and justify the choice with the cache rule of post 05 and the cost arithmetic of this post (Claude Sonnet 4.5, 3 dollars per million input tokens as of early 2026, write 1.25 times, read 0.1 times, five-minute lifetime).",
+      "updated": "2026-12-23",
+      "prompt": "Here are two workloads. (1) An analyst asks about 20 questions about one annual report of 30,000 tokens, one after another, within an hour. Many of them need the whole report. (2) An assistant answers one question each about 5,000 different reports of 30,000 tokens a day. For each, choose long-context loading or hybrid RAG. Justify the choice with the cache rule of post 05 and the arithmetic of this post: Claude Sonnet 5.6 at 2 dollars per million input tokens (23 December 2026), a write at 1.25 times, a read at 0.05 times, a lifetime of five minutes.",
       "connects": [
         "ctx-005",
         "ctx-025"
       ],
       "kind": "compare",
       "answer_length": "half a page",
-      "solution": "**Workload 1: long-context load, cached.** The report is the same across the analyst's questions, so it goes at the front of layer 04 and the prefix through it can be cached, provided the questions keep arriving within the five-minute lifetime (each read refreshes it). The document costs 30,000 x 3 x 1.25 / 10^6 = 0.1125 dollars on the first call and 30,000 x 3 x 0.1 / 10^6 = 0.009 dollars on each of the other 19, about 0.28 dollars for the session, against 1.80 dollars uncached; and the questions that need the whole report (\"summarise the risks\") get it. A router can still send narrow lookups to RAG, but the cached document is already cheap.\n\n**Workload 2: hybrid RAG.** Each report is asked about once, so no cache read ever happens and every call pays for 30,000 tokens, 0.09 dollars uncached or 0.1125 with a pointless write, against 0.006 dollars for five 400-token chunks; and a question that needs one paragraph does not need 30 pages. Questions that truly need a whole report are the exception and can be routed. Post 25 makes the general case: long context wins when the corpus fits and is stable enough to cache; retrieval wins when documents are many and each is touched rarely.",
+      "solution": "**Workload 1: long-context load, cached.** The report is the same for every question, so it goes in front of everything that changes, and the prefix up to its end can be cached. That holds as long as no pause is longer than the five-minute lifetime, and each read refreshes it. The report costs 30,000 x 2 x 1.25 / 10^6 = 0.075 dollars on the first call and 30,000 x 2 x 0.05 / 10^6 = 0.003 dollars on each of the other 19. That is about 0.13 dollars for the session, against 1.20 uncached. Five chunks of 400 tokens per question would cost 0.004 dollars each, 0.08 in all, so retrieval is still a little cheaper over 20 questions. The reason to load the report is that many questions (\"summarise the risks\") need all of it, and the extra 0.05 dollars buys that.\n\n**Workload 2: hybrid RAG.** Each report is asked about once, so nothing is ever read from the cache. Every call would pay for 30,000 tokens, 0.06 dollars uncached or 0.075 with a pointless write, against 0.004 dollars for five chunks. Over 5,000 questions a day that is 300 dollars against 20. A question that needs one paragraph does not need the whole report. Questions that do need it are the exception, and a router can send them to the long-context load. Post 25 makes the general case.",
       "rubric": [
         {
-          "criterion": "Chooses a cached long-context load for workload 1 and explains why the prefix stays cached",
+          "criterion": "Chooses a cached long-context load for workload 1, because many questions need the whole report, and explains why the prefix stays cached",
           "points": 3
         },
         {
-          "criterion": "Computes the session cost of workload 1 with the write and the reads (about 0.28 dollars against 1.80 uncached)",
+          "criterion": "Computes the session cost of workload 1 with the write and the reads (about 0.13 dollars against 1.20 uncached)",
           "points": 2
         },
         {
-          "criterion": "Chooses hybrid RAG for workload 2 because no cache read ever happens",
+          "criterion": "Chooses hybrid RAG for workload 2, because no call ever reads the cache",
           "points": 3
         },
         {
-          "criterion": "Notes that question type still matters, so a router can send the exceptions elsewhere",
+          "criterion": "Notes that the kind of question still matters, so that a router can send the exceptions elsewhere",
           "points": 1
         }
       ],
-      "explanation": "Section 6: caching makes the long-context route affordable only when the same document is read repeatedly within the cache lifetime; post 05 states the identical-prefix rule and the multipliers, and post 25 generalises the choice between long context and retrieval.",
+      "explanation": "Section 6: caching makes the long-context route affordable only when the same document is read again within the cache lifetime. Section 8 adds that a cheap read does not make the session cheaper than retrieval, because the first call pays for the write. Post 05 has the rule of the identical prefix, and post 25 the general choice between long context and retrieval.",
       "hints": [
-        "For each workload, ask how many times the same document is read within five minutes.",
+        "For each workload, how often is the same document read within five minutes?",
         "Price one write and the reads that follow it, and compare with five chunks per question."
       ]
     },
     {
       "id": "ctx-017-q13",
-      "type": "mcq",
-      "track": "edge",
-      "difficulty": 4,
+      "type": "numeric",
+      "track": "workout",
+      "difficulty": 3,
       "outcomes": [
         "o4"
       ],
-      "section": "11",
-      "est_minutes": 4,
+      "section": "8",
+      "est_minutes": 5,
       "tags": [
-        "prompt-caching",
         "long-context",
-        "debugging"
+        "caching",
+        "break-even"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A long-context route loads a 25,000-token contract per session with prompt caching enabled. The bill matches the cache-write price on every call, never the read price. The request is assembled as: system prompt, then a line \"Current time: 10:42:07\", then the contract, then the question. What is the cause?",
-      "select": "single",
-      "options": [
-        {
-          "key": "a",
-          "text": "The timestamp sits before the contract, so the prefix differs on every call and the cache is never read.",
-          "correct": true,
-          "feedback": "Right. A cache read needs an identical prefix; a value that changes per call placed before the document breaks it, so each call writes again."
-        },
-        {
-          "key": "b",
-          "text": "The contract is too long to cache; prefixes above 20,000 tokens are always billed as writes.",
-          "correct": false,
-          "feedback": "Caching has a minimum length, not a maximum of this kind; a 25,000-token prefix is cacheable."
-        },
-        {
-          "key": "c",
-          "text": "The question comes last; it must come before the contract for the cache to hit.",
-          "correct": false,
-          "feedback": "The question changes every call, so placing it before the contract would break the prefix too; last is the right place for it."
-        },
-        {
-          "key": "d",
-          "text": "The five-minute lifetime is too short for any session.",
-          "correct": false,
-          "feedback": "Questions within the lifetime would read the cache, and each read refreshes it; the symptom is every call writing, which points to a changing prefix."
-        }
-      ],
-      "explanation": "Section 11 (long context without a stable prefix) and post 05's identical-prefix rule: the document must sit at the front of layer 04, unchanged, with nothing that varies per call before it. Moving the timestamp after the document, or into layer 06, restores the reads.",
+      "updated": "2026-12-23",
+      "prompt": "In Section 8, a session about one contract of 25,000 tokens was compared with five fresh chunks per question. Now you pack ten fresh chunks of 400 tokens for each question. The contract still costs 0.0625 dollars on the first call and 0.0025 on each later one, and a fresh token costs 2 dollars per million. From which question on is the cached contract cheaper in total?",
+      "answer": {
+        "value": 11,
+        "tolerance": 0,
+        "unit": "question number"
+      },
+      "precision_note": "10 * 400 * 2 / 10^6 = 0.008 a question. After 10: 0.085 against 0.080; after 11: 0.0875 against 0.088.",
+      "explanation": "Ten chunks cost 0.008 dollars a question. The first call to the contract costs 0.0545 more than that, and each later one saves 0.0055, so the totals cross after about ten more questions. After ten questions the contract has cost 0.085 dollars and the chunks 0.080. After eleven it is 0.0875 against 0.088 (Section 8).",
       "hints": [
-        "What must be identical between two calls for the second to read the cache?",
-        "Look for anything before the contract that changes from call to call."
+        "What do ten fresh chunks cost for one question?",
+        "Compare the totals after ten questions, and then after eleven."
       ]
     },
     {
@@ -610,7 +559,7 @@
       "track": "edge",
       "difficulty": 3,
       "outcomes": [
-        "o1"
+        "o5"
       ],
       "section": "7",
       "est_minutes": 3,
@@ -619,18 +568,18 @@
         "misroute"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "The post's rule router sends \"How many days of notice does the termination clause require?\" to text-to-SQL. In one sentence, why is that the wrong route?",
+      "updated": "2026-12-23",
+      "prompt": "The post's router sends 14 of its 15 labelled questions to the right route. A colleague adds a new first rule: a question with the word \"notice\" goes to hybrid RAG. Now it is 15 of 15. In one sentence, why does that not show that the router has become better?",
       "answer": {
-        "model": "The answer is a single number written in one clause of the contract, so it is a local lookup for hybrid RAG, not a count or aggregate computed over rows in a database.",
+        "model": "The rule was written for the very question that it is tested on, so only new labelled questions can show whether it helps.",
         "accept": [
-          "^(?![\\s\\S]*\\b(should|must|belongs?|goes|go|be sent|be routed)( still)? (go )?(to )?(the )?(text[- ]to[- ]sql|sql)\\b)(?![\\s\\S]*\\b(still|stays?|kept|keep)\\b[^.;]{0,30}\\b(text[- ]to[- ]sql|sql)\\b)(?![\\s\\S]*\\b(text[- ]to[- ]sql|sql) is (right|correct|fine)\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(should|belongs?|goes|go|route\\w*|sen[dt]\\w*)\\b[^.;]{0,30}\\b(graph\\w*|long[- ]context|late[- ]interaction|whole[- ]document)\\b)(?![\\s\\S]*\\b(it is|it's|this is|that is) (a )?(count|aggregat\\w*|structured|sql)\\b)(?![\\s\\S]*\\b(route|answer|choice) is (right|correct|fine)\\b)(?=[\\s\\S]*\\b(clause|passage|paragraph|sentence|single (number|value|fact)|one (number|value|fact|place|spot)|written|stated|in the (contract|document|text)|local(ly)?( lookup)?|look(ed)?[- ]?up|hybrid rag|retriev\\w*|rag)\\b)(?=[\\s\\S]*\\b(not|no|isn'?t|aren'?t|rather than|instead of|nothing|needs no|without)\\b[^.;]{0,40}\\b(count\\w*|aggregat\\w*|rows?|tables?|databases?|sql|comput\\w*|records?|sum\\w*)\\b|[\\s\\S]*\\b(local lookup|look(ed)?[- ]?up)\\b)[\\s\\S]*\\S"
+          "^(?=(?:\\S+\\s+){4}\\S)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(it (does|is) (show|better)|router (is|has become) (now )?(better|perfect))\\b)[\\s\\S]*(\\b(new|unseen|fresh|other|different|held[- ]out|more|real) (\\w+ )?(questions?|examples?|data|test set|cases?|wordings?)\\b|\\bsame (\\w+ )?(questions?|examples?|data|set|cases?)\\b|\\bover-?fit\\w*\\b|\\bmemori[sz]\\w*\\b|\\b(written|made|built|tuned|fitted|added|designed|tailored|chosen) (\\w+ )?(for|to|with|around|after|on) [^.;]{0,40}\\b(question|example|case|test|set)\\b|\\b(one|single) (known )?(question|example|case)\\b|\\bquestions? (it|the rule|they) (has|have|had|was|were) (already )?(seen|written|made)\\b)"
         ]
       },
-      "explanation": "Section 7: \"how many\" signals a count over rows in the structured questions, but here it asks for one value stated in one clause. The question's shape is a local lookup, which the default pipeline serves; the keyword rule mistakes the wording for the shape.",
+      "explanation": "Section 7: rules that were written with the questions in view score too well on them. The new rule repairs one known question, and nobody knows what it does to others. \"How many contracts have a notice period below 30 days?\" has the word too, and it is a count. Test on labelled questions that the author of the rule has not seen.",
       "hints": [
-        "Ask whether the answer is computed over many records or written down in one place.",
-        "Separate the wording of the question from where its answer lives."
+        "When was the rule written, before or after the colleague saw the misrouted question?",
+        "Think of a question with the word \"notice\" that needs a count."
       ]
     },
     {
@@ -639,9 +588,9 @@
       "track": "connect",
       "difficulty": 3,
       "outcomes": [
-        "o2"
+        "o5"
       ],
-      "section": "3",
+      "section": "7",
       "est_minutes": 3,
       "tags": [
         "graphrag",
@@ -649,8 +598,8 @@
         "failure-modes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A GraphRAG route walks four hops from each entity \"to be safe\". On the post's synthetic graph with four links per entity that reaches 308 entities, and answers start to wander off the question. Which failure mode of post 06 is this?",
+      "updated": "2026-12-23",
+      "prompt": "To be safe, an assistant sends each question to two routes and packs both results. For the baptisms of 1866, the database returns 214. A passage from an old chronicle says \"some 230 children were baptised that year\". Asked three times, the assistant says 214, then 230, then 214. Which failure mode of post 06 is this?",
       "connects": [
         "ctx-006"
       ],
@@ -658,33 +607,33 @@
       "options": [
         {
           "key": "a",
-          "text": "Distraction: irrelevant material packed into layer 04 pulls the answer off course.",
-          "correct": true,
-          "feedback": "Right. Every entity reached brings its chunks into layer 04; relations nobody asked about crowd the window."
+          "text": "Distraction: irrelevant material in layer 04 pulls the answer off course.",
+          "correct": false,
+          "feedback": "Distraction comes from irrelevant material. Both results here are about the question."
         },
         {
           "key": "b",
           "text": "Confusion: the right information handled under unclear rules.",
           "correct": false,
-          "feedback": "Confusion is about unclear rules in layers 01 and 02; here the rules are fine and the window is full of irrelevant relations."
+          "feedback": "Confusion comes from unclear rules in layers 01 and 02. Here two pieces of retrieved material say different things."
         },
         {
           "key": "c",
           "text": "Conflict: two parts of the window disagree.",
-          "correct": false,
-          "feedback": "Nothing in the symptom says two packed facts contradict each other; the problem is volume of irrelevant material."
+          "correct": true,
+          "feedback": "Right. Two results in layer 04 contradict each other, and nothing says which one wins."
         },
         {
           "key": "d",
           "text": "Tool-storm: too many tool calls in one turn.",
           "correct": false,
-          "feedback": "No tools are involved; the walk is a retrieval step that fills layer 04."
+          "feedback": "Two retrievals per question are no storm. The trouble is that their results differ."
         }
       ],
-      "explanation": "Section 3: each hop multiplies the entities reached by roughly the links per entity (4, 20, 82, 308 in the snippet), and every entity's source chunks enter layer 04. Post 06 names irrelevant material that pulls the answer off course distraction; the first fix is to bound the walk by the question's shape.",
+      "explanation": "Post 06 calls it conflict when two parts of the window disagree. A second route adds a second answer. Send the question to one route, or state which source wins: for a count, the register before the chronicle (Section 7).",
       "hints": [
-        "Ask what the extra hops put into the window, and whether it is relevant.",
-        "Rule out the modes caused by unclear rules, disagreeing facts or tool calls."
+        "Are both results about the question?",
+        "What does the window say about 1866?"
       ]
     },
     {
@@ -704,11 +653,11 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A proposal reads: \"Microsoft's GraphRAG paper shows graph retrieval beats vector RAG 72 to 83% of the time, so we should replace the vector index behind our FAQ bot, which answers short factual questions, with GraphRAG.\" Critique the argument: what did Edge et al. measure, on what questions and how, what does it imply for this bot, and what would have to be measured before switching?",
+      "updated": "2026-12-23",
+      "prompt": "A proposal reads: \"Microsoft's GraphRAG paper shows that graph retrieval beats vector RAG 72 to 83% of the time. So we should replace the vector index behind our FAQ bot, which answers short factual questions, with GraphRAG.\" Criticise the argument. What did Edge et al. measure, on which questions and how? What does that imply for this bot? And what would you have to measure before switching?",
       "kind": "critique",
       "answer_length": "half a page",
-      "solution": "**What was measured.** Edge et al. (arXiv v2, 2025) compared global approaches built on community summaries with vector RAG on global sensemaking questions (\"what are the main themes?\") over corpora of about 1 million and 1.7 million tokens. 72 to 83% (podcasts) and 72 to 80% (news) are win rates for comprehensiveness in pairwise comparisons judged by a model, not accuracy, and diversity win rates were 75 to 82% and 62 to 71%. The same paper reports that vector RAG gave the most direct answers.\n\n**What it implies here.** An FAQ bot answers local factual questions, the shape vector RAG serves and the paper's metric does not favour; directness is closer to what such a bot needs. The graph also costs a model call per chunk to build (about 18.60 dollars per million tokens in the post's illustrative arithmetic, plus the summaries), repeated as the FAQ changes.\n\n**What to measure first.** Label a sample of real questions by shape; if multi-hop or global questions are a small share, route them (or use a two-step query) rather than replace the index. Then run a golden set per route and compare answer correctness, not a judge's preference on comprehensiveness.",
+      "solution": "**What was measured.** Edge et al. (arXiv v2, 2025) compared global approaches, most of them built on community summaries, with vector RAG. The questions were global (\"what are the main themes?\"), over corpora of about 1 million and 1.7 million tokens. The 72 to 83% (podcasts) and 72 to 80% (news) are win rates for comprehensiveness: a model compared two answers and preferred one. They are not accuracy. For diversity the win rates were 75 to 82% and 62 to 71%. The same paper reports that vector RAG gave the most direct answers.\n\n**What it implies here.** An FAQ bot answers short factual questions, the shape that vector RAG serves, and directness is closer to what it needs. Independent FAQ pages also have few relations to follow. And the graph costs a model call per chunk to build, about 12.40 dollars per million tokens in the post's illustrative arithmetic, plus the summaries and any thinking, and again for text that changes.\n\n**What to measure first.** Label a sample of real questions by shape. If multi-hop or global questions are a small share, route them, or use a two-step query, and keep the index. Then run a golden set for each route and compare how many answers are correct, and not which answer a judge prefers.",
       "rubric": [
         {
           "criterion": "States that the numbers are win rates on comprehensiveness (and diversity) judged pairwise by a model, on global questions",
@@ -731,10 +680,10 @@
           "points": 2
         }
       ],
-      "explanation": "Section 3 quotes Edge et al.'s win rates with what they measure: comprehensiveness and diversity on global sensemaking questions, judged by a model, with vector RAG the most direct. A number measured on one question shape does not transfer to another; the router and per-route golden sets of sections 7 and 9 are how the decision is made.",
+      "explanation": "Section 3 gives the win rates together with what they measure: comprehensiveness and diversity on global questions, judged by a model, with vector RAG the most direct. A number measured on one shape of question does not carry over to another. Sections 7 and 9 say how to decide: a router, and a golden set for each route.",
       "hints": [
-        "Read the claim's number for its metric, its question type and its judge.",
-        "Ask which shape of question the FAQ bot actually gets, and what the paper says about directness."
+        "What is the number a percentage of, on which questions, and who judged?",
+        "Which shape of question does the FAQ bot get, and what does the paper say about directness?"
       ]
     },
     {
@@ -752,38 +701,38 @@
         "safety"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "Why does the text-to-SQL route run its generated queries as a database user that cannot write?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "So that a query the model was tricked into writing, such as DROP TABLE, fails instead of changing data.",
+          "text": "So that a harmful query, such as DROP TABLE, fails and changes no data.",
           "correct": true,
-          "feedback": "Right. The read-only user is defence in depth against text in the context steering the model to emit a harmful query."
+          "feedback": "Right. Text in the context can steer the model to a harmful query. A user without the right to write limits what that query can do."
         },
         {
           "key": "b",
           "text": "Because read-only queries run faster than writes.",
           "correct": false,
-          "feedback": "Speed is not the reason; the role limits what a wrong or injected query can do."
+          "feedback": "Speed is not the reason. The role limits what a wrong or injected query can do."
         },
         {
           "key": "c",
           "text": "Because text-to-SQL can only generate SELECT statements.",
           "correct": false,
-          "feedback": "A model can generate any SQL it is steered towards; that is exactly why the database role must forbid writes."
+          "feedback": "A model can write any SQL that it is steered towards. That is why the database role has to forbid writes."
         },
         {
           "key": "d",
           "text": "So that the query result can be cached by the provider.",
           "correct": false,
-          "feedback": "Prompt caching applies to the model's input prefix, not to database permissions."
+          "feedback": "Prompt caching concerns the start of the model's input, and not the permissions of a database user."
         }
       ],
-      "explanation": "Section 5, practice 4: the query runs as a user that cannot write, so an injected `DROP TABLE` becomes an error. Post 23 covers prompt injection; the read-only role is the database half of the defence.",
+      "explanation": "Section 5, practice 4: the query runs as a user that cannot write, so an injected `DROP TABLE` ends in an error. Post 23 covers prompt injection, and the read-only role is one part of the defence.",
       "hints": [
-        "Ask what the worst query a manipulated model could emit would do."
+        "What would the worst query do that a manipulated model could write?"
       ]
     }
   ]

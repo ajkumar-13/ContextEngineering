@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-session-cost-title" aria-describedby="ctx-04-session-cost-desc">
+<title id="ctx-04-session-cost-title">Cached, the contract catches up only at question 40</title>
+<desc id="ctx-04-session-cost-desc">A line chart of the total cost of a session about one 25,000-token contract on Claude Sonnet 5.6, over 1 to 60 questions. Five fresh chunks per question start at $0.004 and rise in a straight line to $0.24. The cached contract starts at $0.0625, because the first call writes the cache, then rises more slowly to $0.21. The lines meet at question 40, at $0.16.</desc>
+<style>
+  :root {
+    --ctx-bg: #FAFAF7;
+    --ctx-surface: #FFFFFF;
+    --ctx-ink: #1A1A1A;
+    --ctx-ink-muted: #5C5C5C;
+    --ctx-ink-subtle: #9A9A9A;
+    --ctx-border: #D9D9D4;
+    --ctx-primary: #5B7FBF;
+    --ctx-accent: #D98E5F;
+    --ctx-success: #5C9E78;
+    --ctx-warn: #B8895A;
+    --ctx-alert: #C66B5E;
+    --ctx-neutral-1: #EAEAE4;
+    --ctx-neutral-2: #CFCFC8;
+    --ctx-neutral-3: #8E8E88;
+    --ctx-on-fill: #FFFDF9;
+    --ctx-on-accent: #1A1A1A;
+    --ctx-grid: rgba(26, 26, 26, 0.06);
+    --ctx-rule: #8E8E88;
+    --ctx-arrow: #6E6E68;
+    --ctx-neutral-soft: #F2F2EE;
+    --ctx-blue: #0072B2;
+    --ctx-blue-ink: #005A8C;
+    --ctx-blue-soft: #E3F0F8;
+    --ctx-blue-line: #9CC6E0;
+    --ctx-orange: #C98500;
+    --ctx-orange-ink: #8A5B00;
+    --ctx-orange-soft: #FBF0D9;
+    --ctx-orange-line: #E5C27A;
+    --ctx-green: #008F68;
+    --ctx-green-ink: #006B4E;
+    --ctx-green-soft: #DFF3EC;
+    --ctx-green-line: #8FCDB8;
+    --ctx-red: #A8322A;
+    --ctx-red-ink: #8F2A23;
+    --ctx-red-soft: #F8E3E1;
+    --ctx-red-line: #DDA49F;
+    --ctx-purple: #A14D8C;
+    --ctx-purple-ink: #833E72;
+    --ctx-purple-soft: #F4E4EF;
+    --ctx-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ctx-bg: #0E0F12;
+      --ctx-surface: #16181C;
+      --ctx-ink: #F2F2EE;
+      --ctx-ink-muted: #B4B4AE;
+      --ctx-ink-subtle: #6E6E68;
+      --ctx-border: #2A2D33;
+      --ctx-primary: #8BA8E0;
+      --ctx-accent: #E8B088;
+      --ctx-success: #7FBF9B;
+      --ctx-warn: #D4B58A;
+      --ctx-alert: #D88880;
+      --ctx-neutral-1: #1F2229;
+      --ctx-neutral-2: #2C3038;
+      --ctx-neutral-3: #6E6E68;
+      --ctx-on-fill: #14161A;
+      --ctx-on-accent: #1A1A1A;
+      --ctx-grid: rgba(241, 238, 232, 0.08);
+      --ctx-rule: #6A6D74;
+      --ctx-arrow: #9A9A94;
+      --ctx-neutral-soft: #1C1E23;
+      --ctx-blue: #5AA8E0;
+      --ctx-blue-ink: #7DBBE8;
+      --ctx-blue-soft: #14283A;
+      --ctx-blue-line: #2E5878;
+      --ctx-orange: #E8B040;
+      --ctx-orange-ink: #F0C060;
+      --ctx-orange-soft: #33260F;
+      --ctx-orange-line: #6E5222;
+      --ctx-green: #3CC497;
+      --ctx-green-ink: #62D1AC;
+      --ctx-green-soft: #10302A;
+      --ctx-green-line: #2A6A55;
+      --ctx-red: #E8796E;
+      --ctx-red-ink: #F09A90;
+      --ctx-red-soft: #3A1A18;
+      --ctx-red-line: #7A3A34;
+      --ctx-purple: #D58CC4;
+      --ctx-purple-ink: #E2A6D3;
+      --ctx-purple-soft: #331F2E;
+      --ctx-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--ctx-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--ctx-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--ctx-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--ctx-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--ctx-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--ctx-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--ctx-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--ctx-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--ctx-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--ctx-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--ctx-surface); stroke: var(--ctx-rule); stroke-width: 1; }
+  .card { fill: var(--ctx-neutral-soft); stroke: var(--ctx-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--ctx-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--ctx-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--ctx-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--ctx-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--ctx-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--ctx-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--ctx-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--ctx-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--ctx-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue { fill: var(--ctx-blue); }
+  .f-blue-ink { fill: var(--ctx-blue-ink); }
+  .f-ink { fill: var(--ctx-ink); }
+  .s-blue { stroke: var(--ctx-blue); }
+  .s-ink { stroke: var(--ctx-ink); }
+  .s-surface { stroke: var(--ctx-surface); }
+</style>
+<defs>
+<marker id="ctx-04-session-cost-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+<clipPath id="ctx-04-session-cost-clip-1"><rect x="90" y="122" width="652" height="300"/></clipPath>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
+<text x="40" y="48" class="t-title" data-w="634">Cached, the contract catches up only at question 40</text>
+<text x="40" y="76" class="t-subtitle" data-w="608">Total cost of retrieved material on Claude Sonnet 5.6, one contract of 25,000 tokens.</text>
+<g data-grid="skip">
+<path d="M96,416H736M96,358.4H736M96,300.8H736M96,243.2H736M96,185.6H736M96,128H736" class="gridline"/>
+<text x="88" y="420" text-anchor="end" class="t-tick" data-w="35">$0.00</text>
+<text x="88" y="362.4" text-anchor="end" class="t-tick" data-w="35">$0.05</text>
+<text x="88" y="304.8" text-anchor="end" class="t-tick" data-w="35">$0.10</text>
+<text x="88" y="247.2" text-anchor="end" class="t-tick" data-w="35">$0.15</text>
+<text x="88" y="189.6" text-anchor="end" class="t-tick" data-w="35">$0.20</text>
+<text x="88" y="132" text-anchor="end" class="t-tick" data-w="35">$0.25</text>
+<text x="96" y="436" text-anchor="middle" class="t-tick" data-w="8">1</text>
+<text x="193.63" y="436" text-anchor="middle" class="t-tick" data-w="16">10</text>
+<text x="302.1" y="436" text-anchor="middle" class="t-tick" data-w="16">20</text>
+<text x="410.58" y="436" text-anchor="middle" class="t-tick" data-w="16">30</text>
+<text x="519.05" y="436" text-anchor="middle" class="t-tick" data-w="16">40</text>
+<text x="627.53" y="436" text-anchor="middle" class="t-tick" data-w="16">50</text>
+<text x="736" y="436" text-anchor="middle" class="t-tick" data-w="16">60</text>
+<path d="M96,128V416H736" class="axis"/>
+<g clip-path="url(#ctx-04-session-cost-clip-1)">
+<path d="M96,411.39 L193.63,369.92 L302.1,323.84 L410.58,277.76 L519.05,231.68 L627.53,185.6 L736,139.52" class="s-ink w15 nofill"/>
+<circle cx="96" cy="411.39" r="4" class="f-ink s-surface w1"/>
+<circle cx="193.63" cy="369.92" r="4" class="f-ink s-surface w1"/>
+<circle cx="302.1" cy="323.84" r="4" class="f-ink s-surface w1"/>
+<circle cx="410.58" cy="277.76" r="4" class="f-ink s-surface w1"/>
+<circle cx="519.05" cy="231.68" r="4" class="f-ink s-surface w1"/>
+<circle cx="627.53" cy="185.6" r="4" class="f-ink s-surface w1"/>
+<circle cx="736" cy="139.52" r="4" class="f-ink s-surface w1"/>
+<path d="M96,344 L193.63,318.08 L302.1,289.28 L410.58,260.48 L519.05,231.68 L627.53,202.88 L736,174.08" class="s-blue w15 nofill"/>
+<path d="M92.4,340.4 H99.6 V347.6 H92.4 Z" class="f-blue s-surface w1"/>
+<path d="M190.03,314.48 H197.23 V321.68 H190.03 Z" class="f-blue s-surface w1"/>
+<path d="M298.5,285.68 H305.7 V292.88 H298.5 Z" class="f-blue s-surface w1"/>
+<path d="M406.98,256.88 H414.18 V264.08 H406.98 Z" class="f-blue s-surface w1"/>
+<path d="M515.45,228.08 H522.65 V235.28 H515.45 Z" class="f-blue s-surface w1"/>
+<path d="M623.93,199.28 H631.13 V206.48 H623.93 Z" class="f-blue s-surface w1"/>
+<path d="M732.4,170.48 H739.6 V177.68 H732.4 Z" class="f-blue s-surface w1"/>
+</g>
+<text x="748" y="144.52" class="t-note f-ink" data-w="113">five fresh chunks</text>
+<text x="748" y="179.08" class="t-note f-blue-ink" data-w="108">cached contract</text>
+</g>
+<text x="96" y="116" class="t-note" data-w="84">dollars, total</text>
+<text x="416" y="460" text-anchor="middle" class="t-note" data-w="404">questions in the session, never more than five minutes apart</text>
+<text x="40" y="504" class="t-note" data-w="637">The first call pays 0.0625 dollars for the cache write, and each later question saves only 0.0015.</text>
+</svg>

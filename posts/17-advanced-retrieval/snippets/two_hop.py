@@ -1,18 +1,18 @@
-"""Post 17: a two-hop question that single-hop retrieval misses, answered by a graph built from the corpus.
+"""Why does a search miss documents that a graph finds in one step?
 
-Standard library only; no network, no model, no API key.
+Eight one-sentence documents describe a made-up supply chain. The question needs two facts: which vendors
+failed the 2024 audit (one document), and who buys from them (two others, which never mention the audit).
+Three strategies try to pack the two buyer documents:
+  - single hop: a keyword search (BM25) with the question, best three packed;
+  - two-step: the same search, then a second one with the vendors' names from the first document;
+  - graph: relations extracted in advance as edges "supplier -> buyer", walked one hop from the vendors
+    that failed. A regular expression stands in for the model that would extract them.
 
-The corpus is eight one-sentence documents about a made-up supply chain. The question needs two facts
-that no single document holds together: which vendors failed the 2024 audit (one document), and who buys
-from those vendors (two other documents, which never mention the audit). Three strategies run:
-  - single hop: BM25 over the question, top-3 packed;
-  - two-step: retrieve, read the vendor names out of the top document, retrieve again with them (the
-    decomposition pattern of post 09);
-  - graph: relations are extracted offline into edges "supplier -> buyer" (a regular expression stands in
-    for the model call that extracts entities and relations), the failed vendors are read off the audit
-    document, and the graph is walked one hop downstream; the documents behind the edges walked are packed.
-A second part measures how fast a traversal grows with its hop depth on a synthetic graph in which every
-entity has four neighbours. All sizes are toy sizes; the numbers show the mechanism, not real effect sizes.
+In the output, compare the three values of recall, the share of the two buyer documents that were packed.
+Then look at the last block: on a graph with four links per entity, each extra hop reaches several times
+as many entities.
+
+All sizes are toy sizes. No model is called.
 """
 import math
 import random
@@ -30,7 +30,7 @@ CORPUS = {
     "d8": "Gamma Freight carries pallets for Delta Assembly.",
 }
 QUESTION = "Which suppliers are downstream of vendors that failed our 2024 audit?"
-GOLD = {"d3", "d4"}          # the documents that name the buyers of the failed vendors
+GOLD = {"d3", "d4"}          # the right documents: they name the buyers of the failed vendors
 TOP_K = 3
 STOP = {"the", "a", "of", "that", "our", "which", "are", "is", "by", "with", "no", "and", "for", "from", "every"}
 
@@ -45,6 +45,8 @@ def words(text):
 
 
 class BM25:
+    """Keyword search: rare query words count more, and long documents are marked down."""
+
     def __init__(self, docs, k1=1.2, b=0.75):
         self.ids = list(docs)
         self.tok = {d: words(t) for d, t in docs.items()}
@@ -75,6 +77,7 @@ def extract_edges(docs):
 
 
 def recall(packed):
+    """The share of the right documents that were packed."""
     return len(GOLD & set(packed)) / len(GOLD)
 
 

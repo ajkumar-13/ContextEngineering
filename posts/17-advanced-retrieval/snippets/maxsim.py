@@ -1,14 +1,17 @@
-"""Post 17: a late-interaction (MaxSim) score against a single-vector score, on toy token vectors.
+"""Why can one vector per chunk miss an error code that one vector per token finds?
 
-Standard library only; no network, no model, no API key.
+The script scores two chunks for the query "fix error E-4012" in two ways. The single-vector score pools
+each text into one vector, the mean of its token vectors, and compares the two. MaxSim, the score of
+ColBERT, keeps every token vector: each query token takes its best match in the chunk, and the best matches
+are added up:
+    s(q, d) = sum over query tokens i of  max over document tokens j of  q_i . d_j
 
-The vectors are hand-written, not learned: six dimensions stand for "repair", "failure", "billing",
-"data export", the identifier E-4012, and "function word". Every token vector is scaled to length 1,
-so a dot product is a cosine similarity. A single-vector (bi-encoder) retriever pools each text into
-one vector, here the mean of its token vectors, and scores the cosine of the two pooled vectors.
-Late interaction (ColBERT's MaxSim) keeps every token vector and scores
-    s(q, d) = sum over query tokens i of  max over document tokens j of  q_i . d_j.
-The numbers show the mechanism on six words; they say nothing about effect sizes on a real corpus.
+In the output, look at the row "E-4012" of each chunk, and then at the last table, where the two scores
+disagree about which chunk comes first.
+
+The vectors are written by hand and not learned. Their six numbers stand for "repair", "failure",
+"billing", "data export", the code E-4012, and "function word". The script shows the mechanism, and says
+nothing about the size of the effect on a real collection. No model is called.
 """
 import math
 
@@ -37,6 +40,7 @@ CHUNKS = {
 
 
 def unit(v):
+    """Scale a vector to length 1, so that a dot product is a cosine similarity."""
     n = math.sqrt(sum(x * x for x in v))
     return [x / n for x in v]
 
@@ -63,6 +67,7 @@ def maxsim(query, doc):
 
 
 def similarity_grid(query, doc):
+    """One row per query token, one column per document token."""
     return [[dot(VEC[q], VEC[d]) for d in doc] for q in query]
 
 

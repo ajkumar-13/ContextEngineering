@@ -1,12 +1,14 @@
-"""Post 17: a toy router that sends each question to a retriever by its shape.
+"""How far do four keyword rules get as a router?
 
-Standard library only; no network, no model, no API key.
+Fifteen questions each carry the shape that a person gave them: three for each of the four shapes that
+defeat hybrid RAG, and three ordinary lookups. The router checks its rules in a fixed order and takes the
+first that matches. A question that matches no rule goes to hybrid RAG.
 
-Fifteen questions: three for each of the four shapes that defeat hybrid RAG (multi-hop, whole document,
-structured data, rare exact term) and three ordinary local lookups. Each carries the route a person
-labelled it with. The router is four keyword rules checked in a fixed order, with hybrid RAG as the
-fall-through. A production router may be a small model call with a short rubric; it is evaluated
-the same way, against labelled questions, and its misroutes are read one by one.
+In the output, look at question 15. It says "how many" and still needs no count over rows, because its
+answer is one number in one clause.
+
+The rules were written with these questions in view, so the score at the end is too kind. A router that
+asks a small model is tested in the same way: labelled questions, and a look at every misroute.
 """
 import re
 

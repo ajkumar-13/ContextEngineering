@@ -36,7 +36,8 @@ assert pb["single"] > pa["single"] and pa["maxsim"] > pb["maxsim"]
 
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in ("A                         0.51     2.43", "B                         0.55     2.28",
-               "The figure below shows where the difference comes from.", "\"error\" through \"stops\" (0.98)"):
+               "The single vector ranks B first, 0.55 to 0.51. MaxSim ranks A first, 2.43 to 2.28.",
+               "\"error\" through \"stops\""):
     assert phrase in BODY, phrase
 
 

@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-017",
+  "questions": [
+    {
+      "id": "ctx-017-q09",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5"
+      ],
+      "section": "7",
+      "est_minutes": 10,
+      "tags": [
+        "router",
+        "rules",
+        "regex"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`route` should return the technique of the first rule in `RULES` whose pattern matches the question, and `DEFAULT` when no rule matches. In the starter, a later rule overrides an earlier one, so \"What does the average-load warning E-4012 mean?\" goes to text-to-SQL and not to late interaction. Fix it, and leave `RULES` as it is. Read `RULES` on each call.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import re\n\nRULES = [  # (technique, pattern), checked in this order; the first match wins\n    (\"late interaction\", r\"\\b[A-Z]{1,4}-?\\d{3,}\\b\"),\n    (\"text-to-SQL\", r\"(?i)\\b(how many|average|total)\\b\"),\n    (\"GraphRAG\", r\"(?i)\\b(downstream|depend on|managed by)\\b\"),\n    (\"long-context load\", r\"(?i)\\b(summari[sz]e|main themes|whole)\\b\"),\n]\nDEFAULT = \"hybrid RAG\"\n\n\ndef route(question):\n    \"\"\"The technique of the first rule in RULES whose pattern matches the question, or DEFAULT if none does.\"\"\"\n    chosen = DEFAULT\n    for technique, pattern in RULES:\n        if re.search(pattern, question):\n            chosen = technique\n    return chosen\n",
+      "solution": "import re\n\nRULES = [  # (technique, pattern), checked in this order; the first match wins\n    (\"late interaction\", r\"\\b[A-Z]{1,4}-?\\d{3,}\\b\"),\n    (\"text-to-SQL\", r\"(?i)\\b(how many|average|total)\\b\"),\n    (\"GraphRAG\", r\"(?i)\\b(downstream|depend on|managed by)\\b\"),\n    (\"long-context load\", r\"(?i)\\b(summari[sz]e|main themes|whole)\\b\"),\n]\nDEFAULT = \"hybrid RAG\"\n\n\ndef route(question):\n    \"\"\"The technique of the first rule in RULES whose pattern matches the question, or DEFAULT if none does.\"\"\"\n    for technique, pattern in RULES:\n        if re.search(pattern, question):\n            return technique\n    return DEFAULT\n",
+      "tests": "# One rule matches: its technique.\nassert route(\"Which suppliers are downstream of the failed vendors?\") == \"GraphRAG\"\nassert route(\"Summarise the main themes of this filing.\") == \"long-context load\"\nassert route(\"What was the average refund per region?\") == \"text-to-SQL\"\n\n# No rule matches: the default.\nassert route(\"How do I reset my password?\") == \"hybrid RAG\"\n\n# Two rules match: the earlier rule wins.\nassert route(\"What does the average-load warning E-4012 mean?\") == \"late interaction\"\nassert route(\"Summarise the total spend downstream of each vendor.\") == \"text-to-SQL\"\nfor n in range(100, 105):\n    assert route(\"What does the total-loss label on SKU-%d mean?\" % n) == \"late interaction\", n\n\n# The order comes from RULES, not from the function body.\nRULES.insert(0, (\"GraphRAG\", r\"(?i)\\baverage\\b\"))\ntry:\n    assert route(\"What does the average-load warning E-4012 mean?\") == \"GraphRAG\"\nfinally:\n    RULES.pop(0)\nassert route(\"What does the average-load warning E-4012 mean?\") == \"late interaction\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 7: a router with rules checks them in a fixed order, the first match wins, and hybrid RAG takes the rest. The starter keeps overwriting its choice, so the last match wins. Returning at the first match repairs that. The order remains a property of `RULES`, which the tests check by inserting a rule.",
+      "hints": [
+        "Trace the starter on a question that two rules match.",
+        "Stop at the first match, and do not go on to remember the last one."
+      ]
+    }
+  ]
+}

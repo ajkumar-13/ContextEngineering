@@ -44,7 +44,6 @@ for q, shape in router.QUESTIONS:
         assert router.route(q) == router.ROUTES[shape], q
 
 for phrase in ("with hybrid RAG as the default", "layer 04, retrieved chunks",
-               "The figure at the top of the post is the answer in one picture.",
                "| Multi-hop |", "| Whole document |", "| Structured data |", "| Rare exact term |",
                "GraphRAG", "Long-context load", "Text-to-SQL", "Late interaction"):
     assert phrase.lower() in BODY.lower(), phrase

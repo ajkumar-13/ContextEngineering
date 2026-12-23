@@ -37,7 +37,7 @@ for d, words in [("d1", ["2024", "audit", "failed", "two vendors"]), ("d2", ["Fo
 
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in ("single hop   packed d1, d2, d7   recall 0.00", "graph        packed d1, d3, d4   recall 1.00",
-               "as the figure below draws", "one hop along an extracted edge does"):
+               "The buyers share none, but they are one edge away."):
     assert phrase in BODY, phrase
 
 desc = ("Two panels for the question: which suppliers are downstream of vendors that failed our 2024 audit? Left, "

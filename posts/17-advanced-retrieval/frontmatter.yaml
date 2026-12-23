@@ -3,11 +3,11 @@ slug: 17-advanced-retrieval
 title: "17 - Advanced retrieval"
 summary: "Which question shapes defeat hybrid RAG, and how GraphRAG, late interaction with MaxSim, text-to-SQL and long-context loading serve them, at what cost, behind a router."
 date: 2026-05-20
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part III - Layers in depth"
 level: advanced
-reading_time: 15
+reading_time: 14
 tags: [context-engineering, retrieval, graphrag, late-interaction, text-to-sql, long-context, routing]
 hero: diagrams/00-hero-router.svg
 prerequisites: [ctx-011]
