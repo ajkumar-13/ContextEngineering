@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-window-and-budget-title" aria-describedby="ctx-01-window-and-budget-desc">
-<title id="ctx-01-window-and-budget-title">One call spends 10,900 of a 200,000-token window</title>
-<desc id="ctx-01-window-and-budget-desc">A long bar for the context window of Claude Sonnet 4.5, 200,000 tokens, with a thin slice at its left end for one call of the support agent, 10,900 tokens, and 189,100 tokens left unused. Dashed connectors enlarge the slice into a strip of the six layers and the output, each drawn to scale with a dashed outline: 01 System prompt 3,000, 02 Tools and MCP descriptions 1,600, 03 Memory and state 1,200, 04 Retrieved chunks 2,500, 05 Conversation history 2,000, 06 User instruction 200, and the output 400. Brackets mark layers 01 and 02 as the stable prefix of 4,600 tokens and the six layers as the input of 10,500 tokens.</desc>
+<title id="ctx-01-window-and-budget-title">One call spends 10,900 of a 1,000,000-token window</title>
+<desc id="ctx-01-window-and-budget-desc">A long bar for the context window of Claude Sonnet 5.6, 1,000,000 tokens, with a very thin slice at its left end for one call of the support agent, 10,900 tokens, and 989,100 tokens left unused. Dashed connectors enlarge the slice into a strip of the six layers and the output, each drawn to scale with a dashed outline: 01 System prompt 3,000, 02 Tools and MCP descriptions 1,600, 03 Memory and state 1,200, 04 Retrieved chunks 2,500, 05 Conversation history 2,000, 06 User instruction 200, and the output 400. Brackets mark layers 01 and 02 as the stable prefix of 4,600 tokens and the six layers as the input of 10,500 tokens.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -142,18 +142,18 @@
 <marker id="ctx-01-window-and-budget-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="615">One call spends 10,900 of a 200,000-token window</text>
-<text x="40" y="76" class="t-subtitle" data-w="663">Window of Claude Sonnet 4.5 (Anthropic, consulted October 2026); token counts illustrative.</text>
-<text x="40" y="128" class="t-head" data-w="265">Context window: 200,000 tokens</text>
+<text x="40" y="48" class="t-title" data-w="636">One call spends 10,900 of a 1,000,000-token window</text>
+<text x="40" y="76" class="t-subtitle" data-w="700">Window of Claude Sonnet 5.6 (Anthropic, consulted 23 December 2026); token counts illustrative.</text>
+<text x="40" y="128" class="t-head" data-w="279">Context window: 1,000,000 tokens</text>
 <rect x="40" y="144" width="880" height="40" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="144" width="880" height="40" class="w1 nofill s-ink-muted" data-fit="skip"/>
 <g data-grid="skip">
-<rect x="40" y="144" width="47.96" height="40" class="f-ink-muted" data-fit="skip"/>
+<rect x="40" y="144" width="9.59" height="40" class="f-ink-muted" data-fit="skip"/>
 </g>
-<text x="104" y="168" class="t-label" data-w="154">one call, 10,900 tokens</text>
-<text x="904" y="168" text-anchor="end" class="t-note" data-w="156">189,100 tokens unused</text>
+<text x="64" y="168" class="t-label" data-w="154">one call, 10,900 tokens</text>
+<text x="904" y="168" text-anchor="end" class="t-note" data-w="156">989,100 tokens unused</text>
 <path d="M40,184 L40,256" class="lead"/>
-<path d="M87.96,184 L920,256" class="lead"/>
+<path d="M49.59,184 L920,256" class="lead"/>
 <g data-grid="skip">
 <rect x="40" y="256" width="242.2" height="56" class="f-blue-soft" data-fit="skip"/>
 <rect x="40" y="256" width="242.2" height="56" class="w1 nofill s-blue-line d-proj" data-fit="skip"/>
@@ -200,5 +200,5 @@
 <g data-grid="skip">
 <text x="463.85" y="480" text-anchor="middle" class="t-note" data-w="136">input, 10,500 tokens</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="533">Only the stable prefix repeats on every call, so only it can be read from a cache.</text>
+<text x="40" y="504" class="t-note" data-w="603">The stable prefix is the same on every call, so it can be read from a cache at a lower price.</text>
 </svg>

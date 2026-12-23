@@ -33,7 +33,7 @@ assert round(N_IN / N_OUT) == 26                                   # the caption
 assert all(round(r[4] / r[3]) == 3 for r in ROWS)                  # and "three times as long"
 
 fig = Figure(
-    "03-latency-split", "Decode outlasts prefill at every model class",
+    "03-latency-split", "At these rates, the answer takes longer than the prompt",
     "Three horizontal bars on a seconds axis from 0 to 20, one per model class, for one call of 10,500 input "
     "and 400 output tokens at illustrative per-token rates, each split into prefill and decode: cheap, 0.1 and "
     "8 ms per token, 1.05 plus 3.20 seconds, 4.25 in all; mid, 0.2 and 16 ms, 2.10 plus 6.40, 8.50; frontier, "

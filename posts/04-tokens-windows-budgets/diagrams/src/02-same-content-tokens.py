@@ -59,5 +59,5 @@ b2 = fig.panel(right, "One message, two languages")
 fig.bar_chart(b2, [(lab, v, "ink") for lab, v in LANG], 0, 80, [0, 40, 80],
               label_w=128, value_w=40, axis_label="tokens, 57 characters in each language")
 
-fig.caption("Keys, quotes and indentation are tokens; so are the pieces of a script the vocabulary rarely saw.")
+fig.caption("Keys, quotes and indentation take tokens too. How many the Hindi takes depends on the vocabulary.")
 fig.write()

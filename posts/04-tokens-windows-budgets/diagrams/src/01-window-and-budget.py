@@ -7,7 +7,7 @@ Where every number comes from:
 - The token count of each layer and of the output: envelope.py (LAYERS, OUT_TOKENS), imported and
   asserted against the values section 5 states. They are illustrative, so the segments are drawn with dashed
   outlines and the subtitle says so.
-- The window, 200,000 tokens for Claude Sonnet 4.5: Anthropic, "Context windows", consulted October 2026, as
+- The window, 1,000,000 tokens for Claude Sonnet 5.6: Anthropic, "Models overview", consulted 23 December 2026, as
   section 2 cites it (listed in the table below and asserted).
 """
 import runpy
@@ -23,13 +23,13 @@ ENV = runpy.run_path(str(SNIP), run_name="snippet")
 LAYERS, OUT = ENV["LAYERS"], ENV["OUT_TOKENS"]
 assert list(LAYERS.values()) == [3000, 1600, 1200, 2500, 2000, 200] and OUT == 400
 
-CITED = {"window, Claude Sonnet 4.5": (200_000, 'Anthropic, "Context windows", consulted October 2026')}
-WINDOW = CITED["window, Claude Sonnet 4.5"][0]
-assert WINDOW == 200_000
+CITED = {"window, Claude Sonnet 5.6": (1_000_000, 'Anthropic, "Models overview", consulted 23 December 2026')}
+WINDOW = CITED["window, Claude Sonnet 5.6"][0]
+assert WINDOW == 1_000_000
 
 TOTAL_IN = sum(LAYERS.values())
 CALL = TOTAL_IN + OUT
-assert TOTAL_IN == 10_500 and CALL == 10_900 and WINDOW - CALL == 189_100
+assert TOTAL_IN == 10_500 and CALL == 10_900 and WINDOW - CALL == 989_100
 
 ROLE = ["stable", "stable", "turn", "turn", "history", "user"]
 NAMES = [["System prompt"], ["Tools and MCP", "descriptions"], ["Memory and", "state"], ["Retrieved chunks"],
@@ -37,12 +37,12 @@ NAMES = [["System prompt"], ["Tools and MCP", "descriptions"], ["Memory and", "s
 
 fig = Figure(
     "01-window-and-budget", f"One call spends {num(CALL)} of a {num(WINDOW)}-token window",
-    "A long bar for the context window of Claude Sonnet 4.5, 200,000 tokens, with a thin slice at its left end "
-    "for one call of the support agent, 10,900 tokens, and 189,100 tokens left unused. Dashed connectors enlarge "
+    "A long bar for the context window of Claude Sonnet 5.6, 1,000,000 tokens, with a very thin slice at its left end "
+    "for one call of the support agent, 10,900 tokens, and 989,100 tokens left unused. Dashed connectors enlarge "
     "the slice into a strip of the six layers and the output, each drawn to scale with a dashed outline: "
     "01 System prompt 3,000, 02 Tools and MCP descriptions 1,600, 03 Memory and state 1,200, 04 Retrieved "
     "chunks 2,500, 05 Conversation history 2,000, 06 User instruction 200, and the output 400. Brackets mark layers 01 and 02 as the stable prefix of 4,600 tokens and the six layers as the input of 10,500 tokens.",
-    subtitle="Window of Claude Sonnet 4.5 (Anthropic, consulted October 2026); token counts illustrative.",
+    subtitle="Window of Claude Sonnet 5.6 (Anthropic, consulted 23 December 2026); token counts illustrative.",
     data_w=True)
 
 L, R = 40, 920
@@ -55,7 +55,7 @@ slice_w = (R - L) * CALL / WINDOW
 with fig.data():
     sl = Box(L, 144, slice_w, 40)
     fig.fill(sl, "ink-muted", fit=False)
-fig.text(L + 64, 168, f"one call, {num(CALL)} tokens", "label")
+fig.text(L + 24, 168, f"one call, {num(CALL)} tokens", "label")
 fig.text(R - 16, 168, f"{num(WINDOW - CALL)} tokens unused", "note", anchor="end")
 
 # The call, enlarged: every layer and the output to one scale.
@@ -89,5 +89,5 @@ assert PREFIX == ENV["PREFIX"] == 4600
 fig.brace(L, xs[2], 380, f"stable prefix, {num(PREFIX)} tokens", kind="bracket", side="below", color="stable")
 fig.brace(L, xs[6], 452, f"input, {num(TOTAL_IN)} tokens", kind="bracket", side="below")
 
-fig.caption("Only the stable prefix repeats on every call, so only it can be read from a cache.")
+fig.caption("The stable prefix is the same on every call, so it can be read from a cache at a lower price.")
 fig.write()

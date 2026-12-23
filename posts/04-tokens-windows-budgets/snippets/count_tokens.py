@@ -1,11 +1,20 @@
-# count_tokens.py: count the tokens of the same content in different shapes with two OpenAI encodings
+"""Count the tokens of the same content in different shapes and languages.
+
+One support ticket is written three times with the same facts: as prose, as a Python dictionary and as
+indented JSON. One customer message is written in English and in Hindi. Two of OpenAI's encodings, which are
+the fixed vocabularies that its tokenisers use, count them all.
+
+In the output, compare the three shapes of the ticket first. Then look at the Hindi message, whose count
+changes a lot from one encoding to the other while the English count stays the same. Other providers use
+tokenisers of their own, so these counts do not carry over to their models.
+"""
 import json
 
 import tiktoken
 
 ENCODINGS = ["cl100k_base", "o200k_base"]
 
-# One support ticket, written three ways: as prose, as Python, and as indented JSON.
+# The same facts three times. CODE and JSON are built from one dictionary, so they cannot drift apart.
 PROSE = (
     "Order 48213 was placed by Priya Sharma on 3 March 2026 and shipped two days later "
     "by ground courier to Pune. It held two items: a steel water bottle at 899 rupees and "
@@ -29,10 +38,11 @@ TICKET = {
 CODE = f"ticket = {TICKET!r}\n"
 JSON = json.dumps(TICKET, indent=2)
 
-# One customer message in English and in Hindi.
+# The same message in two languages, 57 characters in each.
 ENGLISH = "My order has not arrived yet. Please tell me where it is."
 HINDI = "मेरा ऑर्डर अभी तक नहीं आया है। कृपया बताइए कि वह कहाँ है।"
 
+# Two short strings, one of words and one of code, to compare with their length.
 SHORT = ["context engineering", "def parse_iso8601(s: str) -> datetime:"]
 
 

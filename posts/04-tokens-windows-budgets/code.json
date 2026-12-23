@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-004",
+  "questions": [
+    {
+      "id": "ctx-004-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "6",
+      "est_minutes": 12,
+      "tags": [
+        "budgets",
+        "per-layer"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `over_budget(layers, bands, budget)`. It gets the token count of each layer, the default band of each layer (a lowest and a highest share in percent), and the input budget in tokens that you fixed beforehand. Return the names of the layers whose share of the budget lies outside their band, in the order in which the layers are sent. A share equal to a bound is still inside.",
+      "starter": "def over_budget(layers, bands, budget):\n    \"\"\"Return the names of the layers whose share of the budget lies outside their band.\n\n    layers: {name: tokens}, in send order. bands: {name: (low, high)}, in percent, bounds inclusive.\n    A share is 100 times the layer's tokens divided by the budget, which was fixed beforehand.\n    The names come back in send order.\n    \"\"\"\n    return []\n",
+      "solution": "def over_budget(layers, bands, budget):\n    \"\"\"Return the names of the layers whose share of the budget lies outside their band.\n\n    layers: {name: tokens}, in send order. bands: {name: (low, high)}, in percent, bounds inclusive.\n    A share is 100 times the layer's tokens divided by the budget, which was fixed beforehand.\n    The names come back in send order.\n    \"\"\"\n    outside = []\n    for name, tokens in layers.items():\n        low, high = bands[name]\n        share = 100 * tokens / budget\n        if not low <= share <= high:\n            outside.append(name)\n    return outside\n",
+      "tests": "agent = {\"01 System prompt\": 3000, \"02 Tools and MCP descriptions\": 1600, \"03 Memory and state\": 1200,\n         \"04 Retrieved chunks\": 2500, \"05 Conversation history\": 2000, \"06 User instruction\": 200}\nbands = {\"01 System prompt\": (5, 15), \"02 Tools and MCP descriptions\": (5, 15), \"03 Memory and state\": (5, 10),\n         \"04 Retrieved chunks\": (20, 40), \"05 Conversation history\": (10, 30), \"06 User instruction\": (1, 5)}\nfirst_three = [\"01 System prompt\", \"02 Tools and MCP descriptions\", \"03 Memory and state\"]\nassert over_budget(agent, bands, 10500) == first_three, over_budget(agent, bands, 10500)\n# Twice the chunks, the same budget: no old warning disappears, and layer 04 joins them.\ndoubled = {**agent, \"04 Retrieved chunks\": 5000}\nassert over_budget(doubled, bands, 10500) == first_three + [\"04 Retrieved chunks\"], over_budget(doubled, bands, 10500)\n# Bounds are inclusive: 25 percent sits inside a band that ends at 25.\nassert over_budget({\"a\": 25, \"b\": 75}, {\"a\": (5, 25), \"b\": (75, 90)}, 100) == []\n# Shares, not raw token counts, are compared with the bands.\nassert over_budget({\"p\": 1, \"q\": 3}, {\"p\": (20, 30), \"q\": (70, 80)}, 4) == []\n# A layer that is too small is outside its band as well.\nassert over_budget({\"m\": 10, \"n\": 1}, {\"m\": (5, 15), \"n\": (5, 15)}, 100) == [\"n\"]\n# Send order, neither the order of the shares nor of the alphabet.\nassert over_budget({\"z\": 10, \"a\": 50}, {\"z\": (20, 30), \"a\": (0, 30)}, 100) == [\"z\", \"a\"]\nprint(\"all tests passed\")\n",
+      "entry": "python solution_and_tests.py",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 6 measures each layer against a budget that is fixed beforehand. The agent's layers 01, 02 and 03 come out at 28.6, 15.2 and 11.4 percent of 10,500 tokens, outside their bands. With twice the chunks, layer 04 rises to 47.6 percent and is flagged too. If you divide by the prompt's own total, a longer prompt makes the warnings disappear.",
+      "hints": [
+        "Divide each layer's tokens by the budget, not by the sum of the layers.",
+        "Compare the share, not the token count, with the band, and keep the bounds inclusive.",
+        "Go through the layers in the order they are given, and the result keeps the send order."
+      ]
+    }
+  ]
+}

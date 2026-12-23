@@ -177,5 +177,5 @@
 <text x="702.4" y="396.5" class="t-value f-ink" data-w="17">22</text>
 </g>
 <text x="752" y="472" text-anchor="middle" class="t-note" data-w="262">tokens, 57 characters in each language</text>
-<text x="40" y="504" class="t-note" data-w="642">Keys, quotes and indentation are tokens; so are the pieces of a script the vocabulary rarely saw.</text>
+<text x="40" y="504" class="t-note" data-w="677">Keys, quotes and indentation take tokens too. How many the Hindi takes depends on the vocabulary.</text>
 </svg>

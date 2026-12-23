@@ -1,13 +1,13 @@
 id: ctx-004
 slug: 04-tokens-windows-budgets
 title: "04 - Tokens, windows, and budgets"
-summary: "Tokens are the unit a model reads and bills, and the context window caps one call. This post measures tokens by shape and language, then sizes an agent's tokens, dollars and latency on an envelope."
+summary: "A million-token window does not make tokens free. This post measures how shape and language change a token count, then sizes an agent's tokens, dollars and seconds on an envelope, with a budget for each layer."
 date: 2026-05-13
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: beginner
-reading_time: 20
+reading_time: 18
 tags: [context-engineering, tokens, context-window, token-budget, prompt-caching, latency, llm-cost]
 hero: diagrams/01-window-and-budget.svg
 prerequisites: [ctx-003]
