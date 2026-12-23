@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-019",
+  "questions": [
+    {
+      "id": "ctx-019-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "2",
+      "est_minutes": 10,
+      "tags": [
+        "image-tokens",
+        "python"
+      ],
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`visual_tokens` should count Anthropic's patches of 28 by 28 pixels and round each side up on its own. `fits` should say whether an image is within both limits, the longest edge and the visual tokens, so that it is read without resizing. The limits default to the high-resolution tier. The starter gets both functions wrong. Fix them.",
+      "starter": "import math\n\nPATCH = 28  # pixels per side of one visual token\n\n\ndef visual_tokens(width, height):\n    \"\"\"Visual tokens of an image: one per 28 x 28 patch, each side rounded up.\"\"\"\n    return math.ceil(width * height / (PATCH * PATCH))\n\n\ndef fits(width, height, max_edge=2576, max_tokens=4784):\n    \"\"\"True if the image is within both limits and would be read without resizing.\"\"\"\n    return width <= max_edge and height <= max_edge\n",
+      "solution": "import math\n\nPATCH = 28  # pixels per side of one visual token\n\n\ndef visual_tokens(width, height):\n    \"\"\"Visual tokens of an image: one per 28 x 28 patch, each side rounded up.\"\"\"\n    return math.ceil(width / PATCH) * math.ceil(height / PATCH)\n\n\ndef fits(width, height, max_edge=2576, max_tokens=4784):\n    \"\"\"True if the image is within both limits and would be read without resizing.\"\"\"\n    return (width <= max_edge and height <= max_edge\n            and visual_tokens(width, height) <= max_tokens)\n",
+      "tests": "# 1. The example sizes of Anthropic's \"Vision\" page (none of them is resized).\nassert visual_tokens(200, 200) == 64, \"200 x 200 is 8 x 8 patches\"\nassert visual_tokens(1000, 1000) == 1296, \"1000 x 1000 is 36 x 36 patches\"\nassert visual_tokens(1092, 1092) == 1521, \"1092 x 1092 is 39 x 39 patches\"\n\n# 2. Each side is rounded up on its own: a sliver of a patch is a whole patch.\nassert visual_tokens(29, 28) == 2, \"29 pixels wide needs 2 patches\"\nassert visual_tokens(1, 1) == 1, \"one pixel is one patch\"\nassert visual_tokens(1920, 1080) == 2691, \"1920 x 1080 is 69 x 39 patches\"\n\n# 3. Under the edge limit, but over the token limit.\nassert visual_tokens(2500, 1700) == 5490, \"2500 x 1700 is 90 x 61 patches\"\nassert fits(2500, 1700) is False, \"5,490 tokens is over the limit of 4,784\"\nassert fits(1250, 850) is True, \"half the size fits\"\n\n# 4. Exactly at the limits still fits; one pixel over the edge does not.\nassert fits(2576, 1449) is True, \"2576 x 1449 is 92 x 52 = 4,784 tokens\"\nassert fits(2577, 100) is False, \"2577 pixels is over the edge limit\"\nassert fits(100, 2577) is False, \"2577 pixels tall is over the edge limit too\"\n\n# 5. The standard tier of older models passes its own, lower limits.\nassert fits(1075, 1520) is True, \"an A4 page at 130 dpi fits the high-resolution tier\"\nassert fits(1075, 1520, max_edge=1568, max_tokens=1568) is False, \"2,145 tokens is over the standard tier's limit\"\nassert fits(924, 1307, max_edge=1568, max_tokens=1568) is True, \"the shrunk page fits\"\nassert fits(1569, 100, max_edge=1568, max_tokens=1568) is False, \"one pixel over the standard tier's edge\"\n\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 2: the count is $\\lceil w/28 \\rceil \\times \\lceil h/28 \\rceil$, and not the area divided by 784 and rounded once. An image under the edge limit can still be over the token limit, as 2,500 by 1,700 pixels are, with 5,490 tokens.",
+      "hints": [
+        "On an image of 1,000 by 1,000 pixels, compare rounding each side up with rounding the area once.",
+        "Both sides of 2,500 by 1,700 are under 2,576 pixels. Work out what `fits` should say about it."
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23"
+    }
+  ]
+}

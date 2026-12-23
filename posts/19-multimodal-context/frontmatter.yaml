@@ -1,9 +1,9 @@
 id: ctx-019
 slug: 19-multimodal-context
 title: "19 - Multimodal context: images, PDF pages, and audio"
-summary: "Images, rendered pages, screenshots and audio enter the same window as text, as tokens counted by a published rule. This post counts them, decides between pixels and extracted text, and places images so that the cache survives them."
+summary: "Images, rendered pages, screenshots and audio enter the same window as text, as tokens counted by a published rule. We count them, decide between pixels and extracted text, and place images so that the cache survives them."
 date: 2026-05-27
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part III - Layers in depth"
 level: intermediate
@@ -20,5 +20,5 @@ outcomes:
   - id: o3
     text: "Choose between visual retrieval and OCR-then-text RAG for a page-image corpus, and name what each keeps, loses and costs."
   - id: o4
-    text: "Lay out a multimodal request so that stable images stay in the cached prefix and per-turn screenshots are downscaled, sent last and pruned in batches."
+    text: "Lay out a multimodal request so that stable images stay in the cached prefix and per-turn screenshots are downscaled, sent last and retired many at a time."
 recommended: [ctx-010, ctx-018]

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-image-cache-boundary-title" aria-describedby="ctx-04-image-cache-boundary-desc">
 <title id="ctx-04-image-cache-boundary-title">Stable pixels before the breakpoint, live pixels after</title>
-<desc id="ctx-04-image-cache-boundary-desc">Two layouts of one call of a computer-use agent, drawn as strips of seven entries with cache breakpoints after layer 02 and after a reference page image. Top: this turn's screenshot sits in layer 03, before the reference page; it changes every call, so only 01 System prompt and 02 Tools and MCP descriptions are read from the cache, and the reference page is processed again every call, marked in red. Bottom: the reference page follows layer 02 and the live screenshot travels with 06 User instruction, last; 01, 02 and the reference page are read from the cache, and 03 to 06 are new on every call.</desc>
+<desc id="ctx-04-image-cache-boundary-desc">Two layouts of one call of an assistant that builds each request anew, drawn as strips of seven entries with cache breakpoints after layer 02 and after a reference page image. Top: this turn's screenshot sits in layer 03, before the reference page; it changes every call, so only 01 System prompt and 02 Tools and MCP descriptions are read from the cache, and the reference page is processed again every call, marked in red. Bottom: the reference page follows layer 02 and the live screenshot travels with 06 User instruction, last; 01, 02 and the reference page are read from the cache, and 03 to 06 are new on every call.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -144,7 +144,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="627">Stable pixels before the breakpoint, live pixels after</text>
-<text x="40" y="76" class="t-subtitle" data-w="649">Anthropic prompt caching (consulted October 2026): a hit needs identical text and images.</text>
+<text x="40" y="76" class="t-subtitle" data-w="687">Anthropic prompt caching (consulted 23 December 2026): a hit needs identical text and images.</text>
 <text x="40" y="128" class="t-head" data-w="227">This turn's screenshot early</text>
 <rect x="40" y="152" width="120" height="80" rx="8" class="f-blue-soft" data-fit="skip"/>
 <rect x="40" y="152" width="120" height="80" rx="8" class="w1 nofill s-blue-line" data-fit="skip"/>

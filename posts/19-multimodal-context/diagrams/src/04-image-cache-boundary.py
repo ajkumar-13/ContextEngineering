@@ -1,9 +1,9 @@
-"""Post 19, section 7: where an image sits decides whether it caches. Two layouts of the same computer-use call.
+"""Post 19, section 7: where an image sits decides whether it caches. Two layouts of a request that is built anew on every call.
 
 Run from the series root:  uv run python posts/19-multimodal-context/diagrams/src/04-image-cache-boundary.py
 Writes posts/19-multimodal-context/diagrams/04-image-cache-boundary.svg.
 
-No numbers are drawn. The rule is Anthropic's "Prompt caching" page (consulted October 2026), as post 05 states it:
+No numbers are drawn. The rule is Anthropic's "Prompt caching" page (consulted 23 December 2026), as post 05 states it:
 a hit needs 100% identical prompt segments, text and images, up to the block marked with cache control, so reuse
 stops at the first entry that differs from the previous call. Both layouts carry breakpoints after layer 02 and
 after the reference page. In the first, this turn's screenshot sits before the reference page; in the second, it
@@ -40,13 +40,13 @@ assert reusable(ROW_A, BREAKS["A"]) == 2 and reusable(ROW_B, BREAKS["B"]) == 3
 
 fig = Figure(
     "04-image-cache-boundary", "Stable pixels before the breakpoint, live pixels after",
-    "Two layouts of one call of a computer-use agent, drawn as strips of seven entries with cache breakpoints "
+    "Two layouts of one call of an assistant that builds each request anew, drawn as strips of seven entries with cache breakpoints "
     "after layer 02 and after a reference page image. Top: this turn's screenshot sits in layer 03, before the "
     "reference page; it changes every call, so only 01 System prompt and 02 Tools and MCP descriptions are read "
     "from the cache, and the reference page is processed again every call, marked in red. Bottom: the reference "
     "page follows layer 02 and the live screenshot travels with 06 User instruction, last; 01, 02 and the "
     "reference page are read from the cache, and 03 to 06 are new on every call.",
-    subtitle="Anthropic prompt caching (consulted October 2026): a hit needs identical text and images.",
+    subtitle="Anthropic prompt caching (consulted 23 December 2026): a hit needs identical text and images.",
     data_w=True)
 
 X0, CW, GAP, CH = 40, 120, 4, 80

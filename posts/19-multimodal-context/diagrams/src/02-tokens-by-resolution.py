@@ -5,7 +5,8 @@ Writes posts/19-multimodal-context/diagrams/02-tokens-by-resolution.svg.
 
 Every number is computed by image_tokens.py (a4, resized, visual_tokens, TIERS), imported and asserted
 against what it prints and the post quotes. The rule and the two tiers' caps are Anthropic's "Vision" and
-"Coordinates and bounding boxes" pages, consulted October 2026.
+"Coordinates and bounding boxes" pages, consulted 23 December 2026. That a page image in a PDF document
+block is fitted to the standard tier's limits is from "PDF support", same date.
 """
 import runpy
 import sys
@@ -29,19 +30,19 @@ assert SIZE["standard"][2] == (924, 1307) and SIZE["high-res"][1] == (1075, 1520
 fig = Figure(
     "02-tokens-by-resolution", "More pixels cost more tokens, up to the tier's cap",
     "Two horizontal bar charts of the visual tokens of one A4 page on a shared axis from 0 to 5,000. On the "
-    "standard tier, capped at 1,568 tokens: 72 dpi costs 682 tokens, 130 dpi 1,551 and 300 dpi 1,551, because "
-    "both are resized to 924 by 1,307 pixels. On the high-resolution tier, capped at 4,784 tokens: 72 dpi costs "
-    "682, 130 dpi 2,145, sent unchanged, and 300 dpi 4,756, resized to 1,623 by 2,296. A dotted line marks "
-    "each cap.",
-    subtitle="One A4 page, computed by image_tokens.py with Anthropic's Vision rule (October 2026).",
+    "high-resolution tier of Claude 4.7 and later models, capped at 4,784 tokens: 72 dpi costs 682 tokens, "
+    "130 dpi 2,145, sent unchanged, and 300 dpi 4,756, resized to 1,623 by 2,296 pixels. On the standard tier "
+    "of older models, capped at 1,568 tokens: 72 dpi costs 682, 130 dpi 1,551 and 300 dpi 1,551, because both "
+    "are resized to 924 by 1,307. A dotted line marks each cap.",
+    subtitle="One A4 page, computed by image_tokens.py with Anthropic's Vision rule (December 2026).",
     data_w=True)
 
 left, right = fig.row(2, y=120, h=304)
 NOTES = {"standard": f"130 and 300 dpi both shrink to 924 {TIMES} 1,307 px",
          "high-res": f"300 dpi shrinks to 1,623 {TIMES} 2,296 px"}
-HEADS = {"standard": "Standard tier: Opus 4.6, Sonnet 4.5, Haiku 4.5",
+HEADS = {"standard": "Standard tier: older models",
          "high-res": "High-resolution tier: Claude 4.7 and later"}
-for box, tier in ((left, "standard"), (right, "high-res")):
+for box, tier in ((left, "high-res"), (right, "standard")):
     body = fig.panel(box, HEADS[tier])
     cap = TIERS[tier][1]
     fig.bar_chart(body, [(f"{d} dpi", v, "ink") for d, v in zip(DPIS, TOK[tier])], 0, 5000,

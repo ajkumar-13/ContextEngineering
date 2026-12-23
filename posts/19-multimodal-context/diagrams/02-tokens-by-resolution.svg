@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-tokens-by-resolution-title" aria-describedby="ctx-02-tokens-by-resolution-desc">
 <title id="ctx-02-tokens-by-resolution-title">More pixels cost more tokens, up to the tier's cap</title>
-<desc id="ctx-02-tokens-by-resolution-desc">Two horizontal bar charts of the visual tokens of one A4 page on a shared axis from 0 to 5,000. On the standard tier, capped at 1,568 tokens: 72 dpi costs 682 tokens, 130 dpi 1,551 and 300 dpi 1,551, because both are resized to 924 by 1,307 pixels. On the high-resolution tier, capped at 4,784 tokens: 72 dpi costs 682, 130 dpi 2,145, sent unchanged, and 300 dpi 4,756, resized to 1,623 by 2,296. A dotted line marks each cap.</desc>
+<desc id="ctx-02-tokens-by-resolution-desc">Two horizontal bar charts of the visual tokens of one A4 page on a shared axis from 0 to 5,000. On the high-resolution tier of Claude 4.7 and later models, capped at 4,784 tokens: 72 dpi costs 682 tokens, 130 dpi 2,145, sent unchanged, and 300 dpi 4,756, resized to 1,623 by 2,296 pixels. On the standard tier of older models, capped at 1,568 tokens: 72 dpi costs 682, 130 dpi 1,551 and 300 dpi 1,551, because both are resized to 924 by 1,307. A dotted line marks each cap.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -135,8 +135,8 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="606">More pixels cost more tokens, up to the tier's cap</text>
-<text x="40" y="76" class="t-subtitle" data-w="640">One A4 page, computed by image_tokens.py with Anthropic's Vision rule (October 2026).</text>
-<text x="40" y="136" class="t-head" data-w="369">Standard tier: Opus 4.6, Sonnet 4.5, Haiku 4.5</text>
+<text x="40" y="76" class="t-subtitle" data-w="655">One A4 page, computed by image_tokens.py with Anthropic's Vision rule (December 2026).</text>
+<text x="40" y="136" class="t-head" data-w="331">High-resolution tier: Claude 4.7 and later</text>
 <g data-grid="skip">
 <path d="M112,176V400M260,176V400M408,176V400" class="gridline"/>
 <text x="112" y="420" text-anchor="middle" class="t-tick" data-w="8">0</text>
@@ -144,21 +144,21 @@
 <text x="408" y="420" text-anchor="middle" class="t-tick" data-w="35">5,000</text>
 <g clip-path="url(#ctx-02-tokens-by-resolution-clip-1)">
 <rect x="112" y="201.33" width="40.37" height="24" class="f-ink" data-fit="skip"/>
-<rect x="112" y="276" width="91.82" height="24" class="f-ink" data-fit="skip"/>
-<rect x="112" y="350.67" width="91.82" height="24" class="f-ink" data-fit="skip"/>
+<rect x="112" y="276" width="126.98" height="24" class="f-ink" data-fit="skip"/>
+<rect x="112" y="350.67" width="281.56" height="24" class="f-ink" data-fit="skip"/>
 </g>
-<path d="M204.83,176V400" class="s-ink-muted w1 nofill d-ref"/>
+<path d="M395.21,176V400" class="s-ink-muted w1 nofill d-ref"/>
 <path d="M112,176V400" class="axis"/>
-<text x="210.83" y="168" class="t-note f-ink-muted" data-w="66">cap 1,568</text>
+<text x="389.21" y="168" text-anchor="end" class="t-note f-ink-muted" data-w="66">cap 4,784</text>
 <text x="40" y="218.33" class="t-label" data-w="42">72 dpi</text>
 <text x="160.37" y="218.33" class="t-value f-ink" data-w="26">682</text>
 <text x="40" y="293" class="t-label" data-w="50">130 dpi</text>
-<text x="211.82" y="293" class="t-value f-ink" data-w="38">1,551</text>
+<text x="246.98" y="293" class="t-value f-ink" data-w="38">2,145</text>
 <text x="40" y="367.67" class="t-label" data-w="50">300 dpi</text>
-<text x="211.82" y="367.67" class="t-value f-ink" data-w="38">1,551</text>
+<text x="401.56" y="367.67" class="t-value f-ink" data-w="38">4,756</text>
 </g>
-<text x="40" y="464" class="t-note" data-w="308">130 and 300 dpi both shrink to 924 × 1,307 px</text>
-<text x="496" y="136" class="t-head" data-w="331">High-resolution tier: Claude 4.7 and later</text>
+<text x="40" y="464" class="t-note" data-w="235">300 dpi shrinks to 1,623 × 2,296 px</text>
+<text x="496" y="136" class="t-head" data-w="223">Standard tier: older models</text>
 <g data-grid="skip">
 <path d="M568,176V400M716,176V400M864,176V400" class="gridline"/>
 <text x="568" y="420" text-anchor="middle" class="t-tick" data-w="8">0</text>
@@ -166,19 +166,19 @@
 <text x="864" y="420" text-anchor="middle" class="t-tick" data-w="35">5,000</text>
 <g clip-path="url(#ctx-02-tokens-by-resolution-clip-2)">
 <rect x="568" y="201.33" width="40.37" height="24" class="f-ink" data-fit="skip"/>
-<rect x="568" y="276" width="126.98" height="24" class="f-ink" data-fit="skip"/>
-<rect x="568" y="350.67" width="281.56" height="24" class="f-ink" data-fit="skip"/>
+<rect x="568" y="276" width="91.82" height="24" class="f-ink" data-fit="skip"/>
+<rect x="568" y="350.67" width="91.82" height="24" class="f-ink" data-fit="skip"/>
 </g>
-<path d="M851.21,176V400" class="s-ink-muted w1 nofill d-ref"/>
+<path d="M660.83,176V400" class="s-ink-muted w1 nofill d-ref"/>
 <path d="M568,176V400" class="axis"/>
-<text x="845.21" y="168" text-anchor="end" class="t-note f-ink-muted" data-w="66">cap 4,784</text>
+<text x="666.83" y="168" class="t-note f-ink-muted" data-w="66">cap 1,568</text>
 <text x="496" y="218.33" class="t-label" data-w="42">72 dpi</text>
 <text x="616.37" y="218.33" class="t-value f-ink" data-w="26">682</text>
 <text x="496" y="293" class="t-label" data-w="50">130 dpi</text>
-<text x="702.98" y="293" class="t-value f-ink" data-w="38">2,145</text>
+<text x="667.82" y="293" class="t-value f-ink" data-w="38">1,551</text>
 <text x="496" y="367.67" class="t-label" data-w="50">300 dpi</text>
-<text x="857.56" y="367.67" class="t-value f-ink" data-w="38">4,756</text>
+<text x="667.82" y="367.67" class="t-value f-ink" data-w="38">1,551</text>
 </g>
-<text x="496" y="464" class="t-note" data-w="235">300 dpi shrinks to 1,623 × 2,296 px</text>
+<text x="496" y="464" class="t-note" data-w="308">130 and 300 dpi both shrink to 924 × 1,307 px</text>
 <text x="40" y="504" class="t-note" data-w="629">Past the cap the page is shrunk before it is read: the extra pixels are neither paid for nor seen.</text>
 </svg>

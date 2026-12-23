@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-page-in-the-window-title" aria-describedby="ctx-01-page-in-the-window-desc">
-<title id="ctx-01-page-in-the-window-title">A page image is 1,551 tokens in the same window</title>
-<desc id="ctx-01-page-in-the-window-desc">On the left, the six layers of post 04's support agent as bars drawn to one scale with dashed outlines, because the sizes are illustrative: 01 System prompt 3,000 tokens, 02 Tools and MCP descriptions 1,600, 03 Memory and state 1,200, 04 Retrieved chunks 2,500 of text, 05 Conversation history 2,000, 06 User instruction 200. On the right, an A4 page scanned at 130 dpi, 1,075 by 1,520 pixels, resized to 924 by 1,307 and cut into a grid of 33 by 47 patches of 28 by 28 pixels, one token each, 1,551 tokens. An arrow carries the page into layer 04, where a solid segment of 1,551 tokens follows the 2,500 tokens of text. The input of the call grows from 10,500 to 12,051 tokens.</desc>
+<title id="ctx-01-page-in-the-window-title">A page image is 2,145 tokens in the same window</title>
+<desc id="ctx-01-page-in-the-window-desc">On the left, the six layers of post 04's support agent as bars drawn to one scale with dashed outlines, because the sizes are illustrative: 01 System prompt 3,000 tokens, 02 Tools and MCP descriptions 1,600, 03 Memory and state 1,200, 04 Retrieved chunks 2,500 of text, 05 Conversation history 2,000, 06 User instruction 200. On the right, an A4 page scanned at 130 dpi, 1,075 by 1,520 pixels, cut into a grid of 39 by 55 patches of 28 by 28 pixels, one token each, 2,145 tokens. An arrow carries the page into layer 04, where a solid segment of 2,145 tokens follows the 2,500 tokens of text. The input of the call grows from 10,500 to 12,645 tokens.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -143,8 +143,8 @@
 <marker id="ctx-01-page-in-the-window-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="604">A page image is 1,551 tokens in the same window</text>
-<text x="40" y="76" class="t-subtitle" data-w="663">Post 04's agent, text sizes illustrative; image tokens by Anthropic's Vision rule, standard tier.</text>
+<text x="40" y="48" class="t-title" data-w="604">A page image is 2,145 tokens in the same window</text>
+<text x="40" y="76" class="t-subtitle" data-w="688">Post 04's agent, text sizes illustrative; image tokens by Anthropic's rule for Claude 4.7 and later.</text>
 <text x="40" y="140" class="t-label" data-w="124">01 System prompt</text>
 <g data-grid="skip">
 <rect x="272" y="120" width="204" height="32" class="f-blue-soft" data-fit="skip"/>
@@ -182,66 +182,65 @@
 <text x="293.6" y="400" class="t-label" data-w="25">200</text>
 </g>
 <g data-grid="skip">
-<rect x="442" y="276" width="105.47" height="32" class="f-orange-soft" data-fit="skip"/>
-<path d="M448.59,276 L448.59,308" class="s-orange-line w075 nofill"/>
-<path d="M455.18,276 L455.18,308" class="s-orange-line w075 nofill"/>
-<path d="M461.78,276 L461.78,308" class="s-orange-line w075 nofill"/>
-<path d="M468.37,276 L468.37,308" class="s-orange-line w075 nofill"/>
-<path d="M474.96,276 L474.96,308" class="s-orange-line w075 nofill"/>
-<path d="M481.55,276 L481.55,308" class="s-orange-line w075 nofill"/>
-<path d="M488.14,276 L488.14,308" class="s-orange-line w075 nofill"/>
-<path d="M494.73,276 L494.73,308" class="s-orange-line w075 nofill"/>
-<path d="M501.33,276 L501.33,308" class="s-orange-line w075 nofill"/>
-<path d="M507.92,276 L507.92,308" class="s-orange-line w075 nofill"/>
-<path d="M514.51,276 L514.51,308" class="s-orange-line w075 nofill"/>
-<path d="M521.1,276 L521.1,308" class="s-orange-line w075 nofill"/>
-<path d="M527.69,276 L527.69,308" class="s-orange-line w075 nofill"/>
-<path d="M534.28,276 L534.28,308" class="s-orange-line w075 nofill"/>
-<path d="M540.88,276 L540.88,308" class="s-orange-line w075 nofill"/>
-<rect x="442" y="276" width="105.47" height="32" class="w15 nofill s-orange" data-fit="skip"/>
-<text x="494.73" y="296" text-anchor="middle" class="t-value" data-w="38">1,551</text>
+<rect x="442" y="276" width="145.86" height="32" class="f-orange-soft" data-fit="skip"/>
+<path d="M451.12,276 L451.12,308" class="s-orange-line w075 nofill"/>
+<path d="M460.23,276 L460.23,308" class="s-orange-line w075 nofill"/>
+<path d="M469.35,276 L469.35,308" class="s-orange-line w075 nofill"/>
+<path d="M478.47,276 L478.47,308" class="s-orange-line w075 nofill"/>
+<path d="M487.58,276 L487.58,308" class="s-orange-line w075 nofill"/>
+<path d="M496.7,276 L496.7,308" class="s-orange-line w075 nofill"/>
+<path d="M505.81,276 L505.81,308" class="s-orange-line w075 nofill"/>
+<path d="M514.93,276 L514.93,308" class="s-orange-line w075 nofill"/>
+<path d="M524.05,276 L524.05,308" class="s-orange-line w075 nofill"/>
+<path d="M533.16,276 L533.16,308" class="s-orange-line w075 nofill"/>
+<path d="M542.28,276 L542.28,308" class="s-orange-line w075 nofill"/>
+<path d="M551.39,276 L551.39,308" class="s-orange-line w075 nofill"/>
+<path d="M560.51,276 L560.51,308" class="s-orange-line w075 nofill"/>
+<path d="M569.63,276 L569.63,308" class="s-orange-line w075 nofill"/>
+<path d="M578.74,276 L578.74,308" class="s-orange-line w075 nofill"/>
+<rect x="442" y="276" width="145.86" height="32" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="514.93" y="296" text-anchor="middle" class="t-value" data-w="38">2,145</text>
 </g>
-<rect x="704" y="120" width="216" height="304" class="f-surface-bg" data-fit="skip"/>
+<rect x="680" y="120" width="236" height="332" class="f-surface-bg" data-fit="skip"/>
 <g data-grid="skip">
-<path d="M710.55,120V424M717.09,120V424M723.64,120V424M730.18,120V424M736.73,120V424M743.27,120V424M749.82,120V424M756.36,120V424M762.91,120V424M769.45,120V424M776,120V424M782.55,120V424M789.09,120V424M795.64,120V424M802.18,120V424M808.73,120V424M815.27,120V424M821.82,120V424M828.36,120V424M834.91,120V424M841.45,120V424M848,120V424M854.55,120V424M861.09,120V424M867.64,120V424M874.18,120V424M880.73,120V424M887.27,120V424M893.82,120V424M900.36,120V424M906.91,120V424M913.45,120V424M704,126.47H920M704,132.94H920M704,139.4H920M704,145.87H920M704,152.34H920M704,158.81H920M704,165.28H920M704,171.74H920M704,178.21H920M704,184.68H920M704,191.15H920M704,197.62H920M704,204.09H920M704,210.55H920M704,217.02H920M704,223.49H920M704,229.96H920M704,236.43H920M704,242.89H920M704,249.36H920M704,255.83H920M704,262.3H920M704,268.77H920M704,275.23H920M704,281.7H920M704,288.17H920M704,294.64H920M704,301.11H920M704,307.57H920M704,314.04H920M704,320.51H920M704,326.98H920M704,333.45H920M704,339.91H920M704,346.38H920M704,352.85H920M704,359.32H920M704,365.79H920M704,372.26H920M704,378.72H920M704,385.19H920M704,391.66H920M704,398.13H920M704,404.6H920M704,411.06H920M704,417.53H920" class="fine"/>
-<rect x="704" y="223.49" width="6.55" height="6.47" class="f-orange-soft" data-fit="skip"/>
+<path d="M686.05,120V452M692.1,120V452M698.15,120V452M704.21,120V452M710.26,120V452M716.31,120V452M722.36,120V452M728.41,120V452M734.46,120V452M740.51,120V452M746.56,120V452M752.62,120V452M758.67,120V452M764.72,120V452M770.77,120V452M776.82,120V452M782.87,120V452M788.92,120V452M794.97,120V452M801.03,120V452M807.08,120V452M813.13,120V452M819.18,120V452M825.23,120V452M831.28,120V452M837.33,120V452M843.38,120V452M849.44,120V452M855.49,120V452M861.54,120V452M867.59,120V452M873.64,120V452M879.69,120V452M885.74,120V452M891.79,120V452M897.85,120V452M903.9,120V452M909.95,120V452M680,126.04H916M680,132.07H916M680,138.11H916M680,144.15H916M680,150.18H916M680,156.22H916M680,162.25H916M680,168.29H916M680,174.33H916M680,180.36H916M680,186.4H916M680,192.44H916M680,198.47H916M680,204.51H916M680,210.55H916M680,216.58H916M680,222.62H916M680,228.65H916M680,234.69H916M680,240.73H916M680,246.76H916M680,252.8H916M680,258.84H916M680,264.87H916M680,270.91H916M680,276.95H916M680,282.98H916M680,289.02H916M680,295.05H916M680,301.09H916M680,307.13H916M680,313.16H916M680,319.2H916M680,325.24H916M680,331.27H916M680,337.31H916M680,343.35H916M680,349.38H916M680,355.42H916M680,361.45H916M680,367.49H916M680,373.53H916M680,379.56H916M680,385.6H916M680,391.64H916M680,397.67H916M680,403.71H916M680,409.75H916M680,415.78H916M680,421.82H916M680,427.85H916M680,433.89H916M680,439.93H916M680,445.96H916" class="fine"/>
+<rect x="680" y="234.69" width="6.05" height="6.04" class="f-orange-soft" data-fit="skip"/>
 </g>
-<rect x="704" y="120" width="216" height="304" class="frame" data-fit="skip"/>
+<rect x="680" y="120" width="236" height="332" class="frame" data-fit="skip"/>
 <g data-grid="skip">
-<rect x="704" y="223.49" width="6.55" height="6.47" class="w15 nofill s-orange" data-fit="skip"/>
+<rect x="680" y="234.69" width="6.05" height="6.04" class="w15 nofill s-orange" data-fit="skip"/>
 </g>
 <g data-grid="skip">
-<rect x="724" y="140" width="120" height="8" class="f-ink-muted" data-fit="skip"/>
-<rect x="724" y="164" width="176" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="178" width="176" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="192" width="176" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="206" width="150" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="220" width="176" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="234" width="176" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="248" width="120" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="280" width="176" height="64" class="w1 nofill s-ink-muted" data-fit="skip"/>
-<path d="M724,296 L900,296" class="s-ink-muted w075 nofill"/>
-<path d="M724,312 L900,312" class="s-ink-muted w075 nofill"/>
-<path d="M724,328 L900,328" class="s-ink-muted w075 nofill"/>
-<path d="M784,280 L784,344" class="s-ink-muted w075 nofill"/>
-<rect x="724" y="364" width="176" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="378" width="176" height="4" class="f-rule" data-fit="skip"/>
-<rect x="724" y="392" width="140" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="140" width="120" height="8" class="f-ink-muted" data-fit="skip"/>
+<rect x="710" y="164" width="176" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="178" width="176" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="192" width="176" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="206" width="150" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="220" width="176" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="234" width="176" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="248" width="120" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="280" width="176" height="64" class="w1 nofill s-ink-muted" data-fit="skip"/>
+<path d="M710,296 L886,296" class="s-ink-muted w075 nofill"/>
+<path d="M710,312 L886,312" class="s-ink-muted w075 nofill"/>
+<path d="M710,328 L886,328" class="s-ink-muted w075 nofill"/>
+<path d="M770,280 L770,344" class="s-ink-muted w075 nofill"/>
+<rect x="710" y="364" width="176" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="378" width="176" height="4" class="f-rule" data-fit="skip"/>
+<rect x="710" y="392" width="140" height="4" class="f-rule" data-fit="skip"/>
 </g>
-<rect x="704" y="120" width="216" height="304" class="w15 nofill s-orange" data-fit="skip"/>
-<text x="812" y="448" text-anchor="middle" class="t-label" data-w="234">A4 page, 130 dpi: 1,075 × 1,520 px</text>
-<text x="812" y="468" text-anchor="middle" class="t-note" data-w="150">resized to 924 × 1,307</text>
-<text x="812" y="492" text-anchor="middle" class="t-value" data-w="222">33 × 47 patches = 1,551 tokens</text>
+<rect x="680" y="120" width="236" height="332" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="800" y="476" text-anchor="middle" class="t-label" data-w="234">A4 page, 130 dpi: 1,075 × 1,520 px</text>
+<text x="800" y="500" text-anchor="middle" class="t-value" data-w="222">39 × 55 patches = 2,145 tokens</text>
 <g data-grid="skip">
-<path d="M704,226.72 L680,226.72" class="brace"/>
-<text x="676" y="231.72" text-anchor="end" class="t-label" data-w="180">one 28 × 28 patch, 1 token</text>
+<path d="M680,237.71 L656,237.71" class="brace"/>
+<text x="652" y="242.71" text-anchor="end" class="t-label" data-w="180">one 28 × 28 patch, 1 token</text>
 </g>
-<path d="M696,292 L559,292" class="flow" marker-end="url(#ctx-01-page-in-the-window-arrow)"/>
-<text x="624" y="316" text-anchor="middle" class="t-note" data-w="91">image tokens</text>
-<text x="40" y="448" class="t-value" data-w="458">Input of the call: 10,500 tokens of text + 1,551 of image = 12,051</text>
-<rect x="40" y="468" width="16" height="16" class="s-ink-muted w15 nofill d-lead"/>
-<text x="72" y="480" class="t-label" data-w="141">text, illustrative sizes</text>
-<rect x="248" y="468" width="16" height="16" class="s-orange w15 nofill"/>
-<text x="280" y="480" class="t-label" data-w="155">page image, computed</text>
+<path d="M672,292 L599,292" class="flow" marker-end="url(#ctx-01-page-in-the-window-arrow)"/>
+<text x="632" y="316" text-anchor="middle" class="t-note" data-w="45">tokens</text>
+<text x="40" y="440" class="t-value" data-w="458">Input of the call: 10,500 tokens of text + 2,145 of image = 12,645</text>
+<rect x="40" y="452" width="16" height="16" class="s-ink-muted w15 nofill d-lead"/>
+<text x="72" y="464" class="t-label" data-w="141">text, illustrative sizes</text>
+<rect x="248" y="452" width="16" height="16" class="s-orange w15 nofill"/>
+<text x="280" y="464" class="t-label" data-w="155">page image, computed</text>
 <text x="40" y="504" class="t-note" data-w="613">The page is priced and budgeted like the text around it: same window, same rate per token.</text>
 </svg>
