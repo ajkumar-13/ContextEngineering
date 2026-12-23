@@ -132,7 +132,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="319">One pipeline, four corpora</text>
-<text x="40" y="76" class="t-subtitle" data-w="689">Per corpus, the item, the query, the re-rank signal and the layer filled change; the stages do not.</text>
+<text x="40" y="76" class="t-subtitle" data-w="687">The item, the query, the re-rank signal and the layer change with the corpus. The stages do not.</text>
 <rect x="700" y="184" width="220" height="40" rx="4" class="f-orange-soft" data-fit="skip"/>
 <rect x="700" y="240" width="220" height="40" rx="4" class="f-blue-soft" data-fit="skip"/>
 <rect x="700" y="296" width="220" height="40" rx="4" class="f-orange-soft" data-fit="skip"/>
@@ -190,5 +190,5 @@
 <text x="488" y="376" class="t-label" data-w="205">relevance and diversity (MMR)</text>
 <text x="704" y="376" class="t-label" data-w="137">04 Retrieved chunks</text>
 <text x="40" y="440" class="t-note" data-w="520">A catalogue chosen per turn changes layer 02, which sits in the cached prefix.</text>
-<text x="40" y="504" class="t-note" data-w="501">Swap the corpus and tune the stage that changes most; the pipeline stays.</text>
+<text x="40" y="504" class="t-note" data-w="622">MCP: Model Context Protocol. MMR: maximal marginal relevance, which avoids near copies.</text>
 </svg>

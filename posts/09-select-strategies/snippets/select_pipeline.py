@@ -1,26 +1,33 @@
-"""Post 09: the four levers of select on a toy corpus, with recall@N and precision@k.
+"""Which stage of a select pipeline moves which number?
 
-Standard library only; no network, no model, no API key.
+The script answers six questions from a toy corpus: 36 one-sentence help articles of a made-up invoicing
+application, with three relevant articles per question. It runs four versions of the pipeline and prints
+two numbers for each. recall@6 is the share of the relevant articles that reach the six candidates.
+precision@3 is the share of the three packed articles that are relevant.
 
-The corpus is 36 one-sentence help-centre articles of a made-up invoicing app, with six questions and
-three relevant articles each. Two parts are toy stand-ins, not real models:
-  - "dense" maps words to hand-written concept groups (refund ~ reimburse ~ money back) and ranks by
-    cosine similarity of concept counts. Like an embedding model, it matches paraphrases; like an
-    embedding model that never saw them, it knows nothing of identifiers such as E-4012.
-  - "rerank" scores the query and one candidate together by the share of the query's concepts and
-    identifiers the candidate covers, the job a cross-encoder does with a trained model.
-The numbers show which lever moves which metric on this corpus; they say nothing about how much a
-real system gains.
+In the output, look at the last two rows of the first table: when the reranker is switched on, only
+precision moves. Then compare the two lines for question q4, a follow-up that finds nothing until it is
+rewritten.
+
+Two parts are simple stand-ins for models:
+  - The "dense" search maps words to hand-written groups (refund, reimbursed, credit) and compares the
+    groups. Like an embedding model, it matches paraphrases. Like an embedding model that never learned
+    them, it knows nothing of codes such as E-4012.
+  - The reranker looks at the question and one candidate together, and scores the share of the question's
+    groups and codes that the candidate covers. A cross-encoder does this job with a trained model.
+
+The corpus was written to show the mechanism, so the numbers do not say how much a real system gains.
+No model is called.
 """
 import math
 import re
 from collections import Counter
 
-N_EACH = 6          # depth of each ranked list before fusion
-TOP_N = 6           # candidate-set size: recall@N is measured here
-TOP_K = 3           # packed count: precision@k is measured here
-RRF_K = 60          # Cormack et al.'s damping constant, unrelated to TOP_K
-K1, B = 1.2, 0.75   # BM25 parameters (Robertson and Zaragoza)
+N_EACH = 6          # how many articles each search returns before the lists are fused
+TOP_N = 6           # candidates passed to the reranker: recall@N is measured here
+TOP_K = 3           # articles packed into the window: precision@k is measured here
+RRF_K = 60          # softens the advantage of the top ranks (Cormack et al.); unrelated to TOP_K
+K1, B = 1.2, 0.75   # BM25: how fast repeated words stop counting, and how much length counts
 
 CORPUS = {
     "d01": "Refunds for annual plans are prorated for the unused months of the subscription.",
@@ -61,8 +68,8 @@ CORPUS = {
     "d36": "Tax reports summarise VAT collected per quarter.",
 }
 
-# Six questions, three relevant articles each. q4 is a follow-up turn: "asked" is what the user typed,
-# "rewritten" the self-contained query a rewriting step would produce from the conversation.
+# q4 is a follow-up: "asked" is what the user typed, and "rewritten" is the question that a rewriting step
+# would make of it, with the help of the conversation.
 QUERIES = [
     {"id": "q1", "asked": "How do I get reimbursed for a yearly membership?",
      "relevant": {"d01", "d02", "d03"}},
@@ -79,7 +86,7 @@ QUERIES = [
      "relevant": {"d32", "d33", "d35"}},
 ]
 
-# The dense stand-in's vocabulary: each word belongs to one concept. Words outside it are invisible.
+# The word groups of the dense stand-in. A word that is not listed here is invisible to it.
 CONCEPTS = {
     "refund": "refund", "refunds": "refund", "reimbursed": "refund", "reimburse": "refund",
     "credit": "refund", "credited": "refund",
@@ -117,17 +124,22 @@ def tokens(text):
 
 
 def is_identifier(tok):
+    """A code such as e-4012: letters and digits in one token."""
     return any(ch.isdigit() for ch in tok) and any(ch.isalpha() for ch in tok)
 
 
 # ---- lever 2: candidate generation --------------------------------------------------------------
 DOC_TOKENS = {d: tokens(t) for d, t in CORPUS.items()}
 AVG_LEN = sum(len(t) for t in DOC_TOKENS.values()) / len(DOC_TOKENS)
+# In how many articles does each word occur? Rare words will count for more.
 DF = Counter(tok for toks in DOC_TOKENS.values() for tok in set(toks))
 
 
 def bm25_rank(query, depth):
-    """Sparse retrieval: BM25 with the non-negative idf that Lucene uses."""
+    """Sparse retrieval: score each article by the question's words that it contains (BM25).
+
+    idf, the inverse document frequency, is the weight for rare words, in the form that Lucene uses.
+    """
     n = len(CORPUS)
     scores = {}
     for d, toks in DOC_TOKENS.items():
@@ -147,7 +159,7 @@ def concepts(text):
 
 
 def dense_rank(query, depth):
-    """The dense stand-in: cosine similarity of concept counts."""
+    """The dense stand-in: rank by the cosine similarity of the counts of word groups."""
     qv = concepts(query)
     scores = {}
     for d, text in CORPUS.items():
@@ -169,14 +181,14 @@ def rrf(*ranked_lists, k=RRF_K):
 
 # ---- lever 3: re-ranking --------------------------------------------------------------------------
 def rerank(query, candidates):
-    """The cross-encoder stand-in: the share of the query's concepts and identifiers a candidate covers."""
+    """The cross-encoder stand-in: the share of the question's groups and codes that a candidate covers."""
     want = set(concepts(query)) | {t for t in tokens(query) if is_identifier(t)}
 
     def score(d):
         have = set(concepts(CORPUS[d])) | {t for t in DOC_TOKENS[d] if is_identifier(t)}
         return len(want & have) / len(want)
 
-    return sorted(candidates, key=lambda d: -score(d))   # stable: ties keep the fused order
+    return sorted(candidates, key=lambda d: -score(d))   # ties keep the fused order
 
 
 # ---- lever 4: packing -----------------------------------------------------------------------------
@@ -188,11 +200,13 @@ def bookend(ranked):
 
 
 def pack(ranked):
+    """The text for the window: bookend order, with a source header for citations."""
     return "\n".join(f"[source: help/{d}] {CORPUS[d]}" for d in bookend(ranked))
 
 
 # ---- the pipeline and the two metrics ---------------------------------------------------------------
 def select(query, sparse=True, dense=True, rerank_on=True):
+    """Run the pipeline. Returns the candidates and the top-k that would be packed."""
     lists = []
     if sparse:
         lists.append(bm25_rank(query, N_EACH))
@@ -220,7 +234,7 @@ CONFIGS = [
 
 
 def evaluate(rewrite=True):
-    """Mean recall@N and precision@k per configuration, and the per-query values."""
+    """The mean recall@N and precision@k of each configuration, and the values per question."""
     rows = []
     for name, cfg in CONFIGS:
         per_query = {}

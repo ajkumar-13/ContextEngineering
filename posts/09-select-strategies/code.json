@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-009",
+  "questions": [
+    {
+      "id": "ctx-009-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "5",
+      "est_minutes": 8,
+      "tags": [
+        "bookend",
+        "packing",
+        "python"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`bookend` should put the best chunk first, the second-best last and the rest in between in rank order, as the packing stage does. The starter returns the chunks in plain score order. Fix it so the tests pass, without modifying the input list.",
+      "starter": "def bookend(ranked):\n    \"\"\"Return the items of `ranked` (best first) in bookend order.\n\n    The best item comes first, the second-best last, and the rest in between in rank order.\n    The input list is not modified.\n    \"\"\"\n    if len(ranked) < 3:\n        return list(ranked)\n    return [ranked[0]] + ranked[1:-1] + [ranked[-1]]\n",
+      "solution": "def bookend(ranked):\n    \"\"\"Return the items of `ranked` (best first) in bookend order.\n\n    The best item comes first, the second-best last, and the rest in between in rank order.\n    The input list is not modified.\n    \"\"\"\n    if len(ranked) < 3:\n        return list(ranked)\n    return [ranked[0]] + ranked[2:] + [ranked[1]]\n",
+      "tests": "# 1. Five chunks, ranked 1 (best) to 5: best first, second-best last.\nassert bookend([1, 2, 3, 4, 5]) == [1, 3, 4, 5, 2], \"five items: 1, 3, 4, 5, 2\"\n\n# 2. Other lengths and other item types, so a hard-coded answer cannot pass.\nassert bookend([\"a\", \"b\", \"c\"]) == [\"a\", \"c\", \"b\"], \"three items: a, c, b\"\nassert bookend(list(range(1, 8))) == [1, 3, 4, 5, 6, 7, 2], \"seven items\"\n\n# 3. Short lists come back unchanged, and as a new list.\nassert bookend([\"x\", \"y\"]) == [\"x\", \"y\"], \"two items keep their order\"\nassert bookend([\"x\"]) == [\"x\"], \"one item\"\nassert bookend([]) == [], \"no items\"\ntwo = [\"x\", \"y\"]\nassert bookend(two) is not two, \"a short list comes back as a new list\"\n\n# 4. Nothing is dropped or duplicated, and the input is not modified.\nsrc = [\"d10\", \"d11\", \"d17\", \"d12\", \"d13\", \"d16\"]\nout = bookend(src)\nassert src == [\"d10\", \"d11\", \"d17\", \"d12\", \"d13\", \"d16\"], \"the input list must not change\"\nassert sorted(out) == sorted(src) and len(out) == len(src), \"same items, each once\"\nassert out[0] == \"d10\" and out[-1] == \"d11\", \"best first, second-best last\"\n\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 5: the bookend layout puts the two best passages at the start and the end, where models often use information best (Liu et al., 2023). The starter leaves the worst chunk in last place, where the second-best belongs.",
+      "hints": [
+        "Write out the bookend order of five chunks ranked 1 to 5, then compare it with what the starter returns.",
+        "The item at index 1 moves to the end. Everything from index 2 on stays in order between the two best."
+      ]
+    },
+    {
+      "id": "ctx-009-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "8",
+      "est_minutes": 8,
+      "tags": [
+        "recall",
+        "precision",
+        "python"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Implement `recall_at` and `precision_at` as the post defines recall@N and precision@k, so that the tests pass. Use only the standard library.",
+      "starter": "def recall_at(relevant, candidates):\n    \"\"\"recall@N: the share of the relevant items that appear among the N candidates.\n\n    relevant: the items relevant to the query (any iterable); candidates: the top-N list.\n    \"\"\"\n    raise NotImplementedError\n\n\ndef precision_at(relevant, packed, k):\n    \"\"\"precision@k: the share of the k packed slots that hold a relevant item.\n\n    If fewer than k items were packed, the empty slots count as not relevant.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "def recall_at(relevant, candidates):\n    \"\"\"recall@N: the share of the relevant items that appear among the N candidates.\n\n    relevant: the items relevant to the query (any iterable); candidates: the top-N list.\n    \"\"\"\n    relevant = set(relevant)\n    return len(relevant & set(candidates)) / len(relevant)\n\n\ndef precision_at(relevant, packed, k):\n    \"\"\"precision@k: the share of the k packed slots that hold a relevant item.\n\n    If fewer than k items were packed, the empty slots count as not relevant.\n    \"\"\"\n    return len(set(relevant) & set(packed[:k])) / k\n",
+      "tests": "from math import isclose\n\nR = {\"a\", \"b\", \"c\", \"d\"}\n\n# 1. Recall divides by the relevant items, not by the candidates.\nassert isclose(recall_at(R, [\"a\", \"x\", \"c\", \"y\", \"b\"]), 0.75), \"3 of 4 relevant found: 0.75\"\nassert isclose(recall_at([\"p\", \"q\"], (\"q\", \"r\", \"s\")), 0.5), \"lists and tuples work too\"\nassert isclose(recall_at(R, [\"x\", \"y\"]), 0.0), \"none found\"\n\n# 2. Precision divides by k, the packed slots.\nassert isclose(precision_at(R, [\"a\", \"x\", \"c\"], 3), 2 / 3), \"2 of 3 packed are relevant\"\nassert isclose(precision_at(R, [\"a\", \"b\", \"c\", \"d\", \"x\"], 5), 0.8), \"4 of 5\"\n\n# 3. Fewer items packed than k: empty slots are not relevant.\nassert isclose(precision_at(R, [\"a\", \"b\"], 4), 0.5), \"2 relevant in 4 slots: 0.5, not 1.0\"\n\n# 4. The post's toy question q2 after re-ranking: all three packed are relevant.\nassert isclose(precision_at({\"d10\", \"d11\", \"d17\"}, [\"d17\", \"d11\", \"d10\"], 3), 1.0)\nassert isclose(recall_at({\"d10\", \"d11\", \"d17\"}, [\"d17\", \"d11\", \"d16\", \"d10\", \"d12\", \"d13\"]), 1.0)\n\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 8: recall@N $= |R \\cap \\mathrm{top}N| / |R|$ and precision@k $= |R \\cap \\mathrm{top}k| / k$. Recall divides by the number of relevant items. Precision divides by k, so a short list earns no extra credit for its empty places.",
+      "hints": [
+        "Write each metric as a fraction and name its denominator before coding.",
+        "Recall divides by the number of relevant items. Precision divides by k, even when fewer than k items were packed."
+      ]
+    }
+  ]
+}

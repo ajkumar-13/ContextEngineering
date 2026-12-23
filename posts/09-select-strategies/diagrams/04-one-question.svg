@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-one-question-title" aria-describedby="ctx-04-one-question-desc">
+<title id="ctx-04-one-question-title">Fusion lets a wrong article in, the reranker sends it down</title>
+<desc id="ctx-04-one-question-desc">Four ranked lists for the question 'What does E-4012 mean?' on the toy corpus, best at the top. Relevant articles, d10, d11, d17, are shaded. BM25: d17, d10, d11. Dense: d16, d12, d13, d17, d15, d11. Fused: d17, d11, d16, d10, d12, d13. Re-ranked: d17, d11, d10, d16, d12, d13. A dashed line under rank 3 of the last two lists marks what is packed: 2 of 3 are relevant after fusion, 3 of 3 after re-ranking.</desc>
+<style>
+  :root {
+    --ctx-bg: #FAFAF7;
+    --ctx-surface: #FFFFFF;
+    --ctx-ink: #1A1A1A;
+    --ctx-ink-muted: #5C5C5C;
+    --ctx-ink-subtle: #9A9A9A;
+    --ctx-border: #D9D9D4;
+    --ctx-primary: #5B7FBF;
+    --ctx-accent: #D98E5F;
+    --ctx-success: #5C9E78;
+    --ctx-warn: #B8895A;
+    --ctx-alert: #C66B5E;
+    --ctx-neutral-1: #EAEAE4;
+    --ctx-neutral-2: #CFCFC8;
+    --ctx-neutral-3: #8E8E88;
+    --ctx-on-fill: #FFFDF9;
+    --ctx-on-accent: #1A1A1A;
+    --ctx-grid: rgba(26, 26, 26, 0.06);
+    --ctx-rule: #8E8E88;
+    --ctx-arrow: #6E6E68;
+    --ctx-neutral-soft: #F2F2EE;
+    --ctx-blue: #0072B2;
+    --ctx-blue-ink: #005A8C;
+    --ctx-blue-soft: #E3F0F8;
+    --ctx-blue-line: #9CC6E0;
+    --ctx-orange: #C98500;
+    --ctx-orange-ink: #8A5B00;
+    --ctx-orange-soft: #FBF0D9;
+    --ctx-orange-line: #E5C27A;
+    --ctx-green: #008F68;
+    --ctx-green-ink: #006B4E;
+    --ctx-green-soft: #DFF3EC;
+    --ctx-green-line: #8FCDB8;
+    --ctx-red: #A8322A;
+    --ctx-red-ink: #8F2A23;
+    --ctx-red-soft: #F8E3E1;
+    --ctx-red-line: #DDA49F;
+    --ctx-purple: #A14D8C;
+    --ctx-purple-ink: #833E72;
+    --ctx-purple-soft: #F4E4EF;
+    --ctx-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ctx-bg: #0E0F12;
+      --ctx-surface: #16181C;
+      --ctx-ink: #F2F2EE;
+      --ctx-ink-muted: #B4B4AE;
+      --ctx-ink-subtle: #6E6E68;
+      --ctx-border: #2A2D33;
+      --ctx-primary: #8BA8E0;
+      --ctx-accent: #E8B088;
+      --ctx-success: #7FBF9B;
+      --ctx-warn: #D4B58A;
+      --ctx-alert: #D88880;
+      --ctx-neutral-1: #1F2229;
+      --ctx-neutral-2: #2C3038;
+      --ctx-neutral-3: #6E6E68;
+      --ctx-on-fill: #14161A;
+      --ctx-on-accent: #1A1A1A;
+      --ctx-grid: rgba(241, 238, 232, 0.08);
+      --ctx-rule: #6A6D74;
+      --ctx-arrow: #9A9A94;
+      --ctx-neutral-soft: #1C1E23;
+      --ctx-blue: #5AA8E0;
+      --ctx-blue-ink: #7DBBE8;
+      --ctx-blue-soft: #14283A;
+      --ctx-blue-line: #2E5878;
+      --ctx-orange: #E8B040;
+      --ctx-orange-ink: #F0C060;
+      --ctx-orange-soft: #33260F;
+      --ctx-orange-line: #6E5222;
+      --ctx-green: #3CC497;
+      --ctx-green-ink: #62D1AC;
+      --ctx-green-soft: #10302A;
+      --ctx-green-line: #2A6A55;
+      --ctx-red: #E8796E;
+      --ctx-red-ink: #F09A90;
+      --ctx-red-soft: #3A1A18;
+      --ctx-red-line: #7A3A34;
+      --ctx-purple: #D58CC4;
+      --ctx-purple-ink: #E2A6D3;
+      --ctx-purple-soft: #331F2E;
+      --ctx-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--ctx-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--ctx-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--ctx-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--ctx-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--ctx-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--ctx-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--ctx-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--ctx-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--ctx-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--ctx-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--ctx-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--ctx-surface); stroke: var(--ctx-rule); stroke-width: 1; }
+  .card { fill: var(--ctx-neutral-soft); stroke: var(--ctx-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--ctx-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--ctx-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--ctx-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--ctx-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--ctx-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--ctx-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--ctx-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--ctx-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--ctx-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-neutral-soft { fill: var(--ctx-neutral-soft); }
+  .f-orange-soft { fill: var(--ctx-orange-soft); }
+  .s-border { stroke: var(--ctx-border); }
+  .s-ink-muted { stroke: var(--ctx-ink-muted); }
+  .s-orange { stroke: var(--ctx-orange); }
+</style>
+<defs>
+<marker id="ctx-04-one-question-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
+<text x="40" y="48" class="t-title" data-w="692">Fusion lets a wrong article in, the reranker sends it down</text>
+<text x="40" y="76" class="t-subtitle" data-w="656">“What does E-4012 mean?” on the toy corpus. Best at the top; relevant articles are shaded.</text>
+<text x="40" y="192" class="t-note" data-w="9">1</text>
+<text x="40" y="232" class="t-note" data-w="9">2</text>
+<text x="40" y="272" class="t-note" data-w="9">3</text>
+<text x="40" y="312" class="t-note" data-w="9">4</text>
+<text x="40" y="352" class="t-note" data-w="9">5</text>
+<text x="40" y="392" class="t-note" data-w="9">6</text>
+<text x="80" y="128" class="t-head" data-w="48">BM25</text>
+<text x="80" y="148" class="t-note" data-w="61">by words</text>
+<rect x="80" y="168" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="80" y="168" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="96" y="188" class="t-label b" data-w="27">d17</text>
+<rect x="80" y="208" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="80" y="208" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="96" y="228" class="t-label b" data-w="27">d10</text>
+<rect x="80" y="248" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="80" y="248" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="96" y="268" class="t-label b" data-w="27">d11</text>
+<text x="296" y="128" class="t-head" data-w="51">Dense</text>
+<text x="296" y="148" class="t-note" data-w="78">by meaning</text>
+<rect x="296" y="168" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="296" y="168" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="312" y="188" class="t-label" data-w="26">d16</text>
+<rect x="296" y="208" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="296" y="208" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="312" y="228" class="t-label" data-w="26">d12</text>
+<rect x="296" y="248" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="296" y="248" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="312" y="268" class="t-label" data-w="26">d13</text>
+<rect x="296" y="288" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="296" y="288" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="312" y="308" class="t-label b" data-w="27">d17</text>
+<rect x="296" y="328" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="296" y="328" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="312" y="348" class="t-label" data-w="26">d15</text>
+<rect x="296" y="368" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="296" y="368" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="312" y="388" class="t-label b" data-w="27">d11</text>
+<text x="512" y="128" class="t-head" data-w="50">Fused</text>
+<text x="512" y="148" class="t-note" data-w="71">RRF score</text>
+<rect x="512" y="168" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="512" y="168" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="528" y="188" class="t-label b" data-w="27">d17</text>
+<text x="664" y="188" text-anchor="end" class="t-label" data-w="45">0.0320</text>
+<rect x="512" y="208" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="512" y="208" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="528" y="228" class="t-label b" data-w="27">d11</text>
+<text x="664" y="228" text-anchor="end" class="t-label" data-w="45">0.0310</text>
+<rect x="512" y="248" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="512" y="248" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="528" y="268" class="t-label" data-w="26">d16</text>
+<text x="664" y="268" text-anchor="end" class="t-label" data-w="45">0.0164</text>
+<rect x="512" y="288" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="512" y="288" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="528" y="308" class="t-label b" data-w="27">d10</text>
+<text x="664" y="308" text-anchor="end" class="t-label" data-w="45">0.0161</text>
+<rect x="512" y="328" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="512" y="328" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="528" y="348" class="t-label" data-w="26">d12</text>
+<text x="664" y="348" text-anchor="end" class="t-label" data-w="45">0.0161</text>
+<rect x="512" y="368" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="512" y="368" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="528" y="388" class="t-label" data-w="26">d13</text>
+<text x="664" y="388" text-anchor="end" class="t-label" data-w="45">0.0159</text>
+<text x="728" y="128" class="t-head" data-w="84">Re-ranked</text>
+<text x="728" y="148" class="t-note" data-w="194">question and article together</text>
+<rect x="728" y="168" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="728" y="168" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="744" y="188" class="t-label b" data-w="27">d17</text>
+<rect x="728" y="208" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="728" y="208" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="744" y="228" class="t-label b" data-w="27">d11</text>
+<rect x="728" y="248" width="168" height="32" rx="6" class="f-orange-soft" data-fit="skip"/>
+<rect x="728" y="248" width="168" height="32" rx="6" class="w15 nofill s-orange" data-fit="skip"/>
+<text x="744" y="268" class="t-label b" data-w="27">d10</text>
+<rect x="728" y="288" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="728" y="288" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="744" y="308" class="t-label" data-w="26">d16</text>
+<rect x="728" y="328" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="728" y="328" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="744" y="348" class="t-label" data-w="26">d12</text>
+<rect x="728" y="368" width="168" height="32" rx="6" class="f-neutral-soft" data-fit="skip"/>
+<rect x="728" y="368" width="168" height="32" rx="6" class="w1 nofill s-border" data-fit="skip"/>
+<text x="744" y="388" class="t-label" data-w="26">d13</text>
+<path d="M504,284 L904,284" class="s-ink-muted w1 nofill d-lead"/>
+<text x="512" y="432" class="t-label" data-w="109">top 3: 2 relevant</text>
+<text x="728" y="432" class="t-label" data-w="109">top 3: 3 relevant</text>
+<text x="40" y="472" class="t-note" data-w="436">Dashed line: the cut after rank 3. What stands above it is packed.</text>
+<text x="40" y="504" class="t-note" data-w="651">d10 defines the code. The dense stand-in misses it, and d16, about another error, takes its place.</text>
+</svg>

@@ -15,35 +15,35 @@ from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
 N, K = 50, 5
-for phrase in (f"The series' illustrative starting values are top-{N} and top-{K}",
-               "N is set for recall and k is bounded by the budget",
+for phrase in (f"We start with top-{N} and top-{K} (illustrative)",
+               "we set it for recall", "the budget limits it",
                "## 2. Lever 1: query construction", "## 3. Lever 2: candidate generation",
                "## 4. Lever 3: re-ranking", "## 5. Lever 4: packing",
-               "The job of candidate generation is **recall**", "re-ranking optimises **precision**",
+               "Now we need **recall**", "more carefully, for **precision**",
                "**Query rewriting.**", "**HyDE (Hypothetical Document Embeddings).**",
-               "**Multi-query expansion and decomposition.**", "**Dense retrieval.**", "**Sparse retrieval.**",
-               "**Hybrid retrieval**", "**cross-encoder**", "**bookend layout**", "**Deduplicate.**",
-               "**Cite while packing.**", "layer 04's budget"):
+               "**Expansion and decomposition.**", "**Dense retrieval** searches by meaning",
+               "**Sparse retrieval** searches by words", "**Hybrid search**", "**cross-encoder**", "**bookend layout**",
+               "**Remove near copies.**", "**Name the source.**", "the budget of layer 04"):
     assert phrase in BODY, phrase
 
 STAGES = [
-    ("Construct the query", "so the index can match", ["rewrite the user turn", "HyDE", "expand or decompose"]),
-    ("Generate candidates", "for recall", ["dense (ANN)", "sparse (BM25)", "hybrid, fused by RRF"]),
-    ("Re-rank", "for precision", ["a cross-encoder reads", "query and candidate", "together"]),
-    ("Pack", "for the budget", ["bookend order", "deduplicate, trim", "cite while packing"]),
+    ("Construct the query", "so the search can match", ["rewrite the user turn", "or draft an answer", "or split the question"]),
+    ("Generate candidates", "for recall", ["search by meaning", "search by exact words", "merge the two lists"]),
+    ("Re-rank", "for precision", ["a second model reads", "query and candidate", "together"]),
+    ("Pack", "for the budget", ["best two at the edges", "drop near copies", "name each source"]),
 ]
-OUT = [f"one search query", f"top-N: {N} candidates", f"top-k: {K} kept"]
+OUT = ["a search query", f"top-N: {N} candidates", f"top-k: {K} kept"]
 
 desc = ("A pipeline of four stages in a row, left to right, starting from the user turn. Construct the query, so the "
-        "index can match: rewrite the user turn, HyDE, expand or decompose. Generate candidates, for "
-        "recall: dense (ANN), sparse (BM25), hybrid fused by RRF. Re-rank, for precision: a cross-encoder reads the "
-        "query and each candidate together. Pack, for the budget: bookend order, deduplicate and trim, cite while "
-        "packing. Under the first three stages, boxes give what each passes on: one search query, then, dashed as "
+        "search can match: rewrite the user turn, or draft an answer, or split the question. Generate candidates, for "
+        "recall: search by meaning, search by exact words, merge the two lists. Re-rank, for precision: a second model "
+        "reads the query and each candidate together. Pack, for the budget: best two at the edges, drop near copies, "
+        "name each source. Under the first three stages, boxes give what each passes on: a search query, then, dashed as "
         f"illustrative sizes, top-N of {N} candidates and top-k of {K} kept. The pack stage, in the per-turn colour, writes "
         "into layer 04, retrieved chunks.")
 
 fig = Figure("01-select-pipeline", "Select is four stages from the user turn to the window", desc,
-             subtitle=f"Recall is won in the candidates, precision in the re-rank. Sizes are illustrative.",
+             subtitle="Recall: the share of the relevant items found. Precision: the share of the packed items that are relevant.",
              data_w=True)
 
 X0, W, GAP = 40, 196, 32
@@ -77,5 +77,5 @@ fig.text(win.cx, OUT_TOP + 29, "04 Retrieved chunks", "label", anchor="middle")
 fig.arrow((win.cx, TOP + H + 4), (win.cx, OUT_TOP - 2))
 
 fig.text(X0, 464, f"Dashed: illustrative sizes. N is set for recall and k by the budget.", "note")
-fig.caption("The same four stages select documents, tool schemas, memory rows and few-shot examples.")
+fig.caption("The same four stages select documents, tool schemas, memory rows and worked examples.")
 fig.write()

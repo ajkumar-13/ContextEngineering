@@ -30,10 +30,10 @@ LABEL = {"BM25 only": "BM25 only", "dense only": "dense only", "hybrid (RRF)": "
 desc = (f"A dot chart, measured by select_pipeline.py on a toy corpus of 36 articles with six questions: for each of "
         f"four configurations, recall@{N} as a circle and precision@{K} as a diamond, on a scale from 0.4 to 1. ")
 desc += "; ".join(f"{LABEL[n]}, recall {r:.2f} and precision {p:.2f}" for n, r, p in ROWS) + ". "
-desc += ("Recall rises to 1.00 when the two lists are fused and stays there when the reranker is switched on; "
-         "only precision moves with the reranker.")
+desc += ("Both numbers rise, recall to 1.00, when the two lists are fused and recall stays there when the reranker is switched on: "
+         "with the reranker, only precision moves.")
 
-fig = Figure("03-which-lever-moves", "Fusion lifts recall; the reranker lifts precision", desc,
+fig = Figure("03-which-lever-moves", "The reranker moves precision and leaves recall alone", desc,
              subtitle=f"Measured by select_pipeline.py on a toy corpus of 36 articles: mean of six questions.",
              data_w=True)
 

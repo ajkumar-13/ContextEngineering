@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-which-lever-moves-title" aria-describedby="ctx-03-which-lever-moves-desc">
-<title id="ctx-03-which-lever-moves-title">Fusion lifts recall; the reranker lifts precision</title>
-<desc id="ctx-03-which-lever-moves-desc">A dot chart, measured by select_pipeline.py on a toy corpus of 36 articles with six questions: for each of four configurations, recall@6 as a circle and precision@3 as a diamond, on a scale from 0.4 to 1. BM25 only, recall 0.56 and precision 0.44; dense only, recall 0.94 and precision 0.56; hybrid (RRF), recall 1.00 and precision 0.67; hybrid + re-rank, recall 1.00 and precision 0.78. Recall rises to 1.00 when the two lists are fused and stays there when the reranker is switched on; only precision moves with the reranker.</desc>
+<title id="ctx-03-which-lever-moves-title">The reranker moves precision and leaves recall alone</title>
+<desc id="ctx-03-which-lever-moves-desc">A dot chart, measured by select_pipeline.py on a toy corpus of 36 articles with six questions: for each of four configurations, recall@6 as a circle and precision@3 as a diamond, on a scale from 0.4 to 1. BM25 only, recall 0.56 and precision 0.44; dense only, recall 0.94 and precision 0.56; hybrid (RRF), recall 1.00 and precision 0.67; hybrid + re-rank, recall 1.00 and precision 0.78. Both numbers rise, recall to 1.00, when the two lists are fused and recall stays there when the reranker is switched on: with the reranker, only precision moves.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -133,7 +133,7 @@
 <marker id="ctx-03-which-lever-moves-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="549">Fusion lifts recall; the reranker lifts precision</text>
+<text x="40" y="48" class="t-title" data-w="644">The reranker moves precision and leaves recall alone</text>
 <text x="40" y="76" class="t-subtitle" data-w="609">Measured by select_pipeline.py on a toy corpus of 36 articles: mean of six questions.</text>
 <g data-grid="skip">
 <path d="M216,136V384M432,136V384M648,136V384M864,136V384" class="gridline"/>

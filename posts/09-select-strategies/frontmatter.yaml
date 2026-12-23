@@ -3,7 +3,7 @@ slug: 09-select-strategies
 title: "09 - Select strategies"
 summary: "RAG, tool selection, memory recall and few-shot picking are one select operation with four levers: query, candidates, re-rank and pack. Recall@N and precision@k show which lever a failure needs."
 date: 2026-05-17
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part II - The WSCI operating system"
 level: intermediate
