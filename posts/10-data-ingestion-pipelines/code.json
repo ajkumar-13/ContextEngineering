@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-010",
+  "questions": [
+    {
+      "id": "ctx-010-q08",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5"
+      ],
+      "section": "8",
+      "est_minutes": 12,
+      "tags": [
+        "incremental-indexing",
+        "content-hash"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "implement",
+      "language": "python",
+      "prompt": "Write `plan_reindex(manifest, pages)`, which plans one incremental run. It compares today's extracted pages with the hashes that the last run stored. It returns which pages to embed, which old chunks to delete, and which pages to skip. A changed page appears in two lists, because its old chunk has to go.",
+      "starter": "import hashlib\n\n\ndef plan_reindex(manifest, pages):\n    \"\"\"Plan one incremental ingest run.\n\n    manifest: {(source, page): hash} from the last run.\n    pages: {(source, page): extracted text} found in the source today.\n    A page's hash is hashlib.sha256(text.encode(\"utf-8\")).hexdigest().\n    Return {\"embed\": [...], \"delete\": [...], \"skip\": [...]}, each a sorted list of (source, page) keys:\n      embed  the pages that are new or whose text changed,\n      delete the pages whose old chunk must go: changed pages (replacement) and pages no longer in the source,\n      skip   the pages whose hash is unchanged.\n    \"\"\"\n    return {\"embed\": sorted(pages), \"delete\": [], \"skip\": []}\n",
+      "solution": "import hashlib\n\n\ndef plan_reindex(manifest, pages):\n    \"\"\"Plan one incremental ingest run.\n\n    manifest: {(source, page): hash} from the last run.\n    pages: {(source, page): extracted text} found in the source today.\n    A page's hash is hashlib.sha256(text.encode(\"utf-8\")).hexdigest().\n    Return {\"embed\": [...], \"delete\": [...], \"skip\": [...]}, each a sorted list of (source, page) keys:\n      embed  the pages that are new or whose text changed,\n      delete the pages whose old chunk must go: changed pages (replacement) and pages no longer in the source,\n      skip   the pages whose hash is unchanged.\n    \"\"\"\n    embed, delete, skip = [], [], []\n    for key, text in pages.items():\n        h = hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n        if key not in manifest:\n            embed.append(key)\n        elif manifest[key] == h:\n            skip.append(key)\n        else:\n            embed.append(key)\n            delete.append(key)\n    delete.extend(key for key in manifest if key not in pages)\n    return {\"embed\": sorted(embed), \"delete\": sorted(delete), \"skip\": sorted(skip)}\n",
+      "tests": "import hashlib\n\n\ndef h(t):\n    return hashlib.sha256(t.encode(\"utf-8\")).hexdigest()\n\n\nold = {(\"refunds.pdf\", 1): h(\"Refunds go to the card.\"), (\"refunds.pdf\", 2): h(\"Over 500 needs approval.\"),\n       (\"faq.md\", 1): h(\"Orders ship in a day.\")}\ntoday = {(\"refunds.pdf\", 1): \"Refunds go to the card.\", (\"refunds.pdf\", 2): \"Over 200 needs approval.\",\n         (\"warranty.md\", 1): \"Two-year warranty.\"}\nplan = plan_reindex(old, today)\nassert plan[\"skip\"] == [(\"refunds.pdf\", 1)], plan\n# A changed page is embedded again AND its old chunk is deleted (replacement); a new page is only embedded.\nassert plan[\"embed\"] == [(\"refunds.pdf\", 2), (\"warranty.md\", 1)], plan\n# A page gone from the source is deleted, and so is the replaced page's old chunk.\nassert plan[\"delete\"] == [(\"faq.md\", 1), (\"refunds.pdf\", 2)], plan\n# An empty manifest embeds everything and deletes nothing.\nfirst = plan_reindex({}, today)\nassert first == {\"embed\": sorted(today), \"delete\": [], \"skip\": []}, first\n# Nothing changed: everything is skipped.\nsame = plan_reindex({k: h(t) for k, t in today.items()}, today)\nassert same == {\"embed\": [], \"delete\": [], \"skip\": sorted(today)}, same\n# Whitespace counts as a change: the hash is of the exact text.\nassert plan_reindex({(\"a\", 1): h(\"x\")}, {(\"a\", 1): \"x \"})[\"embed\"] == [(\"a\", 1)]\n# A document that lost its last page: that page's old chunk is deleted although the document remains.\nshrunk = plan_reindex({(\"memo.md\", 1): h(\"One.\"), (\"memo.md\", 2): h(\"Two.\"), (\"memo.md\", 3): h(\"Three.\")},\n                      {(\"memo.md\", 1): \"One.\", (\"memo.md\", 2): \"Two, revised.\"})\nassert shrunk == {\"embed\": [(\"memo.md\", 2)], \"delete\": [(\"memo.md\", 2), (\"memo.md\", 3)],\n                  \"skip\": [(\"memo.md\", 1)]}, shrunk\nprint(\"all tests passed\")\n",
+      "entry": "python solution_and_tests.py",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 8: hash each page. If the hash is unchanged, skip the page. A new key is embedded. A changed hash means embed and delete. A key that is only in the manifest is deleted. If you forget to delete the old chunk of a changed page, a search finds it beside the new one.",
+      "hints": [
+        "Hash the text of each page once, then sort every key into one of the cases.",
+        "A key can be in the manifest only, in today's pages only, or in both, with the same hash or another one.",
+        "A changed page belongs in two lists: embed and delete."
+      ]
+    }
+  ]
+}

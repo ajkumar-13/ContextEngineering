@@ -1,12 +1,16 @@
-"""Post 10, section 4: a table flattened to text loses a cell; the same table as Markdown keeps it.
+"""What happens to an empty cell when a table becomes a line of words?
 
-Standard library only. The prices are illustrative.
+The script flattens a small price table, as a careless reader of a PDF would. Then it tries to put the
+prices back into their columns by counting positions, and does the same job from a Markdown table.
+
+In the output, look at Product C. Its price stands under Pro in the table, and under Basic after the
+round trip through the flat line. The Markdown version keeps the empty cell. The prices are invented.
 """
 
 HEADER = ["Product", "Basic", "Pro"]
 ROWS = [["Product A", "$10", "$20"],
         ["Product B", "$15", "$30"],
-        ["Product C", "", "$25"]]          # Product C has no Basic tier: an empty cell
+        ["Product C", "", "$25"]]          # no Basic tier: this cell is empty
 
 
 def flatten(header, rows):
@@ -16,7 +20,10 @@ def flatten(header, rows):
 
 
 def rebind(flat, header, labels):
-    """Read the flat stream back into a grid by position, the only cue it still carries."""
+    """Read the flat stream back into a grid by position, the only cue that is left.
+
+    It assumes that every row is full, because nothing in the stream says otherwise.
+    """
     toks = flat.split()
     out, i = {}, len(" ".join(header).split())
     for label in labels:
@@ -27,12 +34,14 @@ def rebind(flat, header, labels):
 
 
 def to_markdown(header, rows):
+    """Write the table with its grid. An empty cell stays a cell, with a space in it."""
     lines = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
     lines += ["| " + " | ".join(c if c else " " for c in r) + " |" for r in rows]
     return "\n".join(lines)
 
 
 def lookup(markdown, product, tier):
+    """Find a price by the names of its row and column, without counting positions."""
     rows = [[c.strip() for c in ln.strip("|").split("|")] for ln in markdown.splitlines()]
     col = rows[0].index(tier)
     return next(r[col] for r in rows[2:] if r[0] == product) or "(empty)"

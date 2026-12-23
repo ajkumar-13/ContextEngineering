@@ -13,28 +13,30 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("**try born-digital extraction; if the text layer is empty or the page is an image, fall back to OCR; "
-               "if reading order or tables come out mangled, escalate to a layout-aware parser.**",
-               "It is close to free, so it is tried first.",
-               "On a two-column page, a reader that goes top to bottom and left to right crosses the gutter",
-               "OCR brings its own class of error (\"rn\" read as \"m\", a dropped decimal point)",
-               "a parser still errs on hard tables and unusual layouts",
-               "A single corpus often needs all three, because it contains all three kinds of PDF."):
+for phrase in ("**Try born-digital extraction. If the text layer is empty or unreadable, or the page is an image, use OCR. If reading "
+               "order or tables come out mangled, escalate to a layout-aware parser.**",
+               "It costs next to nothing, so try it first.",
+               "takes the first line of the left column, jumps over the gap",
+               "it reads \"rn\" as \"m\", or drops a decimal point",
+               "A scan with columns or tables may need both",
+               "An adopted parser still errs on hard tables and unusual layouts.",
+               "One corpus often needs all three strategies, because it holds all three kinds of PDF."):
     assert phrase in BODY, phrase
 
 # spine: (heading, note, kind) and the strategy each "yes" leads to: (heading, note)
 SPINE = [
     ("Try born-digital extraction", "read the text layer; risk: two columns interleave", "step"),
-    ("Is the text layer empty, or the page an image?", None, "question"),
+    ("Is the text empty or unreadable, or the page an image?", None, "question"),
     ("Are reading order or tables mangled?", None, "question"),
     ("Index the born-digital text", "after reading a sample of it", "end"),
 ]
-YES = {1: ("OCR", "risk: character errors, rn read as m"),
+YES = {1: ("OCR", "risk: rn read as m; a table may need the parser"),
        2: ("Layout-aware parser", "risk: still errs on hard tables")}
 
 desc = ("A decision walk for one PDF down a spine of four boxes. First, try born-digital extraction: read the text "
-        "layer; its risk is that two columns interleave. Then ask: is the text layer empty, or the page an image? Yes "
-        "leads right to OCR, whose risk is character errors, rn read as m. No leads down to: are reading order or "
+        "layer; its risk is that two columns interleave. Then ask: is the text empty or unreadable, or the page an image? Yes "
+        "leads right to OCR, whose risk is character errors, rn read as m, and which may need the parser for a table. "
+        "No leads down to: are reading order or "
         "tables mangled? Yes leads right to a layout-aware parser, whose risk is that it still errs on hard tables. "
         "No leads to: index the born-digital text, after reading a sample of it.")
 

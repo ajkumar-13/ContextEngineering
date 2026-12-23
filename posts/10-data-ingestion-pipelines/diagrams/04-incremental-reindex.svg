@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-incremental-reindex-title" aria-describedby="ctx-04-incremental-reindex-desc">
-<title id="ctx-04-incremental-reindex-title">A one-page edit re-embeds one page</title>
-<desc id="ctx-04-incremental-reindex-desc">A table of the second ingest run of reindex.py, one row per page or document, with the hash check and the action: refunds.pdf p1, page hash unchanged, skip; refunds.pdf p2, page hash changed, delete old chunk, embed new; refunds.pdf p3, page hash unchanged, skip; shipping.html, document hash unchanged, skip; shipping_copy.html, same hash as shipping.html, not indexed; warranty.md p1, not in the manifest, embed; faq.md p1, source retired, delete its chunk; faq.md p2, source retired, delete its chunk. The two deleted faq.md rows are shaded red; the replace and embed actions are bold. Of the five pages in the corpus after the run, two were embedded.</desc>
+<title id="ctx-04-incremental-reindex-title">The second run embeds two pages and skips three</title>
+<desc id="ctx-04-incremental-reindex-desc">A table of the second ingest run of reindex.py, one row per page or document, with the hash check and the action: refunds.pdf p1, page hash unchanged, skip; refunds.pdf p2, page hash changed, replace its chunk; refunds.pdf p3, page hash unchanged, skip; shipping.html, document hash unchanged, skip; shipping_copy.html, same hash as shipping.html, not indexed; warranty.md p1, not in the manifest, embed; faq.md p1, source withdrawn, delete its chunk; faq.md p2, source withdrawn, delete its chunk. The two deleted faq.md rows are shaded red; the replace and embed actions are bold. Of the five pages in the corpus after the run, two were embedded.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -130,8 +130,8 @@
 <marker id="ctx-04-incremental-reindex-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="449">A one-page edit re-embeds one page</text>
-<text x="40" y="76" class="t-subtitle" data-w="595">Run 2 of reindex.py: one page edited, one document retired, one document added.</text>
+<text x="40" y="48" class="t-title" data-w="619">The second run embeds two pages and skips three</text>
+<text x="40" y="76" class="t-subtitle" data-w="621">Run 2 of reindex.py: one page edited, one document withdrawn, one document added.</text>
 <rect x="40" y="392" width="880" height="40" class="f-red-soft" data-fit="skip"/>
 <rect x="40" y="432" width="880" height="40" class="f-red-soft" data-fit="skip"/>
 <rect x="40" y="112" width="208" height="40" class="nofill"/>
@@ -171,7 +171,7 @@
 <text x="560" y="176" class="t-label" data-w="27">skip</text>
 <text x="48" y="216" class="t-label" data-w="98">refunds.pdf p2</text>
 <text x="256" y="216" class="t-label" data-w="132">page hash changed</text>
-<text x="560" y="216" class="t-label" data-w="197"><tspan class="b">delete old chunk, embed new</tspan></text>
+<text x="560" y="216" class="t-label" data-w="113"><tspan class="b">replace its chunk</tspan></text>
 <text x="48" y="256" class="t-label" data-w="98">refunds.pdf p3</text>
 <text x="256" y="256" class="t-label" data-w="149">page hash unchanged</text>
 <text x="560" y="256" class="t-label" data-w="27">skip</text>
@@ -185,10 +185,10 @@
 <text x="256" y="376" class="t-label" data-w="126">not in the manifest</text>
 <text x="560" y="376" class="t-label" data-w="47"><tspan class="b">embed</tspan></text>
 <text x="48" y="416" class="t-label" data-w="68">faq.md p1</text>
-<text x="256" y="416" class="t-label" data-w="93">source retired</text>
+<text x="256" y="416" class="t-label" data-w="118">source withdrawn</text>
 <text x="560" y="416" class="t-label" data-w="106">delete its chunk</text>
 <text x="48" y="456" class="t-label" data-w="68">faq.md p2</text>
-<text x="256" y="456" class="t-label" data-w="93">source retired</text>
+<text x="256" y="456" class="t-label" data-w="118">source withdrawn</text>
 <text x="560" y="456" class="t-label" data-w="106">delete its chunk</text>
-<text x="40" y="504" class="t-note" data-w="507">Of the 5 pages now in the corpus, 2 were embedded; the rest were skipped.</text>
+<text x="40" y="504" class="t-note" data-w="350">Red: the source is gone, so the chunk has to go too.</text>
 </svg>

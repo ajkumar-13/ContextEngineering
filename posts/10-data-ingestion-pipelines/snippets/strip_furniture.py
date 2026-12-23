@@ -1,6 +1,12 @@
-"""Post 10, section 5: drop the lines that repeat on most pages (running headers and page footers).
+"""How do you find the lines that repeat on every page, such as a header or "page 2 of 3"?
 
-Standard library only. The three pages are a toy policy document.
+The script counts on how many pages each line appears and drops the frequent ones. Page numbers differ
+from page to page, so it masks all digits before it counts.
+
+In the output, read the list of dropped lines first, then the text that is left. The mask has a price:
+a line such as "Torque: 45 Nm" would be dropped too, if most pages had one, whatever the number.
+
+The three pages are an invented policy document.
 """
 import re
 from collections import Counter

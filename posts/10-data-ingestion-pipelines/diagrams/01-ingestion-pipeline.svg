@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-ingestion-pipeline-title" aria-describedby="ctx-01-ingestion-pipeline-desc">
 <title id="ctx-01-ingestion-pipeline-title">What parsing keeps is all that retrieval can find</title>
-<desc id="ctx-01-ingestion-pipeline-desc">Six stage boxes joined by arrows, left to right. Source: raw bytes and origin. Parse: text, order, tables. Clean: content only. Enrich: plus provenance. Chunk: retrieval units. Index: dense and BM25. A brace over source, parse, clean and enrich reads: this post, decides which text exists. A brace over chunk and index reads: post 11, decides how it is found. An arrow labelled select, each turn, leads from the index down to a box for layer 04, retrieved chunks. A red arrow points at parse from a red note: a cell dropped here never reaches layer 04. A second red arrow points at enrich from a red note: provenance not written here cannot be backfilled.</desc>
+<desc id="ctx-01-ingestion-pipeline-desc">Six stage boxes joined by arrows, left to right. Source: raw bytes and origin. Parse: text, order, tables. Clean: content only. Enrich: plus its origin. Chunk: retrieval units. Index: vectors and keywords. A brace over source, parse, clean and enrich reads: this post, decides which text exists. A brace over chunk and index reads: post 11, decides how it is found. An arrow labelled select, each turn, leads from the index down to a box for layer 04, retrieved chunks. A red arrow points at parse from a red note: a table cell dropped here never reaches layer 04. A second red arrow points at enrich from a red note: an origin not recorded here means ingesting the files again.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -156,8 +156,8 @@
 <rect x="496" y="160" width="120" height="112" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="496" y="160" width="120" height="112" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="512" y="192" class="t-head" data-w="53">Enrich</text>
-<text x="512" y="224" class="t-note" data-w="28">plus</text>
-<text x="512" y="244" class="t-note" data-w="79">provenance</text>
+<text x="512" y="224" class="t-note" data-w="48">plus its</text>
+<text x="512" y="244" class="t-note" data-w="38">origin</text>
 <rect x="648" y="160" width="120" height="112" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="648" y="160" width="120" height="112" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="664" y="192" class="t-head" data-w="53">Chunk</text>
@@ -166,8 +166,8 @@
 <rect x="800" y="160" width="120" height="112" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="800" y="160" width="120" height="112" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="816" y="192" class="t-head" data-w="45">Index</text>
-<text x="816" y="224" class="t-note" data-w="70">dense and</text>
-<text x="816" y="244" class="t-note" data-w="40">BM25</text>
+<text x="816" y="224" class="t-note" data-w="79">vectors and</text>
+<text x="816" y="244" class="t-note" data-w="64">keywords</text>
 <path d="M160,216 L189,216" class="flow" marker-end="url(#ctx-01-ingestion-pipeline-arrow)"/>
 <path d="M312,216 L341,216" class="flow" marker-end="url(#ctx-01-ingestion-pipeline-arrow)"/>
 <path d="M464,216 L493,216" class="flow" marker-end="url(#ctx-01-ingestion-pipeline-arrow)"/>
@@ -182,14 +182,14 @@
 <text x="784" y="128" text-anchor="middle" class="t-note" data-w="212">post 11: decides how it is found</text>
 </g>
 <path d="M252,352 L252,275" class="s-red w15 nofill" marker-end="url(#ctx-01-ingestion-pipeline-arrow-red)"/>
-<text x="252" y="376" text-anchor="middle" class="t-label f-red-ink" data-w="171">a cell dropped here never</text>
-<text x="252" y="396" text-anchor="middle" class="t-label f-red-ink" data-w="110">reaches layer 04</text>
+<text x="252" y="376" text-anchor="middle" class="t-label f-red-ink" data-w="167">a table cell dropped here</text>
+<text x="252" y="396" text-anchor="middle" class="t-label f-red-ink" data-w="151">never reaches layer 04</text>
 <path d="M556,352 L556,275" class="s-red w15 nofill" marker-end="url(#ctx-01-ingestion-pipeline-arrow-red)"/>
-<text x="556" y="376" text-anchor="middle" class="t-label f-red-ink" data-w="188">provenance not written here</text>
-<text x="556" y="396" text-anchor="middle" class="t-label f-red-ink" data-w="135">cannot be backfilled</text>
+<text x="556" y="376" text-anchor="middle" class="t-label f-red-ink" data-w="183">an origin not recorded here</text>
+<text x="556" y="396" text-anchor="middle" class="t-label f-red-ink" data-w="152">means ingesting again</text>
 <rect x="760" y="360" width="160" height="56" rx="8" class="f-orange-soft s-orange-line w1"/>
 <text x="776" y="392" class="t-label" data-w="137">04 Retrieved chunks</text>
 <path d="M860,272 L860,357" class="flow" marker-end="url(#ctx-01-ingestion-pipeline-arrow)"/>
 <text x="848" y="320" text-anchor="end" class="t-note" data-w="111">select, each turn</text>
-<text x="40" y="504" class="t-note" data-w="472">recall@N is measured at select; it cannot recover what parse dropped.</text>
+<text x="40" y="504" class="t-note" data-w="324">Every later stage works on what the parser kept.</text>
 </svg>

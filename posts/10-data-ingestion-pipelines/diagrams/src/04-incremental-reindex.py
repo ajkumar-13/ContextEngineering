@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/10-data-ingestion-pipelines/diagrams/src/04-incremental-reindex.py
 Writes posts/10-data-ingestion-pipelines/diagrams/04-incremental-reindex.svg.
 The rows are computed here by running the snippet's two ingest runs (imported) and asserted against the run-2
-output that section 8 quotes. The counts in the caption come from the same actions.
+output that section 8 quotes. The counts in the title and the description come from the same actions.
 """
 import runpy
 import sys
@@ -24,8 +24,8 @@ for verb, what in run2:
 
 # (what, why, action) for each action of run 2, in the snippet's order
 WHY = {"skip": "hash unchanged", "replace": "page hash changed", "embed": "not in the manifest",
-       "delete": "source retired", "duplicate": "same hash as shipping.html"}
-DOING = {"skip": "skip", "replace": "delete old chunk, embed new", "embed": "embed",
+       "delete": "source withdrawn", "duplicate": "same hash as shipping.html"}
+DOING = {"skip": "skip", "replace": "replace its chunk", "embed": "embed",
          "delete": "delete its chunk", "duplicate": "not indexed"}
 rows = [["Page or document", "Hash against the manifest", "Action"]]
 reds, plain = {}, []
@@ -43,16 +43,18 @@ pages_now = sum(len(d["pages"]) for d in manifest.values())
 embedded = sum(1 for v, _ in run2 if v in ("embed", "replace"))
 deleted = sum(1 for v, _ in run2 if v in ("delete", "replace"))
 assert (pages_now, embedded, deleted) == (5, 2, 3)
-assert "two were embedded (the edited page and the new document)" in BODY
+assert "Of the five pages now in the corpus, two were embedded: the edited one and the new one." in BODY
+skipped = sum(1 for v, _ in run2 if v == "skip")
+assert skipped == 3
 
 desc = ("A table of the second ingest run of reindex.py, one row per page or document, with the hash "
         "check and the action: " + "; ".join(plain) +
         ". The two deleted faq.md rows are shaded red; the replace and embed actions are bold. Of the five pages "
         "in the corpus after the run, two were embedded.")
 
-fig = Figure("04-incremental-reindex", "A one-page edit re-embeds one page", desc,
-             subtitle="Run 2 of reindex.py: one page edited, one document retired, one document added.",
+fig = Figure("04-incremental-reindex", "The second run embeds two pages and skips three", desc,
+             subtitle="Run 2 of reindex.py: one page edited, one document withdrawn, one document added.",
              data_w=True)
 fig.table(40, 112, rows, [208, 304, 368], row_h=40, highlight_row=reds)
-fig.caption(f"Of the {pages_now} pages now in the corpus, {embedded} were embedded; the rest were skipped.")
+fig.caption("Red: the source is gone, so the chunk has to go too.")
 fig.write()

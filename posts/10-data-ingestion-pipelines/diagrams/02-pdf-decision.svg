@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-pdf-decision-title" aria-describedby="ctx-02-pdf-decision-desc">
 <title id="ctx-02-pdf-decision-title">Start with the text layer; escalate on evidence</title>
-<desc id="ctx-02-pdf-decision-desc">A decision walk for one PDF down a spine of four boxes. First, try born-digital extraction: read the text layer; its risk is that two columns interleave. Then ask: is the text layer empty, or the page an image? Yes leads right to OCR, whose risk is character errors, rn read as m. No leads down to: are reading order or tables mangled? Yes leads right to a layout-aware parser, whose risk is that it still errs on hard tables. No leads to: index the born-digital text, after reading a sample of it.</desc>
+<desc id="ctx-02-pdf-decision-desc">A decision walk for one PDF down a spine of four boxes. First, try born-digital extraction: read the text layer; its risk is that two columns interleave. Then ask: is the text empty or unreadable, or the page an image? Yes leads right to OCR, whose risk is character errors, rn read as m, and which may need the parser for a table. No leads down to: are reading order or tables mangled? Yes leads right to a layout-aware parser, whose risk is that it still errs on hard tables. No leads to: index the born-digital text, after reading a sample of it.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -140,10 +140,10 @@
 <path d="M104,168 L104,197" class="flow" marker-end="url(#ctx-02-pdf-decision-arrow)"/>
 <rect x="40" y="200" width="432" height="64" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="200" width="432" height="64" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="56" y="240" class="t-label" data-w="309">Is the text layer empty, or the page an image?</text>
+<text x="56" y="240" class="t-label" data-w="369">Is the text empty or unreadable, or the page an image?</text>
 <rect x="568" y="200" width="352" height="64" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
 <text x="584" y="228" class="t-head" data-w="38">OCR</text>
-<text x="584" y="248" class="t-note" data-w="231">risk: character errors, rn read as m</text>
+<text x="584" y="248" class="t-note" data-w="312">risk: rn read as m; a table may need the parser</text>
 <path d="M480,232 L557,232" class="flow" marker-end="url(#ctx-02-pdf-decision-arrow)"/>
 <text x="520" y="220" text-anchor="middle" class="t-note" data-w="23">yes</text>
 <path d="M104,264 L104,293" class="flow" marker-end="url(#ctx-02-pdf-decision-arrow)"/>
