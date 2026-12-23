@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-018",
+  "questions": [
+    {
+      "id": "ctx-018-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o4"
+      ],
+      "section": "4",
+      "est_minutes": 10,
+      "tags": [
+        "thinking-tokens",
+        "budgets",
+        "max-tokens"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`price_turn` prices one turn of a reasoning model and checks its output cap. Both results can be wrong for a turn that thinks. Fix it, so that thinking pays the rate at which it is billed, and so that `fits` is True exactly when `max_tokens` can hold everything that the turn generates.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def price_turn(input_tokens, thinking, answer, rate_in, rate_out, max_tokens):\n    \"\"\"Return (dollars, fits) for one turn of a reasoning model.\n\n    dollars: the input at rate_in, and the thinking and the answer at their billed rate;\n             rates are dollars per million tokens.\n    fits: True when max_tokens leaves room for everything the turn generates.\n    \"\"\"\n    dollars = (input_tokens + thinking) * rate_in / 1e6 + answer * rate_out / 1e6\n    fits = answer <= max_tokens\n    return dollars, fits\n",
+      "solution": "def price_turn(input_tokens, thinking, answer, rate_in, rate_out, max_tokens):\n    \"\"\"Return (dollars, fits) for one turn of a reasoning model.\n\n    dollars: the input at rate_in, and the thinking and the answer at their billed rate;\n             rates are dollars per million tokens.\n    fits: True when max_tokens leaves room for everything the turn generates.\n    \"\"\"\n    output = thinking + answer\n    dollars = input_tokens * rate_in / 1e6 + output * rate_out / 1e6\n    fits = output <= max_tokens\n    return dollars, fits\n",
+      "tests": "import math\n\ndef close(a, b):\n    return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)\n\n# The high-effort turn of Section 4 on Claude Opus 5.6, uncached: 10,500 in, 16,000 thinking, 1,500 answer.\nd, ok = price_turn(10500, 16000, 1500, 4.0, 20.0, 32000)\nassert close(d, 0.392), d\nassert ok is True\n# Thinking is billed at the output rate, not the input rate.\nd, _ = price_turn(0, 1000, 0, 4.0, 20.0, 4000)\nassert close(d, 0.02), d\n# The input is still billed at the input rate.\nd, _ = price_turn(2000, 0, 0, 2.0, 10.0, 4000)\nassert close(d, 0.004), d\n# Both rates come from the arguments, not from one model's price list.\nd, _ = price_turn(1000, 2000, 500, 2.0, 10.0, 4000)\nassert close(d, 0.027), d\n# The cap has to hold the thinking and the answer together.\nassert price_turn(10500, 16000, 1500, 4.0, 20.0, 16000)[1] is False\nassert price_turn(100, 3000, 1000, 4.0, 20.0, 3500)[1] is False\n# A cap exactly equal to the output is enough.\nassert price_turn(100, 3000, 1000, 4.0, 20.0, 4000)[1] is True\n# No thinking: the answer alone decides.\nassert price_turn(100, 0, 500, 4.0, 20.0, 500)[1] is True\nassert price_turn(100, 0, 501, 4.0, 20.0, 500)[1] is False\nprint(\"ok\")\n",
+      "expected_output": "ok\n",
+      "explanation": "Sections 2 and 4: thinking is billed at the output rate, and it counts towards `max_tokens` together with the answer. The starter bills it at the input rate and compares the cap with the answer alone. That is how a budget looks fine while hard questions come back cut off.",
+      "hints": [
+        "Which rate do thinking tokens pay, and what does `max_tokens` have to hold?",
+        "Add thinking and answer into one output count. Price it at `rate_out`, and compare it with `max_tokens`. An exact fit is enough."
+      ]
+    }
+  ]
+}

@@ -1,15 +1,24 @@
-# trace_cache.py: where the thinking text of one turn lands decides what the next call pays
-#
-# Standard library only; no network call. Token counts are illustrative; the cache is modelled at block
-# granularity, as Anthropic's "Prompt caching" page states the rule (consulted October 2026): a hit needs
-# the prompt identical up to a cache breakpoint, and the prefix is built in the order tools, system,
-# messages. Prices: Claude Opus 4.6 (as of early 2026), Anthropic "Pricing", consulted October 2026.
+"""What does the next call pay when thinking text is copied, and what does a tool loop pay?
 
-RATE_IN, RATE_OUT = 5.00, 25.00   # dollars per million tokens
-CACHE_READ, CACHE_WRITE = 0.1, 1.25  # multipliers of the base input price (five-minute lifetime)
-TRACE = 2000                      # tokens of returned thinking text an application might copy (illustrative)
+The first table prices one call four times. The application has copied 2,000 tokens of thinking text
+nowhere, behind the question, into memory, or into the system prompt. The second table follows one turn
+with two tool calls, in which every thinking block goes back unchanged.
 
-# Post 04's agent, in the order the API builds the prefix: tools (layer 02), system (layer 01), messages.
+In the first table, look at the last row: only there do tokens move from "read" to "written". In the
+second, look at how much of each request is read from the cache.
+
+All token counts are invented examples. The cache follows Anthropic's rule: a hit needs an identical
+prompt up to a cache breakpoint, in the order tools, system, messages. The script assumes that the first
+table's request carries no earlier thinking blocks. With them, Claude Opus 5.6 would refuse the request
+in the last row. No model is called.
+"""
+
+# Claude Opus 5.6: Anthropic's "Pricing" page, consulted 23 December 2026.
+RATE_IN, RATE_OUT = 4.00, 20.00   # dollars per million tokens
+CACHE_READ, CACHE_WRITE = 0.05, 1.25  # multipliers of the base input price (five-minute lifetime)
+TRACE = 2000                      # tokens of thinking text that an application might copy (illustrative)
+
+# The agent of post 04, in the order the API reads it: tools (layer 02), system (layer 01), messages.
 BASE = [
     ("02 Tools and MCP descriptions", 1600, "tools"),
     ("01 System prompt", 3000, "system"),
@@ -55,7 +64,7 @@ def price_prefix(previous, request):
     return read, written, full, cost
 
 
-# One tool-use turn with interleaved thinking: each step returns a thinking block and a tool call, the
+# One tool-use turn with interleaved thinking. In this example every reply starts with a thinking block. The
 # application sends the tool result, and the next request repeats everything before it unchanged.
 STEPS = [  # (thinking tokens, tool-call tokens, tool-result tokens); the last step answers instead
     (1200, 100, 800),
@@ -77,8 +86,8 @@ def tool_turn():
 
 
 def main():
-    print(f"next call's input, Claude Opus 4.6, {TRACE} tokens of turn 1 thinking text, illustrative sizes")
-    print("where the thinking text goes          read 0.1x  written 1.25x  full price  input $")
+    print(f"next call's input, Claude Opus 5.6, {TRACE} tokens of turn 1 thinking text, illustrative sizes")
+    print("where the thinking text goes         read 0.05x  written 1.25x  full price  input $")
     cases = [
         ("copied nowhere", None),
         ("appended to layer 06", "06"),

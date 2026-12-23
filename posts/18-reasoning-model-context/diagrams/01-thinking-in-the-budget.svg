@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-thinking-in-the-budget-title" aria-describedby="ctx-01-thinking-in-the-budget-desc">
 <title id="ctx-01-thinking-in-the-budget-title">At high effort, thinking outweighs the whole prompt</title>
-<desc id="ctx-01-thinking-in-the-budget-desc">Three horizontal bars budget one hard agent turn on Claude Opus 4.6 at low, medium and high effort, drawn to one token scale with dashed outlines because every count is illustrative. Each bar starts with the same 10,500 input tokens, split by layer: 01 System prompt 3,000, 02 Tools and MCP descriptions 1,600, 03 Memory and state 1,200, 04 Retrieved chunks 2,500, 05 Conversation history 2,000 and 06 User instruction 200. Then come the thinking tokens, 1,000 at low, 4,000 at medium and 16,000 at high effort, and a 1,500-token answer. The turn costs $0.09430, $0.16930 and $0.46930, and thinking is 40.0%, 72.7% and 91.4% of the output. A note states that high effort costs 4.98 times low effort.</desc>
+<desc id="ctx-01-thinking-in-the-budget-desc">Three horizontal bars budget one hard agent turn on Claude Opus 5.6 at low, medium and high effort, drawn to one token scale with dashed outlines because every count is illustrative. Each bar starts with the same 10,500 input tokens, split by layer: 01 System prompt 3,000, 02 Tools and MCP descriptions 1,600, 03 Memory and state 1,200, 04 Retrieved chunks 2,500, 05 Conversation history 2,000 and 06 User instruction 200. Then come the thinking tokens, 1,000 at low, 4,000 at medium and 16,000 at high effort, and a 1,500-token answer. The turn costs $0.07452, $0.13452 and $0.37452, and thinking is 40.0%, 72.7% and 91.4% of the output. A note states that high effort costs 5.03 times low effort.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -146,7 +146,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="634">At high effort, thinking outweighs the whole prompt</text>
-<text x="40" y="76" class="t-subtitle" data-w="714">One hard turn on Claude Opus 4.6; dashed outlines mark illustrative counts; prices as of early 2026.</text>
+<text x="40" y="76" class="t-subtitle" data-w="611">One hard turn on Claude Opus 5.6; every token count is illustrative (dashed outlines).</text>
 <g data-grid="skip">
 <text x="299" y="128" text-anchor="middle" class="t-note" data-w="136">input, 10,500 tokens</text>
 </g>
@@ -169,7 +169,7 @@
 <rect x="398" y="136" width="18.86" height="48" class="w15 nofill s-ink d-proj" data-fit="skip"/>
 <rect x="416.86" y="136" width="28.29" height="48" class="f-ink-muted" data-fit="skip"/>
 <rect x="416.86" y="136" width="28.29" height="48" class="w15 nofill s-ink d-proj" data-fit="skip"/>
-<text x="457.14" y="156" class="t-value" data-w="64">$0.09430</text>
+<text x="457.14" y="156" class="t-value" data-w="64">$0.07452</text>
 <text x="457.14" y="176" class="t-note" data-w="165">thinking 40.0% of output</text>
 </g>
 <text x="40" y="236" class="t-head" data-w="117">Medium effort</text>
@@ -192,7 +192,7 @@
 <text x="435.71" y="245" text-anchor="middle" class="t-label" data-w="37">4,000</text>
 <rect x="473.43" y="216" width="28.29" height="48" class="f-ink-muted" data-fit="skip"/>
 <rect x="473.43" y="216" width="28.29" height="48" class="w15 nofill s-ink d-proj" data-fit="skip"/>
-<text x="513.71" y="236" class="t-value" data-w="64">$0.16930</text>
+<text x="513.71" y="236" class="t-value" data-w="64">$0.13452</text>
 <text x="513.71" y="256" class="t-note" data-w="165">thinking 72.7% of output</text>
 </g>
 <text x="40" y="316" class="t-head" data-w="89">High effort</text>
@@ -215,7 +215,7 @@
 <text x="548.86" y="325" text-anchor="middle" class="t-label" data-w="151">16,000 thinking tokens</text>
 <rect x="699.71" y="296" width="28.29" height="48" class="f-ink-muted" data-fit="skip"/>
 <rect x="699.71" y="296" width="28.29" height="48" class="w15 nofill s-ink d-proj" data-fit="skip"/>
-<text x="740" y="316" class="t-value b" data-w="64">$0.46930</text>
+<text x="740" y="316" class="t-value b" data-w="64">$0.37452</text>
 <text x="740" y="336" class="t-note" data-w="165">thinking 91.4% of output</text>
 </g>
 <rect x="40" y="380" width="16" height="16" class="f-blue-soft s-blue w1"/>
@@ -230,6 +230,6 @@
 <text x="72" y="424" class="t-label" data-w="165">thinking, billed as output</text>
 <rect x="272" y="412" width="16" height="16" class="f-ink-muted s-ink-muted w1"/>
 <text x="304" y="424" class="t-label" data-w="254">answer, 1,500 tokens, billed as output</text>
-<text x="40" y="464" class="t-label" data-w="514">High effort costs 4.98 times low effort; the input costs the same in every row.</text>
-<text x="40" y="504" class="t-note" data-w="500">Thinking is billed at the output rate, five times the input rate on this model.</text>
+<text x="40" y="464" class="t-label" data-w="514">High effort costs 5.03 times low effort; the input costs the same in every row.</text>
+<text x="40" y="504" class="t-note" data-w="395">A thinking token and an answer token have the same price.</text>
 </svg>

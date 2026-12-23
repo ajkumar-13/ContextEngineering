@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-interleaved-tool-turn-title" aria-describedby="ctx-03-interleaved-tool-turn-desc">
-<title id="ctx-03-interleaved-tool-turn-title">Each step of a tool loop reads the last request</title>
-<desc id="ctx-03-interleaved-tool-turn-desc">Top: one tool-use turn on Claude Opus 4.6 as a row of blocks in the order they occur, with illustrative token counts: thinking 1,200, tool call 100, tool result 800, thinking 900, tool call 100, tool result 600, thinking 700, answer 400. Each thinking block opens step 1, 2 or 3 of the turn. Bottom: the three requests drawn to one token scale with dashed outlines. Request 1 sends 10,500 input tokens, 4,600 read from the cache and 5,900 new; request 2 sends 12,600, 10,500 read and 2,100 new; request 3 sends 14,200, 12,600 read and 1,600 new. A note states that the turn's output is 3,400 tokens, 2,800 of them thinking in three segments.</desc>
+<title id="ctx-03-interleaved-tool-turn-title">In a tool loop, each request reads the last from the cache</title>
+<desc id="ctx-03-interleaved-tool-turn-desc">Top: one tool-use turn on Claude Opus 5.6 as a row of blocks in the order they occur, with illustrative token counts: thinking 1,200, tool call 100, tool result 800, thinking 900, tool call 100, tool result 600, thinking 700, answer 400. Each thinking block opens the reply to request 1, 2 or 3. Bottom: the three requests drawn to one token scale with dashed outlines. Request 1 sends 10,500 input tokens, 4,600 read from the cache and 5,900 new; request 2 sends 12,600, 10,500 read and 2,100 new; request 3 sends 14,200, 12,600 read and 1,600 new. A note states that the turn's output is 3,400 tokens, 2,800 of them thinking in three segments.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -140,14 +140,14 @@
 <marker id="ctx-03-interleaved-tool-turn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="562">Each step of a tool loop reads the last request</text>
-<text x="40" y="76" class="t-subtitle" data-w="691">One tool-use turn on Claude Opus 4.6, blocks passed back unchanged; token counts illustrative.</text>
+<text x="40" y="48" class="t-title" data-w="694">In a tool loop, each request reads the last from the cache</text>
+<text x="40" y="76" class="t-subtitle" data-w="691">One tool-use turn on Claude Opus 5.6, blocks passed back unchanged; token counts illustrative.</text>
 <g data-grid="skip">
 <rect x="40" y="132" width="103" height="56" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="132" width="103" height="56" class="w15 nofill s-ink d-proj" data-fit="skip"/>
 <text x="91.5" y="156" text-anchor="middle" class="t-label" data-w="54">thinking</text>
 <text x="91.5" y="176" text-anchor="middle" class="t-label" data-w="37">1,200</text>
-<text x="40" y="120" class="t-note" data-w="42">step 1</text>
+<text x="40" y="120" class="t-note" data-w="46">reply 1</text>
 <rect x="151" y="132" width="103" height="56" class="f-green-soft" data-fit="skip"/>
 <rect x="151" y="132" width="103" height="56" class="w1 nofill s-green-line" data-fit="skip"/>
 <text x="202.5" y="156" text-anchor="middle" class="t-label" data-w="53">tool call</text>
@@ -160,7 +160,7 @@
 <rect x="373" y="132" width="103" height="56" class="w15 nofill s-ink d-proj" data-fit="skip"/>
 <text x="424.5" y="156" text-anchor="middle" class="t-label" data-w="54">thinking</text>
 <text x="424.5" y="176" text-anchor="middle" class="t-label" data-w="25">900</text>
-<text x="373" y="120" class="t-note" data-w="42">step 2</text>
+<text x="373" y="120" class="t-note" data-w="46">reply 2</text>
 <rect x="484" y="132" width="103" height="56" class="f-green-soft" data-fit="skip"/>
 <rect x="484" y="132" width="103" height="56" class="w1 nofill s-green-line" data-fit="skip"/>
 <text x="535.5" y="156" text-anchor="middle" class="t-label" data-w="53">tool call</text>
@@ -173,7 +173,7 @@
 <rect x="706" y="132" width="103" height="56" class="w15 nofill s-ink d-proj" data-fit="skip"/>
 <text x="757.5" y="156" text-anchor="middle" class="t-label" data-w="54">thinking</text>
 <text x="757.5" y="176" text-anchor="middle" class="t-label" data-w="25">700</text>
-<text x="706" y="120" class="t-note" data-w="42">step 3</text>
+<text x="706" y="120" class="t-note" data-w="46">reply 3</text>
 <rect x="817" y="132" width="103" height="56" class="f-ink-muted" data-fit="skip"/>
 <rect x="817" y="132" width="103" height="56" class="w1 nofill s-ink-muted" data-fit="skip"/>
 <text x="868.5" y="156" text-anchor="middle" class="t-label f-surface" data-w="48">answer</text>

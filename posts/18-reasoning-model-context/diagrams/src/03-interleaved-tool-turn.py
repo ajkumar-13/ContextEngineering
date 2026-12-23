@@ -1,12 +1,9 @@
 """Post 18, figure 3 (section 6): one tool-use turn with interleaved thinking, and its three requests.
 
-Run from the series root:  uv run python posts/18-reasoning-model-context/diagrams/src/03-interleaved-tool-turn.py
-Writes posts/18-reasoning-model-context/diagrams/03-interleaved-tool-turn.svg.
-
 Where every number comes from: trace_cache.py (BASE, STEPS, tool_turn), imported and asserted against
 the table that script prints and section 6 quotes. Token counts are illustrative, so the bars and the thinking
 blocks have dashed outlines and the subtitle says so. Turn structure and caching of thinking blocks: Anthropic,
-"Thinking" and "Prompt caching", consulted October 2026.
+"Thinking" and "Prompt caching", consulted 23 December 2026.
 """
 import runpy
 import sys
@@ -37,15 +34,15 @@ for k, (think, call, result) in enumerate(STEPS):
 assert [b[2] for b in BLOCKS] == [1200, 100, 800, 900, 100, 600, 700, 400]
 
 fig = Figure(
-    "03-interleaved-tool-turn", "Each step of a tool loop reads the last request",
-    "Top: one tool-use turn on Claude Opus 4.6 as a row of blocks in the order they occur, with illustrative "
+    "03-interleaved-tool-turn", "In a tool loop, each request reads the last from the cache",
+    "Top: one tool-use turn on Claude Opus 5.6 as a row of blocks in the order they occur, with illustrative "
     "token counts: thinking 1,200, tool call 100, tool result 800, thinking 900, tool call 100, tool result "
-    "600, thinking 700, answer 400. Each thinking block opens step 1, 2 or 3 of the turn. Bottom: "
+    "600, thinking 700, answer 400. Each thinking block opens the reply to request 1, 2 or 3. Bottom: "
     "the three requests drawn to one token scale with dashed outlines. Request 1 sends 10,500 input tokens, "
     "4,600 read from the cache and 5,900 new; request 2 sends 12,600, 10,500 read and 2,100 new; request 3 "
     "sends 14,200, 12,600 read and 1,600 new. A note states that the turn's output is 3,400 tokens, 2,800 of "
     "them thinking in three segments.",
-    subtitle="One tool-use turn on Claude Opus 4.6, blocks passed back unchanged; token counts illustrative.",
+    subtitle="One tool-use turn on Claude Opus 5.6, blocks passed back unchanged; token counts illustrative.",
     data_w=True)
 
 STYLE = {  # kind -> (fill, outline, dash)
@@ -70,7 +67,7 @@ with fig.data():
         fig.text(b.cx, Y + 44, num(tokens), "label", anchor="middle", color=col, snap=False)
         if kind == "thinking":
             req += 1
-            fig.text(x, Y - 12, f"step {req}", "note", snap=False)
+            fig.text(x, Y - 12, f"reply {req}", "note", snap=False)
 
 # The three requests, to one token scale.
 fig.text(40, 236, "Input of each request, tokens", "head")
