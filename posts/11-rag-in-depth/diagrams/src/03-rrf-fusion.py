@@ -46,8 +46,8 @@ section = lambda d: headed[d].split(" > ")[1].split("]")[0]  # noqa: E731
 
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
-for phrase in ("$\\mathrm{RRF}(d) = \\sum_i 1/(k + r_i(d))$", "60 in Cormack et al. (2009)",
-               "uses a character-trigram ranker as an offline stand-in for the dense half"):
+for phrase in ("$\\mathrm{RRF}(d) = \\sum_i 1/(k + r_i(d))$", "$k = 60$ in Cormack et al. (2009)",
+               "In place of a dense search, the offline script uses a **trigram ranker**"):
     assert phrase in BODY, phrase
 
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-00-hero-rag-pipeline-title" aria-describedby="ctx-00-hero-rag-pipeline-desc">
 <title id="ctx-00-hero-rag-pipeline-title">Offline work sets the ceiling; online work approaches it</title>
-<desc id="ctx-00-hero-rag-pipeline-desc">A two-lane pipeline. The offline lane, run once per document: documents parsed upstream, chunk (sentence-aware), add context (a header per chunk), embed and index (dense and BM25), into an index that holds the chunks and a manifest. An arrow carries the index down to the online lane, run on every user turn: query (rewrite the user turn), candidates (dense plus BM25, fused by RRF, top-50), re-rank (cross-encoder, top-5), pack (bookends and citations, filling 04 Retrieved chunks, drawn in the per-turn colour), and the model. Under the online stages sit the metrics that measure them: recall@50 under candidates, precision@5 under re-rank, citation accuracy and answer correctness under the model.</desc>
+<desc id="ctx-00-hero-rag-pipeline-desc">A two-lane pipeline. The offline lane, run once per document: documents parsed upstream, chunk (whole sentences, with overlap), add context (a header per chunk), embed and index (for search by meaning and by words), into an index that holds the chunks and a manifest. An arrow carries the index down to the online lane, run on every user turn: query (rewrite the user turn), candidates (two searches, merged, top-50), re-rank (cross-encoder, top-5), pack (bookends and citations, filling 04 Retrieved chunks, drawn in the per-turn colour), and the model. Under the online stages sit the metrics that measure them: recall@50 under candidates, precision@5 under re-rank, citation accuracy and answer correctness under the model.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -124,7 +124,6 @@
   .d-proj { stroke-dasharray: 6 4; }
   .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
   .d-lead { stroke-dasharray: 4 4; }
-  .f-orange { fill: var(--ctx-orange); }
   .f-orange-soft { fill: var(--ctx-orange-soft); }
   .s-orange-line { stroke: var(--ctx-orange-line); }
 </style>
@@ -141,7 +140,7 @@
 <text x="56" y="232" class="t-label" data-w="60">(post 10)</text>
 <rect x="224" y="144" width="144" height="108" rx="8" class="card"/>
 <text x="240" y="176" class="t-head" data-w="53">Chunk</text>
-<text x="240" y="208" class="t-label" data-w="112">sentence-aware,</text>
+<text x="240" y="208" class="t-label" data-w="116">whole sentences,</text>
 <text x="240" y="232" class="t-label" data-w="82">with overlap</text>
 <rect x="408" y="144" width="144" height="108" rx="8" class="card"/>
 <text x="424" y="176" class="t-head" data-w="100">Add context</text>
@@ -149,13 +148,12 @@
 <text x="424" y="232" class="t-label" data-w="66">per chunk</text>
 <rect x="592" y="144" width="144" height="108" rx="8" class="card"/>
 <text x="608" y="176" class="t-head" data-w="111">Embed, index</text>
-<text x="608" y="208" class="t-label" data-w="94">dense vectors</text>
-<text x="608" y="232" class="t-label" data-w="69">and BM25</text>
+<text x="608" y="208" class="t-label" data-w="78">by meaning</text>
+<text x="608" y="232" class="t-label" data-w="90">and by words</text>
 <rect x="776" y="144" width="144" height="108" rx="8" class="card"/>
 <text x="792" y="176" class="t-head" data-w="45">Index</text>
 <text x="792" y="208" class="t-label" data-w="77">chunks and</text>
 <text x="792" y="232" class="t-label" data-w="58">manifest</text>
-<rect x="784" y="144" width="128" height="4" class="f-orange" data-fit="skip"/>
 <path d="M184,200 L221,200" class="flow" marker-end="url(#ctx-00-hero-rag-pipeline-arrow)"/>
 <path d="M368,200 L405,200" class="flow" marker-end="url(#ctx-00-hero-rag-pipeline-arrow)"/>
 <path d="M552,200 L589,200" class="flow" marker-end="url(#ctx-00-hero-rag-pipeline-arrow)"/>
@@ -167,8 +165,8 @@
 <text x="56" y="408" class="t-label" data-w="60">user turn</text>
 <rect x="224" y="320" width="144" height="108" rx="8" class="card"/>
 <text x="240" y="352" class="t-head" data-w="92">Candidates</text>
-<text x="240" y="384" class="t-label" data-w="103">dense + BM25,</text>
-<text x="240" y="408" class="t-label" data-w="83">RRF, top-50</text>
+<text x="240" y="384" class="t-label" data-w="93">two searches,</text>
+<text x="240" y="408" class="t-label" data-w="105">merged, top-50</text>
 <rect x="408" y="320" width="144" height="108" rx="8" class="card"/>
 <text x="424" y="352" class="t-head" data-w="64">Re-rank</text>
 <text x="424" y="384" class="t-label" data-w="101">cross-encoder,</text>

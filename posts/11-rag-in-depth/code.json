@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-011",
+  "questions": [
+    {
+      "id": "ctx-011-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "2",
+      "est_minutes": 10,
+      "tags": [
+        "chunking",
+        "sentence-splitter",
+        "regex"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`split_sentences` should split prose into sentences wherever a full stop, exclamation mark or question mark is followed by whitespace, and it must never lose text. The starter silently drops the words before a full stop that is not followed by whitespace, as in \"3.75\" or \"museum.org\". Fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import re\n\n_SENTENCE = re.compile(r\"[^.!?]+[.!?]+(?:\\s+|$)|[^.!?]+$\")\n\n\ndef split_sentences(text):\n    \"\"\"Split prose into sentences at ., ! or ? followed by whitespace, without losing any text.\"\"\"\n    return [m.group(0).strip() for m in _SENTENCE.finditer(text) if m.group(0).strip()]\n",
+      "solution": "import re\n\n\ndef split_sentences(text):\n    \"\"\"Split prose into sentences at ., ! or ? followed by whitespace, without losing any text.\"\"\"\n    return [s for s in re.split(r\"(?<=[.!?])\\s+\", text.strip()) if s]\n",
+      "tests": "assert split_sentences(\"One sentence. Two! Three? Trailing\") == [\"One sentence.\", \"Two!\", \"Three?\", \"Trailing\"]\n\n# A full stop inside a number or a name is not a sentence end, and nothing before it is lost.\nassert split_sentences(\"A child's ticket costs 3.75 euros. Adults pay 9 euros.\") == [\n    \"A child's ticket costs 3.75 euros.\", \"Adults pay 9 euros.\"]\nassert split_sentences(\"See museum.org for details. Version 1.5 ships today.\") == [\n    \"See museum.org for details.\", \"Version 1.5 ships today.\"]\n\n# Repeated end marks stay with their sentence.\nassert split_sentences(\"Really?! Yes.\") == [\"Really?!\", \"Yes.\"]\n\n# No word of the source is ever lost.\nfor t in [\"Loans over 1,000.50 euros need a signature. Ask the U.K. team.\",\n          \"  Leading and trailing space.  Two spaces between.  \", \"No end mark at all\"]:\n    assert \" \".join(split_sentences(t)).split() == t.split(), t\n\n# Any whitespace after an end mark is a boundary, and no sentence keeps leading space.\nassert split_sentences(\"First line.\\nSecond line.  Third.\") == [\"First line.\", \"Second line.\", \"Third.\"]\n\n# Generated text, so a solution cannot list the expected answers.\nparts = [\"Item %d costs %d.%02d dollars.\" % (i, i, 7 * i % 100) for i in range(1, 6)]\nassert split_sentences(\" \".join(parts)) == parts\n\nassert split_sentences(\"\") == []\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 2: a splitter that takes every full stop for a boundary breaks numbers and names. This one also drops the fragment, so a fact can be in the document and in no chunk. If you split only on whitespace that follows an end mark, no word is lost. The join check in the tests is the one that Section 2 recommends.",
+      "hints": [
+        "Work through the starter on \"costs 3.75 dollars.\" and see which words come back.",
+        "Split on the whitespace after an end mark (a lookbehind), and not on the end mark itself."
+      ]
+    }
+  ]
+}

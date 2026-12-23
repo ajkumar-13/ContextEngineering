@@ -1,7 +1,15 @@
-"""Post 11: the companion's offline core (ragkit) over a toy corpus and a ten-question golden set.
+"""A small evaluation harness: ten questions, two rankers, and one change to the chunks.
 
-It imports ragkit from snippets/project/rag-from-scratch/src (no install needed), calls no model and no network.
-The corpus is a toy written for this post; its numbers show the mechanisms, not the size of the effects.
+The script cuts four invented policy documents into chunks and keeps two copies of each chunk: bare, and with a
+header that names its document and section. BM25 (by words) and a trigram ranker (by pieces of three characters)
+then search both copies, and reciprocal rank fusion merges the two headed rankings.
+
+What to look for: the last column of the table. It names the questions whose answer is not in the first three
+chunks, so you can see which questions a change wins and which it loses. The totals alone hide that.
+
+The chunker, BM25, fusion and packing come from the ragkit package beside this script. No model and no network is
+used. The corpus was written for this post, so the numbers show how the parts work and not how much a real system
+would gain.
 """
 import math
 import sys
@@ -48,7 +56,9 @@ CORPUS = {
     },
 }
 
-GOLDEN = [  # (question as a user might type it, a phrase only the answer-bearing chunk contains)
+# The golden set: a question as a user might type it, and a phrase that only the chunks with the answer contain.
+# A phrase still marks the answer after the chunk boundaries move, which a chunk number would not.
+GOLDEN = [
     ("Who signs off on a refund of 2,000 dollars?", "needs a manager's sign-off"),
     ("How many days until a card refund shows up?", "five to ten business days"),
     ("Can I get a refund on a gift card?", "gift cards are excluded"),
@@ -61,8 +71,8 @@ GOLDEN = [  # (question as a user might type it, a phrase only the answer-bearin
     ("What happens to leftover credit when an account is closed?", "paid out before closing"),
 ]
 
-# Offline half: chunk every section (sizes in words, as ragkit approximates tokens), and keep a
-# second copy of each chunk with a contextual header: the document title and the section path.
+# The offline half. Sizes are in words, because ragkit counts words in place of tokens. The second copy of each
+# chunk starts with a header that costs no model call: the document's title and the section's heading.
 chunks, headed = [], []
 for doc, sections in CORPUS.items():
     for section, text in sections.items():
@@ -72,12 +82,13 @@ for doc, sections in CORPUS.items():
 
 
 def trigrams(text):
+    """Count every run of three characters, so that 'refund' and 'refunds' share most of theirs."""
     t = " " + " ".join(text.lower().split()) + " "
     return Counter(t[i:i + 3] for i in range(len(t) - 2))
 
 
 def trigram_ranking(docs, query):
-    """A character-trigram cosine ranking: an offline stand-in for the dense half of hybrid search."""
+    """Rank by the cosine similarity of trigram counts: an offline stand-in for the dense half of hybrid search."""
     q, grams = trigrams(query), [trigrams(d) for d in docs]
     def cos(g):
         return sum(q[t] * g[t] for t in q) / math.sqrt(sum(v * v for v in q.values()) * sum(v * v for v in g.values()))
@@ -88,6 +99,7 @@ bm25_bare, bm25_headed = BM25(chunks), BM25(headed)
 
 
 def rankings(question):
+    """Rank all chunks for one question in five ways, best first."""
     lexical = [i for i, _ in bm25_headed.search(question, top_k=len(headed))]
     fuzzy = trigram_ranking(headed, question)
     return {

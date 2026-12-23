@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/11-rag-in-depth/diagrams/src/02-c
 Writes posts/11-rag-in-depth/diagrams/02-contextual-retrieval.svg.
 
 Every value is cited, none is measured here. Source: Anthropic, "Introducing Contextual Retrieval", published
-19 September 2024, https://www.anthropic.com/news/contextual-retrieval (consulted 12 October 2026). The page reports
+19 September 2024, https://www.anthropic.com/news/contextual-retrieval (consulted 23 December 2026). The page reports
 the top-20-chunk retrieval failure rate (1 minus recall@20), averaged across its knowledge domains with its best
 embedding configuration, as 5.7% for the baseline, 3.7% with contextual embeddings, 2.9% with contextual embeddings
 and contextual BM25, and 1.9% with reranking added; and the reductions as 35%, 49% and 67%. The script recomputes each
@@ -35,8 +35,8 @@ CONTEXT = ("This chunk is from an SEC filing on ACME corp's performance in Q2 20
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
 BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 for phrase in ('Anthropic\'s "Introducing Contextual Retrieval" (September 2024)',
-               "contextual embeddings cut it by 35% (5.7% to 3.7%), adding contextual BM25 by 49% (to 2.9%), and "
-               "adding a reranker by 67% (to 1.9%)", "1 minus recall@20"):
+               "5.7% at the start, 3.7% with contextual embeddings (minus 35%), 2.9% with contextual BM25 too "
+               "(minus 49%), 1.9% with re-ranking on top (minus 67%)", "1 minus recall@20"):
     assert phrase in BODY, phrase
 
 desc = ("Two parts, cited from Anthropic's page Introducing Contextual Retrieval (September 2024). Top, the page's "
@@ -47,9 +47,8 @@ desc = ("Two parts, cited from Anthropic's page Introducing Contextual Retrieval
         "the rate with the technique, hollow diamond: contextual embeddings 3.7% (minus 35%), plus contextual BM25 "
         "2.9% (minus 49%), plus reranking 1.9% (minus 67%).")
 
-fig = Figure("02-contextual-retrieval", "Chunk context plus reranking cut failed retrievals by 67%", desc,
-             subtitle='Cited: Anthropic, "Introducing Contextual Retrieval" (September 2024). Values as the page '
-                      "states them.", height=720, data_w=True)
+fig = Figure("02-contextual-retrieval", "In Anthropic's tests, the three steps cut failures by 67%", desc,
+             subtitle='Source: "Introducing Contextual Retrieval" (September 2024). Values as the page states them.', height=720, data_w=True)
 
 # top: the page's example chunk, before and after
 fig.text(40, 128, "The page's example chunk", "head")

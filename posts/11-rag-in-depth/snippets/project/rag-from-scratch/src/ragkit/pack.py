@@ -1,9 +1,9 @@
 """Bookend context packing.
 
-Models attend better to the start and end of a long context than to its middle
+Models often use the start and the end of a long context better than its middle
 (lost-in-the-middle; Post 03). Bookend packing places the highest-ranked chunk
 first and the second-highest last, filling weaker chunks into the middle, so the
-most relevant evidence sits where the model reads it best.
+strongest evidence sits where models often read best.
 """
 from __future__ import annotations
 

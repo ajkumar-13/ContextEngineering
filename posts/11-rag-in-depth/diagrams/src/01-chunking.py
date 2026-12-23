@@ -42,9 +42,9 @@ cut_sentence = next(i for i in range(len(SW)) if start[i] < FIXED < start[i] + S
 assert cut_sentence == 2 and WORDS[FIXED - 1] == "8:00" and WORDS[FIXED] == "to"
 
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-for phrase in ("one 38-word section of the toy corpus", 'A fixed 30-word split cuts "8:00 to 18:00" in two',
-               "with a 30-word target and 8 words of overlap, keeps every sentence whole and repeats the second "
-               "sentence in both chunks"):
+for phrase in ("on 38 words from our toy corpus", "with a budget of 30 words",
+               "The other keeps every sentence whole and repeats sentence 2.", "(21 words)", "(27 words)",
+               "sentences of 11, 10, 11 and 6 words", 'between "8:00" and "to 18:00"'):
     assert phrase in BODY, phrase
 
 desc = ("One 38-word section of the post's toy corpus, drawn to scale at one width per word, split two ways. Top, its "
@@ -53,7 +53,7 @@ desc = ("One 38-word section of the post's toy corpus, drawn to scale at one wid
         "companion's sentence-aware chunker with a 30-word target and 8 words of overlap: chunk 1 holds sentences 1 "
         "and 2, 21 words, and chunk 2 holds sentences 2 to 4, 27 words; sentence 2, 10 words, is in both.")
 
-fig = Figure("01-chunking", "A fixed-length split cuts a fact; whole sentences keep it", desc,
+fig = Figure("01-chunking", "Fixed length cuts a sentence; sentence-aware does not", desc,
              subtitle='The "Approval limits" section of the toy corpus, drawn one unit of width per word.', data_w=True)
 
 X0, PX, H = 232, 18, 48

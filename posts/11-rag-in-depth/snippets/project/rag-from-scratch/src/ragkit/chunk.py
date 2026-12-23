@@ -1,11 +1,9 @@
 """Sentence-aware chunking with overlap.
 
 A chunk is a window of consecutive sentences whose combined length is close to a
-target token count, with a few sentences of overlap carried into the next chunk.
-Token counts here are approximated by whitespace-delimited words, good enough to
-teach the shape; a production pipeline would count real model tokens (see
-``ragkit.tokens``-style helpers in the post). The approximation is documented so
-the numbers in the tests are reproducible offline with no dependencies.
+target size, with a few sentences of overlap carried into the next chunk. Sizes
+are counted in words, split at whitespace, so that the code runs offline with no
+dependencies. A production pipeline would count the tokens of its model.
 """
 from __future__ import annotations
 
@@ -38,9 +36,10 @@ def chunk(
 ) -> list[Chunk]:
     """Group sentences into ~``target_tokens`` windows with ``overlap_tokens`` carryover.
 
-    Guarantees: chunks never split a sentence; each chunk after the first repeats
-    enough trailing sentences of the previous chunk to cover ``overlap_tokens``;
-    a single over-long sentence becomes its own chunk rather than being dropped.
+    A chunk never splits a sentence. The next chunk repeats trailing sentences of the
+    previous one until they cover ``overlap_tokens``, but never all of them, so a
+    chunk of one sentence is not repeated. A sentence longer than the target becomes
+    a chunk of its own and is not dropped.
     """
     if target_tokens <= 0:
         raise ValueError("target_tokens must be positive")

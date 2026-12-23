@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-chunking-title" aria-describedby="ctx-01-chunking-desc">
-<title id="ctx-01-chunking-title">A fixed-length split cuts a fact; whole sentences keep it</title>
+<title id="ctx-01-chunking-title">Fixed length cuts a sentence; sentence-aware does not</title>
 <desc id="ctx-01-chunking-desc">One 38-word section of the post's toy corpus, drawn to scale at one width per word, split two ways. Top, its four sentences of 11, 10, 11 and 6 words. Middle, a fixed-length split every 30 words: a piece of 30 words and one of 8, with the cut, marked in red, inside sentence 3 between 8:00 and to 18:00. Bottom, the companion's sentence-aware chunker with a 30-word target and 8 words of overlap: chunk 1 holds sentences 1 and 2, 21 words, and chunk 2 holds sentences 2 to 4, 27 words; sentence 2, 10 words, is in both.</desc>
 <style>
   :root {
@@ -136,7 +136,7 @@
 <marker id="ctx-01-chunking-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="678">A fixed-length split cuts a fact; whole sentences keep it</text>
+<text x="40" y="48" class="t-title" data-w="672">Fixed length cuts a sentence; sentence-aware does not</text>
 <text x="40" y="76" class="t-subtitle" data-w="582">The "Approval limits" section of the toy corpus, drawn one unit of width per word.</text>
 <path d="M432,160 L432,428" class="s-border w1 nofill d-lead"/>
 <path d="M608,160 L608,428" class="s-border w1 nofill d-lead"/>

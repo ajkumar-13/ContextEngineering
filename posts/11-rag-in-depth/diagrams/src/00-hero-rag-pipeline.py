@@ -15,17 +15,18 @@ from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
 for phrase in ("The **offline** half runs once per document: chunk, add context, embed, index.",
-               "The **online** half runs on every user turn: construct the query, generate candidates, re-rank, pack, generate.",
-               "merged by reciprocal rank fusion (RRF) into a top-50 candidate set",
-               "keep the top-5", "Bookend layout", "give each chunk a citation header",
-               "**Recall@N** (retrieval)", "**Citation accuracy**", "**Answer correctness**",
-               "**Manifest table.**", "layer 04, retrieved chunks"):
+               "The **online** half runs on every user turn: query, candidates, re-rank, pack, generate.",
+               "merged by reciprocal rank fusion (RRF) into a top-50.",
+               "keep the top-5", "Best chunk first, second best last", "keep the headers",
+               "**Recall@N** judges retrieval", "**Citation accuracy**", "**Answer correctness**",
+               "**Keep a manifest:**", "layer 04, retrieved chunks"):
     assert phrase in BODY, phrase
 
 desc = ("A two-lane pipeline. The offline lane, run once per document: documents parsed upstream, chunk "
-        "(sentence-aware), add context (a header per chunk), embed and index (dense and BM25), into an index that "
+        "(whole sentences, with overlap), add context (a header per chunk), embed and index (for search by meaning and "
+        "by words), into an index that "
         "holds the chunks and a manifest. An arrow carries the index down to the online lane, run on every user "
-        "turn: query (rewrite the user turn), candidates (dense plus BM25, fused by RRF, top-50), re-rank "
+        "turn: query (rewrite the user turn), candidates (two searches, merged, top-50), re-rank "
         "(cross-encoder, top-5), pack (bookends and citations, filling 04 Retrieved chunks, drawn in the per-turn "
         "colour), and the model. Under the online stages sit the metrics that measure them: recall@50 under "
         "candidates, precision@5 under re-rank, citation accuracy and answer correctness under the model.")
@@ -40,22 +41,20 @@ CW = 144
 fig.text(40, 128, "Offline, once per document", "head")
 off_y, off_h = 144, 108
 offline = [("Documents", ["parsed text", "(post 10)"]),
-           ("Chunk", ["sentence-aware,", "with overlap"]),
+           ("Chunk", ["whole sentences,", "with overlap"]),
            ("Add context", ["a header", "per chunk"]),
-           ("Embed, index", ["dense vectors", "and BM25"]),
+           ("Embed, index", ["by meaning", "and by words"]),
            ("Index", ["chunks and", "manifest"])]
 off_boxes = []
 for x, (head, lines) in zip(COLS, offline):
     fig.card(x, off_y, CW, off_h, heading=head, lines=lines)
     off_boxes.append(Box(x, off_y, CW, off_h))
-# the index holds layer 04's content: a thin band in the per-turn colour across its top
-fig.fill(Box(COLS[4] + 8, off_y, CW - 16, 4), "turn", fit=False)
 fig.chain(off_boxes)
 
 on_y, on_h = 320, 108
 fig.text(40, on_y - 16, "Online, every user turn", "head")
 online = [("Query", ["rewrite the", "user turn"], None),
-          ("Candidates", ["dense + BM25,", "RRF, top-50"], None),
+          ("Candidates", ["two searches,", "merged, top-50"], None),
           ("Re-rank", ["cross-encoder,", "top-5"], None),
           ("Pack", ["into 04 Retrieved", "chunks"], "turn"),
           ("Model", ["answers with", "citations"], None)]

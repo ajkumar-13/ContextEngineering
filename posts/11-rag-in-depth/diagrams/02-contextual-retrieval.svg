@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-02-contextual-retrieval-title" aria-describedby="ctx-02-contextual-retrieval-desc">
-<title id="ctx-02-contextual-retrieval-title">Chunk context plus reranking cut failed retrievals by 67%</title>
+<title id="ctx-02-contextual-retrieval-title">In Anthropic's tests, the three steps cut failures by 67%</title>
 <desc id="ctx-02-contextual-retrieval-desc">Two parts, cited from Anthropic's page Introducing Contextual Retrieval (September 2024). Top, the page's example: the chunk 'The company's revenue grew by 3% over the previous quarter.' and the same chunk with a model-written context prepended, naming a U.S. Securities and Exchange Commission (SEC) filing on ACME corp's performance in Q2 2023 and a previous-quarter revenue of $314 million. Bottom, a dumbbell chart of the top-20 retrieval failure rate, 1 minus recall@20, each row from the 5.7% baseline, hollow circle, to the rate with the technique, hollow diamond: contextual embeddings 3.7% (minus 35%), plus contextual BM25 2.9% (minus 49%), plus reranking 1.9% (minus 67%).</desc>
 <style>
   :root {
@@ -134,8 +134,8 @@
 <marker id="ctx-02-contextual-retrieval-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="697">Chunk context plus reranking cut failed retrievals by 67%</text>
-<text x="40" y="76" class="t-subtitle" data-w="744">Cited: Anthropic, "Introducing Contextual Retrieval" (September 2024). Values as the page states them.</text>
+<text x="40" y="48" class="t-title" data-w="680">In Anthropic's tests, the three steps cut failures by 67%</text>
+<text x="40" y="76" class="t-subtitle" data-w="679">Source: "Introducing Contextual Retrieval" (September 2024). Values as the page states them.</text>
 <text x="40" y="128" class="t-head" data-w="216">The page's example chunk</text>
 <rect x="40" y="144" width="312" height="156" rx="8" class="card"/>
 <text x="56" y="176" class="t-head" data-w="55">Before</text>
