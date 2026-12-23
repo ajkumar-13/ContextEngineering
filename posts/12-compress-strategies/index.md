@@ -226,15 +226,15 @@ Token-level compression suits long, fixed context that is sent many times: retri
 Claude Code, Anthropic's coding agent, offers two of these techniques as commands (["Commands"](https://code.claude.com/docs/en/commands) and ["How Claude Code works"](https://code.claude.com/docs/en/how-claude-code-works); all pages in this section were consulted on 23 December 2026).
 
 - **`/compact [instructions]`** frees context "by summarizing the conversation so far". You can give it a focus, such as `/compact focus on the API changes`, or add a "Compact Instructions" section to the project's `CLAUDE.md`.
-- **`/clear`** starts "a new conversation with empty context". `/resume` brings the old conversation back. This is windowing with a window of zero, for a real change of task.
+- **`/clear`** starts "a new conversation with empty context". `/resume` brings the old conversation back. This is windowing with a window of zero.
 
-So `/compact` keeps the thread and shrinks it, and `/clear` ends it. Neither is tool-result clearing, which drops one long body and leaves the conversation in place.
+Neither is tool-result clearing, which leaves the conversation in place.
 
 Claude Code also compacts on its own, near a limit that `/autocompact` adjusts. On current models with a million-token window, that limit is 400,000 tokens by default, and compaction runs at about 367,000 (["Model configuration"](https://code.claude.com/docs/en/model-config)). The documentation warns that "detailed instructions from early in the conversation may be lost".
 
 ### The same operations in an API
 
-For an agent of your own, the provider's application programming interface (API) can do part of the work:
+For your own agent, the provider's application programming interface (API) can do part of the work:
 
 | Operation | Feature | When it runs |
 |---|---|---|
@@ -242,13 +242,15 @@ For an agent of your own, the provider's application programming interface (API)
 | Summarisation | Anthropic's ["Compaction overview"](https://platform.claude.com/docs/en/build-with-claude/compaction), in beta | on request, or at a threshold, by default 150,000 input tokens |
 | Compaction | OpenAI's ["Compaction"](https://developers.openai.com/api/docs/guides/compaction) in the Responses API | on request, or at the threshold you set |
 
+**On Claude Opus 5.6 and Sonnet 5.6, clear on the server.** If your own code changes earlier messages, the thinking blocks after them become invalid, and sending those back gives a 400 error ([post 18](ctx-018)).
+
 > **Tip.** Anthropic returns its summary as text, so you can look for a missing fact. OpenAI's compacted item is "opaque and not intended to be human-interpretable". There, test by asking the next turn's question.
 
 ---
 
 ## 9. The two triggers: 80 and 95 percent
 
-A policy needs two thresholds, each with an action. Both are shares of the **input budget**, the input tokens that you choose to spend per call. The two numbers are illustrative defaults.
+A policy needs two thresholds, each with an action. Both are shares of the **input budget**, the input tokens that you choose to spend per call. Both numbers are illustrative.
 
 - **At 80 percent, the soft trigger.** Clear stale tool results and prune class P3, oldest first, until the input is under 60 percent. No model is called.
 - **At 95 percent, the hard trigger.** Summarise the older part, as a whole or by topic, and keep the most recent turns verbatim. The agent tells the user that it is compressing, and the original turns go to a separate log.
@@ -294,7 +296,7 @@ input of the whole session, 5 calls a turn, warm cache, in dollars
 
 *Only the summary rewrites what was said.*
 
-> **Tip.** Log whether each soft pass reached its target. When passes begin to miss it, the hard trigger is near.
+> **Tip.** Log when soft passes begin to miss their target: the hard trigger is near.
 
 ### What a pass does to the cache
 
@@ -313,7 +315,7 @@ A shorter prompt should be a cheaper one. Let's check that for the first soft pa
 
 </details>
 
-The pass starts 0.231 dollars behind, and each later call saves 0.0041. So it needs about 56 more calls to pay for itself, eleven turns at five calls a turn. Without a cache, it would save 0.082 dollars on every call.
+The pass starts 0.231 dollars behind, and each later call saves 0.0041. So it needs about 56 more calls, or eleven turns, to pay for itself. Without a cache, it would save 0.082 dollars on every call.
 
 The summary at turn 98 cuts the history from 162,840 to 23,700 tokens. If its call appends the instruction to the cached conversation and writes 3,000 tokens, it pays for itself within seven calls, not counting thinking. Sent as fresh text, as in Section 3, it needs about 29.
 
