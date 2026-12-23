@@ -52,10 +52,10 @@ desc = ("Two rows of the same CI pipeline, each a chain of four boxes: pull requ
         "Row one, rules 1.2.0: lint has no findings, 10/10 cases pass, the gate passes. Row two, rules 1.3.0 adds "
         "rule #481: lint reports that #412 and #481 disagree on refunds above 1,000 dollars up to 2,000 dollars, "
         "8/10 cases pass, cases 04 and 05 returning refund_order where escalate_to_manager was expected, and "
-        "the gate blocks the merge. The failing boxes are outlined in red.")
+        "the gate blocks the merge. The failing boxes are red.")
 
-fig = Figure("03-ci-gate", "The gate blocks the contradictory rule twice over", desc,
-             subtitle="Both runs as prompt_ci.py prints them: a static lint, then ten regression cases.",
+fig = Figure("03-ci-gate", "Lint and two test cases both catch the new rule", desc,
+             subtitle="Toy data: a static check of the rules, then ten cases answered by a stand-in for the model.",
              data_w=True)
 
 WID = [160, 264, 248, 136]
@@ -80,5 +80,5 @@ for r, (head, _, boxes) in enumerate(ROWS):
         row.append(b)
     fig.chain(row)
 
-fig.caption("The linter sees the overlap without a model; cases 04 and 05 see it because they sit inside it.")
+fig.caption("Cases 04 and 05 ask for 1,001 and 1,500 dollars, inside the range on which the two rules disagree.")
 fig.write()

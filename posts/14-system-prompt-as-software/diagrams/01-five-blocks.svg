@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-five-blocks-title" aria-describedby="ctx-01-five-blocks-desc">
-<title id="ctx-01-five-blocks-title">Layer 01 is five named blocks</title>
-<desc id="ctx-01-five-blocks-desc">Left: the six-layer stack, 01 System prompt at the top to 06 User instruction at the bottom, with layer 01 outlined. Dashed lines open layer 01 out to the right into five blocks, in order. Identity: who the agent is, its scope; example line: You are the support agent for Acme. Rules: constraints, each with an issue id; example line: - [#455] Reply in formal British English. Format: the shape of every reply; example line: Answer in plain prose of at most 150 words. Knowledge: small facts needed on almost every call; example line: Office hours are 9:00 to 18:00 IST, Monday to Saturday Tool-use guidance: when to reach for which tool; example line: - lookup_order: questions about where an order is. The caption says tool-use guidance says when to call a tool, and the schemas it points at are layer 02.</desc>
+<title id="ctx-01-five-blocks-title">Layer 01, sorted into five named blocks</title>
+<desc id="ctx-01-five-blocks-desc">Left: the six-layer stack, 01 System prompt at the top to 06 User instruction at the bottom, with layer 01 outlined. Dashed lines open layer 01 out to the right into five blocks, in order. Identity: who the agent is, its scope; example line: You are the support agent for Acme. Rules: constraints, each with an issue id; example line: - [#455] Reply in formal British English. Format: the shape of every reply; example line: Answer in plain prose of at most 150 words. Knowledge: small facts needed on almost every call; example line: Office hours are 9:00 to 18:00 IST, Monday to Saturday Tool-use guidance: when to reach for which tool; example line: - lookup_order: questions about where an order is. A note says that tool-use guidance tells the model when to call a tool, and that the schemas are layer 02.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -138,8 +138,8 @@
 <marker id="ctx-01-five-blocks-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="360">Layer 01 is five named blocks</text>
-<text x="40" y="76" class="t-subtitle" data-w="608">The system prompt of the post's snippet, block by block, inside the six-layer window.</text>
+<text x="40" y="48" class="t-title" data-w="480">Layer 01, sorted into five named blocks</text>
+<text x="40" y="76" class="t-subtitle" data-w="734">Left: the six layers of the context window. Right: one line from each block of a support agent's prompt.</text>
 <rect x="40" y="112" width="248" height="52" rx="8" class="f-blue-soft" data-fit="skip"/>
 <rect x="40" y="112" width="248" height="52" rx="8" class="emph s-blue" data-fit="skip"/>
 <text x="56" y="144" class="t-head" data-w="150">01 System prompt</text>
@@ -185,5 +185,5 @@
 <text x="368" y="448" class="t-code" data-w="427">- lookup_order: questions about where an order is.</text>
 <path d="M288,112 L352,112" class="lead"/>
 <path d="M288,164 L352,464" class="lead"/>
-<text x="40" y="504" class="t-note" data-w="541">Tool-use guidance says when to call a tool; the schemas it points at are layer 02.</text>
+<text x="40" y="504" class="t-note" data-w="549">Tool-use guidance says when to call a tool. The schemas of the tools are layer 02.</text>
 </svg>

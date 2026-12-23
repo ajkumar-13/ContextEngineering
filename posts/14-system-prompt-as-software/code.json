@@ -1,0 +1,34 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-014",
+  "questions": [
+    {
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "id": "ctx-014-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5"
+      ],
+      "section": "6",
+      "est_minutes": 10,
+      "tags": [
+        "lint",
+        "contradiction"
+      ],
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`conflicts` is the static check in the gate of a system prompt. It turns refund rules into ranges of amounts, and reports every pair of rules whose ranges overlap and whose actions differ. But it misses the contradiction of this post: one rule sends refunds \"above 1000\" to a manager, and another lets an agent approve refunds \"up to 2000\". Fix it.",
+      "starter": "def conflicts(rules):\n    \"\"\"rules: a list of (rule_id, kind, limit, action), kind \"above\" or \"up to\".\n\n    \"above L\" covers amounts greater than L; \"up to L\" covers amounts from 0 to L inclusive.\n    Return the (id_a, id_b) pairs, in input order, whose ranges overlap with different actions.\n    \"\"\"\n    def span(kind, limit):\n        return (limit, float(\"inf\")) if kind == \"above\" else (0, limit)\n\n    found = []\n    for i, (id_a, kind_a, limit_a, action_a) in enumerate(rules):\n        for id_b, kind_b, limit_b, action_b in rules[i + 1:]:\n            if kind_a != kind_b:\n                continue\n            (lo_a, hi_a), (lo_b, hi_b) = span(kind_a, limit_a), span(kind_b, limit_b)\n            if action_a != action_b and max(lo_a, lo_b) < min(hi_a, hi_b):\n                found.append((id_a, id_b))\n    return found\n",
+      "solution": "def conflicts(rules):\n    \"\"\"rules: a list of (rule_id, kind, limit, action), kind \"above\" or \"up to\".\n\n    \"above L\" covers amounts greater than L; \"up to L\" covers amounts from 0 to L inclusive.\n    Return the (id_a, id_b) pairs, in input order, whose ranges overlap with different actions.\n    \"\"\"\n    def span(kind, limit):\n        return (limit, float(\"inf\")) if kind == \"above\" else (0, limit)\n\n    found = []\n    for i, (id_a, kind_a, limit_a, action_a) in enumerate(rules):\n        for id_b, kind_b, limit_b, action_b in rules[i + 1:]:\n            (lo_a, hi_a), (lo_b, hi_b) = span(kind_a, limit_a), span(kind_b, limit_b)\n            if action_a != action_b and max(lo_a, lo_b) < min(hi_a, hi_b):\n                found.append((id_a, id_b))\n    return found\n",
+      "tests": "R412 = (\"412\", \"above\", 1000, \"manager\")\nR481 = (\"481\", \"up to\", 2000, \"agent\")\nassert conflicts([R412, R481]) == [(\"412\", \"481\")]\nassert conflicts([R481, R412]) == [(\"481\", \"412\")]\nassert conflicts([R412, (\"500\", \"up to\", 1000, \"agent\")]) == []\nassert conflicts([R412, (\"501\", \"up to\", 1001, \"agent\")]) == [(\"412\", \"501\")]\nassert conflicts([R412, (\"502\", \"up to\", 5000, \"manager\")]) == []\nassert conflicts([(\"1\", \"above\", 1000, \"manager\"), (\"2\", \"above\", 5000, \"agent\")]) == [(\"1\", \"2\")]\nassert conflicts([(\"1\", \"up to\", 500, \"agent\"), (\"2\", \"up to\", 200, \"manager\")]) == [(\"1\", \"2\")]\nassert conflicts([]) == []\nassert conflicts([R412, (\"600\", \"up to\", 100, \"manager\"), R481]) == [(\"412\", \"481\"), (\"600\", \"481\")]\nassert conflicts([R412, (\"601\", \"up to\", 100, \"agent\"), R481]) == [(\"412\", \"481\")]\n",
+      "explanation": "The linter of Section 6 turns each refund rule into a range of amounts, and flags two rules whose ranges overlap with different actions. The starter compares only rules of the same kind. So it never compares an \"above\" rule with an \"up to\" rule, and #412 and #481 are such a pair. Remove that filter. The strict comparison `<` stays, because two rules that only meet at a limit (above 1000, up to 1000) do not overlap.",
+      "hints": [
+        "Which pairs of rules does the loop skip?",
+        "The contradiction in the post is between an \"above\" rule and an \"up to\" rule."
+      ]
+    }
+  ]
+}

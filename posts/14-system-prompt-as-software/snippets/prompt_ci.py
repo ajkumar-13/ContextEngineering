@@ -1,9 +1,16 @@
-"""Post 14: a five-block system prompt assembled from versioned parts, and the CI gate that guards it.
+"""Can a gate stop a system prompt that contradicts itself?
 
-Standard library only; no network and no model. The "model" below is a stand-in that reads the rules
-block literally and picks a tool, so that the harness runs offline; a real suite sends each case to
-the model and scores its reply. The stand-in follows the last rule that matches a request, which is
-one arbitrary way to resolve two rules that contradict each other.
+The script assembles the system prompt of a support agent from five versioned blocks. Then it sends
+two versions of the prompt through the same gate, as continuous integration (CI) would do for a pull
+request. The gate has two parts: a linter, which checks the text of the rules, and ten regression
+cases, each a request with the tool that it should lead to.
+
+In the output, compare the two runs. Version 1 passes. Version 2 adds one rule about refunds, and both
+parts of the gate object to it, each in its own way.
+
+The company, its rules and the requests are invented. No model is called. A stand-in reads the rules
+literally and picks a tool, and if two rules match a request, it follows the last one. That is one
+arbitrary way to settle a contradiction. A real suite sends each case to the model and scores its reply.
 """
 from __future__ import annotations
 
@@ -12,7 +19,7 @@ import re
 
 BLOCKS = ("Identity", "Rules", "Format", "Knowledge", "Tool-use guidance")
 
-# Each block is its own versioned part, as if each lived in its own file under prompts/.
+# Name of the block: (its version, its text). In a project, each block could be a file of its own.
 PARTS_V1: dict[str, tuple[str, str]] = {
     "Identity": ("1.0.0", "You are the support agent for Acme. You help customers with billing, account and\n"
                           "shipping questions, and hand anything else to a human."),
@@ -28,11 +35,12 @@ PARTS_V1: dict[str, tuple[str, str]] = {
                                    "- handoff_to_human: anything outside billing, account and shipping."),
 }
 
-# Version 1.3.0 of the rules block adds one rule, and the rule contradicts #412.
+# Version 1.3.0 of the rules block adds one rule. Above 1000 and up to 2000 dollars it contradicts #412.
 NEW_RULE = "- [#481] Refunds up to 2000 dollars may be approved without a manager."
 PARTS_V2 = dict(PARTS_V1, Rules=("1.3.0", PARTS_V1["Rules"][1] + "\n" + NEW_RULE))
 
-# Ten regression cases: a request and the one tool the prompt says it should lead to ("none" = answer directly).
+# Ten regression cases: a request, and the tool that the team wants for it ("none" means: answer directly).
+# The amounts 999, 1000 and 1001 sit just below, at and just above the limit of rule #412.
 CASES = [
     ("Please refund 40 dollars on order A-1001, the mug arrived broken.", "refund_order"),
     ("Refund 999 dollars for order A-1002, wrong size.", "refund_order"),
@@ -46,6 +54,8 @@ CASES = [
     ("Can you recommend a good laptop?", "handoff_to_human"),
 ]
 
+# The only two forms of refund rule that this script understands. A rule in other words is
+# not recognised as a refund rule, neither by the linter nor by the stand-in.
 REFUND_RULE = re.compile(r"\[#(\d+)\] Refunds (above|up to) (\d+) dollars "
                          r"(go to a manager|may be approved without a manager)")
 RULE_LINE = re.compile(r"^- \[#\d+\] ")
@@ -57,11 +67,12 @@ def assemble(parts: dict[str, tuple[str, str]]) -> str:
 
 
 def versions(parts: dict[str, tuple[str, str]]) -> str:
+    """Name the version of every block, so that a log can say which prompt was in use."""
     return ", ".join(f"{name.lower()} {parts[name][0]}" for name in BLOCKS)
 
 
 def stand_in_model(prompt: str, request: str) -> str:
-    """Pick a tool as the prompt's rules say, read literally; the last matching rule wins."""
+    """Pick a tool as the rules say, read literally. If two rules match, the last one wins."""
     text = request.lower()
     if "refund" in text:
         amount = int(re.search(r"(\d+) dollars", text).group(1))
@@ -78,7 +89,7 @@ def stand_in_model(prompt: str, request: str) -> str:
 
 
 def lint(parts: dict[str, tuple[str, str]]) -> list[str]:
-    """Static checks that need no model: blocks present, rules traceable, rules consistent."""
+    """Checks that need no model: is every block there, has every rule an issue id, do refund rules agree?"""
     findings = [f"block {name} is empty" for name in BLOCKS if not parts.get(name, ("", ""))[1].strip()]
     for line in parts["Rules"][1].splitlines():
         if not RULE_LINE.match(line):
@@ -107,7 +118,11 @@ def run_suite(prompt: str) -> list[tuple[int, str, str, str]]:
 
 
 def gate(parts: dict[str, tuple[str, str]]) -> bool:
-    """The CI gate: any lint finding or any failing case blocks the merge (the stand-in has no noise)."""
+    """Any lint finding or failing case blocks the merge.
+
+    The stand-in answers the same way every time. A real model varies from run to run, so a real gate blocks
+    only on a drop larger than that variation, the noise floor.
+    """
     prompt = assemble(parts)
     findings, failures = lint(parts), run_suite(prompt)
     print(f"sha256 of the prompt: {hashlib.sha256(prompt.encode()).hexdigest()[:12]}")

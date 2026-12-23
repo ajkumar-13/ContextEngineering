@@ -25,18 +25,18 @@ assert BLOCKS == ("Identity", "Rules", "Format", "Knowledge", "Tool-use guidance
 ROWS = [
     ("Identity", "who the agent is, its scope", "who the agent is, whom it serves, where its scope ends",
      "You are the support agent for Acme."),
-    ("Rules", "constraints, each with an issue id", "Each carries the issue id of the incident",
+    ("Rules", "constraints, each with an issue id", "Each carries the id of the incident",
      "- [#455] Reply in formal British English."),
-    ("Format", "the shape of every reply", "The shape of every reply",
+    ("Format", "the shape of every reply", "the shape of every reply",
      "Answer in plain prose of at most 150 words."),
-    ("Knowledge", "small facts needed on almost every call", "Small, stable facts needed on almost every call",
+    ("Knowledge", "small facts needed on almost every call", "small, stable facts needed on almost every call",
      "Office hours are 9:00 to 18:00 IST, Monday to Saturday"),
-    ("Tool-use guidance", "when to reach for which tool", "When to reach for which tool",
+    ("Tool-use guidance", "when to reach for which tool", "when to reach for which tool",
      "- lookup_order: questions about where an order is."),
 ]
 for name, _, phrase, example in ROWS:
     assert name in BLOCKS and phrase in BODY and example in PARTS[name][1], (name, phrase, example)
-assert "The schemas themselves are layer 02, tools and MCP descriptions" in BODY
+assert "the judgement that the schemas in layer 02 cannot carry" in BODY
 
 LAYERS = ["01 System prompt", "02 Tools and MCP descriptions", "03 Memory and state",
           "04 Retrieved chunks", "05 Conversation history", "06 User instruction"]
@@ -45,10 +45,10 @@ ROLE = ["stable", "stable", "turn", "turn", "history", "user"]
 desc = ("Left: the six-layer stack, 01 System prompt at the top to 06 User instruction at the bottom, with layer 01 "
         "outlined. Dashed lines open layer 01 out to the right into five blocks, in order. ")
 desc += " ".join(f"{name}: {job}; example line: {ex}" for name, job, _, ex in ROWS)
-desc += " The caption says tool-use guidance says when to call a tool, and the schemas it points at are layer 02."
+desc += " A note says that tool-use guidance tells the model when to call a tool, and that the schemas are layer 02."
 
-fig = Figure("01-five-blocks", "Layer 01 is five named blocks", desc,
-             subtitle="The system prompt of the post's snippet, block by block, inside the six-layer window.",
+fig = Figure("01-five-blocks", "Layer 01, sorted into five named blocks", desc,
+             subtitle="Left: the six layers of the context window. Right: one line from each block of a support agent's prompt.",
              data_w=True)
 
 # the six-layer stack
@@ -80,5 +80,5 @@ for i, (name, job, _, example) in enumerate(ROWS):
 column = Box(CX, SY, CW, cards[-1].bottom - SY)
 fig.zoom(bands[0], column)
 
-fig.caption("Tool-use guidance says when to call a tool; the schemas it points at are layer 02.")
+fig.caption("Tool-use guidance says when to call a tool. The schemas of the tools are layer 02.")
 fig.write()

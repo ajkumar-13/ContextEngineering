@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-ci-gate-title" aria-describedby="ctx-03-ci-gate-desc">
-<title id="ctx-03-ci-gate-title">The gate blocks the contradictory rule twice over</title>
-<desc id="ctx-03-ci-gate-desc">Two rows of the same CI pipeline, each a chain of four boxes: pull request, lint, regression and gate. Row one, rules 1.2.0: lint has no findings, 10/10 cases pass, the gate passes. Row two, rules 1.3.0 adds rule #481: lint reports that #412 and #481 disagree on refunds above 1,000 dollars up to 2,000 dollars, 8/10 cases pass, cases 04 and 05 returning refund_order where escalate_to_manager was expected, and the gate blocks the merge. The failing boxes are outlined in red.</desc>
+<title id="ctx-03-ci-gate-title">Lint and two test cases both catch the new rule</title>
+<desc id="ctx-03-ci-gate-desc">Two rows of the same CI pipeline, each a chain of four boxes: pull request, lint, regression and gate. Row one, rules 1.2.0: lint has no findings, 10/10 cases pass, the gate passes. Row two, rules 1.3.0 adds rule #481: lint reports that #412 and #481 disagree on refunds above 1,000 dollars up to 2,000 dollars, 8/10 cases pass, cases 04 and 05 returning refund_order where escalate_to_manager was expected, and the gate blocks the merge. The failing boxes are red.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,8 +134,8 @@
 <marker id="ctx-03-ci-gate-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="597">The gate blocks the contradictory rule twice over</text>
-<text x="40" y="76" class="t-subtitle" data-w="560">Both runs as prompt_ci.py prints them: a static lint, then ten regression cases.</text>
+<text x="40" y="48" class="t-title" data-w="578">Lint and two test cases both catch the new rule</text>
+<text x="40" y="76" class="t-subtitle" data-w="646">Toy data: a static check of the rules, then ten cases answered by a stand-in for the model.</text>
 <text x="40" y="128" class="t-head" data-w="89">Rules 1.2.0</text>
 <rect x="40" y="144" width="160" height="128" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="144" width="160" height="128" rx="8" class="w1 nofill s-border" data-fit="skip"/>
@@ -181,5 +181,5 @@
 <path d="M200,392 L221,392" class="flow" marker-end="url(#ctx-03-ci-gate-arrow)"/>
 <path d="M488,392 L509,392" class="flow" marker-end="url(#ctx-03-ci-gate-arrow)"/>
 <path d="M760,392 L781,392" class="flow" marker-end="url(#ctx-03-ci-gate-arrow)"/>
-<text x="40" y="504" class="t-note" data-w="620">The linter sees the overlap without a model; cases 04 and 05 see it because they sit inside it.</text>
+<text x="40" y="504" class="t-note" data-w="657">Cases 04 and 05 ask for 1,001 and 1,500 dollars, inside the range on which the two rules disagree.</text>
 </svg>

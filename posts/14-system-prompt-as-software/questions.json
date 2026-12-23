@@ -5,7 +5,7 @@
   "questions": [
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q01",
       "type": "mcq",
       "track": "intuition",
@@ -19,26 +19,26 @@
         "five-blocks",
         "knowledge"
       ],
-      "prompt": "A support agent's system prompt contains the line \"The fiscal year starts on 1 April.\" In which of the five blocks does it belong?",
+      "prompt": "The system prompt of a support agent contains the line \"Parcels leave the warehouse at 14:00 on working days.\" In which of the five blocks does it belong?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Rules",
           "correct": false,
-          "feedback": "Rules constrain what the agent may do. The line constrains nothing; it states a fact the agent may need."
+          "feedback": "Rules constrain what the agent may do. This line constrains nothing. It states a fact that the agent may need."
         },
         {
           "key": "b",
           "text": "Knowledge",
           "correct": true,
-          "feedback": "Right. It is a small, stable fact needed on many calls, which is what the knowledge block holds."
+          "feedback": "Right. It is a small, stable fact that many calls need, and the knowledge block holds such facts."
         },
         {
           "key": "c",
           "text": "Format",
           "correct": false,
-          "feedback": "Format constrains the shape of a reply (length, structure, citation style). The line says nothing about how a reply looks."
+          "feedback": "Format constrains the shape of a reply: its length, structure and citation style. This line says nothing about how a reply looks."
         },
         {
           "key": "d",
@@ -47,14 +47,14 @@
           "feedback": "Tool-use guidance says when to reach for which tool. The line names no tool and no situation for calling one."
         }
       ],
-      "explanation": "Section 2's placement test: a line that constrains what the agent may do is a rule, a line that constrains what the reply looks like is format, and a line that states a fact is knowledge. The fiscal year is a small, stable fact, so it goes in knowledge.",
+      "explanation": "Use the test of Section 2. A line that constrains what the agent may do is a rule. A line that constrains what the reply looks like is format. A line that states a fact is knowledge. The hour at which parcels leave is a small, stable fact, so it goes into knowledge.",
       "hints": [
-        "Ask whether the line constrains behaviour, constrains the reply, or states a fact."
+        "Does the line constrain the agent, constrain the reply, or state a fact?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q02",
       "type": "match",
       "track": "workout",
@@ -133,15 +133,15 @@
         "e": "e",
         "f": "f"
       },
-      "explanation": "Section 2: identity says who the agent is and whom it serves; a rule constrains behaviour and carries its issue id; format shapes the reply; knowledge states a small stable fact; tool-use guidance says when to call a tool. The JSON schema itself is not part of the system prompt at all: it is layer 02. Nothing here was retrieved for this turn, so layer 04 matches nothing.",
+      "explanation": "Identity says who the agent is and whom it serves. A rule constrains behaviour and carries its issue id. Format shapes the reply. Knowledge states a small, stable fact. Tool-use guidance says when to call a tool. The JSON schema is not part of the system prompt at all: it belongs to layer 02. Nothing here was retrieved for this turn, so layer 04 stays without a match (Section 2).",
       "hints": [
-        "One line is a schema, not prose: where do schemas live?",
-        "For the prose lines, apply the placement test of the boundaries paragraph."
+        "One line is a schema and not prose. Where do schemas live?",
+        "For the lines in prose, use the test of Section 2: does the line constrain the agent, shape the reply, or state a fact?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q03",
       "type": "mcq",
       "track": "intuition",
@@ -155,42 +155,42 @@
         "six-rules",
         "rewrite"
       ],
-      "prompt": "A rules block says \"Don't be too wordy.\" Which rewrite follows both the positive-over-negative rule and the specific-over-vague rule?",
+      "prompt": "A rules block says \"Don't be too wordy.\" Which rewrite follows both the rule \"positive over negative\" and the rule \"specific over vague\"?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Never write long replies.",
           "correct": false,
-          "feedback": "Still a negative form, and \"long\" is as vague as \"wordy\": a reviewer cannot check it."
+          "feedback": "This is still a negative form, and \"long\" is as vague as \"wordy\". A reviewer cannot check it."
         },
         {
           "key": "b",
           "text": "Be concise and clear.",
           "correct": false,
-          "feedback": "Positive, but vague: it nudges the model without giving anything a test can check."
+          "feedback": "It is positive but vague. It nudges the model and gives a test nothing to check."
         },
         {
           "key": "c",
           "text": "Answer in at most 120 words.",
           "correct": true,
-          "feedback": "Right. It names a target (positive) and a number a reviewer or a test can check (specific)."
+          "feedback": "Right. It names a target, so it is positive. It gives a number that a reviewer or a test can check, so it is specific."
         },
         {
           "key": "d",
           "text": "Do not exceed 120 words unless asked.",
           "correct": false,
-          "feedback": "Specific, but still phrased as a prohibition; the positive form names the target directly."
+          "feedback": "It is specific, but still worded as a prohibition. The positive form names the target directly."
         }
       ],
-      "explanation": "Section 3, rules 3 and 4: the positive form names a target instead of leaving a wide space of acceptable replies, and the specific form can be audited. \"At most 120 words\" is both.",
+      "explanation": "Rules 3 and 4 of Section 3 apply. A positive form names a target and does not leave a wide space of acceptable replies. A specific form can be checked. \"At most 120 words\" does both.",
       "hints": [
-        "Two tests: does it say what to do, and could a script check it?"
+        "Ask two things: does it say what to do, and could a script check it?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q04",
       "type": "short",
       "track": "workout",
@@ -206,20 +206,20 @@
       ],
       "prompt": "A rules block contains this line: \"[#233] Refunds over 500 dollars need a manager's approval, and every reply cites the order id.\" Which of the six rules does it break, and what is the fix?",
       "answer": {
-        "model": "One concept per rule: it joins two unrelated constraints with \"and\", so it should be split into two rules on two lines, one for refund approval and one for citing the order id.",
+        "model": "One concept per rule. The line joins two unrelated constraints with \"and\", so split it into two rules on two lines: one for the approval of refunds and one for citing the order id.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\b(positive over negative|specific over vague|motivated by failure|examples beat|reviewed like code)\\b)(?![\\s\\S]*\\b(not|isn'?t|doesn'?t)\\s+(break|violate)\\w*\\s+(the\\s+)?one[- ]concept)(?![\\s\\S]*\\b(no need to|don'?t|do not|never|shouldn'?t)\\s+split)(?![\\s\\S]*\\b(merge|combine)\\s+(them|it|the two|both|into)\\b|[\\s\\S]*\\bkeep (them|it|both) (together|as (is|one)|in one))(?=[\\s\\S]*\\b(one|single|1)[- ](concept|idea|thing|constraint)|[\\s\\S]*\\btwo\\s+(rules|concepts|constraints|instructions|things|ideas)|[\\s\\S]*\\brule\\s*(1|one|#1)\\b)(?=[\\s\\S]*\\b(split|separate|two (rules|lines)|break (it )?(up|into)|divide|one per line|own line)\\b)[\\s\\S]+"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\b(positive over negative|specific over vague|motivated by failure|examples beat|reviewed like code)\\b)(?![\\s\\S]*\\b(not|isn'?t|doesn'?t)\\s+(break|violate)\\w*\\s+(the\\s+)?one[- ]concept)(?![\\s\\S]*\\b(no need to|don'?t|do not|never|shouldn'?t)\\s+split)(?![\\s\\S]*(?<!not )(?<!n't )(?<!never )\\b(merge|combine)\\s+(them|it|the two|both|into)\\b|[\\s\\S]*\\bkeep (them|it|both) (together|as (is|one)|in one))(?=[\\s\\S]*\\b(one|single|1)[- ](concept|idea|thing|constraint)|[\\s\\S]*\\btwo\\s+(different\\s+|separate\\s+|unrelated\\s+)?(rules|concepts|constraints|instructions|things|ideas|requirements)|[\\s\\S]*\\brule\\s*(1|one|#1)\\b)(?=[\\s\\S]*\\b(split|separat\\w*|two (rules|lines|bullets)|break (it )?(up|into)|divide|one per line|own line)\\b)[\\s\\S]+"
         ]
       },
-      "explanation": "Section 3, rule 1: rules joined by \"and\" hide partial compliance, because a model that follows one half has complied in a way nobody can see. The line is positive, specific and carries its issue id, so the other rules are met; the fix is to split it into two rules.",
+      "explanation": "This is rule 1 of Section 3. If a rule joins two constraints with \"and\", a model that follows one half has partly complied, and nobody can see it. The line is positive and specific, and it carries its issue id, so the other rules are met. Split it into two rules.",
       "hints": [
         "Count the constraints in the line.",
-        "The line is already positive, specific and traceable."
+        "The line is already positive, specific and traceable. What is left?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q05",
       "type": "mcq",
       "track": "edge",
@@ -240,36 +240,36 @@
           "key": "a",
           "text": "Positive over negative",
           "correct": false,
-          "feedback": "The wording could be made positive, but rewording would not answer the real objection: no failure motivated the rule."
+          "feedback": "The wording could be made positive. That would not answer the real objection: no failure motivated the rule."
         },
         {
           "key": "b",
           "text": "Motivated by failure, not by speculation",
           "correct": true,
-          "feedback": "Right. The rule answers a hypothetical, not an observed failure, and its issue id is empty; speculative rules accumulate and start to contradict each other."
+          "feedback": "Right. The rule answers a possibility and not an observed failure, and it has no issue id. Speculative rules pile up and start to contradict each other."
         },
         {
           "key": "c",
           "text": "Specific over vague",
           "correct": false,
-          "feedback": "\"Competitors' products\" is reasonably specific. Specificity is not what is missing here."
+          "feedback": "\"Competitors' products\" is reasonably specific. That is not what is missing here."
         },
         {
           "key": "d",
           "text": "One concept per rule",
           "correct": false,
-          "feedback": "The line states one concept. It is well formed; the question is whether it should exist at all."
+          "feedback": "The line states one concept. It is well formed. The question is whether it should exist at all."
         }
       ],
-      "explanation": "Section 3, rule 2: a rule is added when a real interaction went wrong, not because a future one might. The empty issue id is the visible symptom: there is no failure to point to.",
+      "explanation": "This is rule 2 of Section 3. Add a rule when a real interaction went wrong, and not because a future one might. The missing issue id is the visible symptom: there is no failure to point to.",
       "hints": [
-        "What does the issue id in a rule record?",
+        "What does the issue id of a rule record?",
         "Has anything gone wrong yet?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q06",
       "type": "mcq",
       "track": "intuition",
@@ -283,42 +283,43 @@
         "claude-md",
         "loading"
       ],
-      "prompt": "According to Claude Code's documentation, as the post quotes it, where in the request does the content of a project's CLAUDE.md arrive?",
+      "prompt": "A developer records the requests that Claude Code sends and searches the system prompt for a rule from the project's CLAUDE.md. The rule is not there, and yet Claude follows it. Why?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Inside the system prompt, appended after Claude Code's own instructions",
+          "text": "The file is cached, so its text is no longer sent",
           "correct": false,
-          "feedback": "The page says the opposite: the content is not part of the system prompt itself."
+          "feedback": "A cache changes the price of tokens and not the content of the request. Cached text is still part of it."
         },
         {
           "key": "b",
-          "text": "As a user message after the system prompt",
+          "text": "The file's content arrives as a user message after the system prompt",
           "correct": true,
-          "feedback": "Right. The page states that CLAUDE.md content is delivered as a user message after the system prompt, not as part of it."
+          "feedback": "Right. The developer searched the wrong part of the request. The rule stands a little later, in a message."
         },
         {
           "key": "c",
-          "text": "In the tools field, beside the tool schemas",
+          "text": "The rule stands in the tools field, beside the tool schemas",
           "correct": false,
-          "feedback": "The tools field carries layer 02, the schemas. CLAUDE.md is instructions, not a tool definition."
+          "feedback": "The tools field carries layer 02, the schemas. CLAUDE.md holds instructions and no tool definition."
         },
         {
           "key": "d",
-          "text": "Only when the user mentions the file in a message",
+          "text": "Claude remembers the rule from an earlier session",
           "correct": false,
-          "feedback": "Project CLAUDE.md files above the working directory are loaded at launch, without being mentioned."
+          "feedback": "The model keeps nothing between calls. What it follows has to be in the request."
         }
       ],
-      "explanation": "Section 4 quotes \"How Claude remembers your project\": CLAUDE.md content \"is delivered as a user message after the system prompt, not as part of the system prompt itself.\" It still does the job of layer 01, standing instructions for the session; where a host places that text differs from host to host.",
+      "explanation": "Section 4 quotes \"How Claude remembers your project\": the content of CLAUDE.md \"is delivered as a user message after the system prompt, not as part of the system prompt itself.\" It still does the job of layer 01, standing instructions. Where such a text goes differs from host to host.",
       "hints": [
-        "The post quotes the documentation on exactly this point."
+        "The model follows it, so it must be somewhere in the request.",
+        "Section 4 quotes the documentation on where the file's content goes."
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q07",
       "type": "mcq",
       "track": "edge",
@@ -333,43 +334,43 @@
         "agents-md",
         "monorepo"
       ],
-      "prompt": "A monorepo has a CLAUDE.md at its root that says tests run with `pytest`, and another in `packages/web/` that says tests run with `npm test`. Claude Code is launched at the root and then edits `packages/web/src/app.ts`. What does Claude have in its context about tests?",
+      "prompt": "A repository has a CLAUDE.md at its root and, in `web/`, an AGENTS.md, the only one in the repository. A developer launches Claude Code at the root, with default settings, and it edits files in `web/`. It never reads the web rules. Which change makes it read them?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Only the packages/web file, because the closest file wins",
+          "text": "A first line in `web/AGENTS.md`: \"This file overrides the root.\"",
           "correct": false,
-          "feedback": "That is the AGENTS.md convention. Claude Code concatenates CLAUDE.md files rather than letting one override another."
+          "feedback": "The line cannot help, because the file that holds it is not read. A CLAUDE.md in the working directory switches AGENTS.md off by default."
         },
         {
           "key": "b",
-          "text": "Only the root file, because subdirectory files are never loaded",
+          "text": "The line `@AGENTS.md` in the root CLAUDE.md",
           "correct": false,
-          "feedback": "Subdirectory CLAUDE.md files are loaded, on demand, once Claude reads, writes or edits a file in that subdirectory."
+          "feedback": "This line imports the AGENTS.md beside the file that holds it. At the root there is none."
         },
         {
           "key": "c",
-          "text": "Both instructions, the root one from launch and the web one once work reaches that directory",
+          "text": "A `web/CLAUDE.md` with the line `@AGENTS.md`",
           "correct": true,
-          "feedback": "Right. The root file loads at launch and the subdirectory's loads when Claude touches a file there; neither overrides the other, so the two now conflict."
+          "feedback": "Right. Claude Code loads the CLAUDE.md of a subdirectory once it touches another file there, and the line brings in the AGENTS.md beside it. Other tools go on reading AGENTS.md."
         },
         {
           "key": "d",
-          "text": "Neither: conflicting files are both dropped and a warning is shown",
+          "text": "Nothing is needed, because the closest file wins",
           "correct": false,
-          "feedback": "Nothing in the documentation drops conflicting files; it warns that with contradictory instructions Claude may pick one arbitrarily."
+          "feedback": "That is the rule of the AGENTS.md format. By default, Claude Code reads AGENTS.md only if no CLAUDE.md stands in the working directory or above it."
         }
       ],
-      "explanation": "Section 4: for AGENTS.md the closest file to the edited file wins, but Claude Code's documentation says CLAUDE.md files are concatenated rather than overriding each other, and a subdirectory's file loads when work reaches it. The team must make the two consistent; the post's section 9 lists the assumption that a nested file overrides as a common mistake.",
+      "explanation": "Section 4: with a CLAUDE.md in the working directory, Claude Code does not read AGENTS.md files by default, but a CLAUDE.md can import one. The nested CLAUDE.md is added when work reaches its directory. The root's rules stay in force beside it, so the two files must not contradict each other.",
       "hints": [
-        "Two questions: when does each file load, and does one replace the other?",
-        "Do not carry the AGENTS.md rule over to CLAUDE.md."
+        "Which kind of file does Claude Code read here at all?",
+        "How can one file serve both formats?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q08",
       "type": "short",
       "track": "intuition",
@@ -383,21 +384,21 @@
         "skills",
         "loading"
       ],
-      "prompt": "In the Agent Skills format, an agent pre-loads only two fields of every installed skill's SKILL.md. When does the full body of a SKILL.md file enter the window?",
+      "prompt": "In the Agent Skills format, the agent loads two fields from the SKILL.md of every installed skill at the start: its name and its description. When does the rest of a SKILL.md file enter the window?",
       "answer": {
-        "model": "Only when a task matches the skill, that is, when the agent judges from its description that the skill is relevant.",
+        "model": "Only when a task matches the skill, which means that the agent judges from the description that the skill is relevant.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?!\\W*(always|at (the )?(start|launch|startup|beginning)|on every call|every call|at session start|when installed|at install))(?![\\s\\S]*\\b(always|on every (call|turn|request))\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!rather than )(?<!instead of )\\bat (session )?(start(-?up)?|launch)\\b)(?=[\\s\\S]*\\b(relevant|relevance|match(es|ed|ing)?|needs? (it|the skill)|calls? for|requires? it|applies|appl(y|ies) to|judges?|decides?|deems?|on demand|when (it'?s|it is) needed|when needed|task needs?)\\b)[\\s\\S]+"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?!\\W*(always|at (the )?(start|launch|startup|beginning)|on every call|every call|at session start|when installed|at install))(?![\\s\\S]*(?<!not )\\b(always|on every (call|turn|request))\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!rather than )(?<!instead of )(?<!never )\\bat (session )?(start(-?up)?|launch)\\b)(?=[\\s\\S]*\\b(relevant|relevance|match(es|ed|ing)?|needs? (it|the skill)|calls? for|requires? it|applies|appl(y|ies) to|judges?|decides?|deems?|on demand|when (it'?s|it is) needed|when needed|task needs?|(is|it'?s|gets?) (used|chosen|selected|triggered|invoked)|(chooses|selects|uses|invokes) (it|the skill))\\b)[\\s\\S]+"
         ]
       },
-      "explanation": "Section 4: the front matter's name and description are pre-loaded for every skill; the full SKILL.md is read into the window only when a task matches, which keeps one file per concern out of the window until it is needed.",
+      "explanation": "The name and the description are loaded for every skill. The whole SKILL.md is read only when a task matches, so a skill that is not needed takes up very little of the window (Section 4).",
       "hints": [
-        "What is the description pre-loaded for?"
+        "Why is the description loaded at the start?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q09",
       "type": "numeric",
       "track": "workout",
@@ -411,33 +412,33 @@
         "prompt-caching",
         "cost"
       ],
-      "prompt": "A request on Claude Sonnet 4.5 (3 dollars per million input tokens, as of early 2026, the rate post 05 quotes) starts with 2,000 tokens of tool schemas, then a 6,000-token system prompt, with a cache breakpoint after each; calls arrive every minute, so the cache is warm. Use the post's multipliers: a write costs 1.25 times and a read 0.1 times the base input price. The rules block is edited. In cents, what does the 8,000-token prefix cost on the first call after the edit, and on the call after that? Ignore everything after the prefix.",
+      "prompt": "A request on Claude Sonnet 5.6 (2 dollars per million input tokens) starts with 2,000 tokens of tool schemas. A system prompt of 6,000 tokens follows, and there is a cache breakpoint after each. Calls arrive every minute, so the cache is warm. A cache write costs 1.25 times the input price and a cache read 0.05 times. Somebody edits the rules block. In cents, what does the prefix of 8,000 tokens cost on the first call after the edit, and on the call after that? Leave out everything behind the prefix.",
       "answer": {
         "parts": [
           {
             "label": "prefix on the first call after the edit",
-            "value": 2.31,
+            "value": 1.52,
             "tolerance": 0.006,
             "unit": "cents"
           },
           {
             "label": "prefix on the next call",
-            "value": 0.24,
-            "tolerance": 0.006,
+            "value": 0.08,
+            "tolerance": 0.004,
             "unit": "cents"
           }
         ]
       },
-      "precision_note": "First call: tools read, 2,000 x 3 x 0.1 / 10^6 = 0.0006 dollars; system written, 6,000 x 3 x 1.25 / 10^6 = 0.0225 dollars; total 0.0231 dollars = 2.31 cents. Next call: 8,000 x 3 x 0.1 / 10^6 = 0.0024 dollars = 0.24 cents. Writing the whole 8,000-token prefix again (3.0 cents) is the nearest wrong method.",
-      "explanation": "Section 5: the edit changes the system prompt, so its cache entry no longer matches and is written again at 1.25 times; the tools sit before the first breakpoint, in an entry an earlier request wrote, so they are still read at 0.1 times. On the next call both entries exist and the whole prefix is read.",
+      "precision_note": "First call: the tools are read, 2,000 x 2 x 0.05 / 10^6 = 0.0002 dollars. The system prompt is written, 6,000 x 2 x 1.25 / 10^6 = 0.0150 dollars. Together that is 0.0152 dollars, or 1.52 cents. Next call: 8,000 x 2 x 0.05 / 10^6 = 0.0008 dollars, or 0.08 cents. The nearest wrong method writes the whole prefix of 8,000 tokens again, which gives 2.00 cents.",
+      "explanation": "The edit changes the system prompt, so its cache entry no longer matches, and it is written again at 1.25 times the input price. The tools stand before the first breakpoint, in an entry that an earlier request wrote, so they are still read at 0.05 times. On the next call both entries exist, and the whole prefix is read (Section 5).",
       "hints": [
-        "Anthropic builds the prefix tools first, then system: which part did the edit change?",
-        "Price each part separately: tokens times 3 dollars per million times its multiplier."
+        "Anthropic builds the prefix from the tools first and then the system prompt. Which part did the edit change?",
+        "Price each part on its own: tokens times 2 dollars per million times its multiplier."
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q10",
       "type": "numeric",
       "track": "edge",
@@ -452,7 +453,7 @@
         "cache-hit-rate",
         "monitoring"
       ],
-      "prompt": "Every call of an agent sends 12,000 input tokens; the first 8,000 (layers 01 and 02) are a cached prefix that warm calls read, with one breakpoint after the system prompt. What is the cache-hit rate of a warm call, in percent? A release then formats the current time into the identity block. What is the cache-hit rate of each call after the release, in percent?",
+      "prompt": "Every call of an agent sends 12,000 input tokens. The first 8,000 are cached: the tool schemas with 3,000 tokens, and then the system prompt with 5,000, with a breakpoint after each. What is the cache-hit rate of a warm call, in percent? Then a release changes one rule in the system prompt. What is the cache-hit rate of the first call after the release, in percent?",
       "answer": {
         "parts": [
           {
@@ -462,51 +463,23 @@
             "unit": "%"
           },
           {
-            "label": "each call after the release",
-            "value": 0,
-            "tolerance": 0,
+            "label": "first call after the release",
+            "value": 25,
+            "tolerance": 0.5,
             "unit": "%"
           }
         ]
       },
-      "precision_note": "Cache-hit rate is cached input tokens over total input tokens: 8,000 / 12,000 = 66.67%. With the time in the system prompt the prefix differs on every call, and with a single breakpoint no earlier entry exists to read: 0%. 66.7% or 67% is also accepted. Answering 33.33% (the uncached share) is the nearest wrong method.",
-      "explanation": "Section 7 defines the cache-hit rate as the share of input tokens read from the cache, and names a drop after a release as the fingerprint of a changed prefix. Section 5 explains why: a per-call value inside the system prompt changes the bytes of the prefix on every call, so nothing is read.",
+      "precision_note": "The cache-hit rate is the number of cached input tokens divided by all input tokens: 8,000 / 12,000 = 66.67%. 66.7% and 67% are also accepted. After the edit, the entry that ends at the tools still matches, and the system prompt is written again: 3,000 / 12,000 = 25%. Without the breakpoint after the tools it would be 0%.",
+      "explanation": "Section 7 defines the cache-hit rate as the share of input tokens read from the cache. An edit makes a short dip: the first call reads only the tools, which stand before the changed text and have a breakpoint of their own (Section 5). The next calls read all 8,000 tokens again.",
       "hints": [
         "Divide the cached tokens by all input tokens.",
-        "After the release, is any call's prefix identical to an earlier one?"
+        "Which part of the prefix stands before the changed rule?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "id": "ctx-014-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o5"
-      ],
-      "section": "6",
-      "est_minutes": 10,
-      "tags": [
-        "lint",
-        "contradiction"
-      ],
-      "kind": "fix",
-      "language": "python",
-      "prompt": "`conflicts` is the static check of a prompt's CI gate: it turns refund rules into ranges of amounts and reports every pair that overlaps with different actions. It misses the snippet's own contradiction: a rule \"above 1000\" that sends refunds to a manager and a rule \"up to 2000\" that lets an agent approve them. Fix it.",
-      "starter": "def conflicts(rules):\n    \"\"\"rules: a list of (rule_id, kind, limit, action), kind \"above\" or \"up to\".\n\n    \"above L\" covers amounts greater than L; \"up to L\" covers amounts from 0 to L inclusive.\n    Return the (id_a, id_b) pairs, in input order, whose ranges overlap with different actions.\n    \"\"\"\n    def span(kind, limit):\n        return (limit, float(\"inf\")) if kind == \"above\" else (0, limit)\n\n    found = []\n    for i, (id_a, kind_a, limit_a, action_a) in enumerate(rules):\n        for id_b, kind_b, limit_b, action_b in rules[i + 1:]:\n            if kind_a != kind_b:\n                continue\n            (lo_a, hi_a), (lo_b, hi_b) = span(kind_a, limit_a), span(kind_b, limit_b)\n            if action_a != action_b and max(lo_a, lo_b) < min(hi_a, hi_b):\n                found.append((id_a, id_b))\n    return found\n",
-      "solution": "def conflicts(rules):\n    \"\"\"rules: a list of (rule_id, kind, limit, action), kind \"above\" or \"up to\".\n\n    \"above L\" covers amounts greater than L; \"up to L\" covers amounts from 0 to L inclusive.\n    Return the (id_a, id_b) pairs, in input order, whose ranges overlap with different actions.\n    \"\"\"\n    def span(kind, limit):\n        return (limit, float(\"inf\")) if kind == \"above\" else (0, limit)\n\n    found = []\n    for i, (id_a, kind_a, limit_a, action_a) in enumerate(rules):\n        for id_b, kind_b, limit_b, action_b in rules[i + 1:]:\n            (lo_a, hi_a), (lo_b, hi_b) = span(kind_a, limit_a), span(kind_b, limit_b)\n            if action_a != action_b and max(lo_a, lo_b) < min(hi_a, hi_b):\n                found.append((id_a, id_b))\n    return found\n",
-      "tests": "R412 = (\"412\", \"above\", 1000, \"manager\")\nR481 = (\"481\", \"up to\", 2000, \"agent\")\nassert conflicts([R412, R481]) == [(\"412\", \"481\")]\nassert conflicts([R481, R412]) == [(\"481\", \"412\")]\nassert conflicts([R412, (\"500\", \"up to\", 1000, \"agent\")]) == []\nassert conflicts([R412, (\"501\", \"up to\", 1001, \"agent\")]) == [(\"412\", \"501\")]\nassert conflicts([R412, (\"502\", \"up to\", 5000, \"manager\")]) == []\nassert conflicts([(\"1\", \"above\", 1000, \"manager\"), (\"2\", \"above\", 5000, \"agent\")]) == [(\"1\", \"2\")]\nassert conflicts([(\"1\", \"up to\", 500, \"agent\"), (\"2\", \"up to\", 200, \"manager\")]) == [(\"1\", \"2\")]\nassert conflicts([]) == []\nassert conflicts([R412, (\"600\", \"up to\", 100, \"manager\"), R481]) == [(\"412\", \"481\"), (\"600\", \"481\")]\nassert conflicts([R412, (\"601\", \"up to\", 100, \"agent\"), R481]) == [(\"412\", \"481\")]\n",
-      "explanation": "Section 6: the linter turns each refund rule into a range of amounts and flags two rules whose ranges overlap with different actions. The starter only compares rules of the same kind, so an \"above\" rule is never compared with an \"up to\" rule, which is exactly the shape of the #412 and #481 contradiction. Removing that filter fixes it; the strict comparison keeps rules that only meet at a boundary (above 1000, up to 1000) from being reported.",
-      "hints": [
-        "Which pairs of rules does the loop skip?",
-        "The contradiction in the post pairs an \"above\" rule with an \"up to\" rule."
-      ]
-    },
-    {
-      "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "id": "ctx-014-q12",
       "type": "short",
       "track": "run",
@@ -520,22 +493,22 @@
         "regression",
         "snippet"
       ],
-      "prompt": "Under rules 1.3.0, `prompt_ci.py` reports cases 04 (1,001 dollars) and 05 (1,500 dollars) as failing, but case 06, a refund of 2,500 dollars, still passes. Why does case 06 still pass?",
+      "prompt": "In the example of Section 6, a colleague moves the new rule #481 above #412 and leaves the wording as it is. Now all ten cases pass, but the linter still reports the conflict. Why do the cases pass, and is the contradiction gone?",
       "answer": {
-        "model": "Because 2,500 dollars is outside the range of rule #481, which only reaches up to 2,000 dollars; only #412 matches it, so the case still goes to a manager as expected.",
+        "model": "The stand-in follows the last rule that matches, and that is now #412, so refunds above 1,000 dollars go to a manager again. The contradiction is not gone: both rules are still in the prompt, and a real model may follow either.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn'?t|never)\\s+(outside|beyond|above)\\b)(?![\\s\\S]*\\b481\\b[^.]{0,40}\\b(covers|applies to|matches|includes)\\s+(it|2,?500|case 06)\\b)(?![\\s\\S]*\\b(luck|random|noise|lint)\\b)(?=[\\s\\S]*(\\b2,?000\\b|\\b(outside|beyond|above|past|exceeds?|over)\\b[\\s\\S]*\\b(range|limit|cap|481|2,?000)|\\bonly\\s+(rule\\s+)?#?412|#?412\\s+(alone|only)|\\bjust\\s+(rule\\s+)?#?412|\\bno\\s+(other\\s+)?rule\\s+(but|except)\\s+#?412|(does ?n[o']t|doesn't|does not|never)\\s+(cover|apply|match|reach)))[\\s\\S]+"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(contradiction|conflict|it|problem)( is|'s| has been| was| has)( now)? (gone|resolved|solved|fixed|removed|disappeared)\\b)(?!\\s*yes\\b)(?=[\\s\\S]*\\b(last|later|lower|below|bottom|order|position|afterwards|comes after|wins?|second)\\b)(?=[\\s\\S]*(\\bstill\\b|\\bnot (gone|resolved|solved|fixed|removed)\\b|n'?t (gone|resolved|solved|fixed|removed)\\b|\\bremains?\\b|(^|[.;,:]\\s*)no\\b|\\bboth rules (are|stay|stand)\\b))[\\s\\S]+$"
         ]
       },
-      "explanation": "The stand-in follows the last matching rule. Rule #481 covers refunds up to 2,000 dollars, so for 2,500 dollars only #412 matches and the case escalates as expected; the contradiction only bites for amounts above 1,000 and up to 2,000, which is where cases 04 and 05 sit.",
+      "explanation": "The stand-in follows the last rule that matches, one arbitrary way to settle a contradiction (Section 6). With #412 last, cases 04 and 05 go to a manager again. The two rules still demand different things above 1,000 and up to 2,000 dollars, so the linter is right to complain. A real model has no fixed rule for which of the two it follows.",
       "hints": [
-        "Which rules match a refund of 2,500 dollars?",
-        "Compare 2,500 with the limit in rule #481."
+        "How does the stand-in choose when two rules match?",
+        "Has the text of either rule changed?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q13",
       "type": "order",
       "track": "workout",
@@ -549,7 +522,7 @@
         "ci",
         "pipeline"
       ],
-      "prompt": "Put the steps of a prompt change through the minimum CI harness in order, from the edit to the release.",
+      "prompt": "A prompt change goes through the minimum CI harness. Put the steps in order, from the edit to the release.",
       "items": [
         {
           "key": "a",
@@ -585,15 +558,15 @@
         "d"
       ],
       "partial_credit": true,
-      "explanation": "Section 6: a change is an edit in a pull request; CI assembles the prompt from its parts (section 4), runs the regression set and scores it, and the gate compares the drop with the noise floor before anything merges. Release comes last.",
+      "explanation": "A change starts as an edit on a branch and becomes a pull request. CI assembles the prompt from its parts (Section 4), runs the regression set and scores it. The gate compares the drop with the noise floor before anything is merged. The release comes last (Section 6).",
       "hints": [
-        "Each step needs the output of the one before it.",
-        "The gate decides on a score, so scoring comes first."
+        "Each step needs the result of the one before it.",
+        "The gate decides on a score, so the scoring comes first."
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q14",
       "type": "mcq",
       "track": "edge",
@@ -607,35 +580,35 @@
         "monitoring",
         "diagnosis"
       ],
-      "prompt": "After Tuesday's prompt release, the regression set was green and replies look normal. On the dashboards, refusal rate, tool-call distribution, reply length and citation rate are unchanged, but the cache-hit rate fell from about 60% to 0% and the input bill rose. What is the most likely cause?",
+      "prompt": "On Tuesday you release a new version of a prompt. The regression set was green, and the replies look normal. In the charts, the refusal rate, tool-call distribution, reply length and citation rate have not changed. But the cache-hit rate has fallen from about 60% to 0% and stays there, and the input bill has risen. What is the most likely cause?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "A new rule fires too often and refuses valid requests",
           "correct": false,
-          "feedback": "That would raise the refusal rate, which did not move; it would not touch the cache."
+          "feedback": "That would raise the refusal rate, which did not move. It would not empty the cache for good."
         },
         {
           "key": "b",
-          "text": "A per-call value, such as the time or the user's name, was written into the system prompt",
+          "text": "A value that is new on each call, such as a request id, was written into the system prompt",
           "correct": true,
-          "feedback": "Right. The prefix now differs on every call, so nothing is read from the cache, while the replies themselves are unaffected."
+          "feedback": "Right. The prefix now differs on every call, so nothing is read from the cache. The replies themselves are not affected."
         },
         {
           "key": "c",
           "text": "An edit broke a tool's description, so the model stopped calling it",
           "correct": false,
-          "feedback": "That would show in the tool-call distribution, which is unchanged."
+          "feedback": "That would show in the tool-call distribution, which has not changed."
         },
         {
           "key": "d",
           "text": "The format block is being ignored",
           "correct": false,
-          "feedback": "That would show in reply length or citation rate, both unchanged."
+          "feedback": "That would show in the reply length or the citation rate, and neither has changed."
         }
       ],
-      "explanation": "Section 7 calls a drop in the cache-hit rate after a release the fingerprint of a changed prefix, and section 9 describes the per-call value in the system prompt: replies look fine while the usage block reports few or no cache reads.",
+      "explanation": "A drop in the cache-hit rate that stays after a release suggests that something in the prefix changes from call to call (Section 7). A value such as a request id does not harm the replies, so they do not show it (Section 5).",
       "hints": [
         "Which signal moved, and which did not?",
         "What makes a prefix differ on every call?"
@@ -643,56 +616,57 @@
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q15",
       "type": "mcq",
       "track": "intuition",
-      "difficulty": 1,
+      "difficulty": 2,
       "outcomes": [
         "o6"
       ],
       "section": "7",
-      "est_minutes": 1,
+      "est_minutes": 2,
       "tags": [
         "monitoring",
         "format"
       ],
-      "prompt": "The format block says \"Answer in plain prose of at most 150 words.\" Which production signal tests that line most directly?",
+      "prompt": "An agent's replies cite order ids. After a release, the chart of the citation rate falls from 96 percent to 0. You read ten new replies, and each of them cites its order, as (A-1234). What is the most likely cause?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Refusal rate",
+          "text": "A new rule makes the agent refuse more often",
           "correct": false,
-          "feedback": "Refusals show rules that fire too often; they say nothing about the length of the replies that are given."
+          "feedback": "Refusals would show in the refusal rate. And the ten replies you read are answers with citations."
         },
         {
           "key": "b",
-          "text": "Reply length, average and 99th percentile",
+          "text": "An edit of the format block changed the brackets, and the program behind the chart still looks for the old ones",
           "correct": true,
-          "feedback": "Right. The post names reply length as a direct test of a format rule such as at most 150 words; the 99th percentile catches the long tail the average hides."
+          "feedback": "Right. The agent still cites. What broke is a program that depends on the exact form, here the one that counts."
         },
         {
           "key": "c",
-          "text": "Cache-hit rate",
+          "text": "The model ignores the format block and has stopped citing",
           "correct": false,
-          "feedback": "The cache-hit rate shows whether the prefix is stable, not how the model answers."
+          "feedback": "All ten replies cite their order. A model that ignored the block would hardly do it ten times in the same way."
         },
         {
           "key": "d",
-          "text": "Tool-call distribution",
+          "text": "The release emptied the prompt cache, and the citations were lost with it",
           "correct": false,
-          "feedback": "It shows which tools are called, not how long the replies are."
+          "feedback": "A cache stores work already done on the prefix. It changes price and speed, and not what the model writes."
         }
       ],
-      "explanation": "Section 7 lists reply length, average and 99th percentile, as a direct test of a format rule such as \"at most 150 words\".",
+      "explanation": "Section 2 warns that other programs may depend on the format block, so a new citation style is a breaking change. The chart of Section 7 is such a program. A signal that falls to exactly zero after a release is a reason to check the measurement as well as the agent.",
       "hints": [
-        "The rule is about one measurable property of each reply."
+        "Compare what the chart says with what you read.",
+        "How does a program recognise a citation?"
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q16",
       "type": "long",
       "track": "workout",
@@ -709,40 +683,40 @@
         "refactor"
       ],
       "kind": "design",
-      "prompt": "Refactor this system prompt into the five blocks and apply the six rules. Give the new prompt, then list each change with the rule or block reason behind it.\n\n\"You are a helpful assistant. Don't be rude and always use the customer's name. We're open 8 to 6. Be concise. If someone wants a refund over 300 dollars, don't do it, a manager has to. Use lookup_order when needed. Never make up tracking numbers, and output JSON.\"",
-      "solution": "**New prompt.**\n\n```text\n## Identity\nYou are the support agent for Northwind's online shop. You help customers with orders,\ndeliveries and refunds, and hand anything else to a human.\n\n## Rules\n- [#101] Address the customer by name.\n- [#102] Send refunds above 300 dollars to a manager for approval.\n- [#103] Quote a tracking number only when it is in the order record.\n\n## Format\nReply in polite, plain prose of at most 100 words.\nExample: \"Hello Priya, your order A-1201 left our warehouse today.\"\n\n## Knowledge\nOpening hours are 08:00 to 18:00.\n\n## Tool-use guidance\n- lookup_order: any question about where an order is or what it contains.\n```\n\n**Changes.** The identity names the agent and its scope instead of \"helpful assistant\". \"Don't be rude and always use the name\" is two concepts (rule 1) and one is negative (rule 3): politeness becomes a format target, the name becomes its own rule. \"Be concise\" becomes \"at most 100 words\" (rule 4). The refund line becomes one positive, specific rule (rules 1, 3, 4). \"Never make up tracking numbers, and output JSON\" is split (rule 1): the tracking rule is rewritten positively, and the JSON demand is dropped as contradicting plain prose; if a parser needs JSON, it goes in format with one example (rule 5) and plain prose is removed instead, never both. \"Open 8 to 6\" becomes a precise fact in knowledge. \"Use lookup_order when needed\" gets a when (tool-use guidance). Every rule carries an issue id (rule 2); the ids here are placeholders for the incidents that motivated them, and a rule with no incident behind it is removed. The refactor ships as a reviewed pull request (rule 6).",
+      "prompt": "Refactor this system prompt into the five blocks, and apply the six rules. Give the new prompt. Then list each change, with the rule or the block that explains it.\n\n\"You are a helpful assistant. Don't be rude and always use the customer's name. We're open 8 to 6. Be concise. If someone wants a refund over 300 dollars, don't do it, a manager has to. Use lookup_order when needed. Never make up tracking numbers, and output JSON.\"",
+      "solution": "**New prompt.**\n\n```text\n## Identity\nYou are the support agent for Northwind's online shop. You help customers with orders,\ndeliveries and refunds, and hand anything else to a human.\n\n## Rules\n- [#101] Address the customer by name.\n- [#102] Send refunds above 300 dollars to a manager for approval.\n- [#103] Quote a tracking number only when it is in the order record.\n\n## Format\nReply in polite, plain prose of at most 100 words.\nExample: \"Hello Priya, your order A-1201 left our warehouse today.\"\n\n## Knowledge\nOpening hours are 08:00 to 18:00.\n\n## Tool-use guidance\n- lookup_order: any question about where an order is or what it contains.\n```\n\n**Changes.**\n\n- The identity names the agent and its scope. \"Helpful assistant\" said neither.\n- \"Don't be rude and always use the customer's name\" holds two concepts (rule 1), and one is negative (rule 3). Politeness becomes a target in the format block, and the name becomes a rule of its own.\n- \"Be concise\" becomes \"at most 100 words\" (rule 4).\n- The line on refunds becomes one positive, specific rule (rules 1, 3 and 4).\n- \"Never make up tracking numbers, and output JSON\" is split (rule 1). The part on tracking numbers is worded positively. The demand for JSON is dropped, because it contradicts plain prose. If a parser needs JSON, put it in the format block with one example (rule 5), and remove the plain prose. Never keep both.\n- \"Open 8 to 6\" becomes a precise fact in the knowledge block.\n- \"Use lookup_order when needed\" now says when (tool-use guidance).\n- Every rule carries an issue id (rule 2). The ids here are placeholders for the incidents behind them. A rule without an incident gets a test case for what it might protect, and is removed in a change of its own.\n- The refactored prompt ships as a reviewed pull request (rule 6).",
       "answer_length": "a short prompt and about 150 words",
       "rubric": [
         {
-          "criterion": "All five blocks present, each line in the right block, nothing stated in two blocks",
+          "criterion": "All five blocks are there, each line is in the right block, and nothing is stated in two blocks",
           "points": 3
         },
         {
-          "criterion": "Compound lines split into one concept per rule",
+          "criterion": "Compound lines are split, with one concept for each rule",
           "points": 2
         },
         {
-          "criterion": "Negative and vague wording rewritten as positive, checkable targets",
+          "criterion": "Negative and vague wording is replaced by positive targets that can be checked",
           "points": 2
         },
         {
-          "criterion": "The JSON and plain-prose contradiction noticed and resolved one way",
+          "criterion": "The contradiction between JSON and plain prose is noticed and settled one way",
           "points": 2
         },
         {
-          "criterion": "Rules carry issue ids or are justified as motivated by a failure; the change goes through review",
+          "criterion": "Rules carry issue ids, or a failure is named as their reason, and the change goes through review",
           "points": 1
         }
       ],
-      "explanation": "Sections 2 and 3 together: the placement test puts each line in a block, and the six rules turn compound, negative and vague lines into single, positive, checkable ones. The hidden trap is the contradiction between plain prose and JSON, which a reviewer must resolve rather than keep.",
+      "explanation": "This joins Sections 2 and 3. The test of Section 2 puts each line in a block. The six rules turn lines that are compound, negative or vague into single, positive lines that can be checked. The hidden trap is the clash between a short, polite reply in prose and the demand for JSON. A reviewer has to settle it and must not keep both.",
       "hints": [
         "Sort every sentence into a block first.",
-        "Then check each rule line against rules 1, 3 and 4, and look for two lines that cannot both be obeyed."
+        "Then check each rule against rules 1, 3 and 4, and look for two lines that cannot both be obeyed."
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q17",
       "type": "long",
       "track": "connect",
@@ -763,36 +737,36 @@
         "ctx-005"
       ],
       "kind": "connect",
-      "prompt": "A team's system prompt has grown to 40 rules in prose paragraphs; the model follows some and drops others, and two rules disagree about refunds. Using post 06's failure-mode vocabulary, name the failure and its first fix. Then plan the refactor with this post's practices, and say what the refactor release itself will cost in caching terms, using post 05's rules.",
-      "solution": "**The failure.** Post 06 calls this confusion: the information is there, but the rules about what to do with it are unclear (rules buried in prose, two that contradict each other). Its first fix is to make the rules explicit, motivated and exemplified, as numbered constraints, which is what this post's six rules spell out.\n\n**The refactor.** Split the prompt into the five blocks; turn each rule into one numbered line with one concept, positive and specific, carrying the issue id that motivated it, and delete rules no incident supports. Resolve the refund contradiction by deciding one policy. Put the prompt under version control, composed from block files, and add a regression set built from production cases and from the boundaries of each rule (refunds just below, at and just above every limit), plus a static check for overlapping rules; gate merges on a drop greater than the measured noise floor. After release, watch refusal rate, tool-call distribution, reply length, citation rate and the cache-hit rate.\n\n**The cost.** The release changes the system prompt's bytes, so its cache entry stops matching: the next call writes the new prefix at 1.25 times the base input price (five-minute lifetime) and later calls read it at 0.1 times on most models. With a breakpoint after the tools, which Anthropic caches first, the schemas stay readable. So the refactor should ship as one deliberate release, not a stream of edits, each of which would pay the write again.",
+      "prompt": "A team's system prompt has grown to 40 rules in paragraphs of prose. The model follows some and drops others, and two rules disagree about refunds. Name the failure and its first fix, in the terms of post 06. Then plan the refactoring with the practices of this post. Finally, say what the release of the new prompt will cost in caching, by the rules of post 05.",
+      "solution": "**The failure.** Post 06 calls this confusion: the information is there, but the rules for using it are unclear. They are buried in prose, and two of them contradict each other. The first fix is to make the rules explicit, motivated and exemplified, as numbered constraints. The six rules of this post spell that out.\n\n**The refactoring.** Split the prompt into the five blocks. Turn each rule into one numbered line with one concept, positive and specific, with the issue id that motivated it. For a rule that no incident supports, write a test case, then remove it in a change of its own. Decide on one refund policy, so that the contradiction is gone. Put the prompt under version control, composed from block files. Add a regression set from production cases and from the boundaries of each rule: refunds just below, at and just above every limit. Add a static check for rules that overlap. Let the gate block a drop greater than the measured noise floor. After the release, watch the refusal rate, the tool-call distribution, the reply length, the citation rate and the cache-hit rate.\n\n**The cost.** The release changes the text of the system prompt, so its cache entry no longer matches. The next call writes the new prefix at 1.25 times the input price (five-minute lifetime). Later calls read it, at 0.05 times the input price on Claude Opus 5.6 and Claude Sonnet 5.6, and at 0.1 times on Claude Haiku 5.5. The tools come first in Anthropic's prefix, so with a breakpoint after them the schemas stay readable. Ship the new prompt as one planned release and not as a stream of edits, because each edit would pay for another write.",
       "answer_length": "three short paragraphs",
       "rubric": [
         {
-          "criterion": "Names confusion and post 06's first fix (explicit, motivated, exemplified rules)",
+          "criterion": "Names confusion and the first fix of post 06 (explicit, motivated, exemplified rules)",
           "points": 2
         },
         {
-          "criterion": "Refactor applies the five blocks and the six rules, and resolves the contradiction",
+          "criterion": "The refactoring uses the five blocks and the six rules, and settles the contradiction",
           "points": 3
         },
         {
-          "criterion": "Adds a regression set with boundary cases, a static conflict check and a gate against the noise floor",
+          "criterion": "Adds a regression set with cases at the boundaries, a static check for conflicts, and a gate that uses the noise floor",
           "points": 3
         },
         {
-          "criterion": "Prices the release with post 05's rules: one write at 1.25 times, reads at 0.1 times, tools kept by their breakpoint, edits batched",
+          "criterion": "Prices the release by the rules of post 05: one write at 1.25 times, reads at 0.05 or 0.1 times depending on the model, tools kept by their breakpoint, edits collected into one release",
           "points": 2
         }
       ],
-      "explanation": "Post 06 places unclear rules in layers 01 and 02 under confusion; this post's six rules are its first fix, and section 6's gate keeps the fix from regressing. Section 5, with post 05's multipliers, prices the release: one rewrite of the system prompt's cache entry.",
+      "explanation": "Post 06 calls unclear rules in layers 01 and 02 confusion. The six rules of this post are the first fix, and the gate of Section 6 keeps the fix from being undone. Section 5, with the multipliers of post 05, prices the release: one new write of the system prompt's cache entry.",
       "hints": [
-        "Which of post 06's five modes is about rules rather than information?",
+        "Which of the five failure modes in post 06 is about rules and not about information?",
         "For the cost, ask which part of Anthropic's prefix the release changes."
       ]
     },
     {
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "id": "ctx-014-q18",
       "type": "mcq",
       "track": "connect",
@@ -809,37 +783,37 @@
       "connects": [
         "ctx-002"
       ],
-      "prompt": "An assistant must know today's date to answer \"is my refund window still open?\". Using post 02's six layers, where should the date go so that the prompt still caches?",
+      "prompt": "An assistant has to know today's date to answer \"is my refund window still open?\". In the six layers of post 02, where should the date go, so that a change of date does not touch the cached prefix?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "In the knowledge block of the system prompt, since it is a fact the agent needs",
           "correct": false,
-          "feedback": "It is a fact, but not a stable one: it changes daily, so inside layer 01 it breaks the cached prefix whenever it changes."
+          "feedback": "It is a fact, but not a stable one. It changes every day, and inside layer 01 it breaks the cached prefix each time."
         },
         {
           "key": "b",
           "text": "In the identity block, as \"You are the support agent for Acme, today is ...\"",
           "correct": false,
-          "feedback": "Same problem, earlier in the prefix: everything from the identity block on is rewritten whenever the date changes."
+          "feedback": "This is the same problem, earlier in the prefix. Everything from the identity block on is written again whenever the date changes."
         },
         {
           "key": "c",
           "text": "After the stable layers, for example with the user instruction in layer 06 or in layer 03",
           "correct": true,
-          "feedback": "Right. A per-call or per-day value belongs after layers 01 and 02, so the stable prefix stays byte-identical."
+          "feedback": "Right. A value that changes with the call or the day belongs behind layers 01 and 02, so that the stable prefix stays identical."
         },
         {
           "key": "d",
           "text": "In the tool schemas of layer 02, as a default parameter value",
           "correct": false,
-          "feedback": "Layer 02 is cached first on Anthropic; a changing value there invalidates the whole prefix, tools included."
+          "feedback": "On Anthropic, layer 02 comes first in the prefix. A changing value there breaks the whole prefix, tools included."
         }
       ],
-      "explanation": "Section 5: stable content first, per-turn content last; a per-call value inside the system prompt ends the reusable prefix there. Post 02 assigns such values to layers 03, 04 or 06, after the stable prefix of layers 01 and 02.",
+      "explanation": "Stable content goes first, and content that changes goes last (Section 5). A value that changes inside the system prompt ends the reusable prefix at that point. Post 02 puts such values into layer 03, 04 or 06, behind the stable prefix of layers 01 and 02.",
       "hints": [
-        "Is the value stable from call to call?",
+        "Does the value stay the same from call to call and from day to day?",
         "Which layers form the stable prefix?"
       ]
     }
