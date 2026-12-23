@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-ruler-effective-length-title" aria-describedby="ctx-03-ruler-effective-length-desc">
-<title id="ctx-03-ruler-effective-length-title">Advertised windows outrun the length models use well</title>
+<title id="ctx-03-ruler-effective-length-title">In RULER, claimed windows exceed effective lengths</title>
 <desc id="ctx-03-ruler-effective-length-desc">A dumbbell chart on a logarithmic axis of context length from 4K to 1M tokens, one row per model, cited from RULER Table 3 (Hsieh et al., 2024): a hollow circle at the claimed window, a hollow diamond at the effective length, where the 13-task average stays above 85.6%, joined by a red line. GPT-4, claimed 128K, effective 64K; Llama3.1 (70B), claimed 128K, effective 64K; GLM4 (9B), claimed 1M, effective 64K; Qwen2 (72B), claimed 128K, effective 32K; Yi (34B), claimed 200K, effective 32K; GradientAI/Llama3 (70B), claimed 1M, effective 16K; Mistral-v0.2 (7B), claimed 32K, effective 16K; DBRX (132B), claimed 32K, effective 8K.</desc>
 <style>
   :root {
@@ -133,7 +133,7 @@
 <marker id="ctx-03-ruler-effective-length-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="669">Advertised windows outrun the length models use well</text>
+<text x="40" y="48" class="t-title" data-w="646">In RULER, claimed windows exceed effective lengths</text>
 <text x="40" y="76" class="t-subtitle" data-w="670">Cited: RULER, Table 3 (Hsieh et al., 2024). Effective: the 13-task average stays above 85.6%.</text>
 <path d="M48,110 L54,116 L48,122 L42,116 Z" class="nofill s-ink w15"/>
 <text x="72" y="120" class="t-label" data-w="104">effective length</text>
@@ -199,5 +199,5 @@
 <text x="316.34" y="415.25" text-anchor="end" class="t-value f-ink-muted" data-w="20">8K</text>
 </g>
 <text x="560" y="472" text-anchor="middle" class="t-note" data-w="235">context length in tokens (log scale)</text>
-<text x="40" y="504" class="t-note" data-w="574">Every model drawn holds its accuracy over a shorter span than its advertised window.</text>
+<text x="40" y="504" class="t-note" data-w="468">Eight of the 17 long-context models in the table, all of 2023 and 2024.</text>
 </svg>

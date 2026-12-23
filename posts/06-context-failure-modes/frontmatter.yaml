@@ -3,7 +3,7 @@ slug: 06-context-failure-modes
 title: "06 - Five context failure modes"
 summary: "Five recurring ways a context window fails (distraction, confusion, conflict, lost-in-the-middle and tool-storm), each traced to the layers it starts in, with its first fix and a checklist that maps a bug report to a mode."
 date: 2026-05-13
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: intermediate

@@ -16,39 +16,37 @@ BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="ut
 
 # (question as drawn, the bold question of section 7, mode, where to look first)
 STEPS = [
-    ("Is the answer fluent but off topic?", "**Is the answer fluent but off topic?** Distraction.",
+    ("Is it off topic, or built on a near miss?",
+     "**Is the answer off topic, or built on a passage that does not answer the question?** Distraction.",
      "Distraction", "the retrieved set, then the system prompt"),
-    ("Does it break a clearly stated rule or misuse a tool?",
-     "**Does the answer break a rule, or misuse a tool, that the window states clearly?** Confusion.",
+    ("Does it break a rule or misuse a tool in the window?",
+     "**Does the answer break a rule, or misuse a tool, that is in the window?** Confusion.",
      "Confusion", "the system prompt and tool descriptions"),
     ("Do two parts of the window disagree?",
      "**Do two parts of the window disagree, or does the answer contradict itself or an earlier turn?** Conflict.",
      "Conflict", "memory and retrieval, for a precedence rule"),
     ("Does quality drop only on long inputs?",
      "**Does quality drop only when the input is long, although the relevant content is in it?** "
-     "Lost-in-the-middle.", "Lost-in-the-middle", "the packing order, then the length"),
+     "Lost-in-the-middle, or sheer length.", "Lost-in-the-middle", "the packing order, then the length"),
     ("Do tool calls pile up without progress?",
      "**Is the trace full of tool calls that make no progress?** Tool-storm.",
      "Tool-storm", "the catalogue and the loop cap"),
 ]
 for _, bold, _, _ in STEPS:
     assert bold in BODY, bold
-for phrase in ("Look at the retrieved set first and the system prompt second.",
-               "Audit the system prompt and the tool descriptions for ambiguity.",
-               "Look in memory and retrieval for two sources that disagree with no precedence rule.",
-               "Pack with bookends; otherwise compress.", "Trim the catalogue, or cap the loop.",
-               "A report that earns none is, by this series' rule, not a context problem but a model problem",
-               "first rule out the faults that the logs show directly"):
+for phrase in ("if that helps, pack with bookends; if not, compress.",
+               "If a report earns none, reword the request. If that does not help, it is a model problem",
+               "First rule out two things", "**A systems fault,**", "**A missing or false fact.**"):
     assert phrase in BODY, phrase
 
-desc = "A walk of five numbered questions down a spine, asked in order after systems faults are ruled out. "
+desc = "A walk of five numbered questions down a spine, asked in order after a systems fault and a missing or false fact are ruled out. "
 for i, (q, _, mode, look) in enumerate(STEPS, 1):
     desc += f"Question {i}, {q} Yes leads right to {mode}: look at {look}. "
-desc += ("Every question is asked in turn, whatever the answer before; a report with no yes reaches a dashed box: none of the five, "
-         "a model problem, not a context problem.")
+desc += ("Every question is asked in turn, whatever the answer before; a report with no yes reaches a dashed box: none of the five; "
+         "reword the request, and if that does not help, it is a model problem.")
 
-fig = Figure("02-diagnostic-walk", "Five questions, asked in order, name the mode", desc,
-             subtitle="Systems faults in the logs are ruled out first; each yes names a mode and the place to look first.",
+fig = Figure("02-diagnostic-walk", "Five questions, asked in order, point to the mode", desc,
+             subtitle="First rule out a systems fault and a missing or false fact. Then ask all five questions.",
              height=720, data_w=True)
 
 Q_X, Q_W, BOX_H, GAP = 40, 432, 72, 24      # question boxes on the spine
@@ -71,8 +69,8 @@ for i, (q, _, mode, look) in enumerate(STEPS):
 
 end = Box(Q_X, tops[-1], Q_W, BOX_H)
 fig.outline(end, "ink-muted", radius=8, dash="lead")
-fig.text(Q_X + 16, tops[-1] + 32, "None of the five: a model problem", "head")
-fig.text(Q_X + 16, tops[-1] + 56, "not a context problem (post 01, section 5)", "note")
+fig.text(Q_X + 16, tops[-1] + 32, "None of the five", "head")
+fig.text(Q_X + 16, tops[-1] + 56, "reword the request; if that fails, a model problem (post 01)", "note")
 
 fig.caption("A report can earn two yeses; then both modes are present and both first fixes apply.")
 fig.write()

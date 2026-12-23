@@ -16,8 +16,8 @@ from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
 for phrase in ("Place the highest-ranked retrieved chunk first and the second-highest last, with the weaker chunks "
-               "in the middle, and keep the user instruction as the very last thing the model reads",
-               "dropped significantly when it sat in the middle"):
+               "in the middle and the user instruction after them all",
+               "dropped significantly in the middle"):
     assert phrase in BODY, phrase
 
 N = 5
@@ -30,7 +30,7 @@ for order in (SCORE_ORDER, BOOKEND):
 
 ROWS = [("Score order", SCORE_ORDER), ("Bookend", BOOKEND)]
 desc = ("Two strips of five retrieved chunks, labelled by rank from 1 (best) to 5, each followed by the user "
-        "instruction, sent left to right, over a shaded band that marks the middle of the input. Score order runs "
+        "instruction, sent left to right, over a shaded band that marks the middle of the chunks. Score order runs "
         "1, 2, 3, 4, 5, so chunks 2, 3 and 4 sit in the middle. Bookend runs 1, 3, 4, 5, 2, so the two best chunks "
         "hold the start and the end and chunks 3, 4 and 5 fill the middle. The user instruction is last in both.")
 
@@ -47,7 +47,7 @@ slot_x = [X0 + i * (CW + CG) for i in range(N)]
 # the middle of the input, behind both strips
 mid = Box(slot_x[MIDDLE[0]] - 8, 176, slot_x[MIDDLE[-1]] + CW + 8 - (slot_x[MIDDLE[0]] - 8), 248)
 fig.fill(mid, "error-soft", radius=8, fit=False)
-fig.text(mid.cx, mid.bottom + 24, "middle of the input: used least reliably (Liu et al.)", "note", anchor="middle")
+fig.text(mid.cx, mid.bottom + 24, "the middle: often used least reliably (Liu et al.)", "note", anchor="middle")
 
 # what each part is, above the first strip
 fig.brace(X0, slot_x[-1] + CW, 152, label="04 Retrieved chunks", side="above", kind="bracket", color="turn")

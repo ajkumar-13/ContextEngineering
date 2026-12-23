@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-02-diagnostic-walk-title" aria-describedby="ctx-02-diagnostic-walk-desc">
-<title id="ctx-02-diagnostic-walk-title">Five questions, asked in order, name the mode</title>
-<desc id="ctx-02-diagnostic-walk-desc">A walk of five numbered questions down a spine, asked in order after systems faults are ruled out. Question 1, Is the answer fluent but off topic? Yes leads right to Distraction: look at the retrieved set, then the system prompt. Question 2, Does it break a clearly stated rule or misuse a tool? Yes leads right to Confusion: look at the system prompt and tool descriptions. Question 3, Do two parts of the window disagree? Yes leads right to Conflict: look at memory and retrieval, for a precedence rule. Question 4, Does quality drop only on long inputs? Yes leads right to Lost-in-the-middle: look at the packing order, then the length. Question 5, Do tool calls pile up without progress? Yes leads right to Tool-storm: look at the catalogue and the loop cap. Every question is asked in turn, whatever the answer before; a report with no yes reaches a dashed box: none of the five, a model problem, not a context problem.</desc>
+<title id="ctx-02-diagnostic-walk-title">Five questions, asked in order, point to the mode</title>
+<desc id="ctx-02-diagnostic-walk-desc">A walk of five numbered questions down a spine, asked in order after a systems fault and a missing or false fact are ruled out. Question 1, Is it off topic, or built on a near miss? Yes leads right to Distraction: look at the retrieved set, then the system prompt. Question 2, Does it break a rule or misuse a tool in the window? Yes leads right to Confusion: look at the system prompt and tool descriptions. Question 3, Do two parts of the window disagree? Yes leads right to Conflict: look at memory and retrieval, for a precedence rule. Question 4, Does quality drop only on long inputs? Yes leads right to Lost-in-the-middle: look at the packing order, then the length. Question 5, Do tool calls pile up without progress? Yes leads right to Tool-storm: look at the catalogue and the loop cap. Every question is asked in turn, whatever the answer before; a report with no yes reaches a dashed box: none of the five; reword the request, and if that does not help, it is a model problem.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,12 +134,12 @@
 <marker id="ctx-02-diagnostic-walk-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="568">Five questions, asked in order, name the mode</text>
-<text x="40" y="76" class="t-subtitle" data-w="687">Systems faults in the logs are ruled out first; each yes names a mode and the place to look first.</text>
+<text x="40" y="48" class="t-title" data-w="597">Five questions, asked in order, point to the mode</text>
+<text x="40" y="76" class="t-subtitle" data-w="601">First rule out a systems fault and a missing or false fact. Then ask all five questions.</text>
 <rect x="40" y="104" width="432" height="72" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="104" width="432" height="72" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="144" class="t-head f-ink-muted" data-w="10">1</text>
-<text x="88" y="144" class="t-label" data-w="225">Is the answer fluent but off topic?</text>
+<text x="88" y="144" class="t-label" data-w="249">Is it off topic, or built on a near miss?</text>
 <rect x="568" y="104" width="352" height="72" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
 <text x="584" y="136" class="t-head" data-w="91">Distraction</text>
 <text x="584" y="160" class="t-note" data-w="328">look at the retrieved set, then the system prompt</text>
@@ -150,7 +150,7 @@
 <rect x="40" y="200" width="432" height="72" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="200" width="432" height="72" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="240" class="t-head f-ink-muted" data-w="10">2</text>
-<text x="88" y="240" class="t-label" data-w="344">Does it break a clearly stated rule or misuse a tool?</text>
+<text x="88" y="240" class="t-label" data-w="347">Does it break a rule or misuse a tool in the window?</text>
 <rect x="568" y="200" width="352" height="72" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
 <text x="584" y="232" class="t-head" data-w="84">Confusion</text>
 <text x="584" y="256" class="t-note" data-w="321">look at the system prompt and tool descriptions</text>
@@ -192,7 +192,7 @@
 <path d="M104,560 L104,581" class="flow" marker-end="url(#ctx-02-diagnostic-walk-arrow)"/>
 <text x="116" y="576" class="t-note" data-w="81">no yes at all</text>
 <rect x="40" y="584" width="432" height="72" rx="8" class="w1 nofill s-ink-muted d-lead" data-fit="skip"/>
-<text x="56" y="616" class="t-head" data-w="277">None of the five: a model problem</text>
-<text x="56" y="640" class="t-note" data-w="281">not a context problem (post 01, section 5)</text>
+<text x="56" y="616" class="t-head" data-w="130">None of the five</text>
+<text x="56" y="640" class="t-note" data-w="391">reword the request; if that fails, a model problem (post 01)</text>
 <text x="40" y="684" class="t-note" data-w="563">A report can earn two yeses; then both modes are present and both first fixes apply.</text>
 </svg>

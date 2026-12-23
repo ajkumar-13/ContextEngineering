@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-01-failure-modes-grid-title" aria-describedby="ctx-01-failure-modes-grid-desc">
 <title id="ctx-01-failure-modes-grid-title">Each failure mode starts in a few layers</title>
-<desc id="ctx-01-failure-modes-grid-desc">A grid with one row per failure mode, one column per layer from 01 System prompt to 06 User instruction, and a last column for the first fix. Distraction: also in 01, starts in 04, also in 05; first fix: lower top-k, add a reranker. Confusion: starts in 01, starts in 02; first fix: explicit, motivated, exemplified rules. Conflict: a side in 01, a side in 03, a side in 04, a side in 05; first fix: provenance stamp, precedence rule. Lost-in-the-middle: starts in 04, starts in 05, also in 06; first fix: bookend packing; summarise old history. Tool-storm: also in 01, starts in 02; first fix: trim the catalogue, cap the loop. Key: starts, the layer the mode begins in; also, a layer that shares it; a side, one of two parts that disagree.</desc>
+<desc id="ctx-01-failure-modes-grid-desc">A grid with one row per failure mode, one column per layer from 01 System prompt to 06 User instruction, and a last column for the first fix. Distraction: also in 01, starts in 04, also in 05; first fix: lower top-k, add a reranker. Confusion: starts in 01, starts in 02; first fix: explicit, motivated, exemplified rules. Conflict: a side in 01, a side in 03, a side in 04, a side in 05; first fix: provenance stamp, precedence rule. Lost-in-the-middle: starts in 04, starts in 05, also in 06; first fix: bookend packing; summarise old history. Tool-storm: also in 01, starts in 02, also in 05; first fix: trim the catalogue, cap the loop. Key: starts, the layer the mode begins in; also, a layer that shares it; a side, one of two parts that disagree.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -220,6 +220,9 @@
 <rect x="300" y="544" width="80" height="64" rx="6" class="f-blue-soft" data-fit="skip"/>
 <rect x="300" y="544" width="80" height="64" rx="6" class="w1 nofill s-blue-line" data-fit="skip"/>
 <text x="340" y="580" text-anchor="middle" class="t-label" data-w="38">starts</text>
+<rect x="564" y="544" width="80" height="64" rx="6" class="f-green-soft" data-fit="skip"/>
+<rect x="564" y="544" width="80" height="64" rx="6" class="w1 nofill s-green-line" data-fit="skip"/>
+<text x="604" y="580" text-anchor="middle" class="t-label" data-w="28">also</text>
 <text x="752" y="568" class="t-label" data-w="127">trim the catalogue,</text>
 <text x="752" y="592" class="t-label" data-w="84">cap the loop</text>
 <text x="40" y="648" class="t-label b" data-w="42">starts</text>

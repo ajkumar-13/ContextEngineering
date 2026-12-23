@@ -71,18 +71,19 @@ between = [n for n, (_, e, _) in TABLE3.items() if e in ("16K", "32K", "64K")]
 assert len(between) == 11
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("16 of the 17 long-context models reach that threshold only at a length shorter than the window "
-               "they claim", "85.6%, the score of Llama 2 7B at 4K", "11 of its 17 models between 16K and 64K tokens",
-               "The figure below draws eight of them."):
+for phrase in ("it is shorter than the claimed window for 16 of the 17 long-context models",
+               "85.6%, the score of Llama 2 7B at 4K",
+               "For 11 of the 17, the effective length lies between 16K and 64K tokens.",
+               "For these eight models, the claimed window is two to more than sixty times the effective length."):
     assert phrase in BODY, phrase
 
-# the eight rows drawn: every model whose two lengths are exact values (no < or >), chosen to span the range
+# the eight rows drawn: chosen to span the range, among the models whose two lengths are exact values (no < or >)
 DRAWN = ["GPT-4", "Llama3.1 (70B)", "GLM4 (9B)", "Qwen2 (72B)", "Yi (34B)", "GradientAI/Llama3 (70B)",
          "Mistral-v0.2 (7B)", "DBRX (36B/132B)"]
 LABEL = {"DBRX (36B/132B)": "DBRX (132B)"}
 rows = [(LABEL.get(n, n), [k(TABLE3[n][0]), k(TABLE3[n][1])]) for n in DRAWN]
 ratios = [c / e for _, (c, e) in rows]
-assert min(ratios) == 2 and max(ratios) > 60      # the caption's "a factor of two to more than sixty"
+assert min(ratios) == 2 and max(ratios) > 60      # the caption's "two to more than sixty times"
 
 
 def fmt(v):
@@ -94,7 +95,7 @@ desc = ("A dumbbell chart on a logarithmic axis of context length from 4K to 1M 
         "effective length, where the 13-task average stays above 85.6%, joined by a red line. "
         + "; ".join(f"{lab}, claimed {fmt(c)}, effective {fmt(e)}" for lab, (c, e) in rows) + ".")
 
-fig = Figure("03-ruler-effective-length", "Advertised windows outrun the length models use well", desc,
+fig = Figure("03-ruler-effective-length", "In RULER, claimed windows exceed effective lengths", desc,
              subtitle="Cited: RULER, Table 3 (Hsieh et al., 2024). Effective: the 13-task average stays above 85.6%.",
              data_w=True)
 
@@ -106,5 +107,5 @@ fig.dot_plot(Box(40, 144, 880, 332), rows, 4, 1000, [4, 16, 64, 256, 1000],
              x_log=True, fmt_tick=fmt, fmt_value=fmt, values=True, label_w=208, pad_right=48,
              axis_label="context length in tokens (log scale)")
 
-fig.caption("Every model drawn holds its accuracy over a shorter span than its advertised window.")
+fig.caption("Eight of the 17 long-context models in the table, all of 2023 and 2024.")
 fig.write()

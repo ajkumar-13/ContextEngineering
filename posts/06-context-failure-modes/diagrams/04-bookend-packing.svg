@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-bookend-packing-title" aria-describedby="ctx-04-bookend-packing-desc">
 <title id="ctx-04-bookend-packing-title">Bookend packing keeps the two best chunks at the ends</title>
-<desc id="ctx-04-bookend-packing-desc">Two strips of five retrieved chunks, labelled by rank from 1 (best) to 5, each followed by the user instruction, sent left to right, over a shaded band that marks the middle of the input. Score order runs 1, 2, 3, 4, 5, so chunks 2, 3 and 4 sit in the middle. Bookend runs 1, 3, 4, 5, 2, so the two best chunks hold the start and the end and chunks 3, 4 and 5 fill the middle. The user instruction is last in both.</desc>
+<desc id="ctx-04-bookend-packing-desc">Two strips of five retrieved chunks, labelled by rank from 1 (best) to 5, each followed by the user instruction, sent left to right, over a shaded band that marks the middle of the chunks. Score order runs 1, 2, 3, 4, 5, so chunks 2, 3 and 4 sit in the middle. Bookend runs 1, 3, 4, 5, 2, so the two best chunks hold the start and the end and chunks 3, 4 and 5 fill the middle. The user instruction is last in both.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -141,7 +141,7 @@
 <text x="40" y="48" class="t-title" data-w="688">Bookend packing keeps the two best chunks at the ends</text>
 <text x="40" y="76" class="t-subtitle" data-w="613">Five retrieved chunks, ranked 1 (best) to 5, then the user instruction, sent left to right.</text>
 <rect x="296" y="176" width="312" height="248" rx="8" class="f-red-soft" data-fit="skip"/>
-<text x="452" y="448" text-anchor="middle" class="t-note" data-w="327">middle of the input: used least reliably (Liu et al.)</text>
+<text x="452" y="448" text-anchor="middle" class="t-note" data-w="310">the middle: often used least reliably (Liu et al.)</text>
 <path d="M200,152 V144 H704 V152" class="s-orange w1 nofill"/>
 <g data-grid="skip">
 <text x="452" y="136" text-anchor="middle" class="t-note f-orange-ink" data-w="137">04 Retrieved chunks</text>
