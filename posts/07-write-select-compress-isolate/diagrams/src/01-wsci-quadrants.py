@@ -1,8 +1,8 @@
-"""Post 07 hero: the four operations on the two axes, with one canonical technique and the move each one makes.
+"""Post 07 hero: the four operations on the two axes, with one example technique and the move each one makes.
 
 Run from anywhere:  python posts/07-write-select-compress-isolate/diagrams/src/01-wsci-quadrants.py
 Writes posts/07-write-select-compress-isolate/diagrams/01-wsci-quadrants.svg.
-No numbers are drawn. The axes, the cell of each operation and its canonical technique are section 1 of
+No numbers are drawn. The axes, the cell of each operation and its example are sections 1 to 5 of
 index.md (and the WSCI table of the notation guide, Section 3); the phrases that state them are asserted below.
 The operations are neutral (ctx_fig_design.md, Section 0): no layer hue appears, because no layer is drawn.
 """
@@ -17,12 +17,13 @@ BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="ut
 for phrase in (
     "| **One window** | **Select:** pull the right items in for this call | **Compress:** shrink what is already inside |",
     "| **Several windows** | **Isolate:** give a sub-task a fresh window of its own | "
-    "**Write:** move information to a store that later windows can read |",
+    "**Write:** save information in a store that later windows can read |",
     "| | **Into a window** | **Out of the window** |",
-    "(retrieve, rerank, pack)", "a rolling summary", "Each sub-task runs in its own window",
-    "a memory store", "**Scratchpads and plan files:**",
-    "Write parks information in a store (a file, a database, an index) that a later call or session can read.",
-    "only the result comes back into the parent's window",
+    "a search fetches the few most relevant chunks", "a model-written summary replaces a span of the window",
+    "each with its own window, tools and instructions",
+    "**Persistent memory:**", "**Scratchpads and plan files:**",
+    "The store can be a file, a database or an index.",
+    "only its result comes back into the parent's window",
 ):
     assert phrase in BODY, phrase
 
@@ -30,19 +31,19 @@ COLS = ["Into a window", "Out of the window"]
 ROWS = [("One", "window"), ("Several", "windows")]
 # (row, col): operation, canonical technique, glyph kind
 CELLS = {
-    (0, 0): ("Select", "retrieve, rerank, pack", "select"),
-    (0, 1): ("Compress", "rolling summary", "compress"),
+    (0, 0): ("Select", "search a store, pack the best", "select"),
+    (0, 1): ("Compress", "a summary replaces old turns", "compress"),
     (1, 0): ("Isolate", "sub-agents, one window each", "isolate"),
-    (1, 1): ("Write", "memory store, scratchpad", "write"),
+    (1, 1): ("Write", "a memory store or a scratchpad", "write"),
 }
 
 desc = ("A two-by-two grid of the four operations on a context window. The columns are the direction: into a "
         "window, out of the window. The rows are the scope: one window, several windows. ")
 for (r, c), (op, tech, _) in sorted(CELLS.items()):
-    desc += f"{op} sits at {COLS[c].lower()} and {' '.join(ROWS[r]).lower()}; canonical technique: {tech}. "
+    desc += f"{op} sits at {COLS[c].lower()} and {' '.join(ROWS[r]).lower()}; example: {tech}. "
 desc += ("Each cell carries a small picture of its move, the item that moves drawn darker: select carries one item from a store into the window; "
          "compress shrinks four blocks in a window to one; isolate hands work from a parent window to two "
-         "sub-agent windows; write carries an item from the window to a store that a later call reads.")
+         "sub-agent windows, and a dashed arrow brings the result back; write carries an item from the window to a store that a later call reads.")
 
 fig = Figure("01-wsci-quadrants", "Four operations, one cell each", desc,
              subtitle="Direction: into a window or out of one. Scope: inside one window, or across several.",
@@ -102,6 +103,7 @@ for (r, c), (op, tech, kind) in CELLS.items():
         for i in range(2):
             ch = window(x0 + 196, gy + 36 * i, h=28, blocks=1)
             fig.arrow((p.right + 8, p.y + 20 + 24 * i), (ch.x - 8, ch.cy))
+        fig.arrow((x0 + 196 - 8, gy + 32), (p.right + 8, gy + 32), dash="proj")   # only the result comes back
         fig.text(x0 + 280, gy + 36, "sub-agents", "tick")
     else:
         w = window(x0 + 32, gy, blocks=3, label="window", mark=2)
@@ -110,5 +112,5 @@ for (r, c), (op, tech, kind) in CELLS.items():
         fig.arrow((w.right + 8, w.cy), (s.x - 8, s.cy))
         fig.arrow((s.right + 8, s.cy), (later.x - 8, later.cy), dash="proj")
 
-fig.caption("The technique in each cell is the canonical one; posts 08, 09, 12 and 13 cover the rest.")
+fig.caption("One example in each cell. Posts 08, 09, 12 and 13 cover the others.")
 fig.write()

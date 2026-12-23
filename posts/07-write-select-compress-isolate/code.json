@@ -1,0 +1,65 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-007",
+  "questions": [
+    {
+      "id": "ctx-007-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o5"
+      ],
+      "section": "9",
+      "est_minutes": 8,
+      "tags": [
+        "annotation",
+        "axes"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Implement `annotate(events)`. It labels each event of a session W, S, C or I from the two axes of WSCI, as the docstring specifies. It must refuse an event that does not land in one of the four cells.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "def annotate(events):\n    \"\"\"Return the WSCI letter of each event, in order.\n\n    Each event is a dict with two keys:\n      \"direction\": \"into\" (information goes into a window) or \"out\" (it leaves the window)\n      \"scope\":     \"one\" (inside one window) or \"several\" (it spans several windows)\n    Return a list of letters \"W\", \"S\", \"C\" or \"I\". Raise ValueError on any other value.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "CELLS = {\n    (\"into\", \"one\"): \"S\",\n    (\"out\", \"one\"): \"C\",\n    (\"into\", \"several\"): \"I\",\n    (\"out\", \"several\"): \"W\",\n}\n\n\ndef annotate(events):\n    \"\"\"Return the WSCI letter of each event, in order.\n\n    Each event is a dict with two keys:\n      \"direction\": \"into\" (information goes into a window) or \"out\" (it leaves the window)\n      \"scope\":     \"one\" (inside one window) or \"several\" (it spans several windows)\n    Return a list of letters \"W\", \"S\", \"C\" or \"I\". Raise ValueError on any other value.\n    \"\"\"\n    letters = []\n    for event in events:\n        key = (event[\"direction\"], event[\"scope\"])\n        if key not in CELLS:\n            raise ValueError(f\"not a WSCI cell: {key}\")\n        letters.append(CELLS[key])\n    return letters\n",
+      "tests": "def ev(direction, scope):\n    return {\"direction\": direction, \"scope\": scope}\n\n# the four cells of section 1\nassert annotate([ev(\"into\", \"one\")]) == [\"S\"]\nassert annotate([ev(\"out\", \"one\")]) == [\"C\"]\nassert annotate([ev(\"into\", \"several\")]) == [\"I\"], annotate([ev(\"into\", \"several\")])\nassert annotate([ev(\"out\", \"several\")]) == [\"W\"], annotate([ev(\"out\", \"several\")])\n# the walk-through of section 9: three writes at setup, four selects, two compresses, a write, an isolate, a write\nsession = ([ev(\"out\", \"several\")] * 3 + [ev(\"into\", \"one\")] * 4 + [ev(\"out\", \"one\")] * 2\n           + [ev(\"out\", \"several\"), ev(\"into\", \"several\"), ev(\"out\", \"several\")])\nletters = annotate(session)\nassert \"\".join(letters) == \"WWWSSSSCCWIW\", letters\nassert {k: letters.count(k) for k in \"WSCI\"} == {\"W\": 5, \"S\": 4, \"C\": 2, \"I\": 1}\nassert annotate([]) == []\n# every event lands in exactly one cell: anything else is refused\nfor bad in (ev(\"sideways\", \"one\"), ev(\"into\", \"many\"), ev(\"Out\", \"one\")):\n    try:\n        annotate([bad])\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(f\"accepted {bad}\")\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 1 places the four operations on two axes. Select goes into one window, compress out of one window, isolate into several windows, and write out to several. Section 9 gives every event of a session one letter. An event that fits no cell is an error, not a fifth operation.",
+      "hints": [
+        "Two answers name one cell, so a lookup table with both as its key is enough.",
+        "Isolate and write both span several windows. The direction separates them."
+      ]
+    },
+    {
+      "id": "ctx-007-q14",
+      "type": "code",
+      "track": "workout",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "8",
+      "est_minutes": 6,
+      "tags": [
+        "failure-modes",
+        "wsci"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Complete `mode_operations(mode)`. For each of the five failure modes, it returns the operations that the table in post 06 names, as the docstring specifies.",
+      "kind": "complete",
+      "language": "python",
+      "starter": "def mode_operations(mode):\n    \"\"\"Return the WSCI operations post 06 names for a failure mode, in WSCI order.\n\n    mode: a failure mode name, in any letter case (\"Tool-storm\", \"tool-storm\").\n    Return a list drawn from \"write\", \"select\", \"compress\", \"isolate\".\n    Raise ValueError for a name that is not one of the five modes.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "ORDER = [\"write\", \"select\", \"compress\", \"isolate\"]\nOPERATIONS = {\n    \"distraction\": {\"select\"},\n    \"confusion\": {\"select\"},\n    \"conflict\": {\"select\", \"compress\"},\n    \"lost-in-the-middle\": {\"compress\", \"isolate\"},\n    \"tool-storm\": {\"select\", \"isolate\"},\n}\n\n\ndef mode_operations(mode):\n    \"\"\"Return the WSCI operations post 06 names for a failure mode, in WSCI order.\n\n    mode: a failure mode name, in any letter case (\"Tool-storm\", \"tool-storm\").\n    Return a list drawn from \"write\", \"select\", \"compress\", \"isolate\".\n    Raise ValueError for a name that is not one of the five modes.\n    \"\"\"\n    key = mode.strip().lower()\n    if key not in OPERATIONS:\n        raise ValueError(f\"not one of the five failure modes: {mode}\")\n    return [op for op in ORDER if op in OPERATIONS[key]]\n",
+      "tests": "assert mode_operations(\"Distraction\") == [\"select\"]\nassert mode_operations(\"confusion\") == [\"select\"]\nassert mode_operations(\"Conflict\") == [\"select\", \"compress\"], mode_operations(\"Conflict\")\nassert mode_operations(\"LOST-IN-THE-MIDDLE\") == [\"compress\", \"isolate\"], mode_operations(\"LOST-IN-THE-MIDDLE\")\nassert mode_operations(\"Tool-storm\") == [\"select\", \"isolate\"], mode_operations(\"Tool-storm\")\n# write is in no row of post 06's table\nassert all(\"write\" not in mode_operations(m) for m in\n           [\"distraction\", \"confusion\", \"conflict\", \"lost-in-the-middle\", \"tool-storm\"])\n# poisoning is a security term, not a sixth mode; neither is a misspelling\nfor bad in (\"poisoning\", \"memory poisoning\", \"lost in the middle\", \"toolstorm\"):\n    try:\n        mode_operations(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(f\"accepted {bad}\")\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 8 repeats the pairs of post 06. Distraction: select. Confusion: select (of rules). Conflict: select and compress. Lost-in-the-middle: compress and isolate. Tool-storm: select and isolate. Write is in no row, and poisoning is a security term, not a sixth mode.",
+      "hints": [
+        "A dictionary from the lower-case name of the mode to a set of operations does most of the work.",
+        "Return the operations in WSCI order, and refuse any name that is not one of the five."
+      ]
+    }
+  ]
+}

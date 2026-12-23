@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-03-wsci-vs-failures-title" aria-describedby="ctx-03-wsci-vs-failures-desc">
-<title id="ctx-03-wsci-vs-failures-title">Every fix is a select, a compress or an isolate</title>
-<desc id="ctx-03-wsci-vs-failures-desc">A grid with one row per failure mode of post 06 and one column per operation: write, select, compress, isolate. Each filled cell names the fix that performs that operation. Distraction: select, lower top-k, add a reranker. Confusion: select, explicit, motivated, exemplified rules. Conflict: select, provenance stamp, precedence rule; compress, deduplicate the candidates. Lost-in-the-middle: compress, summarise old history; isolate, split across sub-agents; select, dashed, bookend packing (the pack step). Tool-storm: select, trim the catalogue; isolate, cap the result size. The write column is empty: what is written acts later, when it is selected. A dashed cell touches select through bookend packing, the pack step of select.</desc>
+<title id="ctx-03-wsci-vs-failures-title">Select has a part in every row, and write in none</title>
+<desc id="ctx-03-wsci-vs-failures-desc">A grid with one row per failure mode of post 06 and one column per operation: write, select, compress, isolate. Each filled cell names the fix that performs that operation. Distraction: select, lower top-k, add a reranker. Confusion: select, explicit, motivated, exemplified rules. Conflict: select, provenance stamp, precedence rule; compress, deduplicate the candidates. Lost-in-the-middle: compress, summarise old history; isolate, split across sub-agents; select, dashed, bookend packing (the pack step). Tool-storm: select, trim the catalogue; isolate, keep long results outside. The write column is empty: what is written acts later, when it is selected. A dashed cell touches select through bookend packing, the pack step of select.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -132,8 +132,8 @@
 <marker id="ctx-03-wsci-vs-failures-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="549">Every fix is a select, a compress or an isolate</text>
-<text x="40" y="76" class="t-subtitle" data-w="573">Post 06's five modes, with one of post 06's fixes under each operation it names.</text>
+<text x="40" y="48" class="t-title" data-w="583">Select has a part in every row, and write in none</text>
+<text x="40" y="76" class="t-subtitle" data-w="545">The five failure modes of post 06, with one of its fixes under each operation.</text>
 <text x="40" y="132" class="t-head" data-w="106">Failure mode</text>
 <text x="320" y="132" text-anchor="middle" class="t-head" data-w="45">Write</text>
 <text x="488" y="132" text-anchor="middle" class="t-head" data-w="51">Select</text>
@@ -178,12 +178,12 @@
 <text x="488" y="564" text-anchor="middle" class="t-label" data-w="67">catalogue</text>
 <rect x="752" y="512" width="164" height="72" rx="6" class="f-neutral-soft" data-fit="skip"/>
 <rect x="752" y="512" width="164" height="72" rx="6" class="w1 nofill s-ink-muted" data-fit="skip"/>
-<text x="832" y="544" text-anchor="middle" class="t-label" data-w="50">cap the</text>
-<text x="832" y="564" text-anchor="middle" class="t-label" data-w="69">result size</text>
+<text x="832" y="544" text-anchor="middle" class="t-label" data-w="66">keep long</text>
+<text x="832" y="564" text-anchor="middle" class="t-label" data-w="99">results outside</text>
 <text x="320" y="368" text-anchor="middle" class="t-note" data-w="66">in no row:</text>
 <text x="320" y="388" text-anchor="middle" class="t-note" data-w="133">acts later, via select</text>
 <rect x="40" y="616" width="48" height="24" rx="6" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="616" width="48" height="24" rx="6" class="w1 nofill s-rule d-lead" data-fit="skip"/>
-<text x="104" y="632" class="t-note" data-w="490">dashed: bookend packing, the first fix, is the pack step of select (post 06)</text>
-<text x="40" y="684" class="t-note" data-w="613">Select is in every row, four as post 06 states them: a tighter select is the first lever to check.</text>
+<text x="104" y="632" class="t-note" data-w="601">dashed: bookend packing, the best chunk first and the second best last, is a part of select</text>
+<text x="40" y="684" class="t-note" data-w="386">In the four rows with a solid select cell, look at select first.</text>
 </svg>

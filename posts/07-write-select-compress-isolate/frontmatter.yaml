@@ -3,11 +3,11 @@ slug: 07-write-select-compress-isolate
 title: "07 - Write, select, compress, isolate"
 summary: "Four operations act on a context window: write, select, compress and isolate. Two axes place them, and they map onto the six layers, the five failure modes and every event of an agent session."
 date: 2026-05-15
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part II - The WSCI operating system"
 level: beginner
-reading_time: 15
+reading_time: 14
 tags: [context-engineering, wsci, write, select, compress, isolate, agents]
 hero: diagrams/01-wsci-quadrants.svg
 prerequisites: [ctx-002, ctx-006]
@@ -20,6 +20,6 @@ outcomes:
   - id: o3
     text: "Map each of the six layers to the operations that act on it."
   - id: o4
-    text: "Name the operation behind the first fix of each of the five failure modes."
+    text: "Name the main operations behind the fixes of each of the five failure modes."
   - id: o5
     text: "Annotate each event of an agent session as W, S, C or I."

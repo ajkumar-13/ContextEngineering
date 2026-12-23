@@ -39,7 +39,7 @@ for line in rows:
     CELLS[k] = cells
 assert CELLS[6] == {}
 assert all(len(c) < 4 for c in CELLS.values())          # no layer needs all four
-for phrase in ("First, no layer needs all four operations.",
+for phrase in ("No layer needs all four operations.",
                "layers 03 and 04 are each written before they are selected",
                "The trigger: placed last, never compressed."):
     assert phrase in BODY, phrase

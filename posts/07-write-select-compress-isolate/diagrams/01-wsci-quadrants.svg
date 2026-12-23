@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-wsci-quadrants-title" aria-describedby="ctx-01-wsci-quadrants-desc">
 <title id="ctx-01-wsci-quadrants-title">Four operations, one cell each</title>
-<desc id="ctx-01-wsci-quadrants-desc">A two-by-two grid of the four operations on a context window. The columns are the direction: into a window, out of the window. The rows are the scope: one window, several windows. Select sits at into a window and one window; canonical technique: retrieve, rerank, pack. Compress sits at out of the window and one window; canonical technique: rolling summary. Isolate sits at into a window and several windows; canonical technique: sub-agents, one window each. Write sits at out of the window and several windows; canonical technique: memory store, scratchpad. Each cell carries a small picture of its move, the item that moves drawn darker: select carries one item from a store into the window; compress shrinks four blocks in a window to one; isolate hands work from a parent window to two sub-agent windows; write carries an item from the window to a store that a later call reads.</desc>
+<desc id="ctx-01-wsci-quadrants-desc">A two-by-two grid of the four operations on a context window. The columns are the direction: into a window, out of the window. The rows are the scope: one window, several windows. Select sits at into a window and one window; example: search a store, pack the best. Compress sits at out of the window and one window; example: a summary replaces old turns. Isolate sits at into a window and several windows; example: sub-agents, one window each. Write sits at out of the window and several windows; example: a memory store or a scratchpad. Each cell carries a small picture of its move, the item that moves drawn darker: select carries one item from a store into the window; compress shrinks four blocks in a window to one; isolate hands work from a parent window to two sub-agent windows, and a dashed arrow brings the result back; write carries an item from the window to a store that a later call reads.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -147,7 +147,7 @@
 <rect x="176" y="136" width="364" height="164" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="176" y="136" width="364" height="164" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="192" y="164" class="t-head" data-w="51">Select</text>
-<text x="192" y="188" class="t-note" data-w="141">retrieve, rerank, pack</text>
+<text x="192" y="188" class="t-note" data-w="194">search a store, pack the best</text>
 <rect x="240" y="204" width="72" height="64" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="240" y="204" width="72" height="64" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
 <rect x="252" y="216" width="48" height="8" class="f-rule" data-fit="skip"/>
@@ -163,7 +163,7 @@
 <rect x="556" y="136" width="364" height="164" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="556" y="136" width="364" height="164" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="572" y="164" class="t-head" data-w="83">Compress</text>
-<text x="572" y="188" class="t-note" data-w="108">rolling summary</text>
+<text x="572" y="188" class="t-note" data-w="198">a summary replaces old turns</text>
 <rect x="620" y="204" width="72" height="64" rx="6" class="f-surface" data-fit="skip"/>
 <rect x="620" y="204" width="72" height="64" rx="6" class="w15 nofill s-ink-muted" data-fit="skip"/>
 <rect x="632" y="216" width="48" height="8" class="f-rule" data-fit="skip"/>
@@ -193,11 +193,12 @@
 <rect x="372" y="416" width="72" height="28" rx="6" class="w15 nofill s-ink-muted" data-fit="skip"/>
 <rect x="384" y="428" width="48" height="8" class="f-rule" data-fit="skip"/>
 <path d="M304,424 L361.03,431.6" class="flow" marker-end="url(#ctx-01-wsci-quadrants-arrow)"/>
+<path d="M364,412 L307,412" class="flow d-proj" marker-end="url(#ctx-01-wsci-quadrants-arrow)"/>
 <text x="456" y="416" class="t-tick" data-w="71">sub-agents</text>
 <rect x="556" y="312" width="364" height="164" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="556" y="312" width="364" height="164" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="572" y="340" class="t-head" data-w="45">Write</text>
-<text x="572" y="364" class="t-note" data-w="176">memory store, scratchpad</text>
+<text x="572" y="364" class="t-note" data-w="214">a memory store or a scratchpad</text>
 <rect x="588" y="380" width="72" height="64" rx="6" class="f-surface" data-fit="skip"/>
 <rect x="588" y="380" width="72" height="64" rx="6" class="w15 nofill s-ink-muted" data-fit="skip"/>
 <rect x="600" y="392" width="48" height="8" class="f-rule" data-fit="skip"/>
@@ -214,5 +215,5 @@
 <text x="868" y="464" text-anchor="middle" class="t-tick" data-w="53">later call</text>
 <path d="M668,412 L705,412" class="flow" marker-end="url(#ctx-01-wsci-quadrants-arrow)"/>
 <path d="M796,412 L825,412" class="flow d-proj" marker-end="url(#ctx-01-wsci-quadrants-arrow)"/>
-<text x="40" y="504" class="t-note" data-w="576">The technique in each cell is the canonical one; posts 08, 09, 12 and 13 cover the rest.</text>
+<text x="40" y="504" class="t-note" data-w="450">One example in each cell. Posts 08, 09, 12 and 13 cover the others.</text>
 </svg>
