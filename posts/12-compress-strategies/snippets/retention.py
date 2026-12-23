@@ -1,25 +1,32 @@
-# retention.py: token reduction and information retention ratio (IRR) of five compress techniques
-#
-# Needs tiktoken (in the root environment, encodings cached); no network call, no model call.
-#
-# A toy replay set: three conversations (layer 05, conversation history), each with the key facts the next
-# turns need. A fact survives a technique when every one of its words is still in the compressed history.
-# The summariser is a rule-based stand-in for a model: it keeps what the section 3 prompt asks a summary to
-# keep (decisions, open questions, user-stated facts, tool conclusions) and drops the rest.
+"""How many tokens does each technique remove, and how many key facts survive it?
+
+The script holds a small replay set: three invented conversations, each with the key facts that a
+later turn needs. It runs five compression techniques over them. For each technique it prints the
+tokens before and after, the facts kept and the information retention ratio (IRR), which is the
+share of facts kept. Below the table it names every fact that was lost.
+
+In the output, compare the first two rows: almost the same reduction, a very different IRR. Then read
+the lists of lost facts, which say more than the ratios do.
+
+A fact counts as kept when every one of its words is still somewhere in the history. The summariser
+is not a model. It is a rule that keeps what the prompt of Section 3 asks for: decisions, open
+questions, facts stated by the user and conclusions of tools. So its row shows what the checklist
+covers, and not how well a real model follows it.
+"""
 import tiktoken
 
 ENC = tiktoken.get_encoding("o200k_base")
 
 
 def tool(name, conclusion, rows):
-    """A tool result: the line the agent needed, inside `rows` lines of payload it did not."""
+    """A tool result: the one line that the agent needed, among `rows` lines that it did not need."""
     payload = [f"{name} row {i}: status=ok latency_ms={100 + 7 * i} region=eu-west-1" for i in range(rows)]
     payload.insert(rows // 2, conclusion)
     return {"role": "tool", "text": "\n".join(payload), "note": f"[{name}: {conclusion}]", "tag": "tool"}
 
 
 def msg(role, text, tag=None):
-    """tag: "pin" (the first turn), "decision", "fact", "open", or None for everything else."""
+    """tag is "pin" (the first turn), "decision", "fact", "open" (an open question), or None for the rest."""
     return {"role": role, "text": text, "tag": tag}
 
 
@@ -73,7 +80,7 @@ REPLAY = {
          ("sailing",), ("10:05",)]),
 }
 
-RECENT = 3          # turns every technique keeps verbatim at the end
+RECENT = 3          # the last three entries, which every technique keeps verbatim
 WINDOW_TURNS = 6    # windowing keeps the last six entries
 
 
@@ -110,7 +117,7 @@ def priority_pruning(h, share=0.15):
 
 
 def summarise(h):
-    """Rule-based stand-in for the section 3 summary: keep the tagged lines and the tool conclusions."""
+    """The stand-in for a model: keep the tagged lines and the conclusions of the tools."""
     kept = [e["note"] if e["tag"] == "tool" else e["text"] for e in h[:-RECENT] if e["tag"]]
     summary = {"role": "summary", "text": "\n".join("- " + line for line in kept), "tag": "summary"}
     return [summary] + h[-RECENT:]

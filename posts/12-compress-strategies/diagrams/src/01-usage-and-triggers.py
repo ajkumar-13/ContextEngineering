@@ -60,7 +60,7 @@ desc = ("A line chart of input-budget usage, in percent of 180,000 tokens, over 
         "and its only summary comes at turn 98, from 95.1 to 17.8 percent.")
 
 fig = Figure("01-usage-and-triggers", "Clearing tool results first postpones the lossy summary", desc,
-             subtitle="One simulated session, illustrative sizes: 110 turns against a 180,000-token input budget.",
+             subtitle="One simulated session, illustrative sizes: 110 turns against a chosen input budget of 180,000 tokens.",
              data_w=True)
 
 ax = fig.line_chart(
@@ -75,5 +75,5 @@ ax = fig.line_chart(
                dict(y=60, label="soft target 60%", at="left")])
 ax.text(2, 110, "over the input budget", style="label", color="error-ink", dy=5)
 ax.text(38, 110, "no compression: over it from turn 31", style="label", color="error-ink", dy=5)
-fig.caption("The soft pass needs no model call; the summary is kept for when nothing cheaper is left.")
+fig.caption("The soft pass calls no model and rewrites no message. The summary does both.")
 fig.write()

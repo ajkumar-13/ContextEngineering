@@ -1,9 +1,15 @@
-# rolling_summary.py: fold each new batch of turns into one running summary
-#
-# Offline by default: it prints the prompt the first fold would send, and makes no model call. To fold with a
-# real model, install the Anthropic SDK, set ANTHROPIC_API_KEY, and pass anthropic_complete to fold().
+"""What does a model get to read when it folds new turns into a running summary?
 
-MODEL = "claude-sonnet-4-5"  # one of the series' running models as of early 2026; check the provider's page
+The script prints the prompt of a first fold for four invented lines of a conversation. No model is
+called. `anthropic_complete` shows how the same prompt would go to Claude Sonnet 5.6 through Anthropic's
+software development kit (SDK).
+
+In the output, look at the order of the things to preserve. A remark that is not a decision, an open
+question, a fact stated by the user or the conclusion of a tool has no place on that list.
+"""
+
+MODEL = "claude-sonnet-5-6"
+THINKING_ROOM = 4_000   # Sonnet 5.6 has adaptive thinking always on, and it counts towards max_tokens; our choice
 
 
 def fold_prompt(summary: str, new_turns: list[str], target_tokens: int = 300) -> str:
@@ -25,13 +31,16 @@ def fold(summary, new_turns, complete, target_tokens=300):
 
 
 def anthropic_complete(prompt, max_tokens):
-    from anthropic import Anthropic  # imported here so that the offline run needs no SDK
+    from anthropic import Anthropic  # imported here, because the printed example needs no SDK
 
     msg = Anthropic().messages.create(
-        model=MODEL, max_tokens=max_tokens,
+        model=MODEL, max_tokens=max_tokens + THINKING_ROOM,
         messages=[{"role": "user", "content": prompt}],
     )
-    return msg.content[0].text
+    if msg.stop_reason == "max_tokens":  # half a summary must not replace the history
+        raise RuntimeError("the summary was cut off")
+    # a thinking block can come before the text, so we take the text blocks and not simply the first block
+    return "".join(block.text for block in msg.content if block.type == "text")
 
 
 def main():

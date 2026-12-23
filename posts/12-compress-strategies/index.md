@@ -1,9 +1,33 @@
 # 12 - Compress strategies
 
-> **TL;DR.** Compress is the operation that shrinks what is already in the context window. This post covers six techniques (windowing, summarisation, tool-result clearing, priority pruning, semantic chunking and token-level prompt compression), what each removes and what it costs in the facts the next turn needs, measured with the series' information retention ratio. A compression policy pairs the cheap techniques with the lossy ones under two triggers, and a replay set with listed key facts shows whether a change to it lost something.
+> **TL;DR.** A long conversation with an assistant has to be shortened sooner or later, and whatever you take out, some later turn may need. In this post we compare six ways to do it, count the facts that each one loses, and build a policy that says when to shorten what. The size of the cut tells you little about the damage, and not much about the bill either.
+
+![Input-budget usage over 110 turns of one simulated session. Without compression it passes the budget at turn 31; summarising alone needs four summaries, at turns 30, 56, 83 and 108; clearing tool results at the 80 percent trigger first postpones the only summary to turn 98.](diagrams/01-usage-and-triggers.svg)
+
+*One long session under three policies. Each summary rewrites what was said, so the fewer it needs, the better.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The size of the cut says little about the loss.** On our toy data, two kinds of windowing removed about 56 percent of the tokens. One kept 12 of 22 key facts, the other 20.
+- **Clear tool results first.** The call can often be repeated, and clearing rewrites no message. In our simulation it postponed the only summary to turn 98, where summarising alone needed four.
+- **A summary keeps what its prompt names.** What was said "by the way" is lost first.
+- **Measure the triggers against a budget that you choose.** Eighty percent of a million-token window may never come, and until then you pay for every token.
+- **Every pass breaks the prompt cache behind its first change.** On Claude Sonnet 5.6, our first clearing pass makes the next call almost 18 times as expensive for the history, and needs about 56 more calls to earn that back. Over the whole session, clearing first costs more than summarising alone. What it buys is fewer lossy summaries.
+- **Test with a replay set.** List the facts that later turns need, count the survivors, and read which ones are missing.
+- **If exact words matter, do not compress.** Give the text to a sub-agent with a window of its own.
+
+**Have ten minutes?** Read [Section 9](#9-the-two-triggers-80-and-95-percent) for the policy and its price, [Section 10](#10-measuring-information-retention) for the measurement, and [the case file](#case-file-the-radio-hour) to use both.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 07 - Write, select, compress, isolate](ctx-007).
-> **Safe to skip?** Skip it if a long-running agent's history can already be kept under budget with a stated policy, and the facts that policy drops can be counted on a replay set.
+>
+> **Safe to skip?** Yes, if you already keep a long-running agent's history under budget with a stated policy, and can count on a replay set the facts that this policy drops.
 >
 > **After reading, you will be able to:**
 >
@@ -12,21 +36,17 @@
 > - Measure a compression policy's information retention ratio and token reduction on a replay set of key facts, and gate a summary change on it.
 > - Decide when compression is the wrong answer and a task should be isolated across sub-agents instead.
 
-![Input-budget usage over 110 turns of one simulated session. Without compression it passes the budget at turn 31; summarising alone needs four summaries, at turns 30, 56, 83 and 108; clearing tool results at the 80 percent trigger first postpones the only summary to turn 98.](diagrams/01-usage-and-triggers.svg)
-
-*Clearing the stale tool results at the soft trigger costs no model call and keeps the lossy summary for when nothing cheaper is left.*
-
 ---
 
 ## 1. The question: what does compression buy, and what does it lose?
 
-Every long-running agent reaches a point where the next call no longer fits the budget. Layer 05, conversation history, is the growing tail of the window ([post 02](ctx-002)): every turn adds to it, and nothing leaves on its own. There are two kinds of move: drop something, which is cheap and lossy, or replace it with a smaller, denser representation, which costs a model call and loses less. This post asks which technique to use on which content, what each costs in the facts the next turn needs, and when to run it.
+Day 74 of a polar expedition. The doctor at base camp asks the assistant, which has followed every radio message since the start: "Is there anything I should know before I treat Ilse?" Nothing, it says. On day 9 she had radioed: "By the way, penicillin gives me a rash." On day 40 the assistant's history was summarised. Every sentence of the summary is true, and the rash is not in it.
 
-Compression is needed before the window is full. [Post 04](ctx-004) treats the window as a ceiling rather than a target, and Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), arXiv 2023, TACL 2024) found that models used information in the middle of a long input less reliably than at its start or end; a long history can put the turns that matter in that middle.
+Should they have kept every message? Layer 05, conversation history, grows with each turn, and nothing leaves on its own ([post 02](ctx-002)). You pay for it on every call. Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), arXiv 2023, TACL 2024) found that models used information in the middle of a long input less reliably than at its start or end, and a long history can put the turns that matter there. So we compress long before the window is full, because the window is a ceiling and not a target ([post 04](ctx-004)).
 
-Compress is one of the four operations of [post 07](ctx-007): it moves information out of the window, within one window. Lance Martin's essay ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) (June 2025) names two compress techniques, summarisation and trimming. This post splits them into six, the series' own breakdown: windowing, priority pruning and tool-result clearing are forms of trimming, summarisation and semantic chunking are forms of summarising, and token-level prompt compression works below the level of whole turns.
+There are two kinds of move. You can drop something, or replace it with a shorter version, which costs a model call. Lance Martin's essay ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) (June 2025) calls them trimming and summarisation. We split them into six techniques. Windowing, tool-result clearing and priority pruning trim. Summarisation and semantic chunking summarise. Token-level compression works below the level of whole turns.
 
-To compare them, the post uses a teaching construct of its own, the **information retention ratio** (IRR): the fraction of a list of key facts that a later turn could still read after a compression pass. It is not a standard metric; it puts the loss next to the token reduction.
+To compare them, we use the **information retention ratio** (IRR): of a list of key facts, the fraction that a later turn can still read after the pass. It is a teaching construct of this series and not a standard metric.
 
 ---
 
@@ -34,32 +54,41 @@ To compare them, the post uses a teaching construct of its own, the **informatio
 
 **Operation.** Drop everything older than the last *N* turns or *M* tokens.
 
-**When it works.** When the task is genuinely local: short tool-use loops, assistants that only need the recent context, latency-sensitive interfaces.
+It works when the task is local: short tool-use loops, assistants that need only the recent context, interfaces that must answer fast. It breaks when a turn depends on an old one. If somebody said twelve turns ago that Alice leads the project, a window of eight turns has dropped it, and the agent may guess from the most recent name it saw.
 
-**When it breaks.** Anything with dependencies across turns. The user said "Alice is the project lead" twelve turns ago; a window of eight turns drops it; the agent can no longer say who the lead is, or guesses from the most recent name it saw.
+**Token reduction (illustrative):** 50 to 90 percent, depending on the window. **Retention:** everything inside the window, nothing outside it.
 
-**Token reduction (illustrative).** 50 to 90 percent, depending on the window size. **Retention.** Bimodal: everything inside the window, nothing outside it, which is why pure windowing fails on its own.
+Can that be repaired? A **pinned** turn stays whatever its age.
 
-**Tuning.** Two refinements lift retention without much extra cost:
+> **Predict first.** On the toy conversations of Section 10, windowing to the last six entries keeps 12 of 22 key facts, in 8,650 tokens. Now we also pin the first turn and the decisions, which adds 118 tokens. How many facts survive?
+>
+> - **A.** 13, in line with the extra tokens
+> - **B.** 16
+> - **C.** 20
 
-- **Pin the first turn.** It often carries the goal, the user's name and the constraints. Layer 01, the system prompt, is never part of the sliding window: it is sent whole on every call.
-- **Pin important turns** explicitly: turns the user marked, turns the agent flagged as decisions, turns where a tool wrote to long-term memory.
+<details>
+<summary>Check your prediction</summary>
 
-On the toy replay set of section 10, windowing to the last six entries kept 12 of 22 key facts; pinning the first turn and the decisions kept 20 of 22 for about the same size. Windowing costs no model call, and is rarely the right *only* technique.
+**C.** About one percent more tokens saves eight more facts. Facts are not spread evenly over a history. Here they crowd into the first turn, which names people and constraints, and into the decisions, while most of the tokens sit in tool results.
+
+</details>
+
+Pin two things:
+
+- **The first turn.** It often carries the goal, the user's name and the constraints.
+- **Important turns:** those the user marked, those the agent flagged as decisions, those in which a tool wrote to long-term memory.
+
+Layer 01, the system prompt, is never part of the sliding window. It is sent whole on every call.
 
 ---
 
 ## 3. Technique 2: summarisation
 
-**Operation.** Replace a span of older context with a summary of that span written by a large language model (LLM).
+**Operation.** Replace a span of older context with a summary written by a large language model (LLM).
 
-**When it works.** Long conversations where the gist of the past matters but the exact phrasing does not: project meetings, multi-turn research, customer-support sessions.
+It works when the gist of the past matters and the wording does not: project meetings, research over many turns, customer support. It breaks where wording matters: code, legal text, tool outputs that will be quoted again. A summary of a stack trace is useless if the agent needed the line numbers.
 
-**When it breaks.** Anywhere the exact wording matters: code, legal text, tool outputs that will be quoted again. A summary of a stack trace is useless if the agent needed the line numbers.
-
-**Token reduction (illustrative).** 80 to 95 percent. **Retention.** Depends on the summary prompt more than on anything else: a prompt that names what to keep keeps it, and a prompt that says only "summarise" keeps whatever the model finds salient.
-
-**The summarisation prompt matters as much as the model.** A skeleton that names what to keep, in priority order, and bans filler:
+**Token reduction (illustrative):** 80 to 95 percent. **Retention:** it depends on the summary prompt more than on anything else. A prompt that says only "summarise" keeps whatever the model finds salient. This one names what to keep, in order, and bans filler:
 
 ```text
 Summarise the conversation below for the agent that will continue it.
@@ -72,11 +101,13 @@ Do NOT include politeness, recap, or filler.
 Output as bullet points, <= {target_tokens} tokens.
 ```
 
-The four categories give the summariser a checklist, and the cap keeps the summary from growing back into the history it replaced. What the summariser fails to file under one of them is lost first: a preference mentioned in passing (section 10 shows one).
+The cap keeps the summary from growing back into the history that it replaced. What the summariser files under none of the four categories is lost first, such as a remark made in passing.
 
-**Rolling summarisation** keeps one running summary and folds each new batch of turns into it. **Hierarchical summarisation** summarises turns 1 to 20, then compresses that summary together with turns 21 to 40, and so on; it stays coherent over very long sessions but multiplies the model calls. **Structured summarisation**, one digest per topic, is semantic chunking (section 6).
+> **Watch out.** Keep the system prompt and the pinned turns out of the span that you summarise. Otherwise "refunds above 3,000 rupees need approval" can become "large refunds are reviewed". The rule then breaks only after the first summary, when nobody suspects it.
 
-[`rolling_summary.py`](codebox) holds the rolling variant's fold step, with the model call passed in as a function, so the step runs offline and any provider can be plugged in:
+### What happens at the second summary
+
+In **rolling summarisation**, one running summary takes in each new batch of turns. [`rolling_summary.py`](codebox) holds the step. The model call is passed in as a function, so any provider fits (leave extra room for a model that thinks):
 
 ```python
 def fold_prompt(summary: str, new_turns: list[str], target_tokens: int = 300) -> str:
@@ -97,105 +128,149 @@ def fold(summary, new_turns, complete, target_tokens=300):
     return complete(fold_prompt(summary, new_turns, target_tokens), target_tokens + 100)
 ```
 
-Run on its own, it prints the prompt the first fold of a four-turn batch would send and makes no model call. The same file holds `anthropic_complete`, which sends the prompt through the Anthropic Messages API (application programming interface) to Claude Sonnet 4.5, a running model of the series as of early 2026; it needs the Anthropic software development kit (SDK) and an API key.
+> **Predict first.** Suppose that a fact in the summary survives each rewrite with a chance of 95 percent, independently of the others. What are its chances after ten folds?
+>
+> - **A.** Still about 95 percent
+> - **B.** About 60 percent
+> - **C.** Close to zero
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** $0.95^{10} \approx 0.60$. Each fold rewrites the old summary too, so a fact from the first day has to survive every one of them. Real chances differ from fact to fact, but the direction holds: four summaries are more dangerous than one.
+
+</details>
+
+**Hierarchical summarisation** summarises turns 1 to 20, turns 21 to 40 and so on separately, and later summarises those summaries. A fact then passes through fewer rewrites, at the price of more model calls. **Structured summarisation**, one digest per topic, is semantic chunking (Section 6).
 
 ---
 
 ## 4. Technique 3: tool-result clearing
 
-**Operation.** After a tool call, keep the part of the result the agent used and drop the verbatim body.
+**Operation.** Once the agent has used a tool result, keep a note of what it took and drop the body.
 
-**When it works.** Whenever a tool result has been read and acted on.
+A web search returns, say, 8 KB of snippets (an illustrative size). The agent picks two addresses, fetches them and moves on. The 8 KB stay in layer 05 and are sent again on every later call. A note such as `[search results: 2 URLs selected, see fetch outputs]` does the same job, and if the snippets are needed again, the call can be repeated.
 
-A web-search tool returns, say, 8 KB of result snippets (an illustrative size). The agent reads them, picks two URLs to fetch, and moves on, but the 8 KB stays in layer 05 for the rest of the session, paid for on every later call. Replacing the body with a note such as `[search results: 2 URLs selected, see fetch outputs]` costs the answer nothing, and if the original results are needed again, the call can be repeated.
+**Token reduction (illustrative):** 70 to 95 percent of the tool-result tokens, which can be the largest share of a long agent run. **Retention:** close to complete, if the note records what the agent took and the call can be repeated.
 
-**Token reduction (illustrative).** 70 to 95 percent of the tool-result tokens, which can be the largest share of a long agent run's history. **Retention.** Close to complete when the note records what the agent took from the result and the call can be repeated.
+> **Find the mistake.** The expedition's developer clears the result of every tool that only reads. "An ice report has no side effects, so if we need it again, we ask again." On day 60 somebody wants to know why the team turned back on day 12.
 
-**The principle.** Deterministic results that are cheap to fetch again are safe to clear. Expensive, non-deterministic or stateful results (a payment, a write, a call billed per request) are summarised instead, so the record of what happened survives.
+<details>
+<summary>Show the mistake</summary>
 
-Claude Code works this way when its window fills: its documentation (["How Claude Code works"](https://code.claude.com/docs/en/how-claude-code-works), consulted 12 October 2026) says that it "clears older tool outputs first, then summarizes the conversation if needed". The simulation of section 9 shows why that order pays.
+**Asking again brings today's ice, not that of day 12.** That a call does no harm is not enough. It must also give the same answer. For a reading that changes, the note has to hold the values on which the decision rested, with their date.
+
+</details>
+
+**The principle:** results that are deterministic and cheap to fetch again are safe to clear. Expensive, changing or stateful results (a payment, a write, a call billed per request) are summarised, so that a record survives.
+
+> **Watch out.** Clear a payment confirmation like a search result, and later the agent cannot tell whether the payment went through, and may pay again.
 
 ---
 
 ## 5. Technique 4: priority pruning
 
-**Operation.** Give every entry in the window (or every chunk within a layer) a priority class. When over budget, trim from the lowest class first.
+**Operation.** Give each entry a priority class as it arrives. When over budget, sort by class and then by age, and trim from the lowest class until the budget fits.
 
-**When it works.** Requests whose parts differ clearly in importance: the system prompt matters more than a stale tool result.
-
-**Token reduction (illustrative).** 20 to 60 percent, depending on how far down the classes the trimming goes. **Retention.** Everything in the classes kept, nothing in the classes trimmed.
-
-**A practical four-class scheme**, a starting default rather than a standard:
+This suits requests whose parts differ clearly in importance. Four classes are a default:
 
 | Class | Contents | Trim policy |
 |---|---|---|
 | **P0** | System prompt, identity, hard rules | Never trim |
 | **P1** | Last three user turns, the current goal | Never trim until the budget cannot be met otherwise |
-| **P2** | Older history; retrieved chunks beyond the top three | Trim first |
+| **P2** | Older history; retrieved chunks beyond the top three | Trim after P3 |
 | **P3** | Stale tool results, expired memory entries | Trim eagerly; clear by default |
 
-"Top three" means the three highest-scoring chunks in layer 04, retrieved chunks, which retrieval-augmented generation (RAG) fills (posts 09 to 11). Tag every entry with its class as it lands in the budget, sort by class and then by age, and drop from the bottom until the budget fits.
+"Top three" means the highest-scoring chunks in layer 04, which retrieval-augmented generation (RAG) fills ([post 11](ctx-011)).
 
-Pruning is blind inside a class. On the toy replay set of section 10, pruning to 15 percent of the original size dropped older P2 messages oldest first, decisions included, and kept 16 of 22 key facts; promoting decisions to P1 keeps them. Pruning composes well with the other techniques, as a default trim mechanism with summarisation kept for when even P2 trimming cannot meet the budget.
+**Token reduction (illustrative):** 20 to 60 percent, depending on how far down the classes you go. **Retention:** everything in the classes kept, nothing in those trimmed.
+
+> **Watch out.** Pruning is blind inside a class. Pruned to fit 15 percent of its size, our toy replay set lost older P2 messages oldest first, decisions included, and kept 16 of 22 key facts. Promote decisions to P1.
+
+Let pruning trim by default, and keep summarisation for when even trimming P2 cannot meet the budget.
 
 ---
 
 ## 6. Technique 5: semantic chunking
 
-**Operation.** Group the history by topic, summarise each topic on its own, and put the topic summaries in place of the turns.
+**Operation.** Group the history by topic, summarise each topic on its own, and put these summaries in place of the turns.
 
-**When it works.** Sessions that have moved across distinct sub-topics. A coding session that touched authentication, then billing, then an interface bug is better served by three topic summaries than by one chronological one.
+A coding session went from authentication to billing to an interface bug. Three topic summaries serve it better than one in order of time, because facts about one subject stay together. The technique breaks when the topics are tightly intertwined, and a short session does not need it.
 
-**When it breaks.** Sessions whose topics are tightly intertwined, and sessions short enough for simpler techniques.
+**Token reduction (illustrative):** 80 to 95 percent. **Cost:** the highest on this list, a clustering pass and then a summary call per topic. So keep it for long sessions, where many later turns share the cost.
 
-**Token reduction (illustrative).** 80 to 95 percent. **Retention.** Facts stay next to the other facts about the same subject, which a chronological summary can split.
+A simple version runs every *N* turns. It embeds each turn, clusters the embeddings (HDBSCAN, agglomerative clustering, or k-means with a sensible number of clusters *k*), and summarises each cluster with the prompt of Section 3.
 
-**Cost.** The highest on this list: a clustering pass, then one summary call per topic. It is reserved for long-lived sessions where the cost is spread over many later turns.
-
-A simple implementation: every *N* turns, embed each turn, cluster the embeddings (HDBSCAN, agglomerative clustering, or k-means with a sensible number of clusters *k*), summarise each cluster with the prompt of section 3, and replace the turns with the summaries. The name is shared with an ingestion technique that splits documents at topic boundaries before indexing ([post 10](ctx-010)); here it is applied to the history.
+> **Good to know.** The same name is used in document ingestion, for splitting a document at topic boundaries before it is indexed. Here it is applied to the history.
 
 ---
 
 ## 7. Technique 6: token-level prompt compression (LLMLingua, RECOMP)
 
-The five techniques above work on whole turns, tool results or topics. Token-level compression deletes the individual words a downstream model can do without, leaving a prompt that is shorter and still usable by a model, though no longer fluent for a human.
+This technique deletes single words that the model can do without. What remains is no longer fluent for a human, and a model can still use it.
 
-**LLMLingua** (Jiang et al., EMNLP 2023) uses a small language model to score tokens by perplexity, roughly how surprising each one is, and drops the predictable ones. Its abstract reports "up to 20x compression with little performance loss" on the authors' benchmarks. **LLMLingua-2** (Pan et al., Findings of ACL 2024) recasts the task as token classification, keep or drop, with a small encoder trained on data distilled from a larger LLM; the authors report it runs 3 to 6 times faster than earlier prompt compressors and cuts end-to-end latency by 1.6 to 2.9 times at compression ratios of 2 to 5 times.
+- **LLMLingua** (Jiang et al., EMNLP 2023) lets a small language model score tokens by perplexity, roughly how surprising each one is, and drops the predictable ones. Its abstract reports "up to 20x compression with little performance loss" on four datasets.
+- **LLMLingua-2** (Pan et al., Findings of ACL 2024) trains a small encoder to decide for each token: keep or drop. The training data was distilled from a larger LLM. The authors report that it runs 3 to 6 times faster than earlier prompt compressors, and that it speeds up the whole call by 1.6 to 2.9 times at compression ratios of 2 to 5.
+- **RECOMP** (Xu, Shi and Choi, arXiv 2023) is made for retrieved documents. An *extractive* compressor selects useful sentences, and an *abstractive* one writes a short synthesis. The authors report compression to as little as 6 percent of the length with minimal loss, on language modelling and question answering.
 
-**RECOMP** (Xu, Shi and Choi, arXiv 2023) is the retrieval-specific relative: an *extractive* compressor selects the most useful sentences of the retrieved documents and an *abstractive* one writes a short synthesis of them, before the answering model sees them. The authors report compression to as little as 6 percent of the original length with minimal loss on their tasks. Its aim is that of tool-result clearing, applied to layer 04: fewer tokens for the same evidence.
+These figures hold for the papers' own benchmarks. Measure your traffic, and count the compressor's time and cost.
 
-**When it works.** Fixed, verbose context sent many times: long retrieved contexts, blocks of few-shot examples, long static instructions.
+Token-level compression suits long, fixed context that is sent many times: retrieved documents, blocks of few-shot examples, long instructions. It does not suit text that a human reads or quotes, nor short prompts, where the compressor costs more than it saves.
 
-**When it breaks.** Anything a human reads or quotes verbatim, and short prompts where the compressor's own call costs more than it saves. It also interacts badly with prompt caching: a prefix rewritten on every call never matches the cached one and loses the cache-read discount ([post 05](ctx-005), section 4), so the stable part is compressed once, reviewed, and then cached as it is.
-
-**Token reduction.** The figures above are the papers' own, on their benchmarks; other traffic is measured before the technique is trusted, with the compressor's latency and cost added to the budget.
+> **Watch out.** Do not run a compressor over the system prompt on every call. If its output varies, the prefix never matches the cached one ([post 05](ctx-005), Section 4). Cache-read tokens fall to zero, and the bill can rise although the prompt got shorter. Compress the stable part once, review it, and cache the result.
 
 ---
 
 ## 8. Two Claude Code commands: `/compact` and `/clear`
 
-Claude Code, Anthropic's coding agent, exposes two of these techniques as slash commands, described in its ["Commands"](https://code.claude.com/docs/en/commands) reference and "How Claude Code works" page (both consulted 12 October 2026).
+Claude Code, Anthropic's coding agent, offers two of these techniques as commands (["Commands"](https://code.claude.com/docs/en/commands) and ["How Claude Code works"](https://code.claude.com/docs/en/how-claude-code-works); all pages in this section were consulted on 23 December 2026).
 
-- **`/compact [instructions]`** is summarisation (section 3) of the conversation so far: the reference describes it as freeing context "by summarizing the conversation so far", with optional focus instructions (`/compact focus on the API changes` is the documentation's example). Claude Code also compacts automatically as the window approaches its limit, clearing older tool outputs before it summarises, and a "Compact Instructions" section in the project's `CLAUDE.md` steers what the summary keeps. The documentation gives the automatic trigger as a window size in tokens, adjustable with `/autocompact`, and states no default percentage, so the thresholds of section 9 are this series' policy values, not Claude Code's.
-- **`/clear`** starts "a new conversation with empty context" (aliases `/reset` and `/new`); the commands page notes that it keeps project memory. It is windowing (section 2) with a window of zero, for a genuine task boundary.
+- **`/compact [instructions]`** frees context "by summarizing the conversation so far". You can give it a focus, such as `/compact focus on the API changes`, or add a "Compact Instructions" section to the project's `CLAUDE.md`.
+- **`/clear`** starts "a new conversation with empty context". `/resume` brings the old conversation back. This is windowing with a window of zero, for a real change of task.
 
-Neither is this post's tool-result clearing (section 4), which drops one verbose tool body and leaves the rest of the conversation in place. The rule of thumb: `/compact` to keep the thread but shrink it, `/clear` when the thread is done, tool-result clearing continuously.
+So `/compact` keeps the thread and shrinks it, and `/clear` ends it. Neither is tool-result clearing, which drops one long body and leaves the conversation in place.
+
+Claude Code also compacts on its own, near a limit that `/autocompact` adjusts. On current models with a million-token window, that limit is 400,000 tokens by default, and compaction runs at about 367,000 (["Model configuration"](https://code.claude.com/docs/en/model-config)). The documentation warns that "detailed instructions from early in the conversation may be lost".
+
+### The same operations in an API
+
+For an agent of your own, the provider's application programming interface (API) can do part of the work:
+
+| Operation | Feature | When it runs |
+|---|---|---|
+| Tool-result clearing | Anthropic's ["Context editing"](https://platform.claude.com/docs/en/build-with-claude/context-editing), in beta: `clear_tool_uses_20250919` | by default above 100,000 input tokens; the three most recent tool uses stay |
+| Summarisation | Anthropic's ["Compaction overview"](https://platform.claude.com/docs/en/build-with-claude/compaction), in beta | on request, or at a threshold, by default 150,000 input tokens |
+| Compaction | OpenAI's ["Compaction"](https://developers.openai.com/api/docs/guides/compaction) in the Responses API | on request, or at the threshold you set |
+
+> **Tip.** Anthropic returns its summary as text, so you can look for a missing fact. OpenAI's compacted item is "opaque and not intended to be human-interpretable". There, test by asking the next turn's question.
 
 ---
 
 ## 9. The two triggers: 80 and 95 percent
 
-A compression policy is two thresholds and an action at each, measured against the input budget: the context window minus the output reserve that `max_tokens` holds back ([post 04](ctx-004)). The two numbers are illustrative defaults, a starting point and not a measured law.
+A policy needs two thresholds, each with an action. Both are shares of the **input budget**, the input tokens that you choose to spend per call. The two numbers are illustrative defaults.
 
-- **At 80 percent of the budget, the soft trigger.** Run the cheap operations, tool-result clearing and P3 pruning, oldest first, until the input is under 60 percent. No model is called.
-- **At 95 percent, the hard trigger.** Summarise, or semantically chunk, the older part of the conversation, keeping the most recent turns verbatim. The agent tells the user it is compressing earlier conversation, and the original turns go to a separate log for debugging.
+- **At 80 percent, the soft trigger.** Clear stale tool results and prune class P3, oldest first, until the input is under 60 percent. No model is called.
+- **At 95 percent, the hard trigger.** Summarise the older part, as a whole or by topic, and keep the most recent turns verbatim. The agent tells the user that it is compressing, and the original turns go to a separate log.
 
-Both move down when token usage varies a lot from turn to turn (long tool outputs, deep retrieval) and up when it varies little.
+> **Find the mistake.** A team moves its agent from a model with a 200,000-token window to Claude Sonnet 5.6, with a million. It sets both triggers to 80 and 95 percent of the new window, and reports: "Whole sessions run without a single summary. Nothing gets lost any more."
 
-[`compaction_policy.py`](codebox) replays one illustrative session against this policy. The window is Claude Sonnet 4.5's 200,000 tokens (Anthropic, ["Context windows"](https://platform.claude.com/docs/en/build-with-claude/context-windows), consulted October 2026, as [post 04](ctx-004) cites it), less [post 04](ctx-004)'s illustrative output reserve of 20,000, an input budget of 180,000 tokens. Layers 01 to 04 take 8,300 tokens on every call ([post 04](ctx-004)'s support agent), and every turn appends 1,400 tokens of messages and one tool result of 800 to 9,000 tokens to layer 05, all illustrative sizes. It prints:
+<details>
+<summary>Show the mistake</summary>
+
+**The policy has been switched off.** The session that we simulate below would end at about 620,000 tokens and never reach 80 percent of a million. That last call alone would cost 1.24 dollars of input without a cache. And "nothing gets lost" is not measured: every fact is in the window, but accuracy can fall as it fills. Take the percentages of a budget that you chose, and not of what the model can hold.
+
+</details>
+
+[`compaction_policy.py`](codebox) replays one session against this policy. Claude Sonnet 5.6 could take 980,000 input tokens, after [post 04](ctx-004)'s output reserve of 20,000. We choose a budget of 180,000. Layers 01 to 04 take 8,300 tokens on every call, as in post 04's support agent. Each turn adds 1,400 tokens of messages and a tool result of 800 to 9,000 tokens. All sizes are illustrative.
+
+The hero figure draws three runs. Without compression the input passes the budget at turn 31. Summarising alone holds it, at the price of four lossy summaries in 110 turns. With the soft trigger in front, the first six passes bring the input back under 60 percent. From turn 68 they miss that target, because the clearable results run out, and the one summary comes at turn 98.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
-window 200000, output reserve 20000, input budget 180000
+window 1000000, output reserve 20000, input budget 180000
 triggers: soft 80%, hard 95%, soft target 60%; 110 turns
 
 none            first over budget:  31   soft passes:  0   summaries: 0 at turns []
@@ -206,27 +281,68 @@ two-trigger policy, usage of the input budget before -> after
   soft passes that reached 60%: turns [25, 32, 38, 46, 53, 61]
   first soft pass that did not: turn 68 (82.5% -> 68.8%)
   summary: turn 98 (95.1% -> 17.8%)
+
+input of the whole session, 5 calls a turn, warm cache, in dollars
+  none             22.84
+  summarise-only   10.86
+  two-trigger      12.93 if the cache before each change is read, 19.23 if not
 ```
 
-The hero figure draws the three runs. Without compression the input passes the budget at turn 31. Summarising alone holds it, at the price of four lossy summaries in 110 turns. With the soft trigger in front, the first six clearing passes each bring the input back under 60 percent; from turn 68 the clearable tool results run out, the passes stop reaching the target, and the one summary comes at turn 98. A soft pass that misses its target is the signal that the hard trigger is near. The figure below shows what each pass removes.
+</details>
 
 ![Four stacked bars of the input, split into layers 01 and 02, layers 03 and 04, the messages, notes and summary of layer 05, and its verbatim tool results. At turn 25 the soft pass cuts the input from 81.8 to 59.1 percent. At turn 98 the summary cuts it from 95.1 to 17.8 percent.](diagrams/02-what-each-pass-removes.svg)
 
-*The soft pass removes tool bodies and nothing else; the summary is the only pass that rewrites what was said.*
+*Only the summary rewrites what was said.*
 
-**Anti-pattern: summarising on every turn.** Each summary is a model call that reads the whole span it replaces, and each rewrites the history, so a prompt cache over the earlier conversation stops matching. Compress on triggers, not on a schedule.
+> **Tip.** Log whether each soft pass reached its target. When passes begin to miss it, the hard trigger is near.
+
+### What a pass does to the cache
+
+A shorter prompt should be a cheaper one. Let's check that for the first soft pass, at turn 25, which cuts the history from 139,000 to 98,000 tokens.
+
+> **Predict first.** The agent runs on Claude Sonnet 5.6 and caches its history. A cached token costs 0.10 dollars per million to read and 2.50 to write. What does the history cost on the next call, compared with no pass?
+>
+> - **A.** Almost 18 times as much
+> - **B.** About 30 percent less, in line with the tokens
+> - **C.** About the same, because the cache absorbs the difference
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** We assume that layers 01 and 02 and the history are cached, and that the changing layers 03 and 04 are sent last. The pass starts with the oldest result, near the front, so almost nothing behind it matches the cache any more. Writing the 98,000 tokens again costs 0.245 dollars. Reading the 139,000 old ones would have cost 0.0139.
+
+</details>
+
+The pass starts 0.231 dollars behind, and each later call saves 0.0041. So it needs about 56 more calls to pay for itself, eleven turns at five calls a turn. Without a cache, it would save 0.082 dollars on every call.
+
+The summary at turn 98 cuts the history from 162,840 to 23,700 tokens. If its call appends the instruction to the cached conversation and writes 3,000 tokens, it pays for itself within seven calls, not counting thinking. Sent as fresh text, as in Section 3, it needs about 29.
+
+![Two falling lines over the calls after a pass, on Claude Sonnet 5.6 with a warm cache. The soft pass of turn 25 starts 0.231 dollars behind and breaks even after about 56 calls. The summary of turn 98 starts 0.090 dollars behind and breaks even within seven.](diagrams/04-cost-of-a-pass.svg)
+
+*Each pass taken alone. Above the zero line, it has cost more than it has saved.*
+
+Over all 110 turns, the script puts the input at about 23 dollars without compression, 11 with summaries alone, and 13 to 19 with two triggers, depending on how much of the cache before each change can still be read. **Clearing first is not the cheapest policy here. You pay 2 to 8 dollars more for one lossy summary instead of four.**
+
+Part of that is waste: from turn 68, our policy makes 20 small passes in 30 turns. So clear in large steps. In Anthropic's context editing, `clear_at_least` sets the smallest step that is "worth breaking your prompt cache".
 
 ---
 
 ## 10. Measuring information retention
 
-A summary that drops the fact the next turn needed is a regression. The way to catch it before it ships:
+How do you find a gap like Ilse's rash before a doctor does?
 
-- **A small replay set.** Real conversations, each with the key facts a later turn needs listed beside it, or with the next turn's correct answer recorded.
-- **The metric.** Run each conversation through the policy, then check which key facts the compressed history still holds, or ask the next turn's question and score the answer. The IRR is the fraction that survive, reported beside the token reduction.
-- **The gate.** A new summary prompt or policy whose IRR falls by more than the run-to-run noise of the measurement blocks the merge.
+1. **Collect a small replay set.** Take real conversations, and list beside each the key facts that a later turn needs, or the right answer to its next question.
+2. **Measure.** Run each conversation through the policy. Check which facts are still there, or ask the next question and score the answer. Report the IRR beside the token reduction.
+3. **Gate.** If a new prompt or policy lowers the IRR by more than the noise between runs, it does not ship.
 
-[`retention.py`](codebox) runs the first two steps on a toy replay set of three conversations with 22 key facts, counting tokens with tiktoken's `o200k_base` encoding. A fact survives when every word of it is still in the compressed history. The summariser is a rule-based stand-in for a model: it keeps what the section 3 prompt asks for (decisions, open questions, stated facts, tool conclusions), so its row measures the prompt's checklist, not a model. It prints:
+[`retention.py`](codebox) does the first two on toy data: three invented conversations with 22 key facts, counted with the `o200k_base` encoding of `tiktoken`. A fact survives when every word of it is still there. The summariser is a stand-in that follows rules and keeps what the prompt of Section 3 asks for, so its row tests that checklist and not a model. The clearing notes are written by hand and name each conclusion, so that row is a best case.
+
+![Eight strips of the same ten-entry history, oldest left: the original, then what windowing, pinned windowing, tool-result clearing, priority pruning, summarisation, semantic chunking and token-level compression keep, removed parts dashed in red. Beside the first five, reduction and IRR: 56.6 and 55, 56.0 and 91, 87.0 and 100, 88.7 and 73, 87.7 and 95 percent.](diagrams/03-six-techniques.svg)
+
+*Each technique removes a different part of the history.*
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 replay set: 3 conversations, 22 key facts, encoding o200k_base
@@ -244,78 +360,131 @@ priority pruning       lost: disk quota, acme-exports, 90 days, damaged, 3,000, 
 summarisation          lost: WhatsApp
 ```
 
-Two lessons hold beyond the toy. The token reduction says nothing about the loss: windowing and pinned windowing remove about the same 56 percent and keep 12 and 20 of the 22 facts. And the losses are specific: the summary lost a customer's preference for WhatsApp, mentioned "by the way" and never picked out as a stated preference; the fix is a line in the prompt, and the replay set is what shows it is needed. The figure below lines up the six techniques by what each removes, with these numbers beside the five the snippet runs.
+</details>
 
-![Eight strips of the same ten-entry history, oldest left: the original, then what windowing, pinned windowing, tool-result clearing, priority pruning, summarisation, semantic chunking and token-level compression keep, removed parts dashed in red. Beside the first five, reduction and IRR: 56.6 and 55, 56.0 and 91, 87.0 and 100, 88.7 and 73, 87.7 and 95 percent.](diagrams/03-six-techniques.svg)
+Two lessons hold beyond the toy. **The token reduction does not show the loss.** Clearing, pruning and summarising each remove almost nine tenths, and lose none, six and one of the facts. **And losses are specific.** The summary lost only that a customer prefers WhatsApp, a remark that began with "By the way". One more line in the prompt repairs that.
 
-*Each technique removes a different part of the history. The reduction column cannot rank them; the IRR column can.*
+> **Tip.** Put remarks made in passing on the list of key facts. If you list only decisions, a prompt that asks for decisions will look perfect.
 
-For a public check, long-context benchmarks such as LongBench (Bai et al., arXiv 2023, ACL 2024), with question answering, summarisation and code tasks in English and Chinese, are where prompt compressors such as LLMLingua-2 report results. This is the same kind of gate as the evaluation of a retrieval pipeline ([post 11](ctx-011)) and of a whole system ([post 20](ctx-020)).
+For a public check, there are benchmarks such as LongBench (Bai et al., arXiv 2023, ACL 2024). The same kind of gate serves retrieval ([post 11](ctx-011)) and whole systems ([post 20](ctx-020)).
 
 ---
 
 ## 11. Picking among the six
 
-- **Default: priority pruning and tool-result clearing.** Cheap, predictable and composable; both can be on from the first release.
-- **Add summarisation** when the length of the conversation is the bottleneck and the gist is enough.
-- **Add semantic chunking** when several long-running threads would lose their structure in one chronological summary.
-- **Add token-level compression** only for large, fixed context sent many times, and only where it can coexist with caching.
-- **Use windowing alone** only when the task is genuinely local; otherwise with pinned turns.
-
-The order matters: clearing and pruning give the headroom that lets the expensive techniques run rarely, as section 9 shows. The technique also follows from the layer that is over budget and the failure mode it feeds, in [post 06](ctx-006)'s names:
+Start with what is too large, and with the failure mode of [post 06](ctx-006) that it feeds:
 
 | What is too large | Layer | Failure mode it feeds | Technique to try first |
 |---|---|---|---|
-| Tool results already read | 05 Conversation history | tool-storm (oversized results) | tool-result clearing |
+| Tool results already read | 05 Conversation history | lost-in-the-middle; worsens a tool-storm | tool-result clearing |
 | A long history, key turns in the middle | 05 Conversation history | lost-in-the-middle | summarise older turns into a brief near the start |
 | Old turns on a topic the session has left | 05 Conversation history | distraction | semantic chunking, or windowing with pins |
 | Two versions of one fact | 05, or 03 Memory and state | conflict | a summary that keeps only the latest decision |
 | A long retrieved payload on every turn | 04 Retrieved chunks | lost-in-the-middle | RECOMP-style extraction, or pruning past the top three |
 | Few-shot examples, static instructions | 01 System prompt | none; a cost problem | token-level compression, once, then cached |
 
-Layer 06, the user instruction, is never compressed: it is the trigger of the call, small and last. [Post 06](ctx-006)'s first fix for distraction remains a tighter select step; compression is the fix only when the distracting material is the session's own history.
+By default, begin with **clearing and pruning**. They are predictable and can be on from the first release. Add **summarisation** when the conversation is too long and the gist is enough, and **semantic chunking** when several threads would lose their structure in one summary. **Token-level compression** is for large, fixed context sent many times, and **windowing** without pins only for local tasks.
+
+Layer 06, the user instruction, is never compressed: it is the reason for the call, small and last. For distraction, a tighter select step remains the first fix, unless the session's own history distracts.
 
 ---
 
 ## 12. When compression is the wrong answer
 
-Compression is lossy by construction, so sometimes the right move is to keep the material out of the window in the first place. That is the isolate operation ([post 13](ctx-013)), the better answer whenever compression would throw away something the task cannot lose.
+Most compression loses something. When the task cannot afford that, keep the material out of the window in the first place: isolate it ([post 13](ctx-013)). Three signs point there.
 
-Isolate rather than compress when:
+- **The material is exact and irreplaceable:** code, legal text, financial figures, tool outputs that will be quoted. A lossy pass can corrupt them. A sub-agent whose own window holds the full text does the work and returns only the conclusion.
+- **The context is really several unrelated jobs.** Compressing three threads together treats the distraction that each causes the others, without curing it. Separate windows do.
+- **Somebody has to audit the result.** A summary does not say what it left out. The hand-off to a sub-agent is explicit and can be inspected.
 
-- **The material is exact and irreplaceable.** Code, legal text, financial figures, tool outputs that will be quoted verbatim. Any lossy pass corrupts them; a sub-agent whose own window holds the full text does the work and returns only the conclusion.
-- **The context is really several unrelated jobs.** Compressing the combined history of three loosely related threads treats the distraction each causes the others ([post 06](ctx-006)) without curing it; separate windows remove those tokens from each other's context entirely.
-- **Auditability is required.** A summariser that drops a fact leaves no trace; a sub-agent boundary makes the hand-off explicit and inspectable.
+The two go together: compress within a window, isolate across windows.
 
-The two are complementary: compress within a window, isolate across windows. A policy that keeps losing facts on the replay set however its prompt is tuned is the signal to isolate rather than compress harder.
+> **Watch out.** If the policy keeps losing facts on the replay set whatever you change, stop tuning the prompt and isolate.
 
 ---
 
-## 13. What can go wrong?
+## Case file: the radio hour
 
-- **The summary drops the one fact the next turn needs.** A preference stated in passing slips past the summary prompt's checklist, and three turns later the agent contradicts it. The trace shows a summary event just before the regression; a replay set listing that preference fails the change before it ships.
-- **A summariser rewrites the rules.** The compaction span includes the system prompt or the first turn, and "refunds above 3,000 rupees need approval" becomes "large refunds are reviewed". The rule is broken only after the first compaction.
-- **A non-repeatable tool result is cleared.** A payment confirmation is cleared like a search result; later the agent cannot tell whether the payment went through, and calls the tool again.
-- **The soft pass stops reaching its target unnoticed.** Usage then creeps towards the hard trigger, as in section 9 from turn 68 to turn 98, and every call pays for a fuller window. Logging whether each soft pass reached its target turns this into an alert.
-- **Token-level compression on a cached prefix.** A compressor rewrites the system prompt on every call; the cache-read tokens in the usage block fall to zero, and the input bill rises although the prompt got shorter.
+Back to the expedition, which is invented, like its numbers. After the affair of the rash, you are asked to approve a new compression policy. The assistant runs on Claude Sonnet 5.6.
+
+Two summary prompts were tried on a replay set with 50 key facts:
+
+| | Prompt P | Prompt Q |
+|---|---|---|
+| Token reduction | 84% | 88% |
+| Key facts kept | 44 of 50 | 47 of 50 |
+| Lost | six, among them the half-empty depot at marker 14, but not Ilse's rash | three: two birthdays and Ilse's rash |
+
+> **Case question 1.** What do you approve?
+>
+> - **A.** Prompt Q as it is, because it is ahead on both numbers
+> - **B.** Prompt P as it is, because it keeps the rash
+> - **C.** Prompt Q, with the medical notes pinned outside the span that it summarises, if the replay set confirms it
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** The IRR counts each fact as one, and a birthday is not a rash. So read the list of losses and not only the ratio. B saves the rash and sends the team to a half-empty depot. What must not be lost should not depend on a summary at all. Pin it, and measure the change like any other.
+
+</details>
+
+The team can use the radio for one hour a day. In that hour the assistant answers about 40 calls, a minute or two apart, and then it is silent until the next day. Its history is cached with the default lifetime of five minutes. It now holds 90,000 tokens. Clearing old tool results would leave 60,000, and today's hour will push the input over the soft trigger.
+
+> **Case question 2.** When do you run the soft pass?
+>
+> - **A.** In the middle of the hour, at the moment the trigger fires
+> - **B.** Just before the first call of the hour
+> - **C.** Not at all, because every pass breaks the cache
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** Overnight the cache has expired, so the first call has to write the history anyway: 0.225 dollars for 90,000 tokens, or 0.15 for 60,000. Run then, the pass breaks nothing, and it saves money from the first call. In the middle of the hour, it would throw away a warm cache and pay for a second write. C is a rule from a busy agent, applied to a quiet one.
+
+</details>
+
+Last, the organisers want a report on the accident of day 31, with the exact time and wording of 140 radio messages. The summary has two lines about that day.
+
+> **Case question 3.** How does the assistant write it?
+>
+> - **A.** A sub-agent reads the original messages in the log and returns the quotations.
+> - **B.** The summary's cap is raised, so that day 31 gets more room.
+> - **C.** The history is compressed by tokens instead, so that every message stays.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** Exact words are what a lossy pass cannot promise. With B, a longer summary is still a summary, and the messages have already left the history. C deletes words from the very sentences that are to be quoted. The report is possible only because somebody kept the original turns in a log.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Approve prompt Q with the medical notes pinned, one soft pass before each radio hour, and a log of every original message. Add the rash and the depot to the replay set, because yesterday's loss is tomorrow's test. And tell the doctor to ask Ilse as well.
+
+</details>
 
 ---
 
 ## Common pitfalls
 
-1. **Skipping tool-result clearing.** Tool results can be the largest share of a long run's history, and clearing them costs no model call.
-2. **Summarising what could be cleared.** A deterministic result that can be fetched again is cleared, not summarised.
-3. **No replay set.** Without one, the next "improvement" to the summary prompt regresses silently.
-4. **Compressing on every turn.** Every summary is a second model bill and a broken cache; compression runs on triggers.
-5. **Treating windowing as a complete strategy.** It loses everything outside the window, however important; pins are the minimum.
-6. **Letting a summariser see P0.** The system prompt and the pinned turns stay out of every compaction span.
+The traps, once more:
+
+1. Judging a pass by the tokens it removes.
+2. Letting a summariser rewrite the system prompt or the pinned turns.
+3. Clearing a result that no second call can bring back.
+4. Setting the triggers as shares of a huge window.
+5. Counting the saving and forgetting the broken cache.
+6. Changing a summary prompt without a replay set, or reading only its ratio.
 
 ---
 
 ## Further reading
 
-- Anthropic, ["How Claude Code works"](https://code.claude.com/docs/en/how-claude-code-works) and ["Commands"](https://code.claude.com/docs/en/commands) (Claude Code documentation, consulted 12 October 2026): automatic compaction, `/compact` and `/clear`.
-- Martin, L., ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) (June 2025): summarisation and trimming, the compress techniques this post splits into six.
+- Anthropic, Claude Code documentation: ["How Claude Code works"](https://code.claude.com/docs/en/how-claude-code-works), ["Commands"](https://code.claude.com/docs/en/commands) and ["Model configuration"](https://code.claude.com/docs/en/model-config) (consulted 23 December 2026).
+- Anthropic, ["Context editing"](https://platform.claude.com/docs/en/build-with-claude/context-editing) and ["Compaction overview"](https://platform.claude.com/docs/en/build-with-claude/compaction), and OpenAI, ["Compaction"](https://developers.openai.com/api/docs/guides/compaction) (consulted 23 December 2026).
+- Martin, L., ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) (June 2025).
 - Jiang, H. *et al.*, ["LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models"](https://arxiv.org/abs/2310.05736) (EMNLP 2023).
 - Pan, Z. *et al.*, ["LLMLingua-2: Data Distillation for Efficient and Faithful Task-Agnostic Prompt Compression"](https://arxiv.org/abs/2403.12968) (Findings of ACL 2024).
 - Xu, F., Shi, W. and Choi, E., ["RECOMP: Improving Retrieval-Augmented LMs with Compression and Selective Augmentation"](https://arxiv.org/abs/2310.04408) (arXiv 2023).

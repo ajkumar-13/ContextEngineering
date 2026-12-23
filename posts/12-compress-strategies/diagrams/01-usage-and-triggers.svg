@@ -138,7 +138,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="681">Clearing tool results first postpones the lossy summary</text>
-<text x="40" y="76" class="t-subtitle" data-w="641">One simulated session, illustrative sizes: 110 turns against a 180,000-token input budget.</text>
+<text x="40" y="76" class="t-subtitle" data-w="721">One simulated session, illustrative sizes: 110 turns against a chosen input budget of 180,000 tokens.</text>
 <g data-grid="skip">
 <rect x="96" y="128" width="672" height="50" class="f-red-soft" data-fit="skip"/>
 <path d="M96,428H768M96,378H768M96,328H768M96,278H768M96,228H768M96,178H768M96,128H768" class="gridline"/>
@@ -178,5 +178,5 @@
 <g data-grid="skip">
 <text x="328.15" y="158" class="t-label f-red-ink" data-w="244">no compression: over it from turn 31</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="592">The soft pass needs no model call; the summary is kept for when nothing cheaper is left.</text>
+<text x="40" y="504" class="t-note" data-w="539">The soft pass calls no model and rewrites no message. The summary does both.</text>
 </svg>

@@ -18,38 +18,38 @@
         "retention"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An assistant keeps only the last eight turns of its conversation history and drops the rest. Which statement describes what it retains?",
+      "updated": "2026-12-23",
+      "prompt": "An assistant keeps only the last eight turns of its conversation history and drops the rest. What does it still have?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Everything inside the eight turns and nothing older, however important the older turn was.",
+          "text": "Everything in the eight turns and nothing older, however important the older turn was.",
           "correct": true,
-          "feedback": "Right. Windowing's retention is bimodal: complete inside the window, zero outside it, which is why pinned turns are added."
+          "feedback": "Right. Inside the window everything survives, and outside it nothing does. That is why important turns are pinned."
         },
         {
           "key": "b",
-          "text": "The most important facts from older turns, because the model remembers them from earlier calls.",
+          "text": "The most important facts of the older turns, because the model remembers them from earlier calls.",
           "correct": false,
-          "feedback": "The model keeps no memory between calls; what is dropped from the window is gone unless something else writes it down."
+          "feedback": "The model keeps no memory between calls. What has left the window is gone, unless something wrote it down elsewhere."
         },
         {
           "key": "c",
           "text": "A short summary of the older turns, written when they leave the window.",
           "correct": false,
-          "feedback": "That is summarisation. Windowing writes nothing; it only drops the older turns."
+          "feedback": "That is summarisation. Windowing writes nothing. It only drops the older turns."
         },
         {
           "key": "d",
-          "text": "The older turns in shortened form, with low-information words removed.",
+          "text": "The older turns in a shortened form, without the words that carry little information.",
           "correct": false,
-          "feedback": "That describes token-level compression such as LLMLingua, a different technique that keeps every turn in shorter form."
+          "feedback": "That is token-level compression, as in LLMLingua. It keeps every turn, but in a shorter form."
         }
       ],
-      "explanation": "Windowing drops everything older than the last N turns or M tokens. What is inside the window survives verbatim and what is outside is lost, so a fact stated twelve turns ago disappears from an eight-turn window.",
+      "explanation": "Windowing drops everything older than the last N turns or M tokens. What is inside stays word for word, and what is outside is lost. A fact that was stated twelve turns ago is not in a window of eight turns.",
       "hints": [
-        "Ask what happens to a turn on the day it slides out of the window."
+        "Ask what happens to a turn at the moment when it leaves the window."
       ]
     },
     {
@@ -68,39 +68,39 @@
         "clear"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Midway through a long refactor in Claude Code, the conversation has grown large, but the work on the same refactor must go on with its decisions intact. Which command fits?",
+      "updated": "2026-12-23",
+      "prompt": "You are in the middle of a long refactor in Claude Code. The conversation has grown large, but you want to go on with the same work and keep its decisions. Which command fits?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "`/clear`, because it frees the most space at once.",
           "correct": false,
-          "feedback": "It does free everything, by starting a new conversation with empty context; the refactor's decisions in the conversation would be lost with it."
+          "feedback": "It frees everything, because it starts a new conversation with empty context. The decisions of the refactor would not be in it."
         },
         {
           "key": "b",
-          "text": "`/compact`, with focus instructions if some part of the work matters most.",
+          "text": "`/compact`, with a focus if one part of the work matters most.",
           "correct": true,
-          "feedback": "Right. `/compact` summarises the conversation so far and keeps going; optional instructions steer what the summary keeps."
+          "feedback": "Right. `/compact` summarises the conversation so far and goes on with it. The focus tells it what the summary should keep."
         },
         {
           "key": "c",
-          "text": "`/context`, because it removes the tool outputs the conversation no longer needs.",
+          "text": "`/context`, because it removes the tool outputs that are no longer needed.",
           "correct": false,
-          "feedback": "`/context` shows what is using the window and suggests optimisations; it does not remove anything."
+          "feedback": "`/context` shows what is using the window. It removes nothing."
         },
         {
           "key": "d",
-          "text": "None: Claude Code never compacts on its own, so the session has to be restarted.",
+          "text": "None. Claude Code never compacts on its own, so the session has to be restarted.",
           "correct": false,
-          "feedback": "Claude Code compacts automatically as the window approaches its limit, clearing older tool outputs and then summarising."
+          "feedback": "Claude Code also compacts on its own, near a limit that you can adjust. And you can compact earlier, with a command."
         }
       ],
-      "explanation": "Anthropic's Claude Code documentation (consulted 12 October 2026) describes `/compact [instructions]` as summarising the conversation so far to free context, and `/clear` as starting a new conversation with empty context. Keeping the thread but shrinking it is `/compact`.",
+      "explanation": "In Anthropic's Claude Code documentation (consulted 23 December 2026), `/compact [instructions]` frees context by summarising the conversation so far, and `/clear` starts a new conversation with empty context. To keep the thread and shrink it, use `/compact`.",
       "hints": [
-        "One command keeps the thread, the other ends it.",
-        "Decide whether the decisions of the conversation so far must survive."
+        "One command keeps the thread, and the other ends it.",
+        "Do the decisions of the conversation so far have to survive?"
       ]
     },
     {
@@ -118,39 +118,39 @@
         "safety"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An agent's history holds four tool results that it has already read. Which one should not be cleared to a one-line note, but summarised so the record survives?",
+      "updated": "2026-12-23",
+      "prompt": "An agent has already read four tool results in its history. Which one should be summarised, so that a record survives, and not cleared to a bare note?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "A web search that returned twenty snippets, two of which were fetched.",
           "correct": false,
-          "feedback": "A search is cheap and can be issued again; once the two URLs were chosen, the snippets are safe to clear."
+          "feedback": "A search is cheap and can be sent again. Once the two addresses are chosen, the snippets are safe to clear."
         },
         {
           "key": "b",
           "text": "A read of a configuration file that has not changed since.",
           "correct": false,
-          "feedback": "Reading an unchanged file is deterministic and cheap to repeat, which is the case clearing is made for."
+          "feedback": "Reading an unchanged file gives the same text at little cost. Clearing is made for this case."
         },
         {
           "key": "c",
-          "text": "The confirmation returned by a call that charged the customer's card.",
+          "text": "The confirmation of a call that booked a courier for the customer.",
           "correct": true,
-          "feedback": "Right. A payment is stateful and must not be repeated; if its result is cleared, the agent may not know whether the charge happened and call again."
+          "feedback": "Right. A booking must not be made twice. Without its record, the agent may not know that a courier is on the way, and may send a second one."
         },
         {
           "key": "d",
-          "text": "A lookup of an order's shipping status that was used in the last answer.",
+          "text": "The price list of last year, which was looked up for the last answer.",
           "correct": false,
-          "feedback": "A status lookup can be repeated at little cost; if a later turn needs it, the call is issued again."
+          "feedback": "Last year's prices do not change any more, and looking them up costs little. If a later turn needs them, the call can be repeated."
         }
       ],
-      "explanation": "Clearing is safe for results that are deterministic and cheap to fetch again. A call with side effects, such as a payment or a write, is summarised instead, so the agent keeps the record of what happened.",
+      "explanation": "Clearing is safe for results that are deterministic and cheap to fetch again. The result of a call with a side effect, such as a booking or a write, is summarised, so that the agent keeps a record of what happened.",
       "hints": [
-        "Ask which of the four calls could be issued a second time without harm.",
-        "Look for the call with a side effect."
+        "Which of the four calls could be sent a second time without harm?",
+        "Look for the call that changes something in the world."
       ]
     },
     {
@@ -168,38 +168,38 @@
         "measurement"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "On the same replay set, two windowing policies each remove about 56 percent of the history's tokens. One keeps 12 of 22 key facts and the other 20 of 22. What does this show?",
+      "updated": "2026-12-23",
+      "prompt": "On the same replay set, two summary prompts each remove 90 percent of the tokens. With the first, 18 of 30 key facts survive, and with the second, 27. What does this show?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Token reduction alone cannot rank compression policies; the retained facts have to be measured too.",
+          "text": "Token reduction alone cannot rank compression policies. You also have to measure which facts survive.",
           "correct": true,
-          "feedback": "Right. The same reduction hid an IRR of 55 percent against 91 percent; the difference is which entries were kept, not how many tokens."
+          "feedback": "Right. The same reduction went with an IRR of 60 percent and one of 90. What counts is which facts were kept."
         },
         {
           "key": "b",
           "text": "The difference must be noise, because policies with the same reduction keep the same facts.",
           "correct": false,
-          "feedback": "Equal reductions say nothing about which entries survive; pinning the first turn and the decisions kept eight more facts at the same size."
+          "feedback": "The reduction does not say which facts survive. Two summaries of the same length can name quite different things."
         },
         {
           "key": "c",
-          "text": "The policy with fewer facts kept is better, because it is more aggressive.",
+          "text": "The policy that keeps fewer facts is better, because it is more aggressive.",
           "correct": false,
-          "feedback": "Both remove the same share of tokens, so neither is more aggressive; one simply loses more of what the next turns need."
+          "feedback": "Both remove the same share of the tokens, so neither is more aggressive. One simply loses more of what later turns need."
         },
         {
           "key": "d",
           "text": "The replay set is too small to say anything, so token reduction should be used instead.",
           "correct": false,
-          "feedback": "A small replay set is still the measurement that catches lost facts; token reduction cannot see them at any size."
+          "feedback": "A small replay set can already show lost facts. Token reduction cannot show them at any size."
         }
       ],
-      "explanation": "Section 10's toy replay set shows plain windowing and pinned windowing at 56.6 and 56.0 percent reduction with IRRs of 55 and 91 percent. The reduction column cannot rank them; the IRR column can.",
+      "explanation": "In Section 10, clearing, pruning and summarising each remove almost nine tenths of the tokens, and lose none, six and one of the 22 facts. The reduction hides the difference, and the IRR shows it.",
       "hints": [
-        "Compare what the two numbers measure."
+        "Compare what the two numbers count."
       ]
     },
     {
@@ -217,42 +217,42 @@
         "lost-in-the-middle"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "connects": [
         "ctx-006"
       ],
-      "prompt": "Users of a long-running assistant report that it ignores an instruction they gave forty turns ago, although the instruction is still in the window. The history is 60,000 tokens and the turn sits near its middle. Which failure mode and which compress technique fit first?",
+      "prompt": "Users of a long-running assistant report that it ignores an instruction that they gave forty turns ago. The instruction is still in the window. The history has 60,000 tokens, and the instruction stands near its middle. Which failure mode is the most likely, and which technique would you try first?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Lost-in-the-middle; summarise the older turns into a brief near the start and keep the recent turns verbatim.",
+          "text": "Lost-in-the-middle. Summarise the older turns into a brief near the start, and keep the recent turns verbatim.",
           "correct": true,
-          "feedback": "Right. The content is present but sits deep in a long input; post 06 pairs this mode with compress and isolate, and the summary moves the instruction out of the middle."
+          "feedback": "Right. The instruction is there, but deep inside a long input. The summary brings it out of the middle and makes the input shorter."
         },
         {
           "key": "b",
-          "text": "Distraction; lower top-k on the retrieved chunks.",
+          "text": "Distraction. Lower top-k for the retrieved chunks.",
           "correct": false,
-          "feedback": "Lowering top-k tightens layer 04, retrieved chunks; the instruction here sits in layer 05, conversation history, and nothing in the report points to off-topic retrieval."
+          "feedback": "That tightens layer 04, retrieved chunks. The instruction stands in layer 05, conversation history, and nothing in the report points to off-topic chunks."
         },
         {
           "key": "c",
-          "text": "Tool-storm; clear the tool results.",
+          "text": "Tool-storm. Clear the tool results.",
           "correct": false,
-          "feedback": "Tool-storm is runaway tool calls; nothing in the report describes repeated calls, and clearing tool results does not move the instruction."
+          "feedback": "A tool-storm is a run of tool calls that gets nowhere, and the report describes none."
         },
         {
           "key": "d",
-          "text": "Conflict; delete the older copy of the instruction.",
+          "text": "Conflict. Delete the older copy of the instruction.",
           "correct": false,
-          "feedback": "Conflict needs two parts of the window that disagree; here one instruction is present and simply used poorly."
+          "feedback": "A conflict needs two parts of the window that disagree. Here there is one instruction, and it is not followed."
         }
       ],
-      "explanation": "Post 06 defines lost-in-the-middle as content that is in the window but sits where the model uses it poorly, with summarising old history among its first fixes. Section 11 maps a long history with the key turns in the middle to summarisation.",
+      "explanation": "Post 06 describes lost-in-the-middle: the content is in the window, but at a place where the model uses it less reliably. In Section 11, a long history with key turns in the middle leads to a summary near the start.",
       "hints": [
-        "The instruction is still present; ask why it is used poorly.",
-        "Look up which failure mode post 06 ties to position in a long input."
+        "The instruction is there. Ask why it may be used poorly.",
+        "Which failure mode of post 06 depends on the position in a long input?"
       ]
     },
     {
@@ -270,42 +270,42 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "connects": [
         "ctx-005"
       ],
-      "prompt": "A team runs an LLMLingua-style compressor over its 6,000-token system prompt on every call. The prompt sent is now shorter, yet the input bill rose. What is the most likely cause?",
+      "prompt": "A team caches a 6,000-token block of instructions and examples at the start of its prompt. To save more, a compressor now shortens this block on every call to the sentences that are closest to the user's question. The prompt is much shorter, and yet the input bill has risen. What is the most likely cause?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The compressed prefix differs slightly from call to call, so it never matches the cached prefix and the cache-read discount is lost.",
+          "text": "The shortened block depends on the question, so it rarely matches the cached one, and the discount for cache reads is lost.",
           "correct": true,
-          "feedback": "Right. A cache hit needs an identical prefix; rewriting it on every call turns every read into a full-price send, often a write as well."
+          "feedback": "Right. A cache hit needs an identical prefix. If the prefix changes on every call, each call pays the full price, and often the premium for a cache write too."
         },
         {
           "key": "b",
-          "text": "Compressed prompts are billed per character rather than per token.",
+          "text": "Compressed prompts are billed per character and not per token.",
           "correct": false,
-          "feedback": "Providers bill tokens whatever the text looks like; the change in the bill comes from caching, not from the billing unit."
+          "feedback": "Providers bill tokens, whatever the text looks like."
         },
         {
           "key": "c",
-          "text": "LLMLingua adds tokens, because it rewrites the prompt into longer, more explicit sentences.",
+          "text": "The compressor adds tokens, because it rewrites the block into longer and clearer sentences.",
           "correct": false,
-          "feedback": "LLMLingua deletes low-information tokens; the prompt really did get shorter."
+          "feedback": "This compressor selects sentences and drops the rest. The prompt really did get shorter."
         },
         {
           "key": "d",
-          "text": "The system prompt is layer 06, which is never cached.",
+          "text": "Instructions and examples belong to layer 06, which is never cached.",
           "correct": false,
-          "feedback": "The system prompt is layer 01, part of the stable prefix that caches; layer 06 is the user instruction."
+          "feedback": "They belong to layer 01, at the start of the stable prefix that is cached. Layer 06 is the user instruction."
         }
       ],
-      "explanation": "Section 7: token-level compression interacts badly with prompt caching. A prefix rewritten on every call never matches the cached one (post 05, section 4), so the stable part is compressed once, reviewed, and then cached as it is.",
+      "explanation": "Section 7 warns of this. A prefix that changes on every call never matches the cached one, as post 05 explains in its Section 4. So compress the stable part once, review it, and cache the result.",
       "hints": [
-        "Ask what a cache hit requires of the prefix.",
-        "Compare the prefix of two consecutive calls."
+        "What does a cache hit require of the prefix?",
+        "Compare the prefixes of two calls in a row."
       ]
     },
     {
@@ -323,8 +323,8 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A new summary prompt is run over a replay set of conversations that list 40 key facts in total; 31 of them are still in the compressed histories. The histories shrink from 24,000 tokens to 3,600 tokens. Give the information retention ratio and the token reduction, both in percent.",
+      "updated": "2026-12-23",
+      "prompt": "You run a new summary prompt over a replay set that lists 40 key facts. Afterwards, 31 of them are still in the compressed histories. The histories shrink from 24,000 to 3,600 tokens. What are the information retention ratio and the token reduction, both in percent?",
       "answer": {
         "parts": [
           {
@@ -341,10 +341,10 @@
           }
         ]
       },
-      "precision_note": "IRR = 31 / 40 = 0.775, 77.5 percent; reduction = 1 - 3,600 / 24,000 = 0.85, 85 percent. The nearest wrong methods give 22.5 (the share of facts lost) and 15 (the share of tokens kept).",
-      "explanation": "Section 10: the IRR is the fraction of listed key facts that survive the pass, reported beside the token reduction, which is one minus the ratio of tokens after to tokens before.",
+      "precision_note": "IRR = 31 / 40 = 0.775, or 77.5 percent. Reduction = 1 - 3,600 / 24,000 = 0.85, or 85 percent. The nearest wrong answers are 22.5 (the share of facts lost) and 15 (the share of tokens kept).",
+      "explanation": "The IRR is the share of the listed facts that survive the pass. The token reduction stands beside it: one minus the tokens after the pass divided by the tokens before it.",
       "hints": [
-        "The IRR counts facts kept over facts listed.",
+        "For the IRR, divide the facts kept by the facts listed.",
         "The reduction is the share of tokens removed, not the share kept."
       ]
     },
@@ -364,8 +364,8 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An agent runs on a 200,000-token window and reserves 20,000 tokens for the answer through `max_tokens`. Its policy uses the 80 percent soft trigger and the 60 percent soft target, measured against the input budget. The input has just reached 150,000 tokens. At how many input tokens does the soft trigger fire, and how many tokens must the soft pass remove to reach its target?",
+      "updated": "2026-12-23",
+      "prompt": "An agent runs on Claude Sonnet 5.6, whose window holds 1,000,000 tokens. Its team has chosen an input budget of 180,000 tokens per call. The policy has a soft trigger at 80 percent of the budget and a soft target of 60 percent. The input has just reached 150,000 tokens. At how many input tokens does the soft trigger fire, and how many tokens must the soft pass remove to come down to its target?",
       "answer": {
         "parts": [
           {
@@ -382,11 +382,11 @@
           }
         ]
       },
-      "precision_note": "Budget = 200,000 - 20,000 = 180,000; trigger = 0.80 x 180,000 = 144,000; target = 0.60 x 180,000 = 108,000; to remove = 150,000 - 108,000 = 42,000. Measuring against the whole window instead gives 160,000 and 30,000, the nearest wrong method.",
-      "explanation": "Section 9: the triggers are measured against the input budget, the window minus the output reserve. The soft pass clears stale tool results until the input is under the target.",
+      "precision_note": "Trigger = 0.80 x 180,000 = 144,000. Target = 0.60 x 180,000 = 108,000. To remove = 150,000 - 108,000 = 42,000. The nearest wrong method takes the shares of the window and gives a trigger of 800,000, which this session has not come near.",
+      "explanation": "Both percentages are shares of the budget that the team chose, not of the window. The input is over the trigger, so the soft pass clears old tool results until the input is down to its target.",
       "hints": [
-        "First find the input budget.",
-        "The trigger and the target are both shares of that budget."
+        "Of which number are the percentages taken, the window or the budget?",
+        "Find the target first. Then compare it with the present input."
       ]
     },
     {
@@ -405,29 +405,29 @@
         "python"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "In `compaction_policy.py`, change `MESSAGES = 1_400` to `MESSAGES = 2_000` (a chattier session) and run it again. How many summaries does the summarise-only policy make in the 110 turns, and at which turn does the two-trigger policy make its first summary?",
+      "updated": "2026-12-23",
+      "prompt": "In the simulation of Section 9, `compaction_policy.py`, each turn adds 1,400 tokens of messages, and the first soft pass comes at turn 25. Now take a chattier session with 2,000 tokens of messages per turn. The rest stays: layers 01 to 04 take 8,300 tokens, and the tool results have 6,000, 1,500, 9,000, 800 and 3,500 tokens, in this order, again and again. At which turn does the input first reach the soft trigger of 144,000 tokens, and how many tokens does it hold then, before the pass?",
       "answer": {
         "parts": [
           {
-            "label": "summaries, summarise-only",
-            "value": 4,
+            "label": "turn of the first soft pass",
+            "value": 23,
             "tolerance": 0,
             "unit": ""
           },
           {
-            "label": "first summary, two-trigger (turn)",
-            "value": 71,
+            "label": "input at that turn, before the pass",
+            "value": 154000,
             "tolerance": 0,
-            "unit": ""
+            "unit": "tokens"
           }
         ]
       },
-      "precision_note": "Printed by the snippet with MESSAGES = 2_000: summarise-only summarises at turns [27, 51, 75, 98]; two-trigger summarises at turn [71]. With the shipped value, 1_400, the answers are 4 and 98, the nearest wrong reading.",
-      "explanation": "Section 9: messages are what clearing cannot remove, so a chattier session reaches the hard trigger sooner under the two-trigger policy (turn 71 instead of 98), while the summarise-only policy still summarises four times in 110 turns, at turns 27, 51, 75 and 98.",
+      "precision_note": "Five turns add 5 x 2,000 + 20,800 = 30,800 tokens. After 20 turns the input is 8,300 + 4 x 30,800 = 131,500. Turn 21 adds 8,000 (139,500), turn 22 adds 3,500 (143,000), and turn 23 adds 11,000 (154,000). With 1,400 tokens of messages, the answers would be 25 and 147,300, the nearest wrong reading.",
+      "explanation": "After turn 22 the input is 143,000 tokens, just under the trigger. Turn 23 brings the 9,000-token result and passes it by 10,000. A chattier session reaches the trigger sooner, and its messages are the part that clearing cannot remove.",
       "hints": [
-        "Edit only the one constant and rerun the script.",
-        "Read the summaries column of the two policy lines."
+        "How many tokens do five turns add together? Then count in steps of five turns.",
+        "Start from the 8,300 tokens of layers 01 to 04. After turn 20, go on turn by turn."
       ]
     },
     {
@@ -445,17 +445,18 @@
         "tool-result-clearing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "According to Anthropic's Claude Code documentation, when the context window fills up, what does Claude Code do first, before it summarises the conversation?",
+      "updated": "2026-12-23",
+      "prompt": "In a two-trigger policy, the input crosses the lower trigger. What does the policy do to the conversation history, before it ever asks a model for a summary?",
       "answer": {
-        "model": "It clears older tool outputs first, and only then summarises the conversation if that is still needed.",
+        "model": "It clears old tool results first, and leaves a short note in place of each. Only at the higher trigger does it summarise the conversation.",
         "accept": [
-          "^(?![\\s\\S]*\\b(keep|keeps|keeping|kept|preserv\\w*|retain\\w*)\\b[\\s\\S]{0,15}\\btool)(?![\\s\\S]*\\btool\\w*[\\s-]*(call\\s+)?(outputs?|results?)\\s+(are\\s+|get\\s+|stay\\s+)?(kept|preserved|retained|untouched)\\b)(?![\\s\\S]*\\b(clear|drop|remov|delet|discard|prun|trim)\\w*\\s+(the\\s+|all\\s+)?(old\\w*\\s+|earl\\w*\\s+|stale\\s+)?(user|messages?|conversation|history|system|turns?|chat)\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might|could be)\\b)(?![\\s\\S]*\\b(not|never|doesn'?t|does not|won'?t|without|no longer)\\b[\\s\\S]{0,30}\\b(clear|drop|remov|delet|discard|prun|trim)\\w*)(?![\\s\\S]*\\bsummar\\w*[\\s\\S]*\\b(then|before|first)\\b[\\s\\S]*\\b(clear|drop|remov|delet|discard|prun|trim)\\w*)(?![\\s\\S]*\\bafter\\s+(it\\s+|the\\s+|having\\s+)?summar)(?=[\\s\\S]*(\\b(clear|drop|remov|delet|discard|prun|trim|evict|strip)\\w*\\b[\\s\\S]{0,40}\\btool\\w*[\\s-]*(call\\s+)?(outputs?|results?|responses?|bodies|body|payloads?)|\\btool\\w*[\\s-]*(call\\s+)?(outputs?|results?|responses?|bodies|body|payloads?)\\b[\\s\\S]{0,30}\\b(cleared|dropped|removed|deleted|discarded|pruned|trimmed|evicted|stripped)|\\btool[\\s-]*results?[\\s-]*clearing|\\btool\\w*[\\s-]*(call\\s+)?(outputs?|results?)\\b[\\s\\S]{0,60}\\b(clears?|drops?|removes?|deletes?|discards?|prunes?|trims?)\\s+(the\\s+)?(old|older|stale|earlier)\\s+ones\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|probably|possibly|not sure|i think|i guess|might|could be)\\b)(?![\\s\\S]*\\b(?:keep\\w*|kept|preserv\\w*|retain\\w*)\\b(?!\\s+(?:only\\s+)?(?:the\\s+)?(?:\\w+\\s+)?(?:recent|newest|latest|last))[\\s\\S]{0,15}\\btool)(?![\\s\\S]*\\btool\\w*[\\s-]*(?:call\\s+)?(?:outputs?|results?|responses?|bodies|body|payloads?)\\s+(?:are\\s+|get\\s+|stay\\s+)?(?:kept|preserved|retained|untouched)\\b)(?!\\W*(?:(?:clear|drop|remov|delet|discard|prun|trim|evict|strip|replac|swap)\\w*|\\bget(?:s|ting)?\\s+rid\\s+of)\\s+(?:the\\s+|all\\s+)?(?:old\\w*\\s+|earl\\w*\\s+|stale\\s+)?(?:user|messages?|conversation|history|system|turns?|chat)\\b)(?![\\s\\S]*(?:^|[^\\w'])(?!(?:not|never|without|doesn'?t|don'?t|won'?t|nor)\\s)[\\w']+[\\s,;]+(?:(?:clear|drop|remov|delet|discard|prun|trim|evict|strip|replac|swap)\\w*|\\bget(?:s|ting)?\\s+rid\\s+of)\\s+(?:the\\s+|all\\s+)?(?:old\\w*\\s+|earl\\w*\\s+|stale\\s+)?(?:user|messages?|conversation|history|system|turns?|chat)\\b)(?![\\s\\S]*\\b(?:not|never|doesn'?t|won'?t|without|no longer)\\s+(?:\\w+\\s+)?(?:(?:clear|drop|remov|delet|discard|prun|trim|evict|strip|replac|swap)\\w*|\\bget(?:s|ting)?\\s+rid\\s+of)\\s+(?:\\w+\\s+){0,3}tool)(?![\\s\\S]*\\b(?:(?:clear|drop|remov|delet|discard|prun|trim|evict|strip|replac|swap)\\w*|\\bget(?:s|ting)?\\s+rid\\s+of)(?![^.;,]{0,25}\\b(?:but|except|other than|and)\\b)[^.;,]{0,25}\\b(?:recent|newest|latest)\\b)(?![\\s\\S]*\\bincluding\\b[\\s\\S]{0,15}\\b(?:recent|newest|latest)\\b)(?![\\s\\S]*\\bsummar\\w*[\\s\\S]*\\b(?:then|before|first)\\b[\\s\\S]*\\b(?:(?:clear|drop|remov|delet|discard|prun|trim|evict|strip|replac|swap)\\w*|\\bget(?:s|ting)?\\s+rid\\s+of))(?![\\s\\S]*\\bafter\\s+(?:it\\s+|the\\s+|having\\s+)?summar)(?=[\\s\\S]*(?:\\b(?:(?:clear|drop|remov|delet|discard|prun|trim|evict|strip|replac|swap)\\w*|\\bget(?:s|ting)?\\s+rid\\s+of)\\b[\\s\\S]{0,40}\\btool\\w*[\\s-]*(?:call\\s+)?(?:outputs?|results?|responses?|bodies|body|payloads?)|\\btool\\w*[\\s-]*(?:call\\s+)?(?:outputs?|results?|responses?|bodies|body|payloads?)\\b[\\s\\S]{0,30}\\b(?:cleared|dropped|removed|deleted|discarded|pruned|trimmed|evicted|stripped|replaced|swapped)|\\btool[\\s-]*results?[\\s-]*clearing|\\btool\\w*[\\s-]*(?:call\\s+)?(?:outputs?|results?|responses?|bodies|body|payloads?)\\b[\\s\\S]{0,60}\\b(?:clears?|drops?|removes?|deletes?|discards?|prunes?|trims?|replaces?)\\s+(?:the\\s+)?(?:old|older|stale|earlier)\\s+ones\\b))[\\s\\S]*\\S",
+          "^\\s*(the\\s+)?((bodies|body|text)\\s+of\\s+)?(the\\s+)?(old(er|est)?|stale|used|earl(y|ier|iest))\\s+tool[\\s-]*(call\\s+)?(outputs?|results?)\\W*$"
         ]
       },
-      "explanation": "Section 4 quotes \"How Claude Code works\" (consulted 12 October 2026): Claude Code clears older tool outputs first, then summarises the conversation if needed. That is tool-result clearing before summarisation, the order of the two-trigger policy.",
+      "explanation": "Section 4 describes tool-result clearing, and Section 9 puts it at the soft trigger. It calls no model and rewrites no message. The summary, which can lose facts, waits for the hard trigger.",
       "hints": [
-        "The documentation's first step needs no model call and leaves the user's requests in place."
+        "This step calls no model and leaves the user's messages as they are."
       ]
     },
     {
@@ -473,18 +474,18 @@
         "gate"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A new summary prompt cuts the conversation history by 90 percent on average. Before it ships, what must be measured alongside that reduction, and on what?",
+      "updated": "2026-12-23",
+      "prompt": "A new summary prompt shortens the conversation history by 90 percent on average. What else must be measured before it ships, and on what?",
       "answer": {
-        "model": "The information retention ratio, the share of listed key facts that still survive the compression, measured on a replay set of real conversations.",
+        "model": "The information retention ratio, the share of the listed key facts that survive the compression, measured on a replay set of real conversations.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|no need|nothing else|not needed)\\b)(?=[\\s\\S]*(\\birr\\b|\\bretention\\b|\\bretain\\w*|\\b(key\\s+)?facts?\\b[\\s\\S]{0,40}\\b(survive\\w*|kept|keep|retained|remain\\w*|preserved|still (there|present|answerable))|\\bhow many (of the )?(key )?facts|\\bfacts? (that )?(were |are )?(lost|dropped)))(?=[\\s\\S]*(\\breplay\\w*|\\b(recorded|real|past|logged|production|held[- ]out|saved)\\s+(conversations?|sessions?|transcripts?|traffic)|\\b(eval\\w*|test|golden|regression|fixed)\\s+(set|suite)|\\bset of (real |recorded |past )?(conversations?|sessions?|transcripts?)))(?=[\\s\\S]*\\b(on|over|across|against|with|using|in|of|from|by|measured|measure|run|compute\\w*)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|no need|nothing else|not needed)\\b)(?![\\s\\S]*\\b(user|customer|client)s?\\s+retention\\b)(?=[\\s\\S]*(\\birr\\b|\\brecall of (the )?(listed |key )*facts|\\b(next|later|follow-?up) (question|turn)s?\\b[\\s\\S]{0,40}\\b(answer\\w*|correct\\w*|right)\\b|\\banswers?\\b[\\s\\S]{0,40}\\b(next|later|follow-?up) (question|turn)s?\\b|\\bretention\\b|\\bretain\\w*|\\b(key\\s+)?facts?\\b[\\s\\S]{0,40}\\b(survive\\w*|kept|keep|retained|remain\\w*|preserved|still (there|present|answerable))|\\bhow many (of the )?(key )?facts|\\bfacts? (that )?(were |are )?(lost|dropped)))(?=[\\s\\S]*(\\breplay\\w*|\\b(recorded|real|past|logged|production|held[- ]out|saved)\\s+(conversations?|sessions?|transcripts?|traffic)|\\b(eval\\w*|test|golden|regression|fixed)\\s+(set|suite)|\\bset of (real |recorded |past )?(conversations?|sessions?|transcripts?)))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Section 10: a replay set of conversations with their key facts listed shows what a compression pass loses; the IRR goes beside the token reduction, and a drop beyond the measurement's noise blocks the merge.",
+      "explanation": "A replay set holds conversations with a list of the key facts in each. It shows what a pass loses. The IRR is reported beside the token reduction, and a drop that is larger than the noise between runs stops the change.",
       "hints": [
-        "The reduction counts tokens; something else must count facts.",
-        "Name the set of conversations the check runs over."
+        "The reduction counts tokens. Something else must count facts.",
+        "Name the set of conversations on which the check runs."
       ]
     },
     {
@@ -502,12 +503,12 @@
         "policy"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Put the events of the two-trigger policy in the order they happen as a long session's input grows.",
+      "updated": "2026-12-23",
+      "prompt": "A long session runs under the two-trigger policy, and its input grows. Put the events in the order in which they happen.",
       "items": [
         {
           "key": "a",
-          "text": "Older turns are summarised; the most recent turns stay verbatim."
+          "text": "Older turns are summarised, and the most recent turns stay verbatim."
         },
         {
           "key": "b",
@@ -519,11 +520,11 @@
         },
         {
           "key": "d",
-          "text": "Stale tool results are cleared to notes, oldest first."
+          "text": "Old tool results are cleared to notes, oldest first."
         },
         {
           "key": "e",
-          "text": "Clearing stops once the input is under 60 percent."
+          "text": "Clearing stops, because the input is under 60 percent."
         }
       ],
       "answer": [
@@ -534,9 +535,9 @@
         "a"
       ],
       "partial_credit": true,
-      "explanation": "Section 9: the soft trigger at 80 percent runs the cheap pass, clearing tool results oldest first until the input is under 60 percent; only when the input later crosses 95 percent does the hard trigger summarise the older turns.",
+      "explanation": "The soft trigger at 80 percent starts the cheap pass. It clears tool results, oldest first, until the input is under 60 percent. Much later, when there is too little left to clear, the input crosses 95 percent, and the hard trigger summarises the older turns.",
       "hints": [
-        "The cheap pass comes first and has its own stopping point."
+        "The cheap pass comes first, and it has a stopping point of its own."
       ]
     },
     {
@@ -553,8 +554,8 @@
         "techniques"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Match each compress technique to what it removes from the window.",
+      "updated": "2026-12-23",
+      "prompt": "Match each compression technique to what it removes from the window.",
       "left": [
         {
           "key": "a",
@@ -584,7 +585,7 @@
         },
         {
           "key": "b",
-          "text": "The verbatim body of a result already used, leaving a short note"
+          "text": "The body of a result that was already used, with a short note in its place"
         },
         {
           "key": "c",
@@ -592,11 +593,11 @@
         },
         {
           "key": "d",
-          "text": "A span of older turns, replaced by a model-written digest"
+          "text": "A span of older turns, with a digest written by a model in its place"
         },
         {
           "key": "e",
-          "text": "Individual low-information tokens inside every entry"
+          "text": "Single tokens that carry little information, inside every entry"
         },
         {
           "key": "f",
@@ -610,9 +611,9 @@
         "d": "d",
         "e": "e"
       },
-      "explanation": "Sections 2 to 7: windowing drops by age, clearing drops tool bodies, pruning drops by class, summarisation replaces a span, and token-level compression thins every entry. None of them should rewrite the system prompt on every call: that breaks the cache and risks the rules.",
+      "explanation": "Windowing drops by age, clearing drops the bodies of tool results, and pruning drops by class. Summarisation replaces a span, and token-level compression thins out every entry. None of them should rewrite the system prompt on every call, because that breaks the cache and puts the rules at risk.",
       "hints": [
-        "Ask, for each technique, whether it works on whole turns, on tool results, on classes or on tokens."
+        "Ask of each technique: does it work on whole turns, on tool results, on classes or on tokens?"
       ]
     },
     {
@@ -631,37 +632,37 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "kind": "design",
-      "prompt": "A customer-support agent runs long sessions on a 200,000-token window with a 20,000-token output reserve. Each turn adds the customer's message, the agent's reply, and one or two tool results (order lookups that can be repeated, and refund calls that cannot). Its retrieved help-centre chunks are re-selected every turn. Design its compression policy: which techniques run at which trigger, what is pinned or never compressed, how the refund calls are handled, and how a change to the policy is checked before it ships.",
+      "prompt": "A customer-support agent runs long sessions on a model with a window of 1,000,000 tokens. The team wants to spend at most 180,000 input tokens per call. Each turn adds the customer's message, the agent's reply, and one or two tool results: order lookups, which can be repeated, and refund calls, which cannot. The help-centre chunks are selected afresh on every turn. Design the compression policy. Which techniques run at which trigger? What is pinned or never compressed? What happens to the results of refund calls? And how do you check a change to the policy before it ships?",
       "answer_length": "half a page",
-      "solution": "1. **Budget and triggers.** The input budget is 200,000 - 20,000 = 180,000 tokens. A soft trigger at 80 percent (144,000) and a hard trigger at 95 percent (171,000), both illustrative starting values to tune.\n2. **Soft pass, no model call.** Clear the order-lookup results that the agent has already used, oldest first, leaving one-line notes, and prune the lowest priority class (stale results, expired memory entries) until the input is under 60 percent (108,000).\n3. **Refund calls.** They are stateful and cannot be repeated, so they are never cleared to a bare note; they are summarised (amount, order, outcome, approval) so the record survives.\n4. **Hard pass.** Summarise the older turns with a prompt that lists what to keep (decisions, open questions, stated facts and preferences, tool conclusions), keep the last few turns verbatim, and log the originals.\n5. **Never compressed.** Layer 01, the system prompt, and the pinned first turn stay out of every span a summariser sees; layer 06, the user instruction, is never compressed. Retrieved chunks in layer 04 are re-selected each turn, so they are trimmed by top-k rather than summarised.\n6. **Check.** A replay set of real support sessions with listed key facts; report the IRR beside the token reduction, and block a change whose IRR falls by more than the measurement noise.",
+      "solution": "1. **Budget and triggers.** The input budget is the chosen 180,000 tokens, and not the window. A soft trigger at 80 percent (144,000) and a hard trigger at 95 percent (171,000) are illustrative starting values, to be tuned.\n2. **Soft pass, without a model call.** Clear the results of order lookups that the agent has already used, oldest first, and leave one-line notes. If a decision rested on a value that can change, such as a delivery status, the note holds that value and its date. Prune the lowest priority class until the input is under 60 percent (108,000).\n3. **Refund calls.** They cannot be repeated, so their results are never cleared to a bare note. They are summarised with amount, order, outcome and approval, so that a record survives.\n4. **Hard pass.** Summarise the older turns with a prompt that names what to keep: decisions, open questions, stated facts and preferences, conclusions of tools. Keep the last few turns verbatim, and log the originals.\n5. **Never compressed.** The system prompt and the pinned first turn stay out of every span that a summariser sees. The user instruction, layer 06, is never compressed. The chunks of layer 04 are selected afresh on every turn, so they are limited by top-k and not summarised.\n6. **Price.** Every pass breaks the prompt cache behind its first change. So the passes are few and large.\n7. **Check.** Use a replay set of real support sessions with listed key facts. Report the IRR beside the token reduction, and stop a change that lowers the IRR by more than the noise between runs. Read which facts were lost.",
       "rubric": [
         {
-          "criterion": "Computes the input budget and places the soft and hard triggers on it, calling the percentages starting values",
+          "criterion": "Takes the triggers as shares of the chosen 180,000-token budget, not of the window, and calls the percentages starting values",
           "points": 2
         },
         {
-          "criterion": "Runs clearing and pruning (no model call) at the soft trigger and summarisation at the hard trigger",
+          "criterion": "Runs clearing and pruning, without a model call, at the soft trigger, and summarisation at the hard trigger",
           "points": 2
         },
         {
-          "criterion": "Treats the refund calls as not clearable and summarises them instead, with the reason",
+          "criterion": "Does not clear the results of refund calls to a bare note but summarises them, and says why",
           "points": 2
         },
         {
-          "criterion": "Keeps the system prompt, pinned turns and the user instruction out of compression",
+          "criterion": "Keeps the system prompt, the pinned turns and the user instruction out of compression",
           "points": 1
         },
         {
-          "criterion": "Gates policy changes on IRR and token reduction over a replay set",
+          "criterion": "Checks a change by IRR and token reduction on a replay set before it ships",
           "points": 2
         }
       ],
-      "explanation": "Sections 4, 5, 9 and 10: cheap passes run first and often, summaries run late with a prompt that names what to keep, stateful tool results are summarised rather than cleared, and a replay set measures what a change loses.",
+      "explanation": "Cheap passes run first, and a summary runs late, with a prompt that names what to keep. Results that cannot be fetched again are summarised and not cleared. A replay set shows what a change loses. See Sections 4, 5, 9 and 10.",
       "hints": [
-        "Start from the input budget and place both triggers on it.",
-        "Sort the content into what can be cleared, what must be summarised and what is never touched."
+        "Start with the budget, and place both triggers on it.",
+        "Sort the content into three groups: what can be cleared, what must be summarised, and what is never touched."
       ]
     },
     {
@@ -679,70 +680,41 @@
         "decision"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "kind": "connect",
       "connects": [
         "ctx-013",
         "ctx-006"
       ],
-      "prompt": "A contract-review agent works through a 300-page agreement and, in the same session, answers the client's billing questions and drafts a cover email. Its compression policy keeps losing exact clause wording, and its IRR on a replay set stays low however the summary prompt is tuned. Argue whether the fix is more compression or isolation, and sketch what the isolated design would look like.",
+      "prompt": "A contract-review agent works through a 300-page agreement. In the same session it answers the client's billing questions and drafts a cover email. Its compression policy keeps losing the exact wording of clauses, and its IRR on a replay set stays low, however the summary prompt is tuned. Does it need more compression or isolation? Give your reasons, and sketch the design that you would choose.",
       "answer_length": "one or two paragraphs",
-      "solution": "The fix is isolation, not harder compression. Two of section 12's signals are present. First, the material is exact and irreplaceable: clause wording must be quoted verbatim, and every lossy pass (summarisation, token-level compression) corrupts it, so no summary prompt can raise the IRR on those facts. Second, the session is really three unrelated jobs (clause review, billing, the email), and each thread's turns distract the others (post 06's distraction, here coming from the session's own history); compressing the combined history treats that without curing it. A policy whose IRR stays low however the prompt is tuned is itself the signal to isolate.\n\nThe isolated design (post 13) gives the clause review to a sub-agent whose own window holds the relevant sections of the agreement in full; it returns a structured result (clause references, quoted wording, findings) and none of its intermediate reading. Billing and the email run in separate contexts or in the parent, which now holds only the conclusions. Compression stays inside each window to keep it under budget; isolation keeps any one window from having to hold everything, and the hand-off is explicit and inspectable.",
+      "solution": "It needs isolation. Two of the signs in Section 12 are there. First, the material is exact and irreplaceable. Clauses must be quoted word for word, and a summary or a token-level compressor can change them, so tuning the summary prompt does not solve the problem. Second, the session holds three unrelated jobs: the review, the billing and the email. The turns of each distract the others, which is the distraction of post 06, here from the session's own history. Compressing them together treats this without curing it. And an IRR that stays low whatever you change is itself a reason to stop compressing harder.\n\nIn the isolated design (post 13), a sub-agent reviews the clauses. Its own window holds the relevant sections of the agreement in full. It returns a structured result: references to the clauses, quoted wording and findings, and nothing of what it read in between. Billing and the email run in contexts of their own, or in the parent, which now holds only the conclusions. Compression keeps each window under its budget, and isolation keeps any one window from having to hold everything. The hand-off is explicit and can be inspected.",
       "rubric": [
         {
-          "criterion": "Chooses isolation and ties it to exact, irreplaceable material that lossy compression corrupts",
+          "criterion": "Chooses isolation, and gives as a reason the exact, irreplaceable material that lossy compression can change",
           "points": 2
         },
         {
-          "criterion": "Recognises the several unrelated jobs and names the distraction they cause, in post 06's terms",
+          "criterion": "Sees that the jobs are unrelated, and names the distraction that they cause, as in post 06",
           "points": 2
         },
         {
-          "criterion": "Reads a persistently low IRR as the signal to isolate rather than compress harder",
+          "criterion": "Takes an IRR that stays low as a sign to isolate, not to compress harder",
           "points": 1
         },
         {
-          "criterion": "Sketches a sub-agent with the full text in its own window returning a structured result only",
+          "criterion": "Sketches a sub-agent that has the full text in its own window and returns only a structured result",
           "points": 2
         },
         {
-          "criterion": "Notes that compression and isolation are complementary (compress within, isolate across)",
+          "criterion": "Notes that the two go together: compress within a window, isolate across windows",
           "points": 1
         }
       ],
-      "explanation": "Section 12 lists when to isolate rather than compress: exact material, several unrelated jobs, and a need for auditability. Post 13 gives the sub-agent pattern and its contracts; post 06 names the distraction one thread causes another.",
+      "explanation": "Section 12 gives three signs that point to isolation: exact material, several unrelated jobs, and a result that somebody must audit. Post 13 describes sub-agents and their contracts, and post 06 describes distraction.",
       "hints": [
-        "Check the material against what a lossy pass can preserve.",
-        "Count the jobs the session is doing, and ask what each one's turns do to the others."
-      ]
-    },
-    {
-      "id": "ctx-012-q16",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "10",
-      "est_minutes": 10,
-      "tags": [
-        "irr",
-        "python",
-        "measurement"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-12",
-      "kind": "fix",
-      "language": "python",
-      "prompt": "`measure` should return the token reduction (the share of tokens removed) and the information retention ratio of one compression pass, with tokens approximated by whitespace-separated words and a key fact surviving only when every one of its words appears in the compressed history, ignoring case. The starter returns wrong numbers. Fix it.",
-      "starter": "def measure(before, after, facts):\n    \"\"\"Token reduction and information retention ratio of one compression pass.\n\n    before, after: the history as one string, before and after the pass\n    facts: a list of key facts, each a list of words; a fact survives when every one of\n    its words appears in `after`, ignoring case\n    Returns (reduction, irr) as fractions; tokens are whitespace-separated words.\n    \"\"\"\n    n_before, n_after = len(before.split()), len(after.split())\n    reduction = n_after / n_before\n    text = after.lower()\n    kept = sum(any(w.lower() in text for w in fact) for fact in facts)\n    return reduction, kept / len(facts)\n",
-      "solution": "def measure(before, after, facts):\n    \"\"\"Token reduction and information retention ratio of one compression pass.\n\n    before, after: the history as one string, before and after the pass\n    facts: a list of key facts, each a list of words; a fact survives when every one of\n    its words appears in `after`, ignoring case\n    Returns (reduction, irr) as fractions; tokens are whitespace-separated words.\n    \"\"\"\n    n_before, n_after = len(before.split()), len(after.split())\n    reduction = 1 - n_after / n_before\n    text = after.lower()\n    kept = sum(all(w.lower() in text for w in fact) for fact in facts)\n    return reduction, kept / len(facts)\n",
-      "tests": "from math import isclose\n\nbefore = \"user: the project lead is Alice Moreno and we run Postgres 16 on the export host\"\nfacts = [[\"Alice\", \"Moreno\"], [\"Postgres\", \"16\"], [\"acme-exports\"]]\n\n# 1. Reduction is the share removed: 16 words become 4.\nred, irr = measure(before, \"lead Alice; Postgres 16\", facts)\nassert isclose(red, 0.75), f\"reduction should be 0.75, got {red}\"\n\n# 2. A fact survives only when all of its words survive: Moreno is gone, so only one fact of three.\nassert isclose(irr, 1 / 3), f\"IRR should be 1/3, got {irr}\"\n\n# 3. Case is ignored.\nred, irr = measure(before, \"ALICE MORENO, POSTGRES 16, ACME-EXPORTS\", facts)\nassert isclose(irr, 1.0), f\"IRR should be 1.0 when every word survives in upper case, got {irr}\"\nassert isclose(red, 1 - 5 / 16), f\"reduction should be 11/16, got {red}\"\n\n# 4. An empty history after the pass removes everything and keeps nothing.\nred, irr = measure(before, \"\", facts)\nassert isclose(red, 1.0) and isclose(irr, 0.0), f\"empty: expected (1.0, 0.0), got {(red, irr)}\"\n\n# 5. Words, not characters: a few long words count as few tokens.\nred, irr = measure(\"a b c d e f g h i j\", \"internationalisation\", [[\"g\"]])\nassert isclose(red, 0.9), f\"reduction counts words: expected 0.9, got {red}\"\nassert isclose(irr, 0.0), f\"the fact g is gone: expected 0.0, got {irr}\"\n\n# 6. Another split, so a hard-coded answer cannot pass.\nred, irr = measure(\"one two three four five six seven eight\", \"two four six\", [[\"two\"], [\"six\", \"four\"], [\"eight\"], [\"one\"]])\nassert isclose(red, 5 / 8) and isclose(irr, 0.5), f\"expected (0.625, 0.5), got {(red, irr)}\"\n# 7. A generated history, so an answer keyed to the inputs above cannot pass.\nimport random\nrng = random.Random(12)\nwords = [f\"w{i:03d}\" for i in range(rng.randint(40, 80))]\nkept_words = rng.sample(words, rng.randint(8, 30))\nfacts7 = [rng.sample(words, rng.randint(1, 3)) for _ in range(11)]\nwant_irr = sum(all(w in kept_words for w in f) for f in facts7) / len(facts7)\nred, irr = measure(\" \".join(words), \" \".join(kept_words), facts7)\nassert isclose(red, 1 - len(kept_words) / len(words)) and isclose(irr, want_irr), f\"generated case: got {(red, irr)}\"\n\nprint(\"all tests passed\")\n",
-      "explanation": "Section 10: the reduction is the share of tokens removed, one minus after over before, and the IRR counts a fact as kept only when all of its words are still present. The starter returned the share kept and counted a fact when any one word survived.",
-      "hints": [
-        "Check what the reduction should be when nothing is removed.",
-        "Ask whether a fact with one of its two words left can still answer the next turn."
+        "What can a lossy pass promise for this material?",
+        "Count the jobs in the session. What do the turns of one do to the others?"
       ]
     },
     {
@@ -760,42 +732,42 @@
         "decision"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "connects": [
         "ctx-013"
       ],
-      "prompt": "In which situation is isolating the work in a sub-agent a better answer than compressing the main agent's history?",
+      "prompt": "In which situation is a sub-agent with a window of its own a better answer than compressing the main agent's history?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "A support chat has grown long, but only its gist matters for the next answer.",
           "correct": false,
-          "feedback": "When the gist is enough, summarisation is the right tool; nothing exact has to survive."
+          "feedback": "If the gist is enough, a summary is the right tool. Nothing exact has to survive."
         },
         {
           "key": "b",
-          "text": "A coding agent must quote and patch 40 exact lines from a 3,000-line log, alongside an unrelated documentation task in the same session.",
+          "text": "A coding agent must quote and patch 40 exact lines from a 3,000-line log. In the same session, it works on an unrelated documentation task.",
           "correct": true,
-          "feedback": "Right. Exact material plus unrelated jobs: a lossy pass would corrupt the lines, and a sub-agent can hold the full log and return only the patch."
+          "feedback": "Right. The material is exact, and the jobs are unrelated. A lossy pass could change the lines. A sub-agent can hold the full log and return only the patch."
         },
         {
           "key": "c",
-          "text": "Old web-search results are filling the history after their URLs were fetched.",
+          "text": "Old web-search results fill the history, although their pages have already been fetched.",
           "correct": false,
-          "feedback": "That is tool-result clearing: the results can be fetched again, so dropping their bodies loses nothing."
+          "feedback": "This is a case for tool-result clearing. The search can be repeated, so little is lost with the bodies."
         },
         {
           "key": "d",
           "text": "The input crosses 80 percent of the budget for the first time in a session.",
           "correct": false,
-          "feedback": "That is the soft trigger, which runs the cheap passes; nothing about it calls for a second window."
+          "feedback": "That is the soft trigger, which starts the cheap pass. Nothing here calls for a second window."
         }
       ],
-      "explanation": "Section 12: isolate rather than compress when the material is exact and irreplaceable, when the context is really several unrelated jobs, or when the hand-off must be auditable. The log case meets the first two.",
+      "explanation": "Isolate when the material is exact and irreplaceable, when the context holds several unrelated jobs, or when somebody has to audit the hand-off. The case of the log shows the first two signs.",
       "hints": [
         "Look for material that no lossy pass may touch.",
-        "Count how many unrelated jobs each situation puts into one window."
+        "How many unrelated jobs does each situation put into one window?"
       ]
     }
   ]

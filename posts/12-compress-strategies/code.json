@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-012",
+  "questions": [
+    {
+      "id": "ctx-012-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "10",
+      "est_minutes": 10,
+      "tags": [
+        "irr",
+        "python",
+        "measurement"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`measure` should return two numbers for one compression pass: the token reduction, which is the share of tokens removed, and the information retention ratio. Tokens are approximated by words separated by whitespace. A key fact survives only if every one of its words appears in the compressed history, and case is ignored. The starter returns wrong numbers. Fix it.",
+      "starter": "def measure(before, after, facts):\n    \"\"\"Token reduction and information retention ratio of one compression pass.\n\n    before, after: the history as one string, before and after the pass\n    facts: a list of key facts, each a list of words; a fact survives when every one of\n    its words appears in `after`, ignoring case\n    Returns (reduction, irr) as fractions; tokens are whitespace-separated words.\n    \"\"\"\n    n_before, n_after = len(before.split()), len(after.split())\n    reduction = n_after / n_before\n    text = after.lower()\n    kept = sum(any(w.lower() in text for w in fact) for fact in facts)\n    return reduction, kept / len(facts)\n",
+      "solution": "def measure(before, after, facts):\n    \"\"\"Token reduction and information retention ratio of one compression pass.\n\n    before, after: the history as one string, before and after the pass\n    facts: a list of key facts, each a list of words; a fact survives when every one of\n    its words appears in `after`, ignoring case\n    Returns (reduction, irr) as fractions; tokens are whitespace-separated words.\n    \"\"\"\n    n_before, n_after = len(before.split()), len(after.split())\n    reduction = 1 - n_after / n_before\n    text = after.lower()\n    kept = sum(all(w.lower() in text for w in fact) for fact in facts)\n    return reduction, kept / len(facts)\n",
+      "tests": "from math import isclose\n\nbefore = \"user: the project lead is Alice Moreno and we run Postgres 16 on the export host\"\nfacts = [[\"Alice\", \"Moreno\"], [\"Postgres\", \"16\"], [\"acme-exports\"]]\n\n# 1. Reduction is the share removed: 16 words become 4.\nred, irr = measure(before, \"lead Alice; Postgres 16\", facts)\nassert isclose(red, 0.75), f\"reduction should be 0.75, got {red}\"\n\n# 2. A fact survives only when all of its words survive: Moreno is gone, so only one fact of three.\nassert isclose(irr, 1 / 3), f\"IRR should be 1/3, got {irr}\"\n\n# 3. Case is ignored.\nred, irr = measure(before, \"ALICE MORENO, POSTGRES 16, ACME-EXPORTS\", facts)\nassert isclose(irr, 1.0), f\"IRR should be 1.0 when every word survives in upper case, got {irr}\"\nassert isclose(red, 1 - 5 / 16), f\"reduction should be 11/16, got {red}\"\n\n# 4. An empty history after the pass removes everything and keeps nothing.\nred, irr = measure(before, \"\", facts)\nassert isclose(red, 1.0) and isclose(irr, 0.0), f\"empty: expected (1.0, 0.0), got {(red, irr)}\"\n\n# 5. Words, not characters: a few long words count as few tokens.\nred, irr = measure(\"a b c d e f g h i j\", \"internationalisation\", [[\"g\"]])\nassert isclose(red, 0.9), f\"reduction counts words: expected 0.9, got {red}\"\nassert isclose(irr, 0.0), f\"the fact g is gone: expected 0.0, got {irr}\"\n\n# 6. Another split, so a hard-coded answer cannot pass.\nred, irr = measure(\"one two three four five six seven eight\", \"two four six\", [[\"two\"], [\"six\", \"four\"], [\"eight\"], [\"one\"]])\nassert isclose(red, 5 / 8) and isclose(irr, 0.5), f\"expected (0.625, 0.5), got {(red, irr)}\"\n# 7. A generated history, so an answer keyed to the inputs above cannot pass.\nimport random\nrng = random.Random(12)\nwords = [f\"w{i:03d}\" for i in range(rng.randint(40, 80))]\nkept_words = rng.sample(words, rng.randint(8, 30))\nfacts7 = [rng.sample(words, rng.randint(1, 3)) for _ in range(11)]\nwant_irr = sum(all(w in kept_words for w in f) for f in facts7) / len(facts7)\nred, irr = measure(\" \".join(words), \" \".join(kept_words), facts7)\nassert isclose(red, 1 - len(kept_words) / len(words)) and isclose(irr, want_irr), f\"generated case: got {(red, irr)}\"\n\nprint(\"all tests passed\")\n",
+      "explanation": "The reduction is the share of tokens removed: one minus after divided by before. A fact counts as kept only if all of its words are still there. The starter returned the share that was kept, and it counted a fact as soon as any one of its words survived.",
+      "hints": [
+        "What should the reduction be if nothing is removed?",
+        "If one of the two words of a fact is gone, can a later turn still use the fact?"
+      ]
+    }
+  ]
+}
