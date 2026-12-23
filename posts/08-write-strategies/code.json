@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-008",
+  "questions": [
+    {
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "id": "ctx-008-q09",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3",
+        "o2"
+      ],
+      "section": "2",
+      "est_minutes": 10,
+      "tags": [
+        "write-gate",
+        "provenance"
+      ],
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`check_write` is a write gate for a memory store. It runs three checks in this order. A row without provenance is refused: its `source` is missing, None, empty, or only whitespace. Then a row whose content holds a secret is refused, and then a tool result. All other rows are accepted. At the moment, rows with an empty `source` get through. Fix the gate and keep the order of the checks.",
+      "starter": "import re\n\nSECRET = re.compile(r\"\\bsk-[A-Za-z0-9-]{8,}|\\b(password|api[_ ]?key)\\s*[:=]\", re.IGNORECASE)\n\n\ndef check_write(row, origin):\n    \"\"\"Return why a memory write must be refused, or None when it may go in.\n\n    row is a dict with the nine fields; origin says where the candidate came from\n    (\"user_assertion\", \"session_summary\", \"tool_result\", ...).\n    \"\"\"\n    if row.get(\"source\") is None:\n        return \"no provenance\"\n    if SECRET.search(row.get(\"content\", \"\")):\n        return \"secret\"\n    if origin == \"tool_result\":\n        return \"transient\"\n    return None\n",
+      "solution": "import re\n\nSECRET = re.compile(r\"\\bsk-[A-Za-z0-9-]{8,}|\\b(password|api[_ ]?key)\\s*[:=]\", re.IGNORECASE)\n\n\ndef check_write(row, origin):\n    \"\"\"Return why a memory write must be refused, or None when it may go in.\n\n    row is a dict with the nine fields; origin says where the candidate came from\n    (\"user_assertion\", \"session_summary\", \"tool_result\", ...).\n    \"\"\"\n    if not str(row.get(\"source\") or \"\").strip():\n        return \"no provenance\"\n    if SECRET.search(row.get(\"content\", \"\")):\n        return \"secret\"\n    if origin == \"tool_result\":\n        return \"transient\"\n    return None\n",
+      "tests": "def row(**kw):\n    base = {\"id\": \"m1\", \"kind\": \"semantic\", \"subject\": \"user:u-1\", \"content\": \"Prefers formal English\",\n            \"source\": \"conversation:c-9\", \"created_at\": \"2026-09-01\", \"last_accessed_at\": \"2026-09-01\",\n            \"confidence\": 0.9, \"expires_at\": None}\n    base.update(kw)\n    return base\n\nassert check_write(row(), \"user_assertion\") is None\nassert check_write(row(source=\"\"), \"session_summary\") == \"no provenance\"\nassert check_write(row(source=\"   \"), \"session_summary\") == \"no provenance\"\nassert check_write(row(source=None), \"session_summary\") == \"no provenance\"\nmissing = row()\ndel missing[\"source\"]\nassert check_write(missing, \"session_summary\") == \"no provenance\"\nassert check_write(row(content=\"password: hunter2\"), \"user_assertion\") == \"secret\"\nassert check_write(row(source=\"tool:get_weather\", content=\"temperature: 32\"), \"tool_result\") == \"transient\"\nassert check_write(row(source=\"\", content=\"api key = abc123\"), \"user_assertion\") == \"no provenance\"\nassert check_write(row(source=\"web:https://example.com/policy\"), \"session_summary\") is None\nassert check_write(row(source=\"crm\"), \"session_summary\") is None\n",
+      "explanation": "The gate in Section 2 refuses a write without a source. The starter catches only a source of None or a missing key. An empty or blank string passes, so rows with no provenance enter the store. If you strip the value first and then test whether anything is left, all of these cases are caught.",
+      "hints": [
+        "Which values of source does `is None` let through?",
+        "Treat None, a missing key, an empty string and a blank string the same way."
+      ]
+    }
+  ]
+}

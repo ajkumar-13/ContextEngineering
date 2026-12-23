@@ -1,7 +1,14 @@
-"""Post 08: a memory row with the nine fields, a write gate, and confidence decay.
+"""What does a memory row hold, which writes are refused, and how does confidence fade?
 
-Standard library only; no network, no model call. The decay rate, the ask threshold and the
-dates are illustrative values chosen for the example, not measured constants.
+The script prints one row with its nine fields. Then it offers four candidate rows to a write gate,
+a function that says yes or gives the reason for a no. Last, it follows the confidence of the first
+row over forty days in which nobody reads it.
+
+In the output, look at the three different reasons for a refusal, and at the date on which the
+agent would ask the user before it relies on the fact.
+
+The gate is a first filter. Its pattern knows a few familiar shapes of a secret and misses others.
+The decay rate, the cutoff and all dates are invented for the example. No model is called.
 """
 import json
 import re
@@ -17,13 +24,15 @@ class MemoryRow:
     kind: str               # episodic, semantic or procedural
     subject: str            # the entity the memory is about
     content: str            # the fact itself
-    source: str             # where the fact came from
+    source: str             # where the fact came from, so that it can be checked
     created_at: str         # date of the original write
     last_accessed_at: str   # updated on every read; drives decay
-    confidence: float       # 0 to 1; gates assert against ask
+    confidence: float       # 0 to 1; decides whether the agent asserts or asks
     expires_at: str | None  # set only for knowingly short-lived facts
 
 
+# Two shapes of a secret: a key that begins with "sk-", and "password" or "api key" directly before a
+# colon or an equals sign.
 SECRET = re.compile(r"\bsk-[A-Za-z0-9-]{8,}|\b(password|api[_ ]?key)\s*[:=]", re.IGNORECASE)
 
 
@@ -40,8 +49,8 @@ def check_write(row: MemoryRow, origin: str) -> str | None:
     return None
 
 
-DECAY_PER_IDLE_DAY = 0.01   # illustrative
-ASK_BELOW = 0.6             # illustrative
+DECAY_PER_IDLE_DAY = 0.01   # confidence lost per day without a read (illustrative)
+ASK_BELOW = 0.6             # below this, the agent asks before it asserts (illustrative)
 
 
 def decayed(row: MemoryRow, today: date) -> float:
@@ -60,6 +69,7 @@ def main() -> None:
     print(json.dumps(asdict(row), indent=2))
 
     print("\nwrite gate:")
+    # Each candidate comes with its origin: the event that led to the write.
     attempts = [
         (row, "user_assertion"),
         (MemoryRow("mem-0043", "semantic", "user:u-17", "Works in the PST time zone", "",

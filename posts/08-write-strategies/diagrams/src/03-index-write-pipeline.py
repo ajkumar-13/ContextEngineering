@@ -14,12 +14,12 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("1. **Source collection.**", "2. **Cleaning.**", "3. **Chunking.**", "4. **Enrichment.**",
-               "5. **Embedding.**", "6. **Indexing.**", "7. **Manifest.** Write one manifest row per source: its hash, "
-               "the chunks it produced, the embedding model version and the timestamp."):
+for phrase in ("1. **Collect.**", "2. **Clean.**", "3. **Chunk.**", "4. **Enrich.**",
+               "5. **Embed.**", "6. **Index.**", "7. **Manifest.** Write one row per source: its hash, "
+               "the chunks it produced, the version of the embedding model, and the time."):
     assert phrase in BODY, phrase
-FIELDS_LINE = ("**Metadata on every chunk**, besides the vector and the text: `source_id`, `source_url`, "
-               "`chunk_index`, `tokens`, `created_at`, `embedding_model`.")
+FIELDS_LINE = ("Besides the vector and the text, each chunk carries `source_id`, `source_url`, "
+               "`chunk_index`, `tokens`, `created_at` and `embedding_model`.")
 assert FIELDS_LINE in BODY
 
 # (step, what it does, metadata it records)

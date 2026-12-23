@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-01-four-destinations-title" aria-describedby="ctx-01-four-destinations-desc">
-<title id="ctx-01-four-destinations-title">Write takes it out of the window; select brings it back</title>
-<desc id="ctx-01-four-destinations-desc">At the top, the agent at work on this call, with an arrow labelled write into each of four destinations. Repository files: written by people, by review, lasts until a reviewed change, returns through layer 01 System prompt. Memory store: written by agent or background job, lasts weeks to months, decays, returns through layer 03 Memory and state. Scratchpad: written by the agent, each iteration, lasts one task, returns through layer 03 Memory and state. Embedding index: written by an offline pipeline, lasts until the source changes, returns through layer 04 Retrieved chunks. At the bottom, a later call's window as a strip of the six layers, 01 to 06; arrows labelled select run from each destination down to its layer. Layers 02, 05 and 06 receive nothing from a store.</desc>
+<title id="ctx-01-four-destinations-title">Write saves it outside the window; select brings it back</title>
+<desc id="ctx-01-four-destinations-desc">At the top, something worth keeping for a later call, with an arrow labelled write into each of four destinations. Repository files: written by people, by review, lasts until a reviewed change, returns through layer 01 System prompt. Memory store: written by agent or background job, lasts weeks to months, decays, returns through layer 03 Memory and state. Scratchpad: written by the agent, each iteration, lasts one task, returns through layer 03 Memory and state. Embedding index: written by an offline pipeline, lasts until the source changes, returns through layer 04 Retrieved chunks. At the bottom, a later call's window as a strip of the six layers, 01 to 06; arrows labelled select run from each destination down to its layer. Layers 02, 05 and 06 receive nothing from a store.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -142,11 +142,11 @@
 <marker id="ctx-01-four-destinations-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="652">Write takes it out of the window; select brings it back</text>
+<text x="40" y="48" class="t-title" data-w="675">Write saves it outside the window; select brings it back</text>
 <text x="40" y="76" class="t-subtitle" data-w="611">Four destinations: who writes each, how long it lasts, and the layer it returns through.</text>
 <rect x="40" y="112" width="880" height="48" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="112" width="880" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="480" y="144" text-anchor="middle" class="t-head" data-w="240">The agent at work on this call</text>
+<text x="480" y="144" text-anchor="middle" class="t-head" data-w="326">Something worth keeping for a later call</text>
 <rect x="40" y="232" width="208" height="176" rx="8" class="f-surface" data-fit="skip"/>
 <rect x="40" y="232" width="208" height="176" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <rect x="48" y="240" width="192" height="8" rx="4" class="f-blue" data-fit="skip"/>
@@ -214,5 +214,5 @@
 <path d="M408,412 L408,545" class="flow" marker-end="url(#ctx-01-four-destinations-arrow)"/>
 <path d="M536,412 L536,464 L444,464 L444,545" class="flow" marker-end="url(#ctx-01-four-destinations-arrow)"/>
 <path d="M760,412 L760,504 L552,504 L552,545" class="flow" marker-end="url(#ctx-01-four-destinations-arrow)"/>
-<text x="40" y="684" class="t-note" data-w="516">Written information costs no tokens on later calls until a select brings it back.</text>
+<text x="40" y="684" class="t-note" data-w="486">What is written costs no tokens on later calls until a select brings it back.</text>
 </svg>

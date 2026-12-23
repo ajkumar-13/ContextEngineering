@@ -35,7 +35,7 @@ def show(v):
 
 for phrase in ("**Episodic**: events with a timestamp. *\"User X resolved ticket 4321 on 14 March",
                "**Semantic**: facts and preferences. *\"User X prefers replies in formal English",
-               "**Procedural**: rules and how-tos. *\"Export this client's reports as CSV first; their system rejects a PDF on its own.\"*"):
+               "**Procedural**: rules and how-tos for one user or client. *\"Export this client's reports as CSV first; their system rejects a PDF on its own.\"*"):
     assert phrase in BODY, phrase
 
 KINDS = [("Episodic", "events with a timestamp", "resolved ticket 4321 on 14 March"),

@@ -1,7 +1,11 @@
-"""Post 08: the read, act, write lifecycle of a task.md scratchpad.
+"""How does a scratchpad carry the state of a task from one iteration to the next?
 
-Standard library only; no network, no model call. The "act" step is stubbed: each iteration's
-finding is fixed in ITERATIONS, standing in for what the agent's tool calls returned.
+The script prints a fresh task.md with four open items, runs two iterations of read, act and write,
+and prints the file again. Compare the two versions: two boxes are ticked, and two notes have
+appeared that a later iteration will need. The last line shows that the file alone is enough to
+find the next step.
+
+No model is called. What the agent's tool calls would have found is fixed in ITERATIONS.
 """
 
 FRESH = """# Task: add rate limiting to the /login endpoint
@@ -16,7 +20,7 @@ FRESH = """# Task: add rate limiting to the /login endpoint
 (empty)
 """
 
-# what two iterations of tool calls found: (result for the plan item, note for later iterations)
+# What the tool calls of two iterations found: (result for the plan item, note for later iterations).
 ITERATIONS = [
     ("routes/auth.py:42",
      "Existing middleware stack is in app/middleware.py; add the limiter there, not in the route, "
