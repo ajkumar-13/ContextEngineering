@@ -3,7 +3,7 @@
 Run from anywhere:  python posts/01-why-context-engineering/diagrams/src/03-five-jobs.py
 Writes posts/01-why-context-engineering/diagrams/03-five-jobs.svg.
 No numbers are drawn. The five job names are the bold lead-ins of section 4 of index.md and the layer names are
-plan Section 6's, both asserted below; which source fills which layer (tool schemas 02, memories 03, documents 04)
+plan Section 6's, both asserted below; which source fills which layer (tool definitions 02, memories 03, documents 04)
 is section 1's account.
 """
 import sys
@@ -22,24 +22,24 @@ for k, job in enumerate(JOBS, 1):
 LAYERS = [("01", "System prompt", "stable"), ("02", "Tools and MCP descriptions", "stable"),
           ("03", "Memory and state", "turn"), ("04", "Retrieved chunks", "turn"),
           ("05", "Conversation history", "history"), ("06", "User instruction", "user")]
-SOURCES = [("tool schemas", 1), ("memories", 2), ("documents", 3)]     # source, index of the layer it fills
+SOURCES = [("tool definitions", 1), ("memories", 2), ("documents", 3)]     # source, index of the layer it fills
 
 fig = Figure(
     "03-five-jobs", "Every job of the work acts on the same window",
     "A stack of the six layers in the centre, 01 System prompt at the top to 06 User instruction at the bottom, "
-    "sent as a whole, a brace on its right edge, into a model box that produces an answer. Job 1, what goes in: arrows from tool schemas, "
+    "sent as a whole, a brace on its right edge, into a model box that produces an answer. Job 1, what goes in: arrows from tool definitions, "
     "memories and documents on the left into layers 02, 03 and 04. Job 2, what stays out: a red dashed card for "
     "an unused tool and a stale chunk, with no arrow into the stack. Job 3, where each piece sits: the order of "
-    "the stack, stable prefix first and the user instruction last. Job 4, when to refresh: a leader from layer 05, "
-    "conversation history, to compress or write out. Job 5, how to measure: traces, evaluations and cost "
-    "dashboards, joined by a leader to the answer.",
+    "the stack, the layers to be cached first and the user instruction last. Job 4, when to refresh: a leader from layer 05, "
+    "conversation history, to compress or write out. Job 5, how to measure: call records, test "
+    "questions and costs, joined by a leader to the answer.",
     subtitle="Two jobs choose what the window holds, one orders it, one tends its growing tail, one checks the result.",
     data_w=True)
 
 SX, SW, BH, GAP, SY = 376, 240, 32, 8, 184
 rows = [Box(SX, SY + k * (BH + GAP), SW, BH) for k in range(6)]
 fig.text(SX, 136, "3 Where each piece sits", "head")
-fig.text(SX, 160, "stable prefix first, instruction last", "note")
+fig.text(SX, 160, "cached layers first, instruction last", "note")
 for (n, name, role), b in zip(LAYERS, rows):
     fig.card(b.x, b.y, b.w, b.h, color=role)
     fig.text(b.x + 12, b.cy + 5, f"{n} {name}", "label")
@@ -74,8 +74,8 @@ fig.arrow((model.right + 8, model.cy), (ans.x - 8, ans.cy))
 
 # job 5: checks on the answer
 fig.text(ans.x - 16, 136, "5 How to measure", "head")
-fig.text(ans.x - 16, 160, "traces, evaluations,", "note")
-fig.text(ans.x - 16, 180, "cost dashboards", "note")
+fig.text(ans.x - 16, 160, "call records,", "note")
+fig.text(ans.x - 16, 180, "test questions, costs", "note")
 fig.edge((ans.cx, 196), (ans.cx, ans.y - 8), color="rule", width=1, dash="lead")
 
 # job 4: the growing tail

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-04-which-problem-title" aria-describedby="ctx-04-which-problem-desc">
 <title id="ctx-04-which-problem-title">Check the window first, then the wording, then the model</title>
-<desc id="ctx-04-which-problem-desc">A decision chart of two questions and three outcomes. The first question asks whether the right information is in the window, in a sensible place and in the right amount. No leads down to a context problem: change what the window holds, the subject of this series. Yes leads right to the second question, whether rewording the instruction fixes the answer. Yes leads down to a prompt problem: reword the instruction. No leads right to a model problem: use a stronger model.</desc>
+<desc id="ctx-04-which-problem-desc">A decision chart of two questions and three outcomes. The first question asks whether the right information is in the window, in a sensible place and amount, with no contradiction. No leads down to a context problem: change what the window holds, the subject of this series. Yes leads right to the second question, whether rewording the instruction fixes the answer. Yes leads down to a prompt problem: reword the instruction. No leads right to a model problem: use a stronger model.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -130,12 +130,12 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="699">Check the window first, then the wording, then the model</text>
-<text x="40" y="76" class="t-subtitle" data-w="750">The two questions of section 5, asked in this order, sort a failing LLM feature into one of three problems.</text>
+<text x="40" y="76" class="t-subtitle" data-w="600">Two questions, asked in this order, sort a wrong answer into one of three problems.</text>
 <rect x="40" y="152" width="288" height="136" rx="8" class="card"/>
 <text x="56" y="184" class="t-head" data-w="89">Question 1</text>
 <text x="56" y="216" class="t-label" data-w="194">Is the right information in the</text>
-<text x="56" y="240" class="t-label" data-w="182">window, in a sensible place</text>
-<text x="56" y="264" class="t-label" data-w="165">and in the right amount?</text>
+<text x="56" y="240" class="t-label" data-w="212">window, in a sensible place and</text>
+<text x="56" y="264" class="t-label" data-w="208">amount, with no contradiction?</text>
 <rect x="424" y="152" width="248" height="136" rx="8" class="card"/>
 <text x="440" y="184" class="t-head" data-w="89">Question 2</text>
 <text x="440" y="216" class="t-label" data-w="132">Does rewording the</text>

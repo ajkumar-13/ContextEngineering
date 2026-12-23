@@ -1,0 +1,65 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-001",
+  "questions": [
+    {
+      "id": "ctx-001-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "3",
+      "est_minutes": 8,
+      "tags": [
+        "cost",
+        "pricing",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`request_cost(layers, usd_per_million)` should return the input cost, in dollars, of one uncached call. It gets a dictionary with the token count of each layer, and an input rate per million tokens. A team's estimates from it are far below the bill. Find the bug and fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def request_cost(layers, usd_per_million):\n    \"\"\"Return the input cost in US dollars of one uncached call.\n\n    layers maps each layer's name to its token count; usd_per_million is the provider's\n    input rate in dollars per million tokens.\n    \"\"\"\n    return layers[\"user instruction\"] * usd_per_million / 1_000_000\n",
+      "solution": "def request_cost(layers, usd_per_million):\n    \"\"\"Return the input cost in US dollars of one uncached call.\n\n    layers maps each layer's name to its token count; usd_per_million is the provider's\n    input rate in dollars per million tokens.\n    \"\"\"\n    return sum(layers.values()) * usd_per_million / 1_000_000\n",
+      "tests": "layers = {\n    \"system prompt\": 1200,\n    \"tools and MCP descriptions\": 3000,\n    \"memory and state\": 400,\n    \"retrieved chunks\": 2500,\n    \"conversation history\": 850,\n    \"user instruction\": 50,\n}\n\n# 1. every layer is priced, not only the user's sentence\nassert abs(request_cost(layers, 2) - 0.016) < 1e-12, request_cost(layers, 2)\n\n# 2. the rate is per million tokens: Section 3's call of 100,000 tokens costs 0.20 dollars\nassert abs(request_cost({\"user instruction\": 100000}, 2) - 0.20) < 1e-12\nassert abs(request_cost({\"system prompt\": 99950, \"user instruction\": 50}, 2) - 0.20) < 1e-12\n\n# 3. no rounding: 45,000 tokens cost 0.09 dollars\nassert abs(request_cost({\"retrieved chunks\": 44990, \"user instruction\": 10}, 2) - 0.09) < 1e-12\n\n# 4. a different rate and an empty request\nassert abs(request_cost(layers, 4) - 0.032) < 1e-12\nassert request_cost({}, 2) == 0\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The starter prices only the user instruction, a mistake that Section 3 warns about. Every layer is sent and billed. So the cost is the sum of the tokens of all layers, times the rate, divided by one million.",
+      "hints": [
+        "Compare what the function prices with what the request sends.",
+        "Every layer in the dictionary is billed at the same input rate."
+      ]
+    },
+    {
+      "id": "ctx-001-q17",
+      "type": "code",
+      "track": "workout",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "5",
+      "est_minutes": 6,
+      "tags": [
+        "diagnosis",
+        "decision"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "Write `classify(info_in_window, rewording_fixes)`. For a failing LLM feature, it returns `\"context\"`, `\"prompt\"` or `\"model\"`. Follow the two questions of this post, in the order in which it asks them.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "def classify(info_in_window, rewording_fixes):\n    \"\"\"Sort a failing LLM feature into \"context\", \"prompt\" or \"model\".\n\n    info_in_window: True if the right information is in the logged request, in a sensible\n    place and amount, with nothing that contradicts it.\n    rewording_fixes: True if a reworded instruction makes the answer right.\n    \"\"\"\n    raise NotImplementedError\n",
+      "solution": "def classify(info_in_window, rewording_fixes):\n    \"\"\"Sort a failing LLM feature into \"context\", \"prompt\" or \"model\".\n\n    info_in_window: True if the right information is in the logged request, in a sensible\n    place and amount, with nothing that contradicts it.\n    rewording_fixes: True if a reworded instruction makes the answer right.\n    \"\"\"\n    if not info_in_window:\n        return \"context\"\n    if rewording_fixes:\n        return \"prompt\"\n    return \"model\"\n",
+      "tests": "assert classify(False, False) == \"context\"\nassert classify(True, True) == \"prompt\"\nassert classify(True, False) == \"model\"\n# the window is checked first: a lucky rewording does not make a missing fact a prompt problem\nassert classify(False, True) == \"context\", classify(False, True)\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 5 first asks whether the right information is in the window, in a sensible place and amount, with nothing that contradicts it. If not, it is a context problem, whatever else is true. Only then does a successful rewording mean a prompt problem, and a failed one a model problem.",
+      "hints": [
+        "Write the first question as the first `if`.",
+        "A missing fact is a context problem, even if some rewording happens to help."
+      ]
+    }
+  ]
+}

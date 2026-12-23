@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-five-jobs-title" aria-describedby="ctx-03-five-jobs-desc">
 <title id="ctx-03-five-jobs-title">Every job of the work acts on the same window</title>
-<desc id="ctx-03-five-jobs-desc">A stack of the six layers in the centre, 01 System prompt at the top to 06 User instruction at the bottom, sent as a whole, a brace on its right edge, into a model box that produces an answer. Job 1, what goes in: arrows from tool schemas, memories and documents on the left into layers 02, 03 and 04. Job 2, what stays out: a red dashed card for an unused tool and a stale chunk, with no arrow into the stack. Job 3, where each piece sits: the order of the stack, stable prefix first and the user instruction last. Job 4, when to refresh: a leader from layer 05, conversation history, to compress or write out. Job 5, how to measure: traces, evaluations and cost dashboards, joined by a leader to the answer.</desc>
+<desc id="ctx-03-five-jobs-desc">A stack of the six layers in the centre, 01 System prompt at the top to 06 User instruction at the bottom, sent as a whole, a brace on its right edge, into a model box that produces an answer. Job 1, what goes in: arrows from tool definitions, memories and documents on the left into layers 02, 03 and 04. Job 2, what stays out: a red dashed card for an unused tool and a stale chunk, with no arrow into the stack. Job 3, where each piece sits: the order of the stack, the layers to be cached first and the user instruction last. Job 4, when to refresh: a leader from layer 05, conversation history, to compress or write out. Job 5, how to measure: call records, test questions and costs, joined by a leader to the answer.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -143,7 +143,7 @@
 <text x="40" y="48" class="t-title" data-w="575">Every job of the work acts on the same window</text>
 <text x="40" y="76" class="t-subtitle" data-w="744">Two jobs choose what the window holds, one orders it, one tends its growing tail, one checks the result.</text>
 <text x="376" y="136" class="t-head" data-w="193">3 Where each piece sits</text>
-<text x="376" y="160" class="t-note" data-w="219">stable prefix first, instruction last</text>
+<text x="376" y="160" class="t-note" data-w="229">cached layers first, instruction last</text>
 <rect x="376" y="184" width="240" height="32" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="388" y="204" class="t-label" data-w="124">01 System prompt</text>
 <rect x="376" y="224" width="240" height="32" rx="8" class="f-blue-soft s-blue-line w1"/>
@@ -158,7 +158,7 @@
 <text x="388" y="404" class="t-label" data-w="127">06 User instruction</text>
 <text x="40" y="208" class="t-head" data-w="121">1 What goes in</text>
 <rect x="40" y="224" width="168" height="32" rx="8" class="card"/>
-<text x="52" y="244" class="t-label" data-w="90">tool schemas</text>
+<text x="52" y="244" class="t-label" data-w="100">tool definitions</text>
 <path d="M216,240 L365,240" class="flow" marker-end="url(#ctx-03-five-jobs-arrow)"/>
 <rect x="40" y="264" width="168" height="32" rx="8" class="card"/>
 <text x="52" y="284" class="t-label" data-w="67">memories</text>
@@ -178,8 +178,8 @@
 <text x="836" y="304" text-anchor="middle" class="t-label" data-w="48">answer</text>
 <path d="M752,300 L781,300" class="flow" marker-end="url(#ctx-03-five-jobs-arrow)"/>
 <text x="776" y="136" class="t-head" data-w="147">5 How to measure</text>
-<text x="776" y="160" class="t-note" data-w="130">traces, evaluations,</text>
-<text x="776" y="180" class="t-note" data-w="112">cost dashboards</text>
+<text x="776" y="160" class="t-note" data-w="82">call records,</text>
+<text x="776" y="180" class="t-note" data-w="139">test questions, costs</text>
 <path d="M836,196 L836,268" class="s-rule w1 nofill d-lead"/>
 <path d="M628,360 L672,360" class="s-rule w1 nofill d-lead"/>
 <text x="680" y="364" class="t-head" data-w="146">4 When to refresh</text>

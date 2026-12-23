@@ -4,8 +4,8 @@ Run from anywhere:  python posts/01-why-context-engineering/diagrams/src/02-time
 Writes posts/01-why-context-engineering/diagrams/02-timeline.svg.
 Every date is one index.md states with its source (sections 1 and 2, and Further reading); the table below names
 the source of each, and the script asserts that the post states the date in those words. An event dated only to
-the year (the RAG paper) is placed at mid-year; a month at its middle. IBM Think (2025, undated on the page) and
-12-Factor Agents (2025) carry no month and are not placed.
+the year (the RAG paper) is placed at mid-year; a month at its middle. IBM Think (page dated 28 April 2026) and
+12-Factor Agents (2025) are not placed.
 """
 import re
 import sys
@@ -23,9 +23,10 @@ EVENTS = [
     (2020, None, "below", "2020", "RAG paper, Lewis et al.", "Lewis et al. (NeurIPS 2020)",
      "named by Lewis et al. in 2020"),
     (2023, 6, "below", "June 2023", "OpenAI function calling", "OpenAI, \"Function calling and other API updates\"",
-     "OpenAI added function calling to its application programming interface (API) in June 2023"),
+     "OpenAI added function calling to its application programming interface (API), through which programs talk to "
+     "the model, in June 2023"),
     (2024, 11, "below", "November 2024", "Model Context Protocol", "Anthropic, \"Introducing the Model Context "
-     "Protocol\"", "which Anthropic introduced in November 2024"),
+     "Protocol\"", "In November 2024, Anthropic introduced the Model Context Protocol"),
     (2025, 6, "above", "June 2025", "Martin's essay, Karpathy's post", "Martin's blog; Karpathy on X",
      "on his own blog in June 2025"),
     (2025, 9, "above", "September 2025", "Anthropic Engineering article", "Anthropic Engineering, \"Effective "

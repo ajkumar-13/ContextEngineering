@@ -1,9 +1,31 @@
 # 01 - Why context engineering, and why now
 
-> **TL;DR.** "Prompt engineering" described the work well when an engineer's job was to shape the one message a user sent to a large language model (LLM). Tools, retrieval and memory changed that: most of what a model now reads on a call is not the user's sentence but a window of six layers that an engineer assembled. **Context engineering** is the discipline of assembling that window well, so that the model has the right information, in the right place, at the right cost. This post explains why the name changed in 2025, what is new, and how to tell a context problem from a prompt or model problem.
+> **TL;DR.** A large language model (LLM), the kind of program behind today's chatbots, can give a wrong answer to a perfectly good question. Often the cause is neither the question nor the model, but what else the model was given to read. **Context engineering** is the work of choosing that material well. This post shows why the work got a new name in 2025, what is new about it, and what to repair when an answer is wrong.
+
+![Left, 2022: one box, 06 user instruction, is all of the work. Right, 2025: six bands from 01 system prompt to 06 user instruction. Tools, memory and retrieval added layers 02, 03 and 04; 01 and 05 were already there.](diagrams/01-from-message-to-window.svg)
+
+*The user's sentence is still there, as one layer of six. Section 1 explains the others.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The work outgrew its name.** Prompt engineering shapes one message. Context engineering assembles everything that a model reads on a call, and the user's message is one layer of six.
+- **Three changes did it.** Models gained tools, access to outside data, and memory. Each adds text to the request that the user never typed.
+- **The techniques are mostly old.** New are the layered request and the budget: 100,000 input tokens on Claude Sonnet 5.6 cost 0.20 dollars, on every call at the full price.
+- **There are five jobs.** Decide what goes in, what stays out, where each piece sits, when to refresh, and how to measure the result.
+- **Check the window first, then the wording, then the model.** No rewording and no stronger model can supply a fact that was never sent.
+
+**Have ten minutes?** Read [Section 1](#1-the-question-why-did-prompt-engineering-stop-describing-the-work) for the six layers, [Section 5](#5-when-is-a-problem-not-a-context-problem) for the test that sorts problems, and [the case file](#case-file-the-enquiry-desk) to try it.
+
+</details>
+
+> **Before you start.**
 >
-> **Prerequisites:** none. This is the first post of the series.
-> **Safe to skip?** Skip it if the reader can already say in one sentence how context engineering differs from prompt engineering, name the five jobs of the work, and sort a failing LLM feature into a prompt, context or model problem.
+> **Prerequisites:** none. If you have chatted with a model, you know enough.
+>
+> **Safe to skip?** Yes, if you can say how context engineering differs from prompt engineering, name its five jobs, and sort a failing LLM feature into a prompt, context or model problem.
 >
 > **After reading, you will be able to:**
 >
@@ -12,164 +34,287 @@
 > - Decide whether a given problem is a prompt problem, a context problem, or a model problem.
 > - Price one uncached call from its input tokens and a per-million-token input rate.
 
-![Two panels of equal height. Left, 2022: one tall purple box, 06 user instruction, is the whole surface of the work. Right, 2025: six bands from 01 system prompt to 06 user instruction, bracketed as stable prefix, per-turn injection, growing tail and trigger, with 02, 03 and 04 labelled as added by tools, memory and retrieval.](diagrams/01-from-message-to-window.svg)
-
-*The user's sentence is still there, as layer 06; it is now one part of six, and the other five are assembled by an engineer.*
-
 ---
 
 ## 1. The question: why did "prompt engineering" stop describing the work?
 
-In December 2022, "prompt engineering" was an accurate description of the work. A user typed one message into a chat box, and the model read it and answered. If the answer was bad, the user reworded the message. The whole surface of the practice fitted in one text box.
+Imagine a public library with an assistant at its enquiry desk. A visitor types: "Can I renew the novel I have at home?" Yes, says the assistant, for three more weeks. Three weeks later the visitor is back with a fine. Somebody had reserved the book, and this library does not renew reserved books.
 
-Three changes between then and 2025 broke the name, and each added material to every call that the user never typed.
+The staff check what the model had been sent: its instructions, the renewal rules, and the question. The reservation was in the loan system, and not in the request.
 
-**First, models gained tools.** OpenAI added function calling to its application programming interface (API) in June 2023 (["Function calling and other API updates"](https://openai.com/index/function-calling-and-other-api-updates/)), and within a year the other major providers offered their own tool-use interfaces. The Model Context Protocol (MCP), which Anthropic introduced in November 2024 as an open standard for exposing tools and data to models ([post 15](ctx-015) covers it), made those tool definitions portable across applications. On every call the model now reads the JSON (JavaScript Object Notation) schema of every tool it might use, and a large catalogue can run to thousands of tokens (an illustrative size) before the user's message.
+> **Predict first.** The staff add a line to the assistant's instructions: "Check whether the book is reserved before you answer." They change nothing else. What happens next time?
+>
+> - **A.** The assistant gets it right, because it now knows what to look for.
+> - **B.** The assistant still cannot tell. At best, it says so.
+> - **C.** The assistant looks the book up in the loan system.
 
-**Second, models gained access to outside data.** Retrieval-augmented generation (RAG), named by Lewis et al. in 2020, became a common pattern in production systems. The user asks a one-line question; the system retrieves a handful of relevant chunks from a document index and places them in the request, so the model reads pages of evidence before it reads the user's words.
+<details>
+<summary>Check your prediction</summary>
 
-**Third, models gained memory.** The conversation buffer is the obvious form, but persistent memory (episodic records of past sessions, semantic facts kept in a project memory file, procedural skills stored as reusable instructions) is now common in agent systems. None of it is the user's prompt, and all of it shapes the answer.
+**B.** The new line tells the model what matters, and the fact itself is still missing. The model can only work with what it learned in training and what stands in the request, and this reservation is in neither. C would need a connection to the loan system, and nobody has built one. A better instruction may turn a wrong answer into an honest "I cannot see that", which is progress, but the visitor still does not know.
 
-Add the system prompt and the conversation history that already existed, and the six layers of a modern call come into view: layer 01, the system prompt; layer 02, tools and MCP descriptions; layer 03, memory and state; layer 04, retrieved chunks; layer 05, conversation history; and layer 06, the user instruction. The figure above draws the change: the user's sentence is one layer of six. A modern call is not a prompt being engineered; it is a **window** being assembled.
+</details>
+
+The staff did what had worked in December 2022, when "prompt engineering" was an accurate name. A user typed one message, the **prompt**, into a chat box. If the answer was bad, the user reworded it. The whole practice fitted in that box.
+
+By 2025, three changes had broken the name. Each added text to the request that the user never typed.
+
+**First, models gained tools.** A **tool** is a function that the model can ask the application to run, such as a loan search. OpenAI added function calling to its application programming interface (API), through which programs talk to the model, in June 2023 (["Function calling and other API updates"](https://openai.com/index/function-calling-and-other-api-updates/)). Google's Gemini followed in [December 2023](https://blog.google/technology/ai/gemini-api-developers-cloud/). In November 2024, Anthropic introduced the Model Context Protocol (MCP) ([post 15](ctx-015)), an open standard for exposing tools and data to models, which made tool definitions portable across applications.
+
+By default, on every **call**, one request and its answer, the model reads the definition of each tool it might use, in the data format JSON (JavaScript Object Notation). A large catalogue can fill thousands of tokens (an illustrative size). **Tokens** are the word pieces that a model reads and writes.
+
+**Second, models gained access to outside data.** In **retrieval-augmented generation (RAG)**, named by Lewis et al. in 2020, the system searches a document collection and places a few relevant passages, called **chunks**, in the request. The user asks one line, and the model reads pages of evidence.
+
+**Third, models gained memory.** Many **agents**, systems in which the model works through a task step by step, keep records of past sessions, facts in a project file, and reusable instructions.
+
+Two parts existed already: the **system prompt**, the application's standing instructions, and the conversation so far, sent again with each new message. With the user's own message, that makes six layers:
+
+| Layer | At a well-equipped library desk |
+|---|---|
+| 01 System prompt | "You help our visitors." |
+| 02 Tools and MCP descriptions | how to look up a loan |
+| 03 Memory and state | this visitor prefers large print |
+| 04 Retrieved chunks | the renewal rules |
+| 05 Conversation history | what was just said |
+| 06 User instruction | "Can I renew the novel?" |
+
+All that the model reads on a call is its **context**, and the space for it and the answer is the **context window**. Prompt engineering shapes one message. Context engineering assembles the whole window.
+
+> **Watch out.** Context engineering is not another word for RAG. Retrieval fills layer 04, one of six. Tune only your document search, and a missing tool or a stale memory can still let you down.
 
 ---
 
 ## 2. Who said what, and when
 
-The work changed before the name did: function calling shipped two years before "context engineering" became the common term. Several writers pushed the term into wide use within a few months of each other in 2025, and the timeline below places them against the changes of section 1.
+The work changed before the name did. Function calling shipped two years before "context engineering" became the common term. Then, within a few months of 2025, several writers spread it.
 
-![A timeline from 2020 to 2026. Below the axis: the RAG paper in 2020, OpenAI function calling in June 2023 and the Model Context Protocol in November 2024. Above it: Martin's essay and Karpathy's post in June 2025 and Anthropic Engineering's article in September 2025.](diagrams/02-timeline.svg)
+![A timeline from 2020 to 2026. Below the axis: the RAG paper, 2020; OpenAI function calling, June 2023; Model Context Protocol, November 2024. Above it: Martin's essay and Karpathy's post, June 2025; Anthropic Engineering's article, September 2025.](diagrams/02-timeline.svg)
 
-*The changes to the work sit below the axis and the naming above it; every date is one this section cites.*
+*Below the axis, the work changes. Above it, the name arrives.*
 
-**Andrej Karpathy** popularised the term in a [post on X on 25 June 2025](https://x.com/karpathy/status/1937902205765607626), responding to Shopify's chief executive Tobi Lütke, and gave the short definition most often quoted:
+**Andrej Karpathy** helped to popularise the term in a [post on X on 25 June 2025](https://x.com/karpathy/status/1937902205765607626), responding to Shopify's chief executive Tobi Lütke. It holds a much-quoted definition:
 
-> *"+1 for 'context engineering' over 'prompt engineering'. People associate prompts with short task descriptions you'd give an LLM in your day-to-day use. When in every industrial-strength LLM app, context engineering is the delicate art and science of filling the context window with just the right information for the next step."*
+*"+1 for 'context engineering' over 'prompt engineering'. People associate prompts with short task descriptions you'd give an LLM in your day-to-day use. When in every industrial-strength LLM app, context engineering is the delicate art and science of filling the context window with just the right information for the next step."*
 
-**Lance Martin** published ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) on his own blog in June 2025, and the LangChain blog ran a version in July 2025. It groups the strategies into four buckets that this series uses throughout: **write, select, compress, isolate** (WSCI, in that order).
+Four more point the same way:
 
-**Anthropic Engineering** published ["Effective context engineering for AI agents"](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) in September 2025. It calls context engineering "the natural progression of prompt engineering" and treats context as "a finite resource with diminishing marginal returns", to be filled with "the smallest possible set of high-signal tokens" that does the job.
-
-**IBM Think** published the explainer ["What is context engineering?"](https://www.ibm.com/think/topics/context-engineering) in 2025, defining it as "the practice of deliberately designing, structuring and optimizing the context provided to a large language model (LLM) to produce more accurate, relevant and reliable outputs".
-
-**Dex Horthy's** ["12-Factor Agents"](https://github.com/humanlayer/12-factor-agents) (2025) argued, from conversations with founders building agents, that most products sold as AI agents are mostly deterministic code with model calls placed at chosen points, and made "own your context window" one of its twelve factors.
-
-The phrasing varies; the substance does not. Each of them points at the same shift: the work is no longer about the one sentence a user sends to the model.
+- **Lance Martin** published ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) on a personal blog in June 2025. The LangChain blog ran a version in July. Its four buckets of strategies organise this series: **write, select, compress, isolate** (WSCI).
+- **Anthropic Engineering** published ["Effective context engineering for AI agents"](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) in September 2025. It calls the work "the natural progression of prompt engineering" and context "a finite resource with diminishing marginal returns". The aim is "the smallest possible set of high-signal tokens" that makes the desired result most likely.
+- **Dex Horthy's** ["12-Factor Agents"](https://github.com/humanlayer/12-factor-agents) (2025) draws on conversations with founders. Many products sold as AI agents, it says, are "mostly deterministic code", ordinary programs, with model calls at chosen points. One factor is "Own your context window".
+- **IBM Think** defines the term in ["What is context engineering?"](https://www.ibm.com/think/topics/context-engineering) (page dated 28 April 2026) as "the practice of deliberately designing, structuring and optimizing the context provided to a large language model (LLM) to produce more accurate, relevant and reliable outputs".
 
 ---
 
 ## 3. What is genuinely new, and what is not
 
-Is the rename hype? Most of the techniques are old: few-shot examples, system prompts, retrieval and summarisation were all in use before 2025. Two things changed, and both are large.
+Is the new name just hype? Most techniques are old: worked examples, system prompts, retrieval and summaries were all in use before 2025. But two large things did change.
 
-**The interface is no longer a single string.** A modern API call is a structured object with a system prompt, a list of tool definitions and a list of messages, often carrying retrieved documents and cache markers. The unit of work is a layered data structure, not a phrase.
+**The request is no longer a single string.** A modern API call is a structured object: a system prompt, a list of tool definitions and a list of messages, often with retrieved documents.
 
-**The window is finite, and the cost is real.** A window of a million tokens (an illustrative size; window sizes differ by model and change often) sounds endless until tools, retrieved documents and history start to fill it. Anthropic's ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) page listed Claude Sonnet 4.5 input at 3 US dollars per million tokens as of early 2026. One uncached call with 100,000 input tokens therefore costs 100,000 times 3 dollars divided by 1,000,000, which is 0.30 dollars, roughly thirty cents, before any output tokens. Ten thousand such calls a day (an illustrative workload) cost 3,000 dollars a day in input alone. What to include, compress or write out now shows up directly in latency and money. [Post 04](ctx-004) sizes a call on an envelope, and [post 05](ctx-005) prices it in full, caching included.
+**The window is finite, and filling it costs money.** The three Claude models in this series have a window of a million tokens, about 555,000 words, according to Anthropic's ["Models overview"](https://platform.claude.com/docs/en/models/overview). That sounds endless until tools, documents and history fill it.
 
-In short, prompt engineering was a craft. Context engineering is the same craft, applied to a larger surface, under hard budgets.
+> **Good to know.** The window is a hard limit that comes with the model. The context is what you choose to put in it. One is the budget, the other the spending plan.
+
+Anthropic's ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) page, consulted on 23 December 2026, lists input for Claude Sonnet 5.6 at 2 US dollars per million tokens. **Input** is everything we send. A call with 100,000 input tokens therefore costs
+
+$100{,}000 \times 2 / 1{,}000{,}000 = 0.20$ dollars,
+
+twenty cents before the model has written a word. (This is the uncached price: providers can store a repeated beginning and charge less for it.) Ten thousand such calls a day, an illustrative workload, cost 2,000 dollars in input alone.
+
+> **Predict first.** Your system prompt holds 1,000 tokens that nobody needs, about a page of text. You make 10,000 uncached calls a day on Claude Sonnet 5.6. What does that page cost in a year?
+>
+> - **A.** About 20 dollars
+> - **B.** About 700 dollars
+> - **C.** About 7,300 dollars
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** On one call, the page costs $1{,}000 \times 2 / 1{,}000{,}000 = 0.002$ dollars, a fifth of a cent. Ten thousand calls make that 20 dollars a day, and 365 days make it 7,300. Answer A is the price of a single day. The model reads that page again on every call, and you pay for each reading.
+
+</details>
+
+So each choice shows up in money, and in waiting time too. [Post 04](ctx-004) sizes a call on an envelope, and [post 05](ctx-005) prices it in full, caching included.
+
+> **Watch out.** Price only the user's sentence, without the tools, chunks and history, and the bill can be many times your estimate. Prices also change, so write the date beside each one.
+
+In short, context engineering is the same craft as prompt engineering, applied to a larger surface, under hard budgets.
 
 ---
 
 ## 4. The five jobs of a context engineer
 
-Whatever the application (a coding agent, a support bot, a research assistant), the work decomposes into the same five jobs, and the figure below places each where it acts on the window.
+Coding agent, support bot or research assistant, the work has the same five jobs.
 
-![The six layers sent as one stack into a model box and on to an answer, with the five jobs placed where they act: tool schemas, memories and documents enter layers 02 to 04; an unused tool and a stale chunk stay out in a red dashed box; the order of the stack is labelled; layer 05 is marked for refresh; the answer is marked for measurement.](diagrams/03-five-jobs.svg)
+![The six layers go as one stack into a model and on to an answer. Tool schemas, memories and documents enter layers 02 to 04; an unused tool and a stale chunk stay out. The order of the stack, layer 05 and the answer carry jobs 3, 4 and 5.](diagrams/03-five-jobs.svg)
 
-*Every job acts on the same window: two choose its contents, one orders them, one keeps the growing tail in check, and one checks the result.*
+*Each job, placed where it acts on the window.*
 
-**1. Decide what goes in.** Which layers are populated, which tools are exposed, which memories are replayed, which documents are retrieved. It is the most visible decision and often where teams start.
+**1. Decide what goes in.** Which layers do we fill, with which tools, memories and documents? It is the most visible job, and often the first. Our library failed here.
 
-**2. Decide what stays out.** The harder and more important sibling of the first job. Every token that does not need to be in the window competes with the tokens that do. Pruning is not optimisation; it is correctness work, and [post 06](ctx-006) shows the failures that follow when it is skipped.
+**2. Decide what stays out.** This is the harder and more important sibling. Every token that does not need to be in the window competes with the tokens that do. So pruning is correctness work, and [post 06](ctx-006) shows the failures that follow when it is skipped.
 
-**3. Decide where each piece sits.** Position matters. Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), 2023) measured multi-document question answering and found that models used a relevant passage more reliably when it sat at the start or the end of a long input than when it sat in the middle; [post 03](ctx-003) explains the mechanism. Provider prompt caches match on a prefix of the request, so the layers meant to be cached go first ([post 05](ctx-005)). This series places the user instruction last, on purpose ([post 02](ctx-002)).
+> **Watch out.** When an answer is bad, the reflex is to add something. More tokens are not more signal, and sometimes the repair is to remove some. The layers also share one budget: what you add to one leaves less for the others.
 
-**4. Decide when to refresh, compress, or write out.** A long-running session accumulates context, and left alone it degrades as stale and redundant tokens pile up. Engineers schedule compaction, summarisation and the writing of state out of the window to files or memory stores ([post 08](ctx-008), [post 12](ctx-012) and [post 16](ctx-016)).
+**3. Decide where each piece sits.** Does order matter, if the model reads everything?
 
-**5. Decide how to measure whether it worked.** Without traces, evaluations and cost dashboards, every change is a guess: the same change that improves answers on one slice of traffic can quietly degrade another ([post 20](ctx-020) and [post 22](ctx-022)).
+> **Predict first.** In a 2023 study, a long request held many documents and a question. One document had the answer. Where did the models use it least reliably?
+>
+> - **A.** In the middle of the documents
+> - **B.** At the start, because it is the furthest from the question
+> - **C.** Nowhere in particular, because a model reads every token
 
-Anyone doing one of these five jobs is doing context engineering, whatever the job title says.
+<details>
+<summary>Check your prediction</summary>
+
+**A.** Liu et al. (["Lost in the Middle"](https://arxiv.org/abs/2307.03172), 2023) measured this on the models of their time. Those models used a relevant passage more reliably at the start or the end of a long input than in the middle. Reading every token is not the same as using every token equally well.
+
+</details>
+
+[Post 03](ctx-003) shows the measurement. Order matters for the price too: caches match the beginning of a request, its **prefix**, so the layers to be cached go first ([post 05](ctx-005)). This series puts the user instruction last, on purpose ([post 02](ctx-002)).
+
+**4. Decide when to refresh, compress, or write out.** A long session piles up stale and repeated tokens, and the answers can suffer. So we plan when to summarise the history, or move notes into files or a memory store ([post 08](ctx-008), [post 12](ctx-012) and [post 16](ctx-016)).
+
+**5. Decide how to measure whether it worked.** Without records of calls, a fixed set of test questions and a view of the costs, every change is a guess. What improves some answers can quietly spoil others ([post 20](ctx-020) and [post 22](ctx-022)).
+
+> **Tip.** Do not ship a change because a handful of answers look better. Collect real questions with known right answers, and let that set decide.
+
+If you do any of these jobs, you are doing context engineering, whatever your title says.
 
 ---
 
 ## 5. When is a problem not a context problem?
 
-Not every LLM bug is a context bug. Before reaching for a retrieval pipeline or a memory system, it is worth ruling out two simpler possibilities, and the order of the two questions matters, as the chart below shows.
+Before you build a document search or a memory, rule out two simpler possibilities. Two questions do it, and their order matters.
 
-![A decision chart. Question 1 asks whether the right information is in the window, in a sensible place and amount; no leads to a context problem. Yes leads to question 2, whether rewording the instruction fixes the answer; yes leads to a prompt problem and no to a model problem.](diagrams/04-which-problem.svg)
+![A decision chart. Is the right information in the window, in a sensible place and amount, with no contradiction? No: context problem. Yes: does rewording the instruction fix the answer? Yes: prompt problem. No: model problem.](diagrams/04-which-problem.svg)
 
-*A context problem is the large middle between the other two, and the subject of this series.*
+*Rewording can only help with information that is there, so the window comes first.*
 
-**It might be a prompt problem.** If the information the model needs is all in the window and rewording the instruction fixes the answer, the problem was the wording. Prompt problems still exist; they just cover less ground than they used to.
+**It might be a prompt problem.** Everything the model needs is there, and rewording the instruction fixes the answer. Such problems still exist; they just cover less ground than they used to.
 
-**It might be a model problem.** If the right information is demonstrably in the window, in a sensible position and in a sensible amount, and the model still fails however the instruction is worded (for example, on a task that needs deeper reasoning than the model can do), the problem is the model. The fix is a stronger model, not more context.
+**It might be a model problem.** The right information is demonstrably there, in a sensible place and amount, nothing contradicts it, and the model still fails however you word the instruction. Perhaps the task needs deeper reasoning. The usual fix is a stronger model, not more context.
 
-What is left is the large middle: cases where the model is capable in principle but is being given the wrong information, in the wrong place, or in the wrong amount. Those are context problems, and they are the subject of this series. The first question can only be answered by looking at the request the application actually sent, which is why [post 02](ctx-002) prints one and labels every part of it.
+**The large middle is left.** The model is capable, and was given the wrong information, in the wrong place, or in the wrong amount. Those are context problems, the subject of this series.
+
+So how do you answer the first question?
+
+> **Find the mistake.** After a wrong answer about renewals, a developer reports: "I pasted the rules, the visitor's loan record and the question into a chat with the same model. It answered correctly. So the context is fine, and our instructions must be the problem."
+
+<details>
+<summary>Show the mistake</summary>
+
+**The test looked at a different window.** The developer put the rules and the loan record into the chat by hand. That shows that the model can answer when it has them. It does not show that the application sent them. If the loan record is missing from the application's own request, this is a context problem, and the experiment is a strong hint in that direction. Open the log and read the request that was really sent.
+
+</details>
+
+> **Tip.** Log the complete request, as it was sent. If you guess what it held, the repair can land on the wrong layer, and the bug comes back. [Post 02](ctx-002) labels every part of one.
 
 ---
 
 ## 6. What this series will and will not cover
 
-This series is **framework-agnostic** by design. The examples use plain Python, the providers' official software development kits (SDKs) for Anthropic, OpenAI and Google, and the MCP reference SDK. Frameworks (LangChain, LlamaIndex, LangGraph and others) are named where a pattern originates and are never the protagonist: the series teaches the underlying shapes first, so that a reader can choose tools later with open eyes.
+This series is **framework-agnostic**. The examples use plain Python, the official software development kits (SDKs) of Anthropic, OpenAI and Google, and the MCP reference SDK. We name frameworks (LangChain, LlamaIndex, LangGraph and others) where a pattern comes from them, and teach the shapes underneath. It is a tutorial, not a survey of every framework, database or paper.
 
-The series goes deep on:
+<details>
+<summary>Show what each part covers</summary>
 
-- The **six layers** of a context window and how they interact, with their costs and failure modes (Part I).
-- The **four operations**, write, select, compress, isolate, that organise every context decision (Part II).
-- **RAG** done properly: ingestion, chunking, hybrid search, reranking, and where plain RAG breaks (Parts II and III).
-- **Memory systems**, with the episodic, semantic and procedural kinds ([post 16](ctx-016)), and **tools and MCP** ([post 15](ctx-015)).
-- **Production practice**: evaluation, structured output, observability, security, privacy, and long context against RAG (Part IV).
-- Three **builds from scratch**: a RAG chatbot ([post 28](ctx-028)), an MCP server ([post 29](ctx-029)) and an email-reply agent ([post 30](ctx-030)).
+- **Part I:** the six layers, how they interact, their costs and their failures.
+- **Parts II and III:** the four operations that organise every context decision, write, select, compress, isolate; RAG, from chunking to hybrid search, reranking and its limits; tools and MCP ([post 15](ctx-015)); memory of events, facts and skills ([post 16](ctx-016)).
+- **Part IV:** production practice, meaning evaluation, structured output, observability, security, privacy, and long context against RAG.
+- **Part V:** workflow, and three builds from scratch: a RAG chatbot ([post 28](ctx-028)), an MCP server ([post 29](ctx-029)) and an email-reply agent ([post 30](ctx-030)).
 
-It is not a survey of every framework, vector database or paper; it is a tutorial.
+</details>
 
 ---
 
 ## 7. The plan from here
 
-The next post, [post 02](ctx-002), finds each of the six layers in a real API request, so that the rest of the series has a concrete spine. [Post 03](ctx-003) explains how the model reads what it is sent: tokens, attention, positions and the cache of past computation. [Post 04](ctx-004) introduces the token budget and how to size a call on an envelope. [Post 05](ctx-005) prices calls, shows what prompt caching saves, and budgets latency. [Post 06](ctx-006) names the five failure modes (distraction, confusion, conflict, lost-in-the-middle, tool-storm) that a badly assembled window produces.
+[Post 02](ctx-002) finds the six layers in a real request. [Post 03](ctx-003) explains how a model reads it: tokens, attention, positions, and the cache of past computation. [Post 04](ctx-004) adds the token budget, and [post 05](ctx-005) the price and the waiting time. [Post 06](ctx-006) names five ways in which a window fails: distraction, confusion, conflict, lost-in-the-middle and tool-storm.
 
-By the end of Part I a reader can name the six layers in a raw API request, estimate the tokens, latency and dollars of a prompt without running it, lay out a prefix so that it caches, and map a production bug report to one of the five failure modes. Everything in Parts II to V is a deeper look at one piece of that picture.
+By the end of Part I you can name the layers in a raw request, estimate the tokens, waiting time and dollars of a prompt without running it, lay out a prefix so that it caches, and match a bug report to one of the five failures.
 
 ---
 
-## 8. What can go wrong?
+## Case file: the enquiry desk
 
-These are the mistakes that applying this post's ideas actually produces.
+In our invented library, the loan system is now connected. You look after the assistant, which makes 4,000 calls a day on Claude Sonnet 5.6. You have two complaints and the logs.
 
-- **A stronger model for a context problem.** The needed fact never reached the window, so the team upgrades the model. The symptom is the same wrong answer from the new model, at a higher price per call.
-- **Rewording for a context problem.** A stale chunk in layer 04 carries an old fact, and the team rewrites the instruction. The answer changes its wording and keeps the old fact.
-- **Diagnosing from the symptom, not the request.** The team guesses what the window held instead of logging the assembled request. Fixes land on the wrong layer, and the bug comes back on the next release.
-- **Pricing only the user's message.** A cost estimate counts the user's sentence and forgets the tool schemas, retrieved chunks and history sent with it. The bill comes in many times the estimate.
-- **Quoting a price without its date.** A per-million-token rate copied from an old note is used as if it were current. Providers change prices and models, and the estimate is wrong without anyone noticing.
+> **Case question 1.** A visitor was sent to the second floor for the large-print books, which moved to the ground floor in spring. Layer 04 holds both floor plans, old and new, and neither has a date. What do you do?
+>
+> - **A.** Tell the model in the system prompt to use the newest floor plan.
+> - **B.** Take the old floor plan out of the collection that is searched.
+> - **C.** Move to a stronger model that can weigh two sources.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The right fact is in the window, so it is tempting to go straight to the wording. But a wrong fact that looks just as good contradicts it, so the window fails question 1: this is a context problem. Without a date, an instruction has nothing reliable to tell the plans apart, and a stronger model reads the same two plans at a higher price. Job 2, what stays out, repairs it at the source.
+
+</details>
+
+> **Case question 2.** Asked when a book was due, the assistant recited the loan rules in four paragraphs and gave the right date in the last line. The request held what it should. What do you try first?
+>
+> - **A.** Add an instruction: "Give the date first, in one sentence."
+> - **B.** Remove the loan rules from the collection.
+> - **C.** Move to a stronger model.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The information was there and it was used, so question 1 is answered with yes. Next comes the wording, which is also the cheapest thing to try. If it works, this was a prompt problem. Other visitors need the loan rules, and a stronger model is the last resort.
+
+</details>
+
+> **Case question 3.** Each request carries ten retrieved pages of about 1,500 tokens. "Let's send twenty," says a colleague, "so that nothing is ever missing." Do you agree?
+>
+> - **A.** Yes. The window has plenty of room for ten more pages.
+> - **B.** Yes, with an instruction to ignore the pages that do not help.
+> - **C.** No. It costs about 120 dollars more a day, and neither complaint was about a missing page.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** Ten more pages are 15,000 tokens, or $15{,}000 \times 2 / 1{,}000{,}000 = 0.03$ dollars a call. At 4,000 calls that is 120 dollars a day, uncached. The first complaint came from a page too many, and twenty pages give an outdated one more chances to slip in. Room in the window is no reason to fill it, and an instruction to ignore a page does not take it out.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Remove the old floor plan, add the one-line instruction, and keep the ten pages. Then test all of it on a fixed set of real questions, the two complaints included. If that set later shows answers that fail because a page was missing, the colleague's idea deserves a trial, and you will have the numbers to judge it.
+
+</details>
 
 ---
 
 ## Common pitfalls
 
-1. **Treating "context engineering" as a synonym for "RAG".** RAG fills one of the six layers, layer 04, the retrieved chunks; it is not the whole job.
-2. **Confusing the context window with the context.** The window is a hard limit set by the model; the context is what the engineer chooses to put in it. The window is the budget and the context is the spending plan.
-3. **Adding context to fix a bad answer when the right move was to remove some.** More tokens are not more signal, and several of the failure modes in [post 06](ctx-006) come from too much.
-4. **Optimising one layer in isolation.** The layers share one window and one budget, so a longer system prompt or a larger tool catalogue leaves less room, and less money, for everything else.
-5. **Skipping evaluation because the answers look better.** They look better on the handful of examples tried by hand; an evaluation set decides whether a change ships ([post 20](ctx-020)).
+A last look at the traps, each of which you have now met:
+
+1. Treating context engineering as another word for RAG.
+2. Rewording, or buying a stronger model, when a fact is missing or outdated.
+3. Guessing what the window held.
+4. Adding context when you should remove some.
+5. Pricing only the user's sentence.
 
 ---
 
 ## Further reading
 
-- Andrej Karpathy, [post on X endorsing "context engineering" over "prompt engineering"](https://x.com/karpathy/status/1937902205765607626) (25 June 2025). The definition quoted in section 2.
-- Lance Martin, ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) (June 2025; [LangChain blog version](https://www.langchain.com/blog/context-engineering-for-agents), July 2025). The source of the write, select, compress, isolate vocabulary.
-- Anthropic Engineering, ["Effective context engineering for AI agents"](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (September 2025). Context as a finite resource; quoted in section 2.
-- IBM Think, ["What is context engineering?"](https://www.ibm.com/think/topics/context-engineering) (2025). The definition quoted in section 2.
-- Dex Horthy, ["12-Factor Agents"](https://github.com/humanlayer/12-factor-agents) (2025). Practitioner patterns, including "own your context window".
-- OpenAI, ["Function calling and other API updates"](https://openai.com/index/function-calling-and-other-api-updates/) (June 2023), and Anthropic, ["Introducing the Model Context Protocol"](https://www.anthropic.com/news/model-context-protocol) (November 2024). The tool changes of section 1.
-- Lewis et al., ["Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"](https://arxiv.org/abs/2005.11401) (2020). The paper that named RAG.
-- Liu et al., ["Lost in the Middle: How Language Models Use Long Contexts"](https://arxiv.org/abs/2307.03172) (2023). The position finding of section 4.
-- Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (per-million-token rates, as of early 2026). The source of the cost figure in section 3.
+- Andrej Karpathy, [post on X](https://x.com/karpathy/status/1937902205765607626) (25 June 2025).
+- Lance Martin, ["Context Engineering for Agents"](https://rlancemartin.github.io/2025/06/23/context_engineering/) (June 2025; [LangChain blog version](https://www.langchain.com/blog/context-engineering-for-agents), July 2025).
+- Anthropic Engineering, ["Effective context engineering for AI agents"](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (September 2025).
+- IBM Think, ["What is context engineering?"](https://www.ibm.com/think/topics/context-engineering).
+- Dex Horthy, ["12-Factor Agents"](https://github.com/humanlayer/12-factor-agents) (2025).
+- OpenAI, ["Function calling and other API updates"](https://openai.com/index/function-calling-and-other-api-updates/) (June 2023), and Anthropic, ["Introducing the Model Context Protocol"](https://www.anthropic.com/news/model-context-protocol) (November 2024).
+- Lewis et al., ["Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"](https://arxiv.org/abs/2005.11401) (2020).
+- Liu et al., ["Lost in the Middle: How Language Models Use Long Contexts"](https://arxiv.org/abs/2307.03172) (2023).
+- Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) and ["Models overview"](https://platform.claude.com/docs/en/models/overview) (both consulted 23 December 2026).
 
 ---
 
 ## What to read next
 
-- **[Post 02 - The six layers of context](ctx-002):** the structural view, with every layer found in a real API request.
-- **[Post 07 - Write, select, compress, isolate](ctx-007):** the four operations that act on the layers, for a reader who prefers to start with the verbs instead of the nouns.
+- **[Post 02 - The six layers of context](ctx-002):** every layer in a real API request.
+- **[Post 07 - Write, select, compress, isolate](ctx-007):** if you prefer to start with the verbs.

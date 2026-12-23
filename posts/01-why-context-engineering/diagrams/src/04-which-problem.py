@@ -14,19 +14,19 @@ from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
 for phrase in ("**It might be a prompt problem.**", "rewording the instruction fixes the answer",
-               "**It might be a model problem.**", "The fix is a stronger model, not more context.",
+               "**It might be a model problem.**", "The usual fix is a stronger model, not more context.",
                "in the wrong place, or in the wrong amount. Those are context problems",
-               "the order of the two questions matters"):
+               "Two questions do it, and their order matters."):
     assert phrase in BODY, phrase
 
 fig = Figure(
     "04-which-problem", "Check the window first, then the wording, then the model",
     "A decision chart of two questions and three outcomes. The first question asks whether the right information "
-    "is in the window, in a sensible place and in the right amount. No leads down to a context problem: change "
+    "is in the window, in a sensible place and amount, with no contradiction. No leads down to a context problem: change "
     "what the window holds, the subject of this series. Yes leads right to the second question, whether rewording "
     "the instruction fixes the answer. Yes leads down to a prompt problem: reword the instruction. No leads right "
     "to a model problem: use a stronger model.",
-    subtitle="The two questions of section 5, asked in this order, sort a failing LLM feature into one of three problems.",
+    subtitle="Two questions, asked in this order, sort a wrong answer into one of three problems.",
     data_w=True)
 
 q1 = Box(40, 152, 288, 136)
@@ -36,7 +36,7 @@ ctx = Box(40, 344, 288, 112)
 prompt = Box(424, 344, 248, 112)
 
 fig.card(q1.x, q1.y, q1.w, q1.h, heading="Question 1",
-         lines=["Is the right information in the", "window, in a sensible place", "and in the right amount?"])
+         lines=["Is the right information in the", "window, in a sensible place and", "amount, with no contradiction?"])
 fig.card(q2.x, q2.y, q2.w, q2.h, heading="Question 2",
          lines=["Does rewording the", "instruction fix the answer?"])
 fig.card(ctx.x, ctx.y, ctx.w, ctx.h, heading="Context problem", style="note",
