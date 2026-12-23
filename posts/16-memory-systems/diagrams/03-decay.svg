@@ -173,7 +173,7 @@
 <text x="96" y="116" class="t-note" data-w="74">confidence</text>
 <text x="420" y="472" text-anchor="middle" class="t-note" data-w="71">date, 2026</text>
 <g data-grid="skip">
-<path d="M91.5,123.5 H100.5 V132.5 H91.5 Z" class="f-ink s-surface w1"/>
+<path d="M91.5,123.5 H100.5 V132.5 H91.5 Z" class="nofill s-ink w15"/>
 </g>
 <g data-grid="skip">
 <path d="M739.5,123.5 H748.5 V132.5 H739.5 Z" class="f-ink s-surface w1"/>
@@ -194,7 +194,7 @@
 <path d="M744,272 L750,278 L744,284 L738,278 Z" class="f-orange s-surface w1"/>
 </g>
 <g data-grid="skip">
-<text x="609.93" y="174" class="t-note" data-w="142">mem-03 read 12 Sep</text>
+<text x="597.93" y="208" text-anchor="end" class="t-note" data-w="142">mem-03 read 12 Sep</text>
 </g>
 <g data-grid="skip">
 <path d="M158.57,121.5 L164.19,131.25 L152.94,131.25 Z" class="nofill s-orange w15"/>
@@ -203,7 +203,7 @@
 <path d="M744,421.5 L749.63,431.25 L738.37,431.25 Z" class="f-orange s-surface w1"/>
 </g>
 <g data-grid="skip">
-<text x="170.57" y="152" class="t-note" data-w="131">mem-07 read 3 Jun</text>
+<text x="206.57" y="152" class="t-note" data-w="131">mem-07 read 3 Jun</text>
 </g>
 <g data-grid="skip">
 <circle cx="431.17" cy="311" r="5" class="nofill s-red w15"/>
@@ -211,5 +211,5 @@
 <g data-grid="skip">
 <text x="419.17" y="339" text-anchor="end" class="t-note" data-w="167">mem-07 cold from 3 Aug</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="676">Hollow marks sit at each row's last read, solid ones at 12 October; the snippet computes every value.</text>
+<text x="40" y="504" class="t-note" data-w="512">Hollow marks: the last read. Red: the first cold day. Solid marks: 12 October.</text>
 </svg>

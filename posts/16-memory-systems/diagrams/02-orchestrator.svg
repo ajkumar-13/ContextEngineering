@@ -196,7 +196,7 @@
 <rect x="40" y="600" width="880" height="48" rx="6" class="f-orange-soft" data-fit="skip"/>
 <rect x="40" y="600" width="880" height="48" rx="6" class="emph s-orange" data-fit="skip"/>
 <text x="56" y="632" class="t-label" data-w="143">03 Memory and state</text>
-<text x="904" y="632" text-anchor="end" class="t-note" data-w="200">the layer 03 block of section 9</text>
+<text x="904" y="632" text-anchor="end" class="t-note" data-w="203">the layer 03 block of Section 9</text>
 <path d="M480,564 L480,593" class="flow" marker-end="url(#ctx-02-orchestrator-arrow)"/>
 <text x="40" y="684" class="t-note" data-w="525">Rules first, facts second, events last and only when the turn points at the past.</text>
 </svg>

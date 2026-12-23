@@ -15,8 +15,8 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("**What it stores.** Events", "At the end of an interaction", "*Reference recall*",
-               "**What it stores.** Facts and preferences", "On explicit assertion", "On an observed pattern",
+for phrase in ("**What it stores.** Things that happened", "At the end of an interaction", "**reference recall**",
+               "**What it stores.** Facts and preferences", "On an explicit assertion", "on an observed pattern",
                "**How it is retrieved.** In the background", "How-tos and rules learned about one user",
                "on an explicit instruction", "By **trigger matching**", "**Decay.** None.",
                "1. Do any **procedural** rules trigger", "2. Which **semantic** facts",

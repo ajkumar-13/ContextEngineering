@@ -74,12 +74,12 @@ ax = fig.line_chart(Box(40, 104, 880, 372), series, x=(0, END, [day(t) for t in 
 for rid, what, color, shape in SHOWN:
     r = ROWS[rid]
     d = day(date.fromisoformat(r.last_accessed_at))
-    ax.point(d, conf(r, D0 + timedelta(d)), shape, color, size=10, hollow=(rid != "mem-10"))
+    ax.point(d, conf(r, D0 + timedelta(d)), shape, color, size=10, hollow=True)
     ax.point(END, ends[rid], shape, color, size=10)
     if rid != "mem-10":
-        ax.text(d, conf(r, D0 + timedelta(d)), f"{rid} read {date.fromisoformat(r.last_accessed_at).day} {MONTH[date.fromisoformat(r.last_accessed_at).month]}", "note", dx=(12 if rid == "mem-07" else 0), dy=(24 if rid == "mem-07" else -14))
+        ax.text(d, conf(r, D0 + timedelta(d)), f"{rid} read {date.fromisoformat(r.last_accessed_at).day} {MONTH[date.fromisoformat(r.last_accessed_at).month]}", "note", anchor=("end" if rid == "mem-03" else "start"), dx={"mem-07": 48, "mem-03": -12}.get(rid, 0), dy={"mem-07": 24, "mem-03": 20}.get(rid, -14))
 ax.point(cold_day, conf(m7, D0 + timedelta(cold_day)), "circle", "error", size=10, hollow=True)
 ax.text(cold_day, conf(m7, D0 + timedelta(cold_day)), "mem-07 cold from 3 Aug", "note", anchor="end", dx=-12, dy=28)
 
-fig.caption("Hollow marks sit at each row's last read, solid ones at 12 October; the snippet computes every value.")
+fig.caption("Hollow marks: the last read. Red: the first cold day. Solid marks: 12 October.")
 fig.write()

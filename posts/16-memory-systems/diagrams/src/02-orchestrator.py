@@ -28,7 +28,7 @@ assert [r.id for r in ctx.procedural] == ["mem-09"]
 assert [r.id for r in ctx.semantic] == ["mem-02", "mem-01", "mem-03"]
 assert [r.id for r in ctx.episodic] == ["mem-05"]
 assert M["render"](ctx, TODAY) in BODY          # the layer 03 block section 9 quotes is this turn's
-assert "The second is the turn of section 7." in BODY
+assert "The second is the turn of Section 7." in BODY
 assert M["PAST"].search(turn["text"]).group(0) == "back"
 
 COLD, ASK = M["COLD_BELOW"], M["ASK_BELOW"]
@@ -111,7 +111,7 @@ lb = Box(40, 600, 880, 48)
 fig.fill(lb, "turn-soft", radius=6, fit=False)
 fig.outline(lb, "turn", radius=6, width=2.5)
 fig.text(56, 630, "03 Memory and state", "label")
-fig.text(904, 630, "the layer 03 block of section 9", "note", anchor="end")
+fig.text(904, 630, "the layer 03 block of Section 9", "note", anchor="end")
 fig.arrow((480, mb.bottom + 4), (480, lb.y - 4))
 
 fig.caption("Rules first, facts second, events last and only when the turn points at the past.")

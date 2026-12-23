@@ -3,11 +3,11 @@ slug: 16-memory-systems
 title: "16 - Memory systems"
 summary: "Why an agent that remembers needs three kinds of memory (episodic, semantic, procedural), how each is written, retrieved and decayed, and the four classes of bug that turn a memory store into a liability."
 date: 2026-05-24
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part III - Layers in depth"
 level: intermediate
-reading_time: 21
+reading_time: 19
 tags: [context-engineering, memory, episodic-memory, semantic-memory, procedural-memory, decay, ai-agents]
 hero: diagrams/01-three-kinds.svg
 prerequisites: [ctx-008]

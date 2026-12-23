@@ -1,19 +1,24 @@
-"""Post 16: a minimal memory layer. Three kinds in one row schema, three retrieval paths, decay on read.
+"""How does an agent find the right memory when rules, facts and events need different searches?
 
-Standard library only; no network, no model call. Ten rows of mixed kind are written, three turns are
-answered by the orchestrator, the layer 03 block of the second turn is printed, and the post's gate is
-checked. Retrieval is read-only here, so every turn sees the rows as written. The decay rate, the two
-thresholds, the dates and the word-overlap search (a stand-in for an embedding search) are illustrative
-choices for the example, not measured or tuned values.
+The script writes ten rows about one invented user: four facts, three events and three rules. It answers
+three turns, and prints which rows come back by which path. Then it shows the block of text that the
+model would read on the second turn, and checks five results.
+
+In the output, compare mem-07 with mem-10. Both are about refunds, and nobody has read either for months.
+The event has gone cold, and the rule still fires.
+
+Everything here is toy data. The decay rate, the two thresholds and the dates are invented and not tuned,
+and counting shared words stands in for an embedding search. No model is called. Retrieval changes no
+row, so each turn sees the store as it was written.
 """
 import re
 from dataclasses import dataclass, field
 from datetime import date
 
 KINDS = ("episodic", "semantic", "procedural")
-DECAY_PER_IDLE_DAY = 0.01   # illustrative, the rate of post 08
-ASK_BELOW = 0.6             # illustrative, post 08's cutoff: assert at or above, ask first below
-COLD_BELOW = 0.4            # illustrative: below this a row leaves the live store (kept, never deleted)
+DECAY_PER_IDLE_DAY = 0.01   # confidence lost per day without a read (invented, as in post 08)
+ASK_BELOW = 0.6             # below this, the agent asks before it relies on a fact (invented)
+COLD_BELOW = 0.4            # below this, a row is no longer packed; it stays in the store (invented)
 TODAY = date(2026, 10, 12)
 
 
@@ -48,10 +53,12 @@ class MemoryContext:
     episodic: list = field(default_factory=list)
 
 
+# Words that suggest a turn is about the past. A toy test: "call me back" passes it too.
 PAST = re.compile(r"\b(last|again|before|earlier|ago|previous|back)\b", re.IGNORECASE)
 
 
 def words(text: str) -> set[str]:
+    """The words of a text without a few very common ones, for counting overlaps."""
     return set(re.findall(r"[a-z0-9]+", text.lower())) - {"the", "a", "to", "on", "by", "for", "is", "it", "from"}
 
 
@@ -72,6 +79,7 @@ class MemoryLayer:
         return None
 
     def live(self, subject: str, kind: str) -> list[MemoryRow]:
+        """Rows of one kind about one subject that are not cold. A deletion must not rely on this list."""
         return [r for r in self.rows if r.subject == subject and r.kind == kind
                 and confidence_on(r, self.today) >= COLD_BELOW]
 

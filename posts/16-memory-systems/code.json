@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-016",
+  "questions": [
+    {
+      "id": "ctx-016-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3",
+        "o4"
+      ],
+      "section": "8",
+      "est_minutes": 10,
+      "tags": [
+        "decay",
+        "procedural"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A memory layer with three kinds uses this `confidence_on`. Its learned rules drop out of the live store after a few months without a read, which is the fourth class of bug. Repair the function. A procedural row should always return its stored confidence, whatever its dates. Episodic and semantic rows keep their behaviour: 0.0 after the expiry date, otherwise 0.01 off per idle day, and never below zero.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "from datetime import date\n\nRATE = 0.01  # illustrative: confidence lost per idle day\n\n\ndef confidence_on(row, today):\n    \"\"\"Confidence of a memory row on the date today, computed on read and never written back.\n\n    row is a dict with kind (\"episodic\", \"semantic\" or \"procedural\"), confidence,\n    last_accessed_at and expires_at (ISO dates; expires_at may be None).\n    \"\"\"\n    if row[\"expires_at\"] and today > date.fromisoformat(row[\"expires_at\"]):\n        return 0.0\n    idle = (today - date.fromisoformat(row[\"last_accessed_at\"])).days\n    return max(0.0, round(row[\"confidence\"] - RATE * idle, 2))\n",
+      "solution": "from datetime import date\n\nRATE = 0.01  # illustrative: confidence lost per idle day\n\n\ndef confidence_on(row, today):\n    \"\"\"Confidence of a memory row on the date today, computed on read and never written back.\n\n    row is a dict with kind (\"episodic\", \"semantic\" or \"procedural\"), confidence,\n    last_accessed_at and expires_at (ISO dates; expires_at may be None).\n    \"\"\"\n    if row[\"kind\"] == \"procedural\":\n        return row[\"confidence\"]\n    if row[\"expires_at\"] and today > date.fromisoformat(row[\"expires_at\"]):\n        return 0.0\n    idle = (today - date.fromisoformat(row[\"last_accessed_at\"])).days\n    return max(0.0, round(row[\"confidence\"] - RATE * idle, 2))\n",
+      "tests": "from datetime import date\n\ndef row(kind, conf, last, expires=None):\n    return {\"kind\": kind, \"confidence\": conf, \"last_accessed_at\": last, \"expires_at\": expires}\n\nT = date(2026, 10, 12)\nassert confidence_on(row(\"procedural\", 1.0, \"2026-05-20\"), T) == 1.0\nassert confidence_on(row(\"procedural\", 0.95, \"2026-01-02\"), T) == 0.95\nassert confidence_on(row(\"procedural\", 1.0, \"2026-05-20\", \"2026-06-01\"), T) == 1.0\nassert confidence_on(row(\"semantic\", 0.9, \"2026-09-12\"), T) == 0.6\nassert confidence_on(row(\"episodic\", 1.0, \"2026-09-14\"), T) == 0.72\nassert confidence_on(row(\"episodic\", 1.0, \"2026-06-03\"), T) == 0.0\nassert confidence_on(row(\"semantic\", 0.9, \"2026-09-12\", \"2026-10-01\"), T) == 0.0\nassert confidence_on(row(\"semantic\", 0.9, \"2026-09-12\", \"2026-10-01\"), date(2026, 9, 20)) == 0.82\nassert confidence_on(row(\"semantic\", 0.85, \"2026-09-01\"), T) == 0.44\nprint(\"all tests pass\")\n",
+      "entry": "python -c \"exec(open('solution.py').read()); exec(open('tests.py').read())\"",
+      "expected_output": "all tests pass\n",
+      "explanation": "A rule does not decay, and a person removes it when it stops applying (Section 8). The check for `kind == \"procedural\"` has to come before the check of the expiry date, so that no date can change the confidence of a rule.",
+      "hints": [
+        "Which kind should skip every step that uses a date?",
+        "Put that check first, and return the stored value."
+      ]
+    }
+  ]
+}
