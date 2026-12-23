@@ -1,7 +1,12 @@
-"""Post 15: the refund rule of the MCP quickstart, enforced in code whatever the model asks.
+"""What does a refund limit do when it stands in the tool's code and not in the prompt?
 
-It imports mcp_quickstart.refunds from snippets/project/mcp-quickstart/src, the pure module behind the
-companion's check_refund tool. It needs neither the mcp SDK nor a network: the server is not started.
+The script sends four refund requests to the rules behind the check_refund tool. One is allowed, one needs
+a manager, and two are refused, whatever the model or the user says.
+
+In the output, look at the third request: the amount is right, and the order is too old. Each request is
+judged on its own, and nothing records what was already paid back.
+
+The orders are invented. No model is called, and the MCP server is not started.
 """
 import sys
 from pathlib import Path

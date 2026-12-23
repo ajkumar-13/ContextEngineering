@@ -18,36 +18,36 @@
         "confusion"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Two tools in one catalogue, `search_shipments` and `get_shipment`, keep being called in each other's place. Which single line added to each description targets this miscall most directly?",
+      "updated": "2026-12-23",
+      "prompt": "The model keeps mixing up two tools of one catalogue, `search_shipments` and `get_shipment`. Which single line, added to each description, is most likely to stop this?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "A sentence on when not to use it, naming the other tool to use instead.",
           "correct": true,
-          "feedback": "Right. Naming the neighbour to use instead is what tells the model where one tool's job ends and the other's begins."
+          "feedback": "Right. By naming the tool to use instead, the line shows the model where the job of one tool ends and the job of the other begins."
         },
         {
           "key": "b",
           "text": "A longer list of disclaimers about edge cases the tool does not handle.",
           "correct": false,
-          "feedback": "Disclaimers belong in code, where the tool can refuse a bad input; they do not tell the model which neighbour to pick."
+          "feedback": "Disclaimers belong in code, where the tool can refuse a bad input. They do not tell the model which of the two tools to pick."
         },
         {
           "key": "c",
           "text": "A shorter name, such as `ship`, for both tools.",
           "correct": false,
-          "feedback": "Shorter, shared names make the two tools harder to tell apart, not easier."
+          "feedback": "A short name that both tools share makes them harder to tell apart, not easier."
         },
         {
           "key": "d",
           "text": "The tool's price per call in tokens.",
           "correct": false,
-          "feedback": "The model does not choose tools by their token cost; the line has no bearing on which tool fits the request."
+          "feedback": "The model does not choose tools by their price, and the line says nothing about which tool fits the request."
         }
       ],
-      "explanation": "Section 3 lists six parts of a description; part 4, when not to use the tool, names the tool to use instead. It is post 06's first fix for confusion between near neighbours.",
+      "explanation": "Section 3 lists six parts of a description. Part 4 says when not to use the tool, and names the tool to use instead. The two tide tools of Section 1 had no such line.",
       "hints": [
         "Think about which part of a description draws the boundary between two similar tools."
       ]
@@ -67,7 +67,7 @@
         "primitives"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "An MCP server exposes a read-only document, `refunds://policy`. According to the MCP specification's control hierarchy, who decides whether its content enters the model's window, and where does it usually land?",
       "select": "single",
       "options": [
@@ -75,28 +75,28 @@
           "key": "a",
           "text": "The model, which calls it like a tool; it lands in layer 02, tools and MCP descriptions.",
           "correct": false,
-          "feedback": "That is the control of a tool. A resource is not called by the model; and layer 02 holds schemas, not fetched content."
+          "feedback": "That is how a tool works. The model does not call a resource, and layer 02 holds definitions, not fetched content."
         },
         {
           "key": "b",
           "text": "The application, which attaches it as content, for example in layer 04, retrieved chunks.",
           "correct": true,
-          "feedback": "Right. Resources are application-controlled: the host decides whether to attach them, and attached content is evidence for this call."
+          "feedback": "Right. Resources are controlled by the application: the host decides whether to attach them, and what it attaches is evidence for this call."
         },
         {
           "key": "c",
           "text": "The user, who picks it from a menu; it becomes layer 06, the user instruction.",
           "correct": false,
-          "feedback": "That is the control of a prompt. A resource is attached by the application, not picked as a command."
+          "feedback": "That is how a prompt works. A resource is attached by the application, and the user does not pick it as a command."
         },
         {
           "key": "d",
           "text": "The server, which pushes it into layer 01, the system prompt, on every call.",
           "correct": false,
-          "feedback": "A server cannot write into the host's window; the host owns the conversation and decides what is attached."
+          "feedback": "A server cannot write into the window. The host owns the conversation and decides what is attached."
         }
       ],
-      "explanation": "Section 5's table follows the specification: tools are model-controlled and enter layer 02; resources are application-controlled, attached by the host, for example in layer 04; prompts are user-controlled and become layer 06.",
+      "explanation": "The table in Section 5 follows the specification. The model controls tools, which enter layer 02. The application controls resources, which the host attaches, for example in layer 04. The user controls prompts, which become layer 06.",
       "hints": [
         "The specification names one controller per primitive: the model, the application or the user."
       ]
@@ -116,39 +116,39 @@
         "prompt-cache"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A team caches its fifty-tool catalogue (6,348 estimated tokens) in the stable prefix. It then adds a selection step that writes the five chosen schemas (681 tokens) into layer 02 on every call. Cache reads cost 0.1 times the 3-dollar-per-million input rate. What happens to the input bill for the tool definitions?",
+      "updated": "2026-12-23",
+      "prompt": "A team keeps its catalogue of fifty tools (6,348 estimated tokens) in the cached prefix. Then it adds a selection step that writes five chosen schemas (681 tokens) into layer 02, different ones on each call. The model is Claude Haiku 5.5: 0.10 dollars per million input tokens, and 0.1 times that price for a cache read. What happens to the bill for the tool definitions?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "It falls by about 90 percent, in line with the share of tokens that the selection step removes.",
           "correct": false,
-          "feedback": "That holds only if both versions are paid at the same rate. The full catalogue was read from cache at a tenth of the rate."
+          "feedback": "That would hold if both versions were paid at the same price. The full catalogue was read from the cache, at a tenth of it."
         },
         {
           "key": "b",
-          "text": "It rises slightly, because a layer 02 that changes on every call is no longer read from cache.",
+          "text": "It rises a little, by about 7 percent, because a layer 02 that changes on every call is no longer read from the cache.",
           "correct": true,
-          "feedback": "Right. Fifty schemas from cache cost 0.001904 dollars per call; five uncached cost 0.002043, so the bill rises slightly."
+          "feedback": "Right. Fifty schemas from the cache cost 0.0000635 dollars per call, and five uncached ones cost 0.0000681."
         },
         {
           "key": "c",
           "text": "It stays the same, because the prompt cache stores whatever layer 02 holds on each call.",
           "correct": false,
-          "feedback": "A cache hit needs an identical prefix; per-call selection changes the prefix, so the selected schemas are paid at the full rate."
+          "feedback": "A cache hit needs an identical prefix. Selection on each call changes the prefix, so the chosen schemas are paid at the full price."
         },
         {
           "key": "d",
           "text": "It falls to zero, because tools chosen at run time are not billed as input.",
           "correct": false,
-          "feedback": "Every token in layer 02 is input and is billed; selection reduces the count, it does not make tokens free."
+          "feedback": "Every token in layer 02 is input and is billed. Selection lowers the number of tokens, and it makes none of them free."
         }
       ],
-      "explanation": "Section 4: layer 02 is part of the stable prefix, so per-turn selection breaks the cache. 6,348 tokens at 0.30 dollars per million is 0.001904 dollars; 681 at 3 dollars per million is 0.002043. Selection then buys attention and window space, not money, unless selected tools are added after the prefix, as Anthropic's tool search tool does.",
+      "explanation": "Tool definitions stand at the front of the cached prefix, so choosing them afresh for each call breaks the cache (Section 4). On Claude Haiku 5.5, 6,348 tokens at 0.01 dollars per million cost 0.0000635 dollars, and 681 tokens at 0.10 dollars cost 0.0000681. On Claude Sonnet 5.6, where a cache read is cheaper still, the same step more than doubles the bill. Tools that are added after the prefix, as Anthropic's tool search does, leave the cache intact.",
       "hints": [
-        "Price each version at the rate it is actually billed at.",
-        "Which version can still be read from the cache?"
+        "Price each version at the rate at which it is billed.",
+        "Which of the two versions can still be read from the cache?"
       ]
     },
     {
@@ -166,36 +166,36 @@
         "strict-mode"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A handler parses tool arguments from OpenAI's Chat Completions API without validating them, because the function definition carries a JSON Schema. `strict` is not set. What does the schema guarantee?",
+      "updated": "2026-12-23",
+      "prompt": "An application reads tool arguments from OpenAI's Chat Completions API and does not validate them, because the function definition carries a JSON Schema. `strict` is not set. What does the schema guarantee?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "That the arguments always validate, because the provider checks every call against the schema.",
           "correct": false,
-          "feedback": "Without strict mode the provider treats the schema as guidance; its guide calls non-strict adherence best effort."
+          "feedback": "Without strict mode, the schema is guidance for the model. The guide calls this \"best effort\"."
         },
         {
           "key": "b",
-          "text": "Nothing firm: adherence is best effort, so invalid arguments can still reach the handler.",
+          "text": "Nothing firm: the model follows it as well as it can, so invalid arguments can still arrive.",
           "correct": true,
-          "feedback": "Right. OpenAI's guide says strict mode makes calls reliably adhere instead of being best effort, and Chat Completions stays non-strict by default."
+          "feedback": "Right. OpenAI's guide says that with strict mode calls reliably adhere to the schema \"instead of being best effort\", and Chat Completions is non-strict by default."
         },
         {
           "key": "c",
           "text": "That the arguments are valid JSON but may break the schema only in their types.",
           "correct": false,
-          "feedback": "Without strict mode no part of the schema is guaranteed; any field can be missing or wrong."
+          "feedback": "Without strict mode, no part of the schema is guaranteed. A field can be missing, invented or wrong."
         },
         {
           "key": "d",
           "text": "That the model calls the function on every turn of the conversation.",
           "correct": false,
-          "feedback": "The schema constrains the arguments of a call, not whether a call happens."
+          "feedback": "The schema describes the arguments of a call. It does not decide whether a call happens."
         }
       ],
-      "explanation": "Section 8: the guarantee comes from strict mode (or constrained decoding), not from the schema alone. Without it, the arguments are validated at the boundary, as the companion's `validate` does, and errors go back to the model in a retry.",
+      "explanation": "The guarantee comes from strict mode and not from the schema alone (Section 8). Validate the arguments at the boundary, as the companion's `validate` does, and send errors back to the model in a retry. That is good practice with strict mode too, because it checks only the form.",
       "hints": [
         "Ask what the provider's guide says about calls when strict mode is off.",
         "Then ask which API keeps strict mode off unless it is requested."
@@ -216,36 +216,36 @@
         "capability-scoping"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An agent can call `issue_refund`. Refunds over 1,000 dollars must have a manager's sign-off. Which design enforces that limit?",
+      "updated": "2026-12-23",
+      "prompt": "An agent can call `issue_refund`. A refund of more than 1,000 dollars needs a manager's approval. Which design enforces that limit?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "A numbered rule in the system prompt: \"Never refund more than 1,000 dollars without a manager.\"",
           "correct": false,
-          "feedback": "A prompt rule is followed most of the time and missed some of the time; nothing stops a call that ignores it."
+          "feedback": "A rule in the prompt is followed most of the time. Nothing stops the one call that ignores it."
         },
         {
           "key": "b",
-          "text": "The refund tool's own code checks the amount and refuses anything over 1,000 dollars.",
+          "text": "The refund tool's own code checks the amount and refuses anything over 1,000 dollars without a recorded approval.",
           "correct": true,
-          "feedback": "Right. Capability scoping puts the limit where the model cannot bypass it, as the quickstart's refund rules do."
+          "feedback": "Right. This is capability scoping: the limit stands where the model cannot talk its way around it."
         },
         {
           "key": "c",
           "text": "A worked example in the tool description showing a 500-dollar refund.",
           "correct": false,
-          "feedback": "An example shows a well-formed call; it does not stop a 5,000-dollar one."
+          "feedback": "An example shows what a good call looks like. It does not stop a call for 5,000 dollars."
         },
         {
           "key": "d",
           "text": "An `enum` of allowed amounts in the input schema, without strict mode.",
           "correct": false,
-          "feedback": "Without strict mode the schema is guidance, and an enum of amounts is no substitute for a check in code."
+          "feedback": "Without strict mode, the schema is only guidance. And a list of allowed amounts does not know who has approved what."
         }
       ],
-      "explanation": "Section 6: the prompt is not a permission system. A limit is enforced by capability scoping in the tool or host, with confirmation for irreversible actions and an audit log behind both.",
+      "explanation": "The prompt is not a permission system (Section 6). The tool or the host enforces the limit in code. Irreversible actions also get a confirmation, and every call goes into an audit log.",
       "hints": [
         "Which of these still holds if the model ignores an instruction?"
       ]
@@ -265,29 +265,29 @@
         "pricing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A fifty-tool catalogue is estimated at 6,348 tokens per call. At an input rate of 3 dollars per million tokens, with no caching, what does the catalogue cost per call, and over 10,000 calls?",
+      "updated": "2026-12-23",
+      "prompt": "A catalogue has 80 tools of about 150 tokens each. The agent runs on Claude Opus 5.6, at 4 dollars per million input tokens, and nothing is cached. What do the tool definitions cost per call, and what do they cost over 10,000 calls?",
       "answer": {
         "parts": [
           {
             "label": "per call",
-            "value": 0.019044,
-            "tolerance": 5e-05,
+            "value": 0.048,
+            "tolerance": 0.0002,
             "unit": "dollars"
           },
           {
             "label": "over 10,000 calls",
-            "value": 190.44,
-            "tolerance": 0.5,
+            "value": 480,
+            "tolerance": 2,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "6,348 x 3 / 1,000,000 = 0.019044 dollars, the snippet's catalog_cost_usd line; times 10,000 = 190.44. Roundings such as 0.019 and 190 are accepted. Pricing per thousand tokens instead gives a figure 1,000 times too large; the o200k_base count, 5,680, gives 0.01704.",
-      "explanation": "Section 4 quotes the run: 6,348 estimated tokens at 3 dollars per million cost 0.019044 dollars per call, and the catalogue is paid again on every call, so 10,000 calls cost 190.44 dollars before any user text.",
+      "precision_note": "80 x 150 = 12,000 tokens. 12,000 x 4 / 1,000,000 = 0.048 dollars, and times 10,000 this is 480. A price per thousand tokens gives a figure that is 1,000 times too large. Pricing one tool instead of 80 gives 0.0006.",
+      "explanation": "12,000 tokens at 4 dollars per million cost 0.048 dollars. The definitions are sent on every call, used or not, so 10,000 calls cost 480 dollars, before a word from any user (Section 1). Read from the cache at a twentieth of the price, they would cost 24.",
       "hints": [
-        "Convert the rate to dollars per token first.",
-        "Multiply the per-call cost by the number of calls."
+        "First find the tokens of the whole catalogue, and turn the price into dollars per token.",
+        "Then multiply the cost of one call by the number of calls."
       ]
     },
     {
@@ -305,29 +305,29 @@
         "tool-use-system-prompt"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A selection step leaves five tool schemas of 681 estimated tokens in layer 02. Anthropic's API also adds a tool-use system prompt of 496 tokens whenever tools are present (Claude Sonnet 4.5, automatic tool choice). At 3 dollars per million input tokens, uncached, what do the tool-related tokens cost per call, and what percentage of them is the tool-use system prompt?",
+      "updated": "2026-12-23",
+      "prompt": "A selection step leaves five tool schemas, 681 estimated tokens, in layer 02. When tools are present, Anthropic's API adds a system prompt of its own, 285 tokens for Claude Sonnet 5.6. At 2 dollars per million input tokens, uncached, what do these tool tokens cost per call? And what percentage of them is the added system prompt?",
       "answer": {
         "parts": [
           {
             "label": "cost per call",
-            "value": 0.003531,
-            "tolerance": 5e-05,
+            "value": 0.001932,
+            "tolerance": 4e-05,
             "unit": "dollars"
           },
           {
-            "label": "share of the tool-use system prompt",
-            "value": 42.1,
+            "label": "share of the added system prompt",
+            "value": 29.5,
             "tolerance": 0.5,
             "unit": "percent"
           }
         ]
       },
-      "precision_note": "(681 + 496) = 1,177 tokens; 1,177 x 3 / 1,000,000 = 0.003531 dollars; 496 / 1,177 = 42.1 percent; 0.0035 and 42 are accepted. Dividing 496 by 681 instead gives 72.8.",
-      "explanation": "Section 1 quotes the 496-token tool-use system prompt from Anthropic's page; section 4's run gives 681 tokens for the five selected schemas. Once a catalogue is cut to a handful, the fixed overhead becomes a large share of what tools cost.",
+      "precision_note": "681 + 285 = 966 tokens; 966 x 2 / 1,000,000 = 0.001932 dollars; 285 / 966 = 29.5 percent. Rounded answers such as 0.0019 and 29.5 are accepted. Dividing 285 by 681 gives 41.9, which is the share of the wrong total.",
+      "explanation": "The 285 tokens are from Section 1, and the 681 from the run in Section 4. Once a catalogue is cut to a handful of tools, a fixed cost that was hardly visible becomes almost a third of what the tools cost.",
       "hints": [
-        "Add the two token counts before pricing.",
-        "The share is the system prompt over the total, not over the schemas."
+        "Add the two token counts before you price them.",
+        "The share is the system prompt divided by the total, not by the schemas."
       ]
     },
     {
@@ -345,8 +345,8 @@
         "budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "In the post's toy catalogue a rich tool averages 126.96 estimated tokens and a thin one 48.6. With no selection step and a layer 02 budget of 1,500 tokens, how many whole tools fit of each kind?",
+      "updated": "2026-12-23",
+      "prompt": "In the post's toy catalogue, a rich tool averages 126.96 estimated tokens and a thin one 48.6. There is no selection step, and the budget of layer 02 is 1,500 tokens. How many whole tools of each kind fit?",
       "answer": {
         "parts": [
           {
@@ -363,11 +363,11 @@
           }
         ]
       },
-      "precision_note": "6,348 / 50 = 126.96 and 2,430 / 50 = 48.6 (the snippet's totals); floor(1,500 / 126.96) = 11 and floor(1,500 / 48.6) = 30. Rounding to nearest gives 12 and 31, which overrun the budget.",
-      "explanation": "Section 2: without selection, catalogue size times tokens per tool must fit the budget, so a design keeps rich descriptions with about 11 tools or a larger catalogue of about 30 thin ones. Keeping both size and quality needs runtime selection.",
+      "precision_note": "6,348 / 50 = 126.96 and 2,430 / 50 = 48.6. 1,500 / 126.96 = 11.8 and 1,500 / 48.6 = 30.9, both rounded down. Rounding to the nearest number gives 12 and 31, which do not fit into the budget.",
+      "explanation": "Without selection, the number of tools times the tokens per tool must fit into the budget (Section 2). You get 11 tools with rich descriptions, or 30 with thin ones. If you want both a large catalogue and rich descriptions, you need runtime selection.",
       "hints": [
         "Divide the budget by the tokens per tool.",
-        "A tool that does not fit whole does not fit: round down."
+        "A tool that fits only in part does not fit, so round down."
       ]
     },
     {
@@ -385,15 +385,15 @@
         "context-cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "In one sentence: an application moves its 40 inline tool definitions behind a local MCP server and connects to it as a host. Why does the number of tokens the model reads per call not fall?",
+      "updated": "2026-12-23",
+      "prompt": "In one sentence: an application moves the definitions of its 40 tools behind a local MCP server and connects to it as a host. Why does the number of tokens that the model reads per call not fall?",
       "answer": {
         "model": "Because the host still passes every tool's name, description and input schema to the model in layer 02, so the same definition text is sent either way; MCP changes how the tools are connected, not what the model reads.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=[\\s\\S]*\\b(the|a|an|is|are|was|be|it|its|they|them|their|this|because|so|since|each|every|all|of|to|in|by|for|from|into|on|with|what|how|whether|whatever)\\b)(?![\\s\\S]*\\b(no longer|not|never|n't|nor)\\s+(be\\s+|get\\s+|are\\s+|is\\s+)?(sent|passed|included|loaded|read|shown|listed|seen|in the (prompt|window|context))\\b)(?![\\s\\S]*\\b(mcp|the protocol|the server)\\s+(compress\\w*|shrink\\w*|shorten\\w*|summari[sz]\\w*|cache\\w*)\\b)(?=[\\s\\S]*\\b(definitions?|schemas?|descriptions?|tools?|tool list|text|names?)\\b)(?=[\\s\\S]*\\b(same|still|either way|regardless|anyway|as before|unchanged|identical|whichever|whether|both ways|in both cases|no matter)\\b)(?=[\\s\\S]*\\b(sent|send|sends|passed|passes|pass|included|includes|loaded|loads|read|reads|sees|see|shown|go|goes|reach|reaches|land|lands|enter|enters|prompt|window|context|layer 02|input)\\b)[\\s\\S]{25,}"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=[\\s\\S]*\\b(the|a|an|is|are|was|be|it|its|they|them|their|this|because|so|since|each|every|all|of|to|in|by|for|from|into|on|with|what|how|whether|whatever)\\b)(?![\\s\\S]*\\b(no longer|not|never|n't|nor)\\s+(be\\s+|get\\s+|are\\s+|is\\s+)?(sent|passed|included|loaded|read|shown|listed|seen|in the (prompt|window|context))\\b)(?![\\s\\S]*\\b(mcp|the protocol|the server)\\s+(compress\\w*|shrink\\w*|shorten\\w*|summari[sz]\\w*|cache\\w*)\\b)(?![\\s\\S]*\\b(cached|json-?rpc)\\b)(?=[\\s\\S]*\\b(definitions?|schemas?|descriptions?|tools?|tool list|text|names?)\\b)(?=[\\s\\S]*\\b(same|still|either way|regardless|anyway|before|exactly (what|as)|just (like|as)|every (tool|definition)\\w*|all (forty|40)|unchanged|identical|whichever|whether|both ways|in both cases|no matter)\\b)(?=[\\s\\S]*\\b(sent|send|sends|passed|passes|pass|included|includes|loaded|loads|read|reads|sees|see|shown|go|goes|reach|reaches|land|lands|enter|enters|prompt|window|context|layer 02|input)\\b)[\\s\\S]{25,}"
         ]
       },
-      "explanation": "Section 5: the client lists the server's tools and the host passes them on as layer 02 text, so MCP changes the integration cost, never the context cost. A large server needs runtime selection just as a large inline catalogue does.",
+      "explanation": "The client asks the server for its tools, and the host passes them on as text in layer 02 (Section 5). MCP changes how tools are connected, and not what they cost in the window. A large server needs selection just as a large catalogue of your own does.",
       "hints": [
         "Follow a tool definition from the server to the model's window."
       ]
@@ -413,48 +413,17 @@
         "trim"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "In one sentence, why does the companion's `trim(tools, keep=5)` not count as a selection step, even though it cuts layer 02 to five tools?",
+      "updated": "2026-12-23",
+      "prompt": "In one sentence: the companion's `trim(tools, keep=5)` cuts layer 02 to five tools. Why is it still not a selection step?",
       "answer": {
         "model": "Because it keeps the first five tools in catalogue order without looking at the turn, so the tools kept are not chosen for their relevance to the request.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=[\\s\\S]*\\b(the|a|an|is|are|was|be|it|its|they|them|their|this|because|so|since|each|every|all|of|to|in|by|for|from|into|on|with|what|how|whether|whatever)\\b)(?![\\s\\S]*\\b(it|trim)\\s+(ranks|scores|rates|sorts|selects|chooses|picks|keeps|finds|returns|takes)\\b(?:(?!\\bnot\\b|n't\\b|\\bwithout\\b|\\bregardless\\b|\\bignor)[^.;\\n])*?\\b(relevan\\w*|match\\w*\\s+(the\\s+)?(request|turn|query|user|question)|by\\s+(its\\s+|their\\s+)?score|against\\s+the\\s+(request|turn|query|user|question|message))\\b)(?![\\s\\S]*\\b(always|guaranteed to be)\\s+(the\\s+)?(right|correct|best|relevant)\\b)(?=[\\s\\S]*\\b(first|order|place|places|rather than|not by|position|positions|catalogue order|catalog order|list order|arbitrar\\w*|blind\\w*|ignor\\w*|regardless|without (looking|considering|regard|reading|checking|using|scoring)|not based on|does ?n[o']t (look|consider|read|check|use|score|depend)|no (regard|reference|scoring|ranking)|whatever|irrespective|independent\\w*)\\b)(?=[\\s\\S]*\\b(turn|request|query|relevan\\w*|user|question|task|message|asked|asks|needs?|conversation)\\b)[\\s\\S]{25,}"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=[\\s\\S]*\\b(the|a|an|is|are|was|be|it|its|they|them|their|this|because|so|since|each|every|all|of|to|in|by|for|from|into|on|with|what|how|whether|whatever)\\b)(?![\\s\\S]*\\b(it|trim)\\s+(ranks|scores|rates|sorts|selects|chooses|picks|keeps|finds|returns|takes)\\b(?:(?!\\bnot\\b|n't\\b|\\bwithout\\b|\\bregardless\\b|\\bignor)[^.;\\n])*?\\b(relevan\\w*|match\\w*\\s+(the\\s+)?(request|turn|query|user|question)|by\\s+(its\\s+|their\\s+)?score|against\\s+the\\s+(request|turn|query|user|question|message))\\b)(?![\\s\\S]*\\b(always|guaranteed to be)\\s+(the\\s+)?(right|correct|best|relevant)\\b)(?=[\\s\\S]*\\b(first (few )?(five|5|tools|ones|entries)|(list|catalogue|catalog|file|original|fixed) order|order (of|in) the (list|catalogue|catalog)|(the )?same (five|5)|never (looks?|reads?|checks?|considers?|sees?|scores?)|rather than|not by|position|positions|catalogue order|catalog order|list order|arbitrar\\w*|blind\\w*|ignor\\w*|regardless|without (looking|considering|regard|reading|checking|using|scoring)|not based on|does ?n[o']t (look|consider|read|check|use|score|depend)|no (regard|reference|scoring|ranking)|whatever|irrespective|independent\\w*)\\b)(?=[\\s\\S]*\\b(turn|request|query|relevan\\w*|user|question|task|message|asked|asks|needs?|conversation)\\b)[\\s\\S]{25,}"
         ]
       },
-      "explanation": "Section 4's run shows it: for a turn about a missing shipment, trim keeps five order tools (644 tokens) and no shipment tool, while the scored selection keeps four tools that fit the turn. A cut lowers the bill; only a selection keeps the right tools.",
+      "explanation": "The run in Section 4 shows it. For a message about a missing shipment, `trim` keeps five order tools (644 tokens) and no shipment tool. The scored selection keeps both shipment tools and `get_order`. Any cut lowers the token count, and only a selection keeps the right tools.",
       "hints": [
-        "Ask what information trim uses to decide which tools stay."
-      ]
-    },
-    {
-      "id": "ctx-015-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1",
-        "o4"
-      ],
-      "section": "3",
-      "est_minutes": 12,
-      "tags": [
-        "validation",
-        "json-schema",
-        "enum"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "`check_args` validates a tool call's arguments against the subset of JSON Schema a tool uses. It misses two things section 3 relies on: an argument the schema does not declare passes even when `additionalProperties` is false, and `True` passes as a number or an integer (in Python, `bool` is a subclass of `int`). Fix both without changing the other checks or the error strings.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def check_args(args, schema):\n    \"\"\"Return a list of error strings for a tool call's arguments; an empty list means they are valid.\n\n    Checks the subset a tool schema uses: required properties, a type per property (\"string\", \"integer\",\n    \"number\", \"boolean\"), enum values, and additionalProperties: false.\n    \"\"\"\n    types = {\"string\": str, \"integer\": int, \"number\": (int, float), \"boolean\": bool}\n    errors = []\n    props = schema.get(\"properties\", {})\n    for name in schema.get(\"required\", []):\n        if name not in args:\n            errors.append(f\"missing {name}\")\n    for name, value in args.items():\n        spec = props.get(name)\n        if spec is None:\n            continue\n        if not isinstance(value, types[spec[\"type\"]]):\n            errors.append(f\"{name}: wrong type\")\n        elif \"enum\" in spec and value not in spec[\"enum\"]:\n            errors.append(f\"{name}: not in enum\")\n    return errors\n",
-      "solution": "def check_args(args, schema):\n    \"\"\"Return a list of error strings for a tool call's arguments; an empty list means they are valid.\n\n    Checks the subset a tool schema uses: required properties, a type per property (\"string\", \"integer\",\n    \"number\", \"boolean\"), enum values, and additionalProperties: false.\n    \"\"\"\n    types = {\"string\": str, \"integer\": int, \"number\": (int, float), \"boolean\": bool}\n    errors = []\n    props = schema.get(\"properties\", {})\n    for name in schema.get(\"required\", []):\n        if name not in args:\n            errors.append(f\"missing {name}\")\n    for name, value in args.items():\n        spec = props.get(name)\n        if spec is None:\n            if schema.get(\"additionalProperties\") is False:\n                errors.append(f\"{name}: not allowed\")\n            continue\n        if isinstance(value, bool) and spec[\"type\"] != \"boolean\":\n            errors.append(f\"{name}: wrong type\")\n        elif not isinstance(value, types[spec[\"type\"]]):\n            errors.append(f\"{name}: wrong type\")\n        elif \"enum\" in spec and value not in spec[\"enum\"]:\n            errors.append(f\"{name}: not in enum\")\n    return errors\n",
-      "tests": "SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"order_id\": {\"type\": \"string\"},\n        \"amount\": {\"type\": \"number\"},\n        \"status\": {\"type\": \"string\", \"enum\": [\"open\", \"shipped\", \"closed\"]},\n        \"notify\": {\"type\": \"boolean\"},\n    },\n    \"required\": [\"order_id\"],\n    \"additionalProperties\": False,\n}\n\nassert check_args({\"order_id\": \"A-4821\", \"amount\": 19.5, \"status\": \"open\", \"notify\": True}, SCHEMA) == []\nassert check_args({\"order_id\": \"A-4821\", \"amount\": 20}, SCHEMA) == []          # an integer is a number\n\n# An invented argument is rejected when additionalProperties is false ...\nassert check_args({\"order_id\": \"A-4821\", \"refund_all\": True}, SCHEMA) == [\"refund_all: not allowed\"]\nassert check_args({\"order_id\": \"A-4821\", \"orderId\": \"x\", \"note\": \"y\"}, SCHEMA) == [\n    \"orderId: not allowed\", \"note: not allowed\"]\n# ... and allowed when the schema does not forbid it.\nOPEN = dict(SCHEMA, additionalProperties=True)\nassert check_args({\"order_id\": \"A-4821\", \"note\": \"gift\"}, OPEN) == []\nassert check_args({\"order_id\": \"A-4821\", \"note\": \"gift\"}, {k: v for k, v in SCHEMA.items() if k != \"additionalProperties\"}) == []\n\n# A boolean is not a number, as in JSON Schema.\nassert check_args({\"order_id\": \"A-4821\", \"amount\": True}, SCHEMA) == [\"amount: wrong type\"]\nassert check_args({\"order_id\": \"A-4821\", \"notify\": 1}, SCHEMA) == [\"notify: wrong type\"]\nINT = {\"type\": \"object\", \"properties\": {\"qty\": {\"type\": \"integer\"}}}\nassert check_args({\"qty\": 3}, INT) == []\nassert check_args({\"qty\": True}, INT) == [\"qty: wrong type\"]   # nor an integer\nassert check_args({\"qty\": False}, INT) == [\"qty: wrong type\"]\nassert check_args({\"order_id\": \"B-1177\", \"coupon\": \"X\"}, SCHEMA) == [\"coupon: not allowed\"]\n\n# The checks that already worked still work.\nassert check_args({}, SCHEMA) == [\"missing order_id\"]\nassert check_args({\"order_id\": \"A-4821\", \"status\": \"Shipped\"}, SCHEMA) == [\"status: not in enum\"]\nassert check_args({\"order_id\": 4821}, SCHEMA) == [\"order_id: wrong type\"]\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 3 sets `additionalProperties` to false so an invented argument fails, and section 4's last run line shows the companion's validator rejecting one. The rejection must depend on the flag (an open schema allows extra properties), and a boolean must not satisfy a number type, as in JSON Schema. Errors from such a check go back to the model in a retry (section 8).",
-      "hints": [
-        "An argument whose name is not in `properties` reaches `continue` without any check.",
-        "Test the schema's `additionalProperties` value there, and add a boolean test before the general type test."
+        "Ask what `trim` looks at when it decides which tools stay."
       ]
     },
     {
@@ -472,7 +441,7 @@
         "pipeline"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "Put the steps of runtime tool selection in order, from preparing a large catalogue to the model's call.",
       "items": [
         {
@@ -509,10 +478,10 @@
         "f"
       ],
       "partial_credit": true,
-      "explanation": "Section 4 runs the select pipeline of post 09 over tool schemas: an offline index, then per turn a rewritten query, candidates, re-ranking and packing, with essential tools always included and every selection logged for later debugging.",
+      "explanation": "Section 4 runs the pipeline of post 09 over tool schemas. The index is built offline. For each turn, the query is rewritten, candidates are retrieved and re-ranked, and the best are packed. A few essential tools are always included, and every selection is logged, so that a missing tool can be explained later.",
       "hints": [
-        "Only one step happens before any user turn arrives.",
-        "Nothing can be re-ranked before candidates exist, and nothing is logged before it is chosen."
+        "Only one step happens before any message from the user arrives.",
+        "Nothing can be re-ranked before there are candidates, and nothing can be logged before it is chosen."
       ]
     },
     {
@@ -530,8 +499,8 @@
         "layers"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Match each item a host handles to the layer of the six where it enters the model's window. One layer matches nothing.",
+      "updated": "2026-12-23",
+      "prompt": "Match each item to the layer where it enters the model's window. One layer matches nothing.",
       "connects": [
         "ctx-002",
         "ctx-012"
@@ -539,7 +508,7 @@
       "left": [
         {
           "key": "a",
-          "text": "The input schemas a server's tools/list returns"
+          "text": "The tool definitions that a server returns for `tools/list`"
         },
         {
           "key": "b",
@@ -582,9 +551,9 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Section 5 places the three primitives: tools are model-controlled and their schemas are layer 02; resources are attached by the application, for example as layer 04; prompts are picked by the user and become layer 06. A tool result is appended to the conversation and travels with layer 05, which is why post 12 clears old tool results from it. The system prompt holds rules, not server content.",
+      "explanation": "Section 5 places the three primitives. The definitions of tools are layer 02. Resources are attached by the application, for example as layer 04. Prompts are picked by the user and become layer 06. The result of a tool call joins the conversation, layer 05, which is why post 12 clears old tool results there. The system prompt holds the application's own rules and nothing from a server.",
       "hints": [
-        "For each item, ask who put it there and when: before the session, for this call, or earlier in the session."
+        "For each item, ask who put it there, and when: before the session, for this call, or earlier in the session."
       ]
     },
     {
@@ -604,37 +573,37 @@
         "selection"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A support agent is connected to nine MCP servers exposing 180 tools in total, all sent on every call; the tool definitions are cached in the prefix. Users report wrong tools being called and long, looping tool sequences. Many descriptions are one line, and several servers each have a `search` tool. Propose the changes in the order to make them, say which symptom each addresses, and say what each does to the token bill and to the prompt cache.",
+      "updated": "2026-12-23",
+      "prompt": "A support agent is connected to nine MCP servers with 180 tools in total. All definitions are sent on every call, and they are cached in the prefix. Users report that the wrong tools are called, and that some answers take a long, looping series of tool calls. Many descriptions are one line long, and several servers each have a tool named `search`. Propose the changes, in the order in which you would make them. Say which symptom each one addresses, and what it does to the token bill and to the prompt cache.",
       "kind": "design",
       "answer_length": "half a page",
-      "solution": "1. **Rewrite the descriptions first** (section 3): verb_object names with a service prefix so the `search` tools differ, a summary, when to use, when not to (naming the neighbour), typed parameters with enums and `additionalProperties: false`, an example. This addresses wrong-tool calls (confusion) and makes any later retrieval over the schemas work. It raises the tokens per tool.\n2. **Add runtime selection** (section 4): index each schema (name, description, parameter descriptions) offline; per turn, rewrite the query, retrieve candidates, re-rank, and pack a handful plus a few essential tools. This addresses the loops (tool-storm) by shrinking the choice, and cuts layer 02 by roughly the share of tools dropped.\n3. **Protect the cache**: selection that rewrites layer 02 every call breaks the cached prefix, and the full catalogue was cheap to read from cache. Keep a fixed core of frequent tools in the prefix and add selected tools after it, for example with deferred loading as in Anthropic's tool search tool.\n4. **Add a stop budget and log selections** (post 06, section 6): a cap on tool calls per turn, and each turn's selection with scores in the trace, so a missing tool can be diagnosed.\n5. Measure tool-call accuracy and calls per turn before and after each change.",
+      "solution": "1. **Rewrite the descriptions first** (Section 3). Give each name a service prefix, so that the `search` tools differ. Add a summary, when to use the tool, when not to (naming the neighbour), typed parameters with enums and `additionalProperties: false`, and an example. This addresses the wrong calls, and a later search over the schemas depends on it. Each tool now costs more tokens, and the cached prefix is written anew once.\n2. **Add runtime selection** (Section 4). Index the whole of each schema offline. For each turn, rewrite the query, retrieve candidates, re-rank them, and pack a handful. This addresses the looping calls, because the model has fewer near neighbours to try. Layer 02 shrinks by the share of tools that are left out.\n3. **Protect the cache, in the same release as step 2.** If layer 02 changes on every call, the prefix is never read from the cache, and fewer tokens can cost more than before. Keep a fixed core of frequent tools in the prefix, and add the selected ones after it, for example with Anthropic's tool search and `defer_loading`.\n4. **Limit and log** (post 06 and Section 4). Set a limit on tool calls per turn, and log each selection with its scores, so that a missing tool can be explained.\n5. **Measure** the share of right tool calls and the number of calls per turn, before and after each change.",
       "rubric": [
         {
-          "criterion": "Rewrites descriptions with the six parts, distinct prefixed names and enums, tied to the wrong-tool symptom",
+          "criterion": "Rewrites the descriptions with the six parts, distinct names with a prefix, and enums, and ties this to the wrong calls",
           "points": 2
         },
         {
-          "criterion": "Adds a selection pipeline (index of full schemas, query, candidates, re-rank, pack, essential tools) tied to the looping symptom",
+          "criterion": "Adds a selection pipeline (index of whole schemas, query, candidates, re-ranking, essential tools) and ties it to the looping calls",
           "points": 2
         },
         {
-          "criterion": "States that per-call selection in layer 02 breaks the cached prefix and proposes a fixed core or adding selected tools after the prefix",
+          "criterion": "Says that selection on each call breaks the cached prefix, and proposes a fixed core or adding the selected tools after the prefix",
           "points": 2
         },
         {
-          "criterion": "Says what each change does to the token bill (richer descriptions cost more per tool; selection cuts the count)",
+          "criterion": "Says what each change does to the token bill: richer descriptions cost more per tool, and selection lowers the number of tools",
           "points": 2
         },
         {
-          "criterion": "Adds logging or a stop budget and a measurement of the result",
+          "criterion": "Adds a log or a limit on calls, and a measurement of the result",
           "points": 2
         }
       ],
-      "explanation": "Sections 2 to 4: with a large catalogue, rich descriptions and no selection, layer 02 overflows into tool-storm; thin descriptions cause confusion. Fixing descriptions first makes selection reliable; selection must then be designed around the prompt cache.",
+      "explanation": "Thin descriptions confuse the model, and a large catalogue without selection can lead to a tool-storm (Section 2). Good descriptions come first, because the selection step searches them. The selection must then be built around the prompt cache (Section 4).",
       "hints": [
-        "Separate the two symptoms and map each to one of post 06's failure modes.",
-        "Remember that the catalogue is in the cached prefix today."
+        "Take the two symptoms apart, and match each to a failure mode of post 06.",
+        "Remember that today the catalogue is read from the cache."
       ]
     },
     {
@@ -654,37 +623,37 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Critique the companion quickstart's `check_refund` tool as a production design: it takes `order_id` and `amount_usd` from the model and looks the order up server-side, has a one-sentence docstring, and returns `eligible`, `requires_manager_approval` and `reason`. Name each weakness, the attack or mistake it allows, and the redesign, drawing on post 23's view of tools as an attack surface and post 13's sandboxing where they apply.",
+      "updated": "2026-12-23",
+      "prompt": "Criticise the companion's `check_refund` tool as a design for production. It takes `order_id` and `amount_usd` from the model and looks up the order itself. Its docstring is one sentence plus \"Returns a structured decision.\" It returns `eligible`, `requires_manager_approval` and `reason`. Say what is right and must stay. Then name each weakness, the attack or mistake that it allows, and your redesign. Use post 23's view of tools as an attack surface and post 13's sandboxing where they apply.",
       "connects": [
         "ctx-023",
         "ctx-013"
       ],
       "kind": "critique",
       "answer_length": "half a page",
-      "solution": "- **Facts looked up, not taken.** The tool takes only the id and the amount and reads the order's total, age and refund status from its own store, so the rule is capability scoping in code (section 6). Had it taken those facts from the model, as its first version did, a wrong or injected argument (post 23) would pass the check: a `total_usd` of 5,000 makes a 1,500-dollar refund eligible. Keep the lookup; never add the facts as parameters.\n- **The description.** One sentence with no when-to-use or when-not-to-use line (section 3); next to an `issue_refund` tool the model will confuse checking with issuing. Redesign: the six parts, naming the issuing tool as the one not to use.\n- **Checking is not acting.** The tool only advises; the boundary must also sit in the tool that moves money, with a confirmation from the user for an irreversible refund and a manager approval path, enforced by the host (section 6; the MCP specification asks hosts for consent before invoking a tool).\n- **Audit.** Log every call with arguments, result and session, so a misuse can be traced.\n- **Output.** The structured three-field result is already the sandboxing shape post 13 recommends; keep it small and never return raw order records.\n- **Trust of the server.** A host should treat descriptions from an untrusted server as untrusted; pin and review this server's version.",
+      "solution": "- **Facts are looked up, and that must stay.** The tool takes only the id and the amount from the model, and reads the total, the age and the refund status from its own store (Sections 5 and 6). If the model supplied the total, a wrong or injected number (post 23) would pass the check: with a `total_usd` of 5,000, a refund of 1,500 dollars on a 60-dollar order looks eligible.\n- **The description is thin.** It does not say when to use the tool, or when not to (Section 3). Next to an `issue_refund` tool, the model will confuse checking with paying. Write the six parts, and name the paying tool as the one for the other job.\n- **Checking is not acting.** The tool only advises. The same rule must stand in the tool that moves the money, with a confirmation by the user and a path for the manager's approval, enforced by the host (Section 6).\n- **Requests are judged one at a time.** Two refunds of 750 dollars pass where one of 1,500 needs a manager. Add up what the store says was already paid back.\n- **There is no audit log.** Log every call with its arguments, result, user and session.\n- **The output is small, and should stay so.** Three fields are the form that post 13 recommends. Do not return the raw order.\n- **The host must not trust every server.** A description from an unknown server can carry instructions (post 23). Fix the version of the server and review its changes.",
       "rubric": [
         {
-          "criterion": "Identifies that looking the order up by id keeps model-supplied facts out of the rule, and names what a caller-supplied total would let through",
+          "criterion": "Says that looking up the order by its id keeps facts supplied by the model out of the rule, and shows what a supplied total would let through",
           "points": 3
         },
         {
-          "criterion": "Identifies the incomplete description and its confusion risk next to a refund-issuing tool",
+          "criterion": "Finds the thin description, and the risk of confusion with a tool that pays the refund",
           "points": 2
         },
         {
-          "criterion": "Places enforcement in the acting tool and host: confirmation, approval path, audit log",
+          "criterion": "Puts the enforcement into the paying tool and the host: confirmation, approval, audit log",
           "points": 2
         },
         {
-          "criterion": "Connects to post 13 (small structured output) and post 23 (tools as attack surface, untrusted descriptions)",
+          "criterion": "Connects the design to post 13 (small structured output) and post 23 (tools as an attack surface, untrusted descriptions)",
           "points": 2
         }
       ],
-      "explanation": "Section 5 notes the two shortcuts the quickstart takes; section 6 says limits are enforced in code and the prompt is not a permission system; posts 13 and 23 supply the output-scoping and attack-surface views.",
+      "explanation": "Section 5 shows why the tool looks up the order, and what its docstring lacks. Section 6 puts limits into code, and shows a hole in this very rule. Posts 13 and 23 add the views on output and on attacks.",
       "hints": [
-        "Ask which argument values the model could get wrong or be told to get wrong.",
-        "Then ask where the rule is enforced if the model never calls `check_refund` at all."
+        "Which argument values could the model get wrong, or be told to get wrong?",
+        "Where is the rule enforced if the model never calls `check_refund` at all?"
       ]
     },
     {
@@ -702,39 +671,39 @@
         "tools"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Which task is the clearest case for a structured response field (`response_format`, `text.format` or `output_config.format`) rather than a tool?",
+      "updated": "2026-12-23",
+      "prompt": "Which task is the clearest case for a structured response field (`response_format`, `text.format` or `output_config.format`) and not for a tool?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Label every incoming ticket with one of five categories, always as one object.",
           "correct": true,
-          "feedback": "Right. There is exactly one shape the answer must take on every call, which is what the structured-response field is for."
+          "feedback": "Right. The answer has exactly one shape on every call, and that is what the field is for."
         },
         {
           "key": "b",
           "text": "Answer a customer, and look up an order or open a ticket only when the conversation needs it.",
           "correct": false,
-          "feedback": "Here the model chooses whether and which action to take, possibly none: that is a menu of tools."
+          "feedback": "Here the model chooses whether to act, and how. That calls for tools."
         },
         {
           "key": "c",
           "text": "Decide among refunding, escalating or replying, and carry out the chosen action.",
           "correct": false,
-          "feedback": "Choosing among actions and executing one is what tool calling is for."
+          "feedback": "Choosing among actions and carrying one out is what tools are for."
         },
         {
           "key": "d",
           "text": "Fetch the current weather whenever the user happens to ask about it.",
           "correct": false,
-          "feedback": "Fetching live data is an action the model triggers when needed: a tool."
+          "feedback": "Fetching live data is an action that the model asks for when it needs it: a tool."
         }
       ],
-      "explanation": "Section 8's rule: one always-required shape (a label, an extraction, a filled form) goes through the structured-response field; a choice among optional actions goes through tools. Forcing the single answer through a dummy tool works but muddies the trace.",
+      "explanation": "If the answer always has one shape (a label, an extraction, a filled form), use the structured response field (Section 8). If the model chooses among actions, use tools. Forcing a single answer through a dummy tool muddies the trace, and on Claude Opus 5.6 and Sonnet 5.6 a forced tool call returns an error.",
       "hints": [
-        "Ask whether the model is choosing an action, or only shaping its answer.",
-        "Look for the task where the same single shape is returned on every call."
+        "Is the model choosing an action, or only giving its answer a form?",
+        "Look for the task whose answer has the same shape on every call."
       ]
     },
     {
@@ -752,15 +721,15 @@
         "prompt"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "prompt": "In one sentence, why is the line \"Never refund more than 1,000 dollars without a manager\" in the system prompt not a permission boundary?",
       "answer": {
         "model": "Because the model follows an instruction only most of the time and can be tricked or simply miss it, while nothing stops the call, so the limit has to be enforced in code by the tool or the host.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=[\\s\\S]*\\b(the|a|an|is|are|was|be|it|its|they|them|their|this|because|so|since|each|every|all|of|to|in|by|for|from|into|on|with|what|how|whether|whatever)\\b)(?![\\s\\S]*\\b(model|it|claude|llm)\\s+(always|will always|reliably)\\s+(obey|follow|respect)\\w*)(?![\\s\\S]*\\b(1,?000|the limit|the amount)\\s+(is|are)\\s+(too|wrong)\\b)(?![\\s\\S]*\\b(it|the line|this|that|the rule|the prompt)\\s+(is|works as|acts as)\\s+a\\s+(real\\s+)?(permission\\s+)?boundary\\b)(?=[\\s\\S]*\\b(ignor\\w*|miss\\w*|skip\\w*|disobey\\w*|overrid\\w*|break\\w*|broken|forget\\w*|forgot|trick\\w*|manipulat\\w*|inject\\w*|not always|sometimes|most of the time|can fail|may fail|might fail|fails|not (guaranteed|enforced|binding)|no guarantee|nothing (enforces|stops|prevents|checks)|request|suggestion|only (asks|a request|text|words|guidance)|just (text|words|a request|guidance|an instruction)|enforc\\w*|in code|code (check|enforces|path)|the (host|tool|server) (check|enforce)\\w*|probabilistic)\\b)[\\s\\S]{25,}"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=[\\s\\S]*\\b(the|a|an|is|are|was|be|it|its|they|them|their|this|because|so|since|each|every|all|of|to|in|by|for|from|into|on|with|what|how|whether|whatever)\\b)(?![\\s\\S]*\\b(model|it|claude|llm)\\s+(always|will always|reliably)\\s+(obey|follow|respect)\\w*)(?![\\s\\S]*\\bprompt\\s+(already\\s+)?(enforces|guarantees|ensures)\\b)(?![\\s\\S]*\\b(1,?000|the limit|the amount)\\s+(is|are)\\s+(too|wrong)\\b)(?![\\s\\S]*\\b(it|the line|this|that|the rule|the prompt)\\s+(is|works as|acts as)\\s+a\\s+(real\\s+)?(permission\\s+)?boundary\\b)(?=[\\s\\S]*\\b(ignor\\w*|skip\\w*|disobey\\w*|overrid\\w*|break\\w*|broken|forget\\w*|forgot|trick\\w*|manipulat\\w*|inject\\w*|not always|sometimes|most of the time|can fail|may fail|might fail|fails|not (guaranteed|enforced|binding)|no guarantee|nothing (enforces|stops|prevents|checks)|suggestion|not a guarantee|only code|can refuse|(does ?n[o']t|doesn't|does not) check|(could|can|may|might) still|only (asks|a request|text|words|guidance)|just (text|words|a request|guidance|an instruction)|enforc\\w*|in code|code (check|enforces|path)|the (host|tool|server) (check|enforce)\\w*|probabilistic)\\b)[\\s\\S]{25,}"
         ]
       },
-      "explanation": "Section 6: a prompt rule is followed most of the time and missed some of the time, and an injected message can override it; the host or tool enforces the limit every time. The quickstart's refund rules show the code version.",
+      "explanation": "A model follows such a line most of the time, and nothing stops the call when it does not (Section 6). The refund tool or the host has to check the amount in code. The line may stay in the prompt as guidance, and the code is the limit.",
       "hints": [
         "Ask what happens on the one call where the model does not follow the line.",
         "Then ask what would stop that call."

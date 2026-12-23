@@ -1,9 +1,7 @@
-"""Pure refund-eligibility logic, the business rules, with no MCP runtime.
+"""The refund rules of the demo server, without any MCP code.
 
-Keeping the logic out of the server file is the point: the rules below are a plain
-function you can unit-test offline, while ``server.py`` is a thin MCP wrapper around
-them. This is the pattern Post 15 recommends, the protocol is a transport, not the
-place your logic should live.
+The rules are a plain function, so they can be tested offline. ``server.py`` is a thin
+wrapper that offers them over MCP.
 """
 from __future__ import annotations
 
@@ -31,11 +29,13 @@ class Decision:
 def check_refund_eligibility(order: Order, amount_usd: float) -> Decision:
     """Decide whether a refund of ``amount_usd`` against ``order`` may proceed.
 
-    Rules (illustrative, a real policy lives in code, not the model, per Post 23):
+    The rules are invented for the demo:
       - an already-refunded order cannot be refunded again;
       - refunds must be requested within the return window;
       - you cannot refund more than the order total;
       - refunds over the approval threshold need a manager's sign-off.
+
+    Each request is judged on its own: nothing here adds up earlier partial refunds.
     """
     if amount_usd <= 0:
         return Decision(False, False, "Refund amount must be positive.")
@@ -69,7 +69,7 @@ Refund policy (demo)
 """
 
 
-# Stands in for the shop's order store: the facts a refund rule checks are looked up, never taken from the model.
+# Stands in for the shop's order store. A refund rule looks its facts up here, and never takes them from the model.
 DEMO_ORDERS = {
     o.order_id: o
     for o in (

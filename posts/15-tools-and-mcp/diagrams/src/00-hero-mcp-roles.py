@@ -2,7 +2,7 @@
 
 Run from anywhere:  uv run python posts/15-tools-and-mcp/diagrams/src/00-hero-mcp-roles.py
 Writes posts/15-tools-and-mcp/diagrams/00-hero-mcp-roles.svg.
-No numbers are drawn. The roles (one client per server), the transports (stdio, Streamable HTTP) and the
+No numbers are drawn. The roles (one connector, the client, per server), the transports (stdio, Streamable HTTP) and the
 control of each primitive (model, application, user) are section 5's, from the MCP specification, revision
 2026-07-28; the server is the companion mcp-quickstart, whose tool, resource and prompt names are read
 from its server.py and asserted. Layer bands take their lifetime role colour; the arrow into each band takes it too.
@@ -22,7 +22,7 @@ assert 'MCPServer("refunds-demo")' in SERVER
 assert re.search(r"@mcp\.tool\(\)\ndef check_refund\(", SERVER)
 assert '@mcp.resource("refunds://policy")' in SERVER
 assert re.search(r"@mcp\.prompt\(\)\ndef draft_refund_reply\(", SERVER)
-for phrase in ("each client communicates with exactly one server", "over standard input and output (stdio)",
+for phrase in ("a connector inside the host, for exactly one server", "over standard input and output (stdio)",
                "Streamable HTTP", "| Tools | the model | layer 02, tools and MCP descriptions |",
                "| Resources | the application | content the host attaches, for example in layer 04, retrieved chunks |",
                "| Prompts | the user | a template the user picks, which becomes layer 06, the user instruction |",
@@ -40,8 +40,8 @@ desc = ("A host application, drawn as a large card, holds the model's window as 
         "three arrows enter the window: the tool's schema into 02 Tools and MCP descriptions, decided by the model; "
         "the resource into 04 Retrieved chunks when the application attaches it; the prompt into 06 User "
         "instruction when the user picks it. The second server's primitives take the same three paths.")
-fig = Figure("00-hero-mcp-roles", "Three primitives reach the window by three hands", desc,
-             subtitle="MCP roles, specification revision 2026-07-28; the server is the companion refunds-demo.",
+fig = Figure("00-hero-mcp-roles", "Who decides what a server adds to the window", desc,
+             subtitle="MCP roles in the revision of 2026-07-28, with the refunds-demo server as the example.",
              height=720, data_w=True)
 
 # the host

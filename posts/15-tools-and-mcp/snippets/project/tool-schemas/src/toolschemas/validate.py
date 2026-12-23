@@ -1,13 +1,11 @@
-"""A minimal JSON-Schema validator for structured output.
+"""Does a JSON object match the schema of a tool?
 
-Structured output only helps if you actually *check* it (Post 21). This is a tiny,
-dependency-free validator covering the subset of JSON Schema a tool call uses:
-``type``, ``required``, ``properties``, ``enum``, ``additionalProperties: false``,
-and array ``items``. It returns a list of human-readable errors (empty = valid) so
-it slots straight into a validate-and-retry loop.
+This small validator covers the part of JSON Schema that a tool call uses: ``type``,
+``required``, ``properties``, ``enum``, ``additionalProperties: false`` and array ``items``.
+It returns a list of readable errors, which can go back to the model in a retry. An empty
+list means that the object is valid.
 
-For production use ``jsonschema`` or a Pydantic model (the ``schema``
-extra); this exists so the teaching example runs and tests with no dependencies.
+In production, use the ``jsonschema`` library or a Pydantic model.
 """
 from __future__ import annotations
 

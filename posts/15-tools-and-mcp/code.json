@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-015",
+  "questions": [
+    {
+      "id": "ctx-015-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o4"
+      ],
+      "section": "3",
+      "est_minutes": 12,
+      "tags": [
+        "validation",
+        "json-schema",
+        "enum"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`check_args` validates the arguments of a tool call against the part of JSON Schema that tools use. It misses two things. An argument that the schema does not declare passes, even when `additionalProperties` is false. And `True` passes as a number or an integer, because in Python `bool` is a subclass of `int`. Fix both, and leave the other checks and the error strings as they are.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def check_args(args, schema):\n    \"\"\"Return a list of error strings for a tool call's arguments; an empty list means they are valid.\n\n    Checks the subset a tool schema uses: required properties, a type per property (\"string\", \"integer\",\n    \"number\", \"boolean\"), enum values, and additionalProperties: false.\n    \"\"\"\n    types = {\"string\": str, \"integer\": int, \"number\": (int, float), \"boolean\": bool}\n    errors = []\n    props = schema.get(\"properties\", {})\n    for name in schema.get(\"required\", []):\n        if name not in args:\n            errors.append(f\"missing {name}\")\n    for name, value in args.items():\n        spec = props.get(name)\n        if spec is None:\n            continue\n        if not isinstance(value, types[spec[\"type\"]]):\n            errors.append(f\"{name}: wrong type\")\n        elif \"enum\" in spec and value not in spec[\"enum\"]:\n            errors.append(f\"{name}: not in enum\")\n    return errors\n",
+      "solution": "def check_args(args, schema):\n    \"\"\"Return a list of error strings for a tool call's arguments; an empty list means they are valid.\n\n    Checks the subset a tool schema uses: required properties, a type per property (\"string\", \"integer\",\n    \"number\", \"boolean\"), enum values, and additionalProperties: false.\n    \"\"\"\n    types = {\"string\": str, \"integer\": int, \"number\": (int, float), \"boolean\": bool}\n    errors = []\n    props = schema.get(\"properties\", {})\n    for name in schema.get(\"required\", []):\n        if name not in args:\n            errors.append(f\"missing {name}\")\n    for name, value in args.items():\n        spec = props.get(name)\n        if spec is None:\n            if schema.get(\"additionalProperties\") is False:\n                errors.append(f\"{name}: not allowed\")\n            continue\n        if isinstance(value, bool) and spec[\"type\"] != \"boolean\":\n            errors.append(f\"{name}: wrong type\")\n        elif not isinstance(value, types[spec[\"type\"]]):\n            errors.append(f\"{name}: wrong type\")\n        elif \"enum\" in spec and value not in spec[\"enum\"]:\n            errors.append(f\"{name}: not in enum\")\n    return errors\n",
+      "tests": "SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"order_id\": {\"type\": \"string\"},\n        \"amount\": {\"type\": \"number\"},\n        \"status\": {\"type\": \"string\", \"enum\": [\"open\", \"shipped\", \"closed\"]},\n        \"notify\": {\"type\": \"boolean\"},\n    },\n    \"required\": [\"order_id\"],\n    \"additionalProperties\": False,\n}\n\nassert check_args({\"order_id\": \"A-4821\", \"amount\": 19.5, \"status\": \"open\", \"notify\": True}, SCHEMA) == []\nassert check_args({\"order_id\": \"A-4821\", \"amount\": 20}, SCHEMA) == []          # an integer is a number\n\n# An invented argument is rejected when additionalProperties is false ...\nassert check_args({\"order_id\": \"A-4821\", \"refund_all\": True}, SCHEMA) == [\"refund_all: not allowed\"]\nassert check_args({\"order_id\": \"A-4821\", \"orderId\": \"x\", \"note\": \"y\"}, SCHEMA) == [\n    \"orderId: not allowed\", \"note: not allowed\"]\n# ... and allowed when the schema does not forbid it.\nOPEN = dict(SCHEMA, additionalProperties=True)\nassert check_args({\"order_id\": \"A-4821\", \"note\": \"gift\"}, OPEN) == []\nassert check_args({\"order_id\": \"A-4821\", \"note\": \"gift\"}, {k: v for k, v in SCHEMA.items() if k != \"additionalProperties\"}) == []\n\n# A boolean is not a number, as in JSON Schema.\nassert check_args({\"order_id\": \"A-4821\", \"amount\": True}, SCHEMA) == [\"amount: wrong type\"]\nassert check_args({\"order_id\": \"A-4821\", \"notify\": 1}, SCHEMA) == [\"notify: wrong type\"]\nINT = {\"type\": \"object\", \"properties\": {\"qty\": {\"type\": \"integer\"}}}\nassert check_args({\"qty\": 3}, INT) == []\nassert check_args({\"qty\": True}, INT) == [\"qty: wrong type\"]   # nor an integer\nassert check_args({\"qty\": False}, INT) == [\"qty: wrong type\"]\nassert check_args({\"order_id\": \"B-1177\", \"coupon\": \"X\"}, SCHEMA) == [\"coupon: not allowed\"]\n\n# The checks that already worked still work.\nassert check_args({}, SCHEMA) == [\"missing order_id\"]\nassert check_args({\"order_id\": \"A-4821\", \"status\": \"Shipped\"}, SCHEMA) == [\"status: not in enum\"]\nassert check_args({\"order_id\": 4821}, SCHEMA) == [\"order_id: wrong type\"]\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 3 sets `additionalProperties` to false so that an invented argument is forbidden, and the output in Section 4 shows the companion's validator rejecting one. The rejection must depend on that setting, because an open schema allows extra properties. A boolean is not a number in JSON Schema. The errors of such a check go back to the model in a retry (Section 8).",
+      "hints": [
+        "An argument whose name is not in `properties` reaches `continue` without any check.",
+        "Look at the schema's `additionalProperties` there, and test for a boolean before the general type test."
+      ]
+    }
+  ]
+}

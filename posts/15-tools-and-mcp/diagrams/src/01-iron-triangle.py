@@ -16,13 +16,13 @@ from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
 BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
-for phrase in ("A design gets any two of a large catalogue, rich descriptions and no selection machinery",
-               "*Large catalogue and rich descriptions, no selection*: layer 02 outgrows its budget and the tool-storm",
-               "*Large catalogue, no selection, descriptions cut to fit*: the model chooses from one-line summaries, "
-               "the confusion of post 06",
+for phrase in ("Of a large catalogue, rich descriptions and no extra machinery, you get two",
+               "*Large catalogue, no selection, descriptions cut to fit*: the model chooses from one-line summaries "
+               "and mixes tools up, the confusion of post 06",
                "*Rich descriptions, no selection, a small catalogue*: the comfort zone",
-               "Keeping a large catalogue and rich descriptions means paying for the third vertex: a selection "
-               "pipeline, a retrieval step per turn, and a cache decision"):
+               "*Large catalogue and rich descriptions*: you pay for selection, with a pipeline, a retrieval step "
+               "and a decision about the cache",
+               "Without it, layer 02 outgrows its budget, and a tool-storm, call after call without progress, can follow"):
     assert phrase in BODY, phrase
 
 desc = ("A triangle of three goods: no selection step at the top, a large catalogue at the bottom left, rich "
@@ -30,9 +30,9 @@ desc = ("A triangle of three goods: no selection step at the top, a large catalo
         "and a large catalogue: descriptions are cut to fit, and the model is confused. No selection and rich "
         "descriptions: the catalogue stays small, the comfort zone. A large catalogue and rich descriptions: pay "
         "for runtime selection, a pipeline, a retrieval step per turn and a cache decision. In the middle, in red, "
-        "wanting all three: layer 02 overflows and tool-storm follows.")
-fig = Figure("01-iron-triangle", "A tool catalogue keeps two of three goods", desc,
-             subtitle="Catalogue size, description quality, runtime selection: each side is a pair and its price.",
+        "wanting all three: layer 02 overflows and a tool-storm can follow.")
+fig = Figure("01-iron-triangle", "Pick two: size, rich text, no selection step", desc,
+             subtitle="Each side of the triangle is a pair that you can have, with its price.",
              height=540, data_w=True)
 
 VW, VH = 208, 48
@@ -51,7 +51,7 @@ for b, name in ((top, "No selection step"), (left, "Large catalogue"), (right, "
 fig.text(304, 272, "Descriptions cut to fit", "head", anchor="end")
 fig.text(304, 296, "one-line summaries: confusion", "note", anchor="end")
 fig.text(656, 272, "Catalogue kept small", "head")
-fig.text(656, 296, "the comfort zone, until it is not", "note")
+fig.text(656, 296, "the comfort zone, while it lasts", "note")
 fig.text(480, 480, "Keep both: pay for runtime selection", "head", anchor="middle")
 fig.text(480, 504, "a pipeline, a retrieval step per turn, a cache decision", "note", anchor="middle")
 
@@ -60,6 +60,6 @@ mid = Box(360, 312, 240, 64)
 fig.fill(mid, "error-soft", radius=8, fit=False)
 fig.outline(mid, "error-line", radius=8)
 fig.text(mid.cx, mid.y + 26, "All three at once", "head", anchor="middle")
-fig.text(mid.cx, mid.y + 50, "layer 02 overflows: tool-storm", "note", anchor="middle")
+fig.text(mid.cx, mid.y + 50, "layer 02 overflows", "note", anchor="middle")
 
 fig.write()

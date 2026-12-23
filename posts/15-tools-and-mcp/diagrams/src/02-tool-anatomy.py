@@ -66,7 +66,7 @@ desc = (f"The JSON definition of the tool {TOOL['name']} from the post's toy cat
         f"{', '.join(st['enum'])}, with additionalProperties false. 6, example: an input_examples entry with "
         f"an email, a start date and the status delivered.")
 fig = Figure("02-tool-anatomy", "Six parts of one tool description", desc,
-             subtitle="search_shipments as the post's snippet builds it; the model reads every line on every call.",
+             subtitle="search_shipments as the post's snippet builds it; every line is sent on every call.",
              height=720, data_w=True)
 
 X_NUM, X_NAME, X_CODE, Y0, LEAD = 56, 76, 184, 128, 24
@@ -78,7 +78,7 @@ for i, (mark, line) in enumerate(LINES):
     fig.text(x, y, line.lstrip(" "), "code", _attrs=' xml:space="preserve"') if "  " in line.strip() else \
         fig.text(x, y, line.lstrip(" "), "code")
     if mark:
-        fig.node(X_NUM, y - 5, r=12, label=str(mark))
+        fig.node(X_NUM, y - 5, r=10, label=str(mark))
         fig.text(X_NAME, y, NAMES[mark], "note")
 
 # brackets for the parts that span several lines: 5 the parameters, 6 the example

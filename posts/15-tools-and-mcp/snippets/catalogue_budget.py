@@ -1,8 +1,15 @@
-"""Post 15: the token budget of a fifty-tool catalogue, cut to five by a selection step.
+"""What do fifty tool definitions cost on every call, and what does a selection step change?
 
-It imports the companion package toolschemas from snippets/project/tool-schemas/src (no install needed) and
-tiktoken (o200k_base, cached offline). It calls no model and no network. The catalogue is a toy written
-for this post: ten services of an online shop, five operations each.
+The script writes a toy catalogue for an online shop: ten services with five operations each. It prices
+the catalogue three ways: with full descriptions, with the descriptions cut to one sentence, and with the
+five tools that a word-matching step picks for one customer message.
+
+In the output, compare the last column of the table with the line below it. The five selected tools are a
+tenth of the tokens, and still cost more than all fifty when those are read from the prompt cache.
+
+The estimate assumes four characters per token. The column o200k_base counts with an OpenAI encoding,
+through the tiktoken library. No model is called. The price is Claude Sonnet 5.6's input price, from
+Anthropic's "Pricing" page, consulted 23 December 2026.
 """
 import json
 import math
@@ -15,6 +22,9 @@ import tiktoken
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "project" / "tool-schemas" / "src"))
 from toolschemas import catalog_cost_usd, catalog_tokens, trim, validate  # noqa: E402
+
+INPUT = 2.00        # dollars per million input tokens, Claude Sonnet 5.6
+CACHE_READ = 0.10   # dollars per million tokens read from the cache: 0.05 times the input price
 
 SERVICES = ["order", "refund", "shipment", "invoice", "customer",
             "subscription", "product", "ticket", "coupon", "review"]
@@ -112,13 +122,14 @@ if __name__ == "__main__":
     cut = trim(CATALOGUE, keep=5)
     print("trim(keep=5) instead:", ", ".join(t["name"] for t in cut), f"({catalog_tokens(cut)} estimated tokens)")
     print()
-    print("tools in layer 02            estimate  o200k_base  dollars per call at 3 per million")
+    print("tools in layer 02            estimate  o200k_base  dollars per call at 2 per million")
     for label, tools in [("50 rich, no selection", CATALOGUE), ("50 thin, no selection", THIN),
                          ("5 rich, selected", CHOSEN)]:
-        print(f"{label:28s} {catalog_tokens(tools):8d} {o200k(tools):11d}  {catalog_cost_usd(tools):.6f}")
+        print(f"{label:28s} {catalog_tokens(tools):8d} {o200k(tools):11d}  {catalog_cost_usd(tools, INPUT):.6f}")
     full, kept = catalog_tokens(CATALOGUE), catalog_tokens(CHOSEN)
     print(f"selection keeps {kept} of {full} estimated tokens ({100 * kept / full:.1f} percent)")
-    print(f"50 rich read from cache at 0.30 per million: {catalog_cost_usd(CATALOGUE, 0.30):.6f} dollars per call")
+    print(f"50 rich read from cache at {CACHE_READ:.2f} per million: "
+          f"{catalog_cost_usd(CATALOGUE, CACHE_READ):.6f} dollars per call")
     print()
     search = next(t for t in CHOSEN if t["name"] == "search_shipments")["input_schema"]
     for args in ({"email": "ana@example.com", "status": "delivery_failed"}, {"email": "ana@example.com", "status": "failed"},

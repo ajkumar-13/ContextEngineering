@@ -1,12 +1,10 @@
 """tool-schemas: cost and correctness for tool definitions.
 
-Companion code for Post 15 (Tools and MCP) and Post 21 (Structured output and
-guardrails). Two small, offline utilities:
+Two small modules that need no network:
 
-    budget   : estimate the token / dollar cost of a tool catalogue, and what
-                trimming it saves (tools compete for the same window as data).
-    validate : a dependency-free JSON-Schema-subset validator for structured
-                output, returning a list of errors for a validate-and-retry loop.
+    budget   : estimates what a tool catalogue costs in tokens and dollars per call.
+    validate : checks a JSON object against the part of JSON Schema that tools use,
+               and returns a list of errors to send back to the model.
 """
 from __future__ import annotations
 

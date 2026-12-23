@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-iron-triangle-title" aria-describedby="ctx-01-iron-triangle-desc">
-<title id="ctx-01-iron-triangle-title">A tool catalogue keeps two of three goods</title>
-<desc id="ctx-01-iron-triangle-desc">A triangle of three goods: no selection step at the top, a large catalogue at the bottom left, rich descriptions at the bottom right. Each side is a pair a design can keep, with its price. No selection and a large catalogue: descriptions are cut to fit, and the model is confused. No selection and rich descriptions: the catalogue stays small, the comfort zone. A large catalogue and rich descriptions: pay for runtime selection, a pipeline, a retrieval step per turn and a cache decision. In the middle, in red, wanting all three: layer 02 overflows and tool-storm follows.</desc>
+<title id="ctx-01-iron-triangle-title">Pick two: size, rich text, no selection step</title>
+<desc id="ctx-01-iron-triangle-desc">A triangle of three goods: no selection step at the top, a large catalogue at the bottom left, rich descriptions at the bottom right. Each side is a pair a design can keep, with its price. No selection and a large catalogue: descriptions are cut to fit, and the model is confused. No selection and rich descriptions: the catalogue stays small, the comfort zone. A large catalogue and rich descriptions: pay for runtime selection, a pipeline, a retrieval step per turn and a cache decision. In the middle, in red, wanting all three: layer 02 overflows and a tool-storm can follow.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,8 +134,8 @@
 <marker id="ctx-01-iron-triangle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="516">A tool catalogue keeps two of three goods</text>
-<text x="40" y="76" class="t-subtitle" data-w="615">Catalogue size, description quality, runtime selection: each side is a pair and its price.</text>
+<text x="40" y="48" class="t-title" data-w="506">Pick two: size, rich text, no selection step</text>
+<text x="40" y="76" class="t-subtitle" data-w="471">Each side of the triangle is a pair that you can have, with its price.</text>
 <path d="M480,160 L200,400" class="s-rule w15 nofill"/>
 <path d="M480,160 L760,400" class="s-rule w15 nofill"/>
 <path d="M304,424 L656,424" class="s-rule w15 nofill"/>
@@ -151,11 +151,11 @@
 <text x="304" y="272" text-anchor="end" class="t-head" data-w="179">Descriptions cut to fit</text>
 <text x="304" y="296" text-anchor="end" class="t-note" data-w="206">one-line summaries: confusion</text>
 <text x="656" y="272" class="t-head" data-w="172">Catalogue kept small</text>
-<text x="656" y="296" class="t-note" data-w="205">the comfort zone, until it is not</text>
+<text x="656" y="296" class="t-note" data-w="205">the comfort zone, while it lasts</text>
 <text x="480" y="480" text-anchor="middle" class="t-head" data-w="298">Keep both: pay for runtime selection</text>
 <text x="480" y="504" text-anchor="middle" class="t-note" data-w="350">a pipeline, a retrieval step per turn, a cache decision</text>
 <rect x="360" y="312" width="240" height="64" rx="8" class="f-red-soft" data-fit="skip"/>
 <rect x="360" y="312" width="240" height="64" rx="8" class="w1 nofill s-red-line" data-fit="skip"/>
 <text x="480" y="336" text-anchor="middle" class="t-head" data-w="133">All three at once</text>
-<text x="480" y="360" text-anchor="middle" class="t-note" data-w="200">layer 02 overflows: tool-storm</text>
+<text x="480" y="360" text-anchor="middle" class="t-note" data-w="121">layer 02 overflows</text>
 </svg>

@@ -2,15 +2,19 @@
 
 An MCP host starts this file and speaks MCP to it over stdio.
 
-It wraps the pure logic in ``mcp_quickstart.refunds`` so the interesting rules stay
-unit-testable without the MCP runtime. Requires the official SDK, ``mcp``.
-Pin the version you test against, the SDK's API still moves.
+The refund rules live in ``mcp_quickstart.refunds``, so they can be tested without MCP.
+The server needs the official SDK, ``mcp``. Pin the version you test against, because
+the SDK still changes.
 """
 from __future__ import annotations
 
-from mcp.server.mcpserver import MCPServer
+import sys
+from pathlib import Path
 
-from mcp_quickstart.refunds import REFUND_POLICY, check_refund_eligibility, lookup_order
+from mcp.server import MCPServer
+
+sys.path.insert(0, str(Path(__file__).parent / "src"))  # so that a host can start this file by its path
+from mcp_quickstart.refunds import REFUND_POLICY, check_refund_eligibility, lookup_order  # noqa: E402
 
 mcp = MCPServer("refunds-demo")
 

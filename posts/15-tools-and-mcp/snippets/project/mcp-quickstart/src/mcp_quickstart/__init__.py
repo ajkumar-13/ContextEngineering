@@ -1,8 +1,7 @@
-"""mcp-quickstart: a 49-line MCP server around pure, testable tool logic.
+"""mcp-quickstart: a small MCP server around refund rules that can be tested offline.
 
-Companion code for Post 15 (Tools and MCP) and Post 29 (Build an MCP server).
-The refund rules live in ``refunds`` (pure, unit-tested offline); ``server``
-is the thin MCP wrapper that exposes them as a tool, a resource, and a prompt.
+The rules live in ``refunds``. ``server`` is the thin wrapper that offers them as a
+tool, a resource and a prompt.
 """
 from __future__ import annotations
 
