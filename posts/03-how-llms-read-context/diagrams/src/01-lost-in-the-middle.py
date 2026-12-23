@@ -1,4 +1,4 @@
-"""Post 03 hero (section 5): the lost-in-the-middle curve, drawn only from numbers Liu et al. report.
+"""Post 03, section 5: the lost-in-the-middle curve, drawn only from numbers Liu et al. report.
 
 Run from anywhere:  python posts/03-how-llms-read-context/diagrams/src/01-lost-in-the-middle.py
 Writes posts/03-how-llms-read-context/diagrams/01-lost-in-the-middle.svg.
@@ -33,7 +33,7 @@ assert claude[-1] == max(claude) and min(claude) == claude[1]                # f
 assert round(gpt["acc"][0] - gpt["acc"][2], 1) == 22.0                       # the drop the post states
 
 fig = Figure(
-    "01-lost-in-the-middle", "The middle of a long input is used least",
+    "01-lost-in-the-middle", "In this test, the middle of the input was used least well",
     "A line chart of accuracy against the position of the document that holds the answer among 20 retrieved "
     "documents, cited from Liu et al. (2023), Table 6. GPT-3.5-Turbo, hollow circles: 75.8% at position 1, "
     "57.2% at 5, 53.8% at 10, 55.4% at 15 and 63.2% at 20. Claude-1.3, hollow squares: 59.9%, 55.9%, 56.8%, "

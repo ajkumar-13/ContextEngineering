@@ -1,8 +1,18 @@
-# prefix_reuse.py: how much of call 2 an identical-prefix cache can reuse from call 1, under two layouts
+"""How much of a second call can a prompt cache reuse from the first?
+
+The script builds two calls of a small support assistant, one after the other, and counts the tokens that
+are the same from the start. It does this for two layouts. Layout A puts the stable layers first. Layout B
+writes the time of the call at the top of the system prompt.
+
+In the output, compare the last line of each layout: the cache reads the whole stable part in layout A and
+nothing in layout B. The assistant and its texts are invented, and the prompts are shorter than a real cache
+accepts, so the counts show the rule and not a price. No model is called.
+"""
 import tiktoken
 
 enc = tiktoken.get_encoding("o200k_base")
 
+# Layers 01 and 02, the system prompt and the tools: the same text on every call.
 SYSTEM = (
     "You are the support assistant for the Acme billing API. Answer in British English, "
     "in at most five sentences, and cite the document id of every fact you use. "
@@ -13,6 +23,8 @@ TOOLS = (
     '"input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, '
     '"required": ["query"]}}]'
 )
+# Layers 03 to 06: what changes from one call to the next. In call 2 the memory has grown, the retrieved chunk
+# is another one, and the first question and its answer have become history.
 CALL_1 = {
     "memory": "<memory>The user's account is on the Team plan.</memory>",
     "chunks": "<chunk id='doc-12'>Invoices are issued on the first day of each month.</chunk>",
@@ -28,9 +40,10 @@ CALL_2 = {
 
 
 def tokens(system: str, call: dict) -> tuple[list[int], int]:
-    """Tokenise the layers block by block, in the series' order.
+    """Tokenise the layers one by one, from layer 01 to layer 06.
 
-    Returns the tokens and how many of them belong to layers 01 and 02, where the cache breakpoint sits.
+    Returns all the tokens, and how many of them belong to layers 01 and 02. The cache breakpoint, the mark
+    that ends the cached part, stands right after those.
     """
     blocks = [system, TOOLS, call["memory"], call["chunks"], *call["history"], call["question"]]
     ids = [enc.encode(block) for block in blocks]
@@ -46,10 +59,11 @@ def shared_prefix(a: list[int], b: list[int]) -> int:
 
 
 def report(name: str, system_1: str, system_2: str) -> None:
+    """Print what call 2 can read from the cache, given the system prompt of each call."""
     t1, _ = tokens(system_1, CALL_1)
     t2, stable = tokens(system_2, CALL_2)
     same = shared_prefix(t1, t2)
-    reused = stable if same >= stable else 0  # the whole of layers 01 and 02, or nothing
+    reused = stable if same >= stable else 0  # one breakpoint: all of layers 01 and 02, or nothing
     print(name)
     print(f"  call 2: {len(t2)} tokens; layers 01 and 02: {stable} tokens")
     print(f"  leading tokens identical to call 1: {same}")

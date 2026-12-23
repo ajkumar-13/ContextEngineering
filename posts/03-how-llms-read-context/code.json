@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-003",
+  "questions": [
+    {
+      "id": "ctx-003-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "7",
+      "est_minutes": 10,
+      "tags": [
+        "prompt-caching",
+        "prefix",
+        "breakpoint"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`cached_tokens` should return how many tokens of a call are read from the cache written by the previous call, when the cache breakpoint sits after the first `breakpoint` tokens: all of them if the two calls agree exactly on those tokens, and 0 otherwise. The starter returns a partial reuse when the calls differ before the breakpoint. Fix it.",
+      "starter": "def cached_tokens(prev_ids, ids, breakpoint):\n    \"\"\"Tokens of `ids` read from the cache written by `prev_ids`, given a cache breakpoint after\n    the first `breakpoint` tokens. The cache matches the whole prefix up to the breakpoint or nothing.\"\"\"\n    n = 0\n    while n < min(len(prev_ids), len(ids)) and prev_ids[n] == ids[n]:\n        n += 1\n    return min(n, breakpoint)\n",
+      "solution": "def cached_tokens(prev_ids, ids, breakpoint):\n    \"\"\"Tokens of `ids` read from the cache written by `prev_ids`, given a cache breakpoint after\n    the first `breakpoint` tokens. The cache matches the whole prefix up to the breakpoint or nothing.\"\"\"\n    if breakpoint <= 0 or len(prev_ids) < breakpoint or len(ids) < breakpoint:\n        return 0\n    return breakpoint if list(prev_ids[:breakpoint]) == list(ids[:breakpoint]) else 0\n",
+      "tests": "# The snippet's layout A: 109 identical leading tokens, breakpoint after layer 02 at 99.\na1 = list(range(130))\na2 = list(range(109)) + [900 + i for i in range(57)]\nassert cached_tokens(a1, a2, 99) == 99, \"an identical prefix up to the breakpoint is read in full\"\n\n# Layout B: the time differs at token 6, so nothing is reused, not 6 tokens.\nb1 = list(range(120))\nb2 = list(range(6)) + [700 + i for i in range(170)]\nassert cached_tokens(b1, b2, 109) == 0, \"a prefix that differs before the breakpoint is not reused at all\"\n\n# Identical tokens after the breakpoint are not read from the cache.\nassert cached_tokens(list(range(50)), list(range(50)), 30) == 30\n\n# One changed token just before the breakpoint ends the reuse.\nc2 = list(range(40))\nc2[29] = -1\nassert cached_tokens(list(range(40)), c2, 30) == 0\n\n# One token changed inside the prefix, the first and last tokens before the breakpoint unchanged.\nd2 = list(range(40))\nd2[10] = -1\nassert cached_tokens(list(range(40)), d2, 30) == 0\n\n# A previous call shorter than the breakpoint wrote no entry to match.\nassert cached_tokens([1, 2, 3], [1, 2, 3], 5) == 0\nassert cached_tokens([1, 2, 3, 4, 5], [1, 2, 3], 5) == 0\n\n# A breakpoint at 0 caches nothing.\nassert cached_tokens([1, 2], [1, 2], 0) == 0\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 7 and its figure: with one breakpoint, a cache matches the whole prefix up to it, or nothing. In layout B the calls agree for 6 tokens, yet nothing is read from the cache; in layout A they agree for 109, yet only the 99 before the breakpoint are read.",
+      "hints": [
+        "The starter counts identical leading tokens correctly; the problem is what it returns.",
+        "Return the breakpoint only when the identical tokens reach it, and 0 in every other case. A previous call that is shorter than the breakpoint is one of those cases."
+      ]
+    }
+  ]
+}

@@ -1,9 +1,32 @@
 # 03 - How LLMs actually read context
 
-> **TL;DR.** A large language model (LLM) does not read its context the way a person reads a page: it splits the input into tokens, turns each token into a vector, and lets every position attend to the positions before it, all at once, before predicting the next token. Four properties of that machinery explain most of what this series does with the six layers: tokens are the unit of cost, attention has no sense of order until positions are added, models use the start and the end of a long input better than its middle, and the key-value (KV) cache lets a provider reuse the computation for an identical prefix. This post explains each, shows the measured lost-in-the-middle curve, and turns the four into a placement rule.
+> **TL;DR.** A large language model (LLM) can be handed the right fact and still answer as if it had never seen it. To see how that happens, we follow a prompt into the model: how text is split into tokens, how attention connects them, where their order comes from, and what is stored for the next call. Together, the four give one rule for laying out a prompt.
+
+![Four cards from text to answer: tokens; vectors with positions; attention, a triangle in which each token looks back; the next token. Below attention, the KV cache of stored keys and values.](diagrams/00-from-text-to-next-token.svg)
+
+*The way of a prompt through the model. Sections 2 to 7 follow it from left to right.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The model receives tokens and not letters.** Inside a sentence, "strawberry" is a single token in one of OpenAI's encodings. That makes questions about its letters hard.
+- **Attention only looks back.** What the model computes for a token depends on that token and the ones before it.
+- **Position matters.** In a 2023 test with 20 documents, GPT-3.5-Turbo scored 75.8% with the answer in the first document and 53.8% with it in the tenth. With no documents at all, it scored 56.1%.
+- **A stable beginning can be reused.** If two calls start with the same tokens, the provider can reuse the stored work. One changed token ends the match, and with one breakpoint nothing is reused.
+- **A perfect needle test shows that a model can find one planted sentence.** It does not show that the model can combine several.
+- **So:** stable instructions first, a short middle with the best evidence at its edges, and the question last.
+
+**Have ten minutes?** Read [Section 5](#5-lost-in-the-middle-measured) for the position effect, [Section 7](#7-the-kv-cache-and-why-prefix-caching-exists) for the cache, and [the case file](#case-file-eight-minutes-to-six) to use both.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 02 - The six layers of context](ctx-002).
-> **Safe to skip?** Skip it if tokens, causal self-attention, rotary position embeddings, the lost-in-the-middle result and the KV cache can already be explained in a sentence each, with what they imply for where a prompt's layers go.
+>
+> **Safe to skip?** You can skip this post if you can explain tokens, causal self-attention, rotary position embeddings, the lost-in-the-middle result and the KV cache in a sentence each, and say what each means for the order of a prompt.
 >
 > **After reading, you will be able to:**
 >
@@ -13,25 +36,31 @@
 > - Count the tokens of a string with tiktoken and explain why questions about single letters are hard for a model.
 > - State what a needle-in-a-haystack score measures and what it does not.
 
-![A line chart from Liu et al. (2023): accuracy against the position of the answer among 20 documents. GPT-3.5-Turbo falls from 75.8% at position 1 to 53.8% at position 10, below its 56.1% with no documents, and recovers to 63.2% at position 20; Claude-1.3 is flatter.](diagrams/01-lost-in-the-middle.svg)
-
-*Measured, not sketched: the same question and the same 20 documents, with only the position of the right one changed.*
-
 ---
 
 ## 1. The question: what does a model do with the window?
 
-[Post 02](ctx-002) split the window into six layers, from layer 01, the system prompt, to layer 06, the user instruction, and sent the stable layers first and the user instruction last. This post asks why that order pays: which properties of tokenisation, attention, positions and the KV cache make the order, the position and the stability of a prefix change what a prompt costs and what the model recalls?
+It is 17:52 in a radio newsroom, and the bulletin goes out at six. An assistant has the day's forty wire reports in its prompt. The editor asks how many people were hurt in the harbour fire. "No figure has been released," says the assistant.
 
-The answer needs only a small part of the transformer: the model splits the input into tokens, maps each token to a vector, runs a stack of attention layers over the sequence, and produces a probability distribution over the next token. Each step has one consequence for context engineering.
+The editor scrolls through the prompt. There it is, in the twenty-first report: eight people.
+
+The newsroom is invented. But facts do go unused in the **context window**, the space for everything a model reads on one call. So what does a model do with its window?
+
+[Post 02](ctx-002) split the window into six layers, from layer 01, the system prompt, to layer 06, the user instruction. It put the stable layers first and the user's question last. Here we find out why that order pays, in what a prompt costs and in what the model recalls.
 
 ---
 
 ## 2. From characters to tokens to vectors
 
-Before the model sees anything, a deterministic tokeniser breaks the input into **tokens**. The tokenisers of the GPT family, and of many other models, are variants of byte-pair encoding (BPE): the vocabulary is built by repeatedly merging the most frequent adjacent pair of symbols in a training corpus, so common words become single tokens and rare strings fall apart into fragments ([Sennrich et al., 2016](https://arxiv.org/abs/1508.07909)). OpenAI's ["Tokenizer"](https://platform.openai.com/tokenizer) page gives the rule of thumb that one token is about four characters, or three quarters of a word, of common English text; code, other languages and punctuation differ. The same string can also split differently under different vocabularies. The first practical consequence is that **counting words is not counting cost**; [post 04](ctx-004) is about that cost.
+Before the model sees your text, a **tokeniser** cuts it into pieces called **tokens**. The step is deterministic: the same text always gives the same tokens.
 
-The splits can be checked with OpenAI's tokeniser library `tiktoken`. The snippet [`tokens.py`](codebox) prints four strings and their pieces under the `o200k_base` encoding:
+The tokenisers of the GPT family, and of many other models, are variants of **byte-pair encoding** (BPE, [Sennrich et al., 2016](https://arxiv.org/abs/1508.07909)). BPE starts from single symbols, finds the pair that most often stands side by side in a large body of text, merges it into one new symbol, and repeats. Common words end up as single tokens, while rare strings fall apart into fragments.
+
+OpenAI's ["Tokenizer"](https://platform.openai.com/tokenizer) page gives a rule of thumb for common English text: one token is about four characters, or three quarters of a word. Code, other languages and punctuation differ.
+
+> **Watch out.** Counting words is not counting cost. A budget of "about 3,000 words" goes wrong when the prompt is full of code and JSON (JavaScript Object Notation), which can need far more tokens than the rule predicts ([post 04](ctx-004)).
+
+[`tokens.py`](codebox) shows the pieces of four strings, with OpenAI's library `tiktoken`:
 
 ```python
 import tiktoken
@@ -47,7 +76,25 @@ for text in TEXTS:
     print(f"{text!r:23} {len(text):2} characters -> {len(ids)} {unit}: {pieces}")
 ```
 
-It prints:
+> **Predict first.** At the start of a string, "strawberry" is split into three tokens: `st`, `raw` and `berry`. The third string has a space in front of the word, as it would inside a sentence. How many tokens is it?
+>
+> - **A.** One
+> - **B.** Three, because the word is the same
+> - **C.** Four, because the space needs a token too
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The space becomes part of the token, and `' strawberry'` is one entry in the vocabulary. In running text, most words follow a space, so that form is the common one, and BPE gives common strings a token of their own.
+
+</details>
+
+![Four strings as rows of character cells with their tokens beneath: strawberry splits into st, raw and berry; the same word after a space is one token; context engineering is two tokens; tokenisation is token and isation.](diagrams/02-tokens-not-letters.svg)
+
+*The model receives the lower row of each pair. A leading space changes the split.*
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 'context engineering'   19 characters -> 2 tokens: ['context', ' engineering']
@@ -56,76 +103,168 @@ It prints:
 'tokenisation'          12 characters -> 2 tokens: ['token', 'isation']
 ```
 
-The figure below draws the same output, characters above and tokens below.
+</details>
 
-![Four strings as rows of character cells with their tokens beneath: strawberry splits into st, raw and berry; the same word after a space is one token; context engineering is two tokens; tokenisation is token and isation.](diagrams/02-tokens-not-letters.svg)
+Asked how many r's are in "strawberry", chat models have been seen to answer two. The model never receives the ten letters `s-t-r-a-w-b-e-r-r-y`. With this encoding, it receives one token or three. Counting letters, reversing a word or spelling it out is harder than it looks, because the letters are not in the input.
 
-*The model receives the lower row of each pair. A leading space changes the split.*
+Next, each token is replaced by its **embedding vector**, a list of learned numbers. Its length is the model's hidden dimension, $d$, which runs to thousands in large models. An input of $N$ tokens becomes a matrix of shape `[N, d]`, one row for each token.
 
-The output explains a well-known failure. Asked how many r's are in "strawberry", chat models have been seen to answer two. The model never receives the ten characters `s-t-r-a-w-b-e-r-r-y`: at the start of a string it receives three opaque tokens, and inside a sentence, after a space, it receives one. No single letter reaches the input, so questions about characters (counting letters, reversing a string, spelling a word out) are harder for a model than they look: the difficulty lies in the input representation.
-
-Each token is then mapped to a learned **embedding vector** of fixed width, the model's hidden dimension, which runs to thousands of dimensions in large models. Stacking the vectors of an $N$-token input gives a matrix of shape `[N, d]`. Everything the model computes is a function of that matrix and of its fixed weights: there is no separate memory it consults, and its only output is a distribution over the next token. The rows of that matrix are the **context window**, and deciding what goes into them, in what order, is context engineering.
+Everything the model computes comes from that matrix and its fixed weights. There is no separate memory to consult. The rows are the context window, and choosing them and their order is context engineering.
 
 ---
 
 ## 3. Self-attention, in one paragraph
 
-Inside each transformer layer, every token computes three projections of its vector, the **query**, the **key** and the **value**. To update its representation, a token compares its query with the keys of the tokens it may attend to (a dot product), turns the scores into weights that sum to one with a softmax, and takes the weighted sum of their values. In the decoder-only models behind today's chat application programming interfaces (APIs), a token may attend only to itself and to the tokens before it, a rule called the **causal mask**. A small feed-forward network follows; several attention heads run side by side, and a large model stacks dozens of such layers.
+**Self-attention** is the step in which tokens exchange information. In each layer, every token computes three vectors from its own: a **query** (what am I looking for?), a **key** (what do I offer?) and a **value** (what do I pass on?). The token compares its query with the keys of the tokens it may attend to, by a dot product. A softmax turns the scores into weights that sum to one. The result is the sum of the values, each multiplied by its weight.
 
-Three consequences are easy to miss.
+Several such **heads**, each with its own three vectors, run side by side, a small feed-forward network follows, and a large model stacks dozens of these layers.
 
-**The prompt is read in parallel.** In the first pass over the prompt, called prefill, the model computes every position at once; only the answer is produced one token at a time.
+In the decoder-only models behind today's chat applications, a token may attend only to itself and the tokens before it. This rule is the **causal mask**.
 
-**Attention looks back, never forward.** Because of the causal mask, what the model computes at a position depends only on that position and the ones before it, so text added at the end cannot change the computation for the text before it. Section 7 returns to this, because it is what makes a prefix cache possible.
+**The prompt is still read in parallel.** In the first pass, called **prefill**, the model computes all its positions at once. From the last token's vector it computes a probability for each possible next token. Only the answer is produced one token at a time.
 
-**Attention is broad, but quadratic.** Every token can attend to every earlier token, which gives transformers their reach. The cost is about $N^2/2$ query-key products per head and layer for an $N$-token input, so doubling the input roughly quadruples that part of the work. A bigger window shows up as latency and as money.
+> **Predict first.** The newsroom's prompt holds forty reports, and then the editor's question. While the model computes the third report, what can it take from the question?
+>
+> - **A.** Everything, because the whole prompt is processed in parallel
+> - **B.** Nothing
+> - **C.** A little, because the question is far away
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** The question stands after the third report, so the causal mask hides it. "In parallel" means that all positions are computed at the same time, and not that all of them see each other. The question's own tokens do look back at all forty reports, and that is where question and evidence meet.
+
+</details>
+
+![An 8 by 8 grid, a row and a column for each token. Each row is shaded up to its own column, a triangle. Rows 1 to 5, in blue, use only tokens 1 to 5. Rows 6 to 8, in purple, look back at everything before them.](diagrams/04-causal-mask.svg)
+
+*Each row shows what one token can see.*
+
+**Attention looks back, never forward.** Text added at the end of a prompt changes nothing that was computed before it. The cache in Section 7 depends on this.
+
+**Attention is broad, and its work is quadratic.** Every token can reach every earlier one. For that, $N$ tokens need about $N^2/2$ query-key products per head and layer, the shaded half of the square. If you double the input, this part of the work roughly quadruples. Your bill grows only in step with the tokens, but a long prompt can keep you waiting.
 
 ---
 
 ## 4. Positions: where order comes from
 
-Apart from the causal mask, attention carries no notion of distance or order, so transformers add a **positional encoding** that lets the model tell `"dog bites man"` from `"man bites dog"`. Many current models use rotary position embeddings (RoPE), which rotate each token's query and key by angles proportional to its position, so that the score between two tokens depends on how far apart they are ([Su et al., 2021](https://arxiv.org/abs/2104.09864)). Attention with Linear Biases (ALiBi) instead subtracts from each score a penalty that grows with the distance between the two tokens ([Press et al., 2022](https://arxiv.org/abs/2108.12409)). Long-context versions of RoPE rescale its rotation frequencies so that a model trained on shorter inputs can be extended to longer ones, usually with further training.
+Apart from the causal mask, nothing in attention says which token came first or how far apart two tokens are. Yet `"man bites dog"` is news and `"dog bites man"` is not. So transformers add a **positional encoding**. Two designs show the idea:
 
-A model learns to use the positions it saw in training. A model trained on inputs of up to 8,192 tokens (an illustrative length) has only ever used positions 0 to 8,191; given 100,000 tokens, every position from 8,192 on is new to it, and quality there is worse the further the input goes. Vendors close this gap with continued pre-training on long inputs, position interpolation and long-context fine-tuning.
+- **Rotary position embeddings (RoPE)**, used by many current models, rotate each token's query and key by angles proportional to its position. Position then enters the score only as the distance between two tokens ([Su et al., 2021](https://arxiv.org/abs/2104.09864)).
+- **Attention with Linear Biases (ALiBi)** subtracts a penalty from each score, and the penalty grows with the distance between the two tokens ([Press et al., 2022](https://arxiv.org/abs/2108.12409)).
 
-Length beyond training is one problem; position inside the trained length is another. Even well within its trained length, a model does not use every position equally well, and that is what the next section measures.
+A model learns to use the positions that it saw in training. Suppose that it was trained on inputs of up to 8,192 tokens (an illustrative length). Then it has only ever used positions 0 to 8,191. Give it 100,000 tokens, and every position from 8,192 on is new to it. Quality there tends to fall the further the input goes.
+
+Vendors close this gap with more pre-training and fine-tuning on long inputs, and with position interpolation, which rescales RoPE's rotation frequencies to fit a longer input into the range the model knows.
+
+But the editor's forty reports would fit easily into a current model. Can position matter inside the trained length, too?
 
 ---
 
 ## 5. Lost in the middle, measured
 
-In 2023, Liu and colleagues (Stanford University, the University of California, Berkeley and Samaya AI) asked: if a single relevant document is placed among distractors, and the model is asked a question whose answer is in that document, does it find it? They varied the number of documents (10, 20 and 30) and the position of the one holding the answer, using NaturalQuestions-Open questions with retrieved distractor passages, a set-up that mimics retrieval-augmented generation (RAG). They tested six models (MPT-30B-Instruct, LongChat-13B (16K), GPT-3.5-Turbo and its 16K version, Claude-1.3 and its 100K version), with GPT-4 and Llama-2 on smaller runs.
+Liu and colleagues from Stanford University, the University of California, Berkeley and Samaya AI tested this ([2023](https://arxiv.org/abs/2307.03172)). They gave a model a question from NaturalQuestions-Open and 10, 20 or 30 documents. One held the answer. The others were **distractors**, passages that a search had returned for the same question, as in **retrieval-augmented generation** (RAG). Then they moved the right document from place to place.
 
-The result is the curve at the top of the post, drawn from the paper's Table 6 for 20 documents. Accuracy was often highest when the relevant document sat at the start or the end of the input and dropped significantly when it sat in the middle. For GPT-3.5-Turbo it fell from 75.8% with the answer in the first document to 53.8% with it in the tenth, a drop of 22.0 points, and recovered to 63.2% in the twentieth. With no documents at all, the same model scored 56.1% (Table 1): with the answer in the middle, the distractors left it worse off than having no evidence. Claude-1.3's curve is flatter, from 59.9% at the first position to 60.1% at the last with its lowest values in between. On a second task, finding the value of one key in a long list of key-value pairs, GPT-3.5-Turbo and MPT-30B-Instruct again did worst in the middle, while both Claude-1.3 versions were nearly perfect.
+Six models took the main test: MPT-30B-Instruct, LongChat-13B (16K), GPT-3.5-Turbo and its 16K version, and Claude-1.3 and its 100K version. GPT-4 and Llama-2 took smaller extra tests.
 
-These inputs were short. The 20-document inputs averaged 2,946 tokens for GPT-3.5-Turbo (Table 3), inside its 4K-token window, and the extended-context versions of the models did no better on the same inputs. The dip is therefore not the out-of-range problem of section 4: it appears at positions the model was trained on.
+> **Predict first.** With 20 documents and the right one in first place, GPT-3.5-Turbo answered 75.8% of the questions correctly. With no documents at all, from memory, it managed 56.1%. What happens with the right document in tenth place?
+>
+> - **A.** About 75%, because the answer is still in the prompt
+> - **B.** About 65%, halfway between the two
+> - **C.** Below 56%, worse than with no documents
 
-The order of the window is part of the model's input, and it changes what gets used. Two design rules follow:
+<details>
+<summary>Check your prediction</summary>
 
-1. **Put what matters most at the start or the end.** Layer 01, the system prompt, sits at the very beginning, and layer 06, the user instruction, at the very end. Background the model should have read, but need not dwell on, can sit in the middle.
-2. **Keep the middle short.** As memory, retrieved chunks and history grow, so does the middle; select or compress them ([post 09](ctx-009) and [post 12](ctx-012)) before reaching for a bigger window.
+**C.** It scored 53.8%. The answer was in the prompt, and the model did worse than from memory alone. In this order, the nineteen other documents did more harm than the right one did good.
+
+</details>
+
+![A line chart from Liu et al. (2023): accuracy against the position of the answer among 20 documents. GPT-3.5-Turbo falls from 75.8% at position 1 to 53.8% at position 10, below its 56.1% with no documents, and recovers to 63.2% at position 20; Claude-1.3 is flatter.](diagrams/01-lost-in-the-middle.svg)
+
+*Measured, not sketched: only the place of the right document changes.*
+
+From first place to tenth, GPT-3.5-Turbo lost 22.0 points. In twentieth place it recovered to 63.2%. This is the **lost-in-the-middle** effect: accuracy was often highest with the evidence at the start or the end of the input, and dropped in between. Its size depends on the model. Claude-1.3's curve is flatter, from 59.9% in first place to 60.1% in last, with its lowest values between them.
+
+When the task was to look up one key in a long list, GPT-3.5-Turbo and MPT-30B-Instruct again did worst in the middle, while both Claude-1.3 versions were nearly perfect.
+
+### Why the middle?
+
+The paper does not settle the cause, but it clears two suspects:
+
+- **The window was not too short.** For GPT-3.5-Turbo, inputs with 20 documents averaged 2,946 tokens (Table 3), inside its 4K window. The versions with longer windows did no better. So this is not the out-of-range problem of Section 4.
+- **Fine-tuning on instructions is not the only cause.** MPT-30B showed the same dip before that training.
+
+> **Watch out.** A larger window makes room for a longer middle. If you fill it because it is there, each call gets slower and dearer, and answers that combine several facts can get worse.
+
+These are models of 2023, so measure the effect on your own. The test also moved documents, and not instructions or questions. As a default, we carry it over in two rules:
+
+1. **Put what matters most at the start or the end.** Layers 01 and 06, the system prompt and the user instruction, already sit there. Background can go between them.
+2. **Keep the middle short.** Memory, retrieved chunks and history grow there. Select or compress them ([post 09](ctx-009), [post 12](ctx-012)) before you reach for a bigger window.
+
+> **Tip.** To test your model, put a fact at the end of a prompt of about 20,000 tokens (an illustrative length) and ask for it. Move it to the middle and ask again. Repeat with several facts, because one answer proves little.
 
 ---
 
 ## 6. Attention sinks
 
-A subtler effect was documented by [Xiao et al. (2023)](https://arxiv.org/abs/2309.17453). In the attention maps of models such as Llama-2, a large share of attention goes to the first few tokens of the input, whatever those tokens are. They named these positions **attention sinks**.
+In models such as Llama-2, a large share of the attention goes to the first few tokens, almost whatever they say. [Xiao et al. (2023)](https://arxiv.org/abs/2309.17453) call these positions **attention sinks**.
 
-The explanation is mechanical. The softmax forces the weights of every query to sum to one, so a query with nothing useful to attend to must still put its weight somewhere, and the initial tokens, visible to every later token, become the default place. The effect is about position, not content: replacing the first four tokens with line breaks kept it. The authors built StreamingLLM on it: a serving scheme that keeps the keys and values of only a window of recent tokens collapses once the first tokens fall out of the window, while keeping four initial tokens beside the window keeps the model stable over streams of millions of tokens without fine-tuning. The window still forgets; StreamingLLM keeps a model fluent, but does not let it use text that has left the window.
+Their explanation starts from the softmax. The weights have to sum to one, so a query that finds nothing useful must still put its weight somewhere. The first tokens are visible to all later ones, and so they become the default place. When the authors replaced the first four tokens with line breaks, the effect stayed.
 
-Two consequences matter for an application engineer. A large attention weight is not evidence of importance: an attention map that lights up the first tokens shows the sink, not the influence of the opening words. And deleting the opening words of a prompt does not remove the sink, because whatever comes first takes its place. Keeping sink tokens in a sliding-window cache is the serving stack's job, which hosted APIs do not expose.
+This matters when a server keeps the stored state of only the most recent tokens. In the paper, the model collapsed once the first tokens dropped out. The authors' method, StreamingLLM, keeps four initial tokens as well, and then the model stayed stable over millions of tokens, without fine-tuning. Text that has left the window is still forgotten.
+
+Hosted services do not expose this. If you delete the opening words of a prompt, whatever comes first becomes the sink.
+
+> **Watch out.** A large attention weight is not evidence of importance. If your opening words light up in a picture of the attention, you may be looking at the sink. Rewriting them on that evidence is a guess, and it costs you the cached prefix, our next subject.
 
 ---
 
 ## 7. The KV cache, and why prefix caching exists
 
-Every token computes a key and a value at every layer. During generation the model produces tokens one at a time, and without help each new token would require the keys and values of the whole sequence to be computed again.
+### Inside one call
 
-Serving stacks avoid this with a **KV cache**: two tensors, for keys and for values, each of shape `[layers, heads, N, d_head]`. For the next token the model computes that one token's query, key and value, appends the key and value to the cache, and attends over the cache, so the work per new token grows with the length of the sequence instead of its square. Prefill computes the cache for the whole prompt, which is why a long prompt delays the first output token.
+Each new token of the answer needs the keys and values of all the tokens before it. They have not changed, so the server stores them in the **key-value (KV) cache**: two tensors, one for keys and one for values, each of shape `[layers, heads, N, d_head]` in the basic design. Here $N$ is the number of tokens so far, and `d_head` is the length of one key or value in one head.
 
-That is the cache within one request. What matters for context engineering is its use across requests: **prompt caching**, also called prefix caching. Because of the causal mask, the keys and values of the first $k$ tokens depend only on those $k$ tokens, so if a second call starts with exactly the same $k$ tokens, the provider can reuse them. Anthropic's ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) documentation, as consulted in October 2026, requires the cached segments to be 100% identical up to the block marked for caching, bills a cache read at 0.1 times the base input price for most models, keeps an entry for five minutes by default (refreshed on each read, with a one-hour option at a higher write price), and sets a minimum cacheable length of 512 to 4,096 tokens depending on the model. Other providers offer similar caches on different terms; [post 05](ctx-005) prices them.
+For the next token, the model computes one query, one key and one value per head and layer, appends the key and the value to the cache, and attends over the cache. The work for a new token then grows with the length of the sequence, and not with its square. Prefill has to fill this cache for the whole prompt, which is why a long prompt delays the first word of the answer.
 
-The rule can be checked on a small example. The snippet [`prefix_reuse.py`](codebox) tokenises two consecutive calls of a support assistant, layer by layer in the series' order, under two layouts, and counts how much of call 2 a cache with its breakpoint after layer 02 could reuse. Its core counts identical leading tokens:
+### Across calls
+
+A second call starts with the same $k$ tokens as the first. Can the server use the stored part again?
+
+1. The key and value of a token are computed from its vector and, with RoPE, its position.
+2. In every layer, the causal mask lets that vector depend only on the token itself and the tokens before it.
+3. So the keys and values of the first $k$ tokens depend only on those tokens and their positions.
+4. If the second call goes to the same model and starts with exactly the same $k$ tokens, their keys and values are the same, and can be reused.
+
+This is **prompt caching**, also called prefix caching. Each provider has its own rules ([post 05](ctx-005) prices them). These are Anthropic's (["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), consulted 23 December 2026):
+
+- You mark the end of the cached part with a **breakpoint**. Everything up to it must be 100 percent identical. Anthropic puts the tools before the system prompt; we keep our order ([post 02](ctx-002)).
+- Reading from the cache costs 0.05 times the input price on Claude Opus 5.6 and Claude Sonnet 5.6, and 0.1 times on Claude Haiku 5.5.
+- An entry lives for five minutes, and each use renews it. One hour is available at a higher write price.
+- The shortest prefix that can be cached is 512 tokens on these three models, and up to 4,096 on others.
+
+> **Predict first.** Two calls start with the same 109 tokens, and then they differ. The one breakpoint stands after token 99, at the end of layer 02. How many tokens can the second call read from the cache?
+>
+> - **A.** 99
+> - **B.** 109
+> - **C.** None, because the calls are not the same
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The entry ends at the breakpoint. The next ten tokens match too, but no entry holds them. What differs later cannot change what was computed before it.
+
+</details>
+
+Now put the time of the call, with seconds, into the first line of the system prompt. Every token after it was computed with the changed time in view, so its keys and values differ, although the text is the same. [`prefix_reuse.py`](codebox) counts both cases:
+
+![Two panels of two consecutive calls as strips of the six layers, widths to scale. In layout A, 99 tokens of layers 01 and 02 are read from the cache and 67 are computed; in layout B only the first 6 tokens match and all 176 are computed.](diagrams/03-prefix-reuse.svg)
+
+*In B the calls agree for only six tokens. No entry ends there, so nothing can be read.*
+
+<details>
+<summary>Show how the script counts, and its output</summary>
 
 ```python
 def shared_prefix(a: list[int], b: list[int]) -> int:
@@ -135,8 +274,6 @@ def shared_prefix(a: list[int], b: list[int]) -> int:
         n += 1
     return n
 ```
-
-Layout A keeps the stable layers first; layout B writes the time of the call at the top of the system prompt. It prints:
 
 ```text
 layout A: stable layers first
@@ -149,90 +286,149 @@ layout B: time of the call in the system prompt
   breakpoint after layer 02: 0 read from the cache, 176 computed
 ```
 
-The prompts are far below any provider's minimum cacheable length, so the counts show the rule rather than a bill. The figure below draws both layouts to scale.
+</details>
 
-![Two panels of two consecutive calls as strips of the six layers, widths to scale. In layout A, 99 tokens of layers 01 and 02 are read from the cache and 67 are computed; in layout B only the first 6 tokens match and all 176 are computed.](diagrams/03-prefix-reuse.svg)
+These prompts are far below the 512-token minimum, so the counts show the rule and not a bill.
 
-*In layout A the calls agree for ten tokens past layer 02, but the breakpoint sits at the end of layer 02, so those ten are computed anyway.*
+> **Find the mistake.** The assistant gets a call about every two minutes. A developer shortens the first line from "09:14:05" to "09:14" and reports: "The prefix no longer changes every second, so the cache works now."
 
-Three rules follow and recur in production:
+<details>
+<summary>Show the mistake</summary>
 
-- **Caches are prefix-keyed.** A change at any point invalidates everything after it, because every later key and value was computed with the changed token in view. Layer 01, the system prompt, and layer 02, tools and Model Context Protocol (MCP) descriptions, belong at the front.
-- **Caches are exact.** A timestamp, a request id or a "today is" line at the top of the system prompt makes every call a miss, as layout B shows. Volatile content goes after the cacheable prefix.
-- **Caches expire.** An entry not read within its lifetime is dropped: steady traffic keeps a prefix warm, while a call every ten minutes may pay the full input price, and the write premium, every time. [Post 05](ctx-005) works through that trade-off.
+**The next call comes in another minute.** With two minutes between calls, "09:14" has become "09:16", and the prefix is new again. A rounded value helps only if it stays the same over many calls. A date would do, with one miss a day. The safer repair is to move the time behind the breakpoint, for example into layer 06.
+
+</details>
+
+So layer 01, the system prompt, and layer 02, the tools and Model Context Protocol (MCP) descriptions, belong at the front. What changes on every call, such as a clock or a request id, goes after the breakpoint.
+
+**A cache also expires.** Steady traffic keeps a prefix warm. With a lifetime of five minutes, a job that calls every ten pays the higher write price every time and never reads.
+
+A miss gives no error, and the answers look fine. You see it in the bill and in the usage numbers: on Anthropic's service, `cache_read_input_tokens` stays at 0.
+
+> **Tip.** Treat the stable prefix as a versioned artefact. Every edit ends the reuse for all the calls that shared it, so collect small changes into one release.
 
 ---
 
 ## 8. Needle-in-a-haystack, and what it does and does not measure
 
-The needle-in-a-haystack (NIAH) test hides one sentence, the needle, in a long document, the haystack, asks the model to retrieve it, and reports accuracy for each document length and needle depth. Greg Kamradt's open harness popularised it in 2023, and model announcements have since reported near-perfect needle recall at hundreds of thousands of tokens and more. Such a result shows one narrow ability, for two reasons.
+"But the new model has a perfect score on long inputs," somebody will say. Often they mean the **needle-in-a-haystack** (NIAH) test. It hides one sentence, the needle, in a long document, the haystack, asks the model for it, and reports the accuracy for each length and depth. Greg Kamradt's open harness made it popular in 2023. Model announcements have since reported near-perfect scores at hundreds of thousands of tokens and more.
 
-First, **a needle test measures recall, not reasoning.** Finding one planted fact is about the easiest thing a long-context model can be asked to do. It does not show whether the model can combine facts spread across the haystack, notice that two contradict each other, or use what it found to answer a harder question. RULER ([Hsieh et al., 2024](https://arxiv.org/abs/2404.06654)) adds multi-needle retrieval, tracing, aggregation and question answering, and reports that almost all of the models it evaluated, despite nearly perfect plain needle scores, drop sharply as the context grows. Chroma's ["Context Rot"](https://www.trychroma.com/research/context-rot) study (Hong et al., 2025) finds performance degrading with input length, unevenly, even on tasks the same models handle easily when the input is short.
+**It measures recall, and not reasoning.** Finding one planted sentence is about the easiest thing you can ask. It does not show that the model can combine distant facts, notice a contradiction, or use what it found to answer a harder question. Two studies looked further:
 
-Second, **a needle test is sensitive to position.** The harness varies the needle's depth as well as the length for this reason, and a good result at one depth does not carry over to another; the needle chart and the U-curve of section 5 come from related effects.
+- **RULER** ([Hsieh et al., 2024](https://arxiv.org/abs/2404.06654)) adds several needles, tracing, aggregation and question answering. Almost all of its 17 models dropped sharply as the context grew, despite nearly perfect scores on the plain test.
+- **"Context Rot"** ([Hong et al., 2025](https://www.trychroma.com/research/context-rot)), from the company Chroma, tested 18 models. Performance fell with the length of the input, and unevenly, even on simple tasks.
 
-The operational rule is to trust an evaluation of the application's own task at its own context length, not a vendor's needle chart. [Post 20](ctx-020) covers evaluation design.
+**It measures the depths and lengths that were tried.** A good score at one depth does not promise a good score at another. Nor does every test show a weak middle: on its needle task, Chroma found no notable difference between 11 positions.
+
+> **Watch out.** A vendor's needle chart is not the quality of your application at that length. Trust an evaluation of your own task, at the length you will really send ([post 20](ctx-020)).
 
 ---
 
 ## 9. Putting it together: a placement heuristic
 
-The four mechanics (tokens, attention, position and the cache) converge on one placement rule that the rest of the series assumes. Mapped onto the six layers:
+All this gives one rule of placement, which the rest of the series assumes:
 
-| Where in the window | Layers | Why |
+| Where | Layers | Why |
 |---|---|---|
-| Front | layer 01, the system prompt; layer 02, tools and MCP descriptions | Identical on every call, so a prefix cache can reuse them; the start is one of the two best-used positions |
-| Middle | layer 03, memory and state; layer 04, retrieved chunks; layer 05, conversation history | Assembled or grown on every call, so not part of a stable prefix; the least-used region, so keep it short and put the strongest evidence at its edges |
-| End | layer 06, the user instruction | New on every call, so last keeps the reusable prefix long; the end is the other best-used position |
+| Front | 01 System prompt; 02 Tools and MCP descriptions | The same on every call, so a cache can reuse them. A well-used position. |
+| Middle | 03 Memory and state; 04 Retrieved chunks; 05 Conversation history | New or longer on every call, so not in the stable prefix. Often the least-used region, so keep it short. |
+| End | 06 User instruction | New on every call, so in last place it spoils no prefix. The other well-used position. |
 
-The heuristic explains why the order of [post 02](ctx-002) is the order the machinery rewards. Inside layer 04 the same logic gives the bookend layout of [post 09](ctx-009): the strongest chunk first and the second strongest last.
+This is the order of [post 02](ctx-002). The same logic holds inside layer 04. If you rank the chunks from best to worst, the weakest gets the place near the end. The **bookend layout** of [post 09](ctx-009) puts the best chunk first and the second best last. It helps most when the history behind the chunks is short.
+
+> **Good to know.** Should the question also stand before the evidence, so that the evidence can "see" it? Liu et al. tried it at both ends. That nearly solved the key-value task and changed little with documents. It is a reasonable extra.
 
 ---
 
 ## 10. Make it run
 
-Two scripts in the [code panel](codebox) hold the post's numbers, [`tokens.py`](codebox) and [`prefix_reuse.py`](codebox); both use `tiktoken`. Each finishes in about a second, prints the output quoted in sections 2 and 7, and calls no model. The first use of an encoding downloads its vocabulary file once, and `tiktoken` caches it for offline runs. Adding a page of code or a paragraph in another language to `TEXTS` shows how far the four-characters rule holds; passing a system prompt that differs from `SYSTEM` by one character as the third argument of the first `report` call in `prefix_reuse.py` shows the reuse dropping to zero.
-
-The position effect needs a live model: a fact placed at the end of a prompt of about 20,000 tokens (an illustrative length), then moved to the middle with the same question, shows whether the model in use still finds it.
+Both scripts are in the [code panel](codebox): [`tokens.py`](codebox) for Section 2 and [`prefix_reuse.py`](codebox) for Section 7.
 
 ---
 
-## 11. What can go wrong?
+## Case file: eight minutes to six
 
-- **A timestamp lands in the system prompt.** The current time is formatted into layer 01 "so the model knows". Answers look fine, but every response reports no cache reads (`cache_read_input_tokens` stays at 0 on Anthropic) and the cost per call never falls. Moving the time into layer 06, or rounding it to the date, restores the prefix.
-- **The best evidence is buried in the middle.** Retrieved chunks are pasted in rank order after a long history, thousands of tokens from either end. The answer misses a fact that is visibly in the prompt, and retrieval is blamed although the chunk was retrieved and packed.
-- **The window is filled because it is there.** A model with a very long window and a perfect needle chart is given whole document sets instead of selected chunks. Answers that need two or three facts combined get worse, and each call is slower and dearer.
-- **Token counts are guessed from words.** A budget of "about 3,000 words" is set for a prompt full of JSON (JavaScript Object Notation) and code. The real token count is far above what the four-characters rule predicts for prose, and the prompt is truncated or rejected on the longest inputs only.
-- **A heavy attention weight is read as importance.** An attention visualisation shows the first tokens lit up, and the opening words are rewritten to steer the model. The weight was the attention sink; the rewrite changes nothing except the cache.
+In our invented newsroom, the prompt has 2,000 tokens of instructions and tools, then the day's forty reports in the order of their arrival, about 400 tokens each, then the editor's question. The one figure for the harbour fire is in report 21.
+
+> **Case question 1.** The editor found the figure by hand. What do you change first for tomorrow?
+>
+> - **A.** Move to a model with a larger window.
+> - **B.** Put the question before the reports, and no longer after them.
+> - **C.** Send only the reports about the story in question, the best one first and the second best last.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** It takes away most of the distractors and moves the evidence to the edges. The 18,000 tokens already fit, so a larger window repairs nothing. B lets the reports "see" the question, but it gives up the well-used last place, and in the test of Liu et al. even a question at both ends changed little on this kind of task.
+
+</details>
+
+A colleague would keep all forty, sort them by relevance to each question, and put the cache breakpoint after the last one. "They are the same forty reports," says the colleague, "so the cache will pay for them."
+
+> **Case question 2.** The next question is about another story, so another report comes first. How many of the 16,000 report tokens can be read from the cache?
+>
+> - **A.** All of them, because the forty reports are the same
+> - **B.** None of them
+> - **C.** About half, because many reports keep their neighbours
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The cache compares sequences and not collections. The first report differs, so everything from there on is new. With a second breakpoint after the instructions, those 2,000 tokens can still be read. In the order of arrival, all questions would share one prefix, and it could be read until the next report comes in. But then the evidence sits wherever it happened to arrive. Here the two goals pull apart, and you have to choose.
+
+</details>
+
+> **Case question 3.** A vendor shows you a new model with perfect needle scores up to a million tokens. A month of reports is about 480,000 tokens. Can the desk send all of them and ask which figures were later corrected?
+>
+> - **A.** Not on this evidence. Try it on past months whose corrections you know.
+> - **B.** Yes. A model that finds any sentence at that length will find the corrections.
+> - **C.** No. Every model loses the middle of an input that long.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** A correction is a pair: the first figure, and a later report that contradicts it. The needle test plants one sentence and asks for it back, so it says nothing about pairs. C goes too far the other way. The position effect was measured on certain models and tasks, and this model may do well. Your own past months can tell you.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Select the few reports that belong to the story, put the strongest at the edges, and keep the question last. Cache the instructions and tools, which never change during the day. A handful of reports costs little, so you lose little by leaving them out of the cache. Before you trust the repair, ask it about past days, with the decisive report in different places. One wrong answer at 17:52 is a reason to look, and not yet a measurement.
+
+</details>
 
 ---
 
 ## Common pitfalls
 
-1. **Ranking retrieved chunks best to worst, top to bottom.** The end of the input is the other well-used position, so put the best chunk first and the second best last (the bookend layout).
-2. **Putting the user's question at the top.** It goes last; repeating it before the evidence as well is a reasonable extra, though Liu et al. found that a query at both ends nearly solved the key-value task while changing little on multi-document question answering.
-3. **Editing the system prompt on every deployment.** Every edit ends the reusable prefix for every call that shared it; treat the stable prefix as a versioned artefact.
-4. **Reading a needle chart as reasoning quality at that length.** It shows recall of one planted fact; evaluate the application's own task at its own length.
-5. **Assuming a long window removes the middle.** Liu et al. measured the dip in inputs of about 3,000 tokens; a larger window gives a longer middle, not a shorter one.
+A last look at the traps, each of which you have now met:
+
+1. Estimating tokens from words when the prompt is code or JSON.
+2. Burying the best evidence in the middle of a long prompt, and then blaming the search.
+3. Filling a large window because it is there.
+4. Reading a large attention weight as importance.
+5. Putting a clock or a request id in front of the stable prefix.
+6. Taking a needle score for a measure of reasoning.
 
 ---
 
 ## Further reading
 
-- Liu, N. F. *et al.*, *["Lost in the Middle: How Language Models Use Long Contexts"](https://arxiv.org/abs/2307.03172)* (arXiv 2023, TACL 2024): section 5; Tables 1, 3 and 6 hold the numbers it quotes.
-- Xiao, G. *et al.*, *["Efficient Streaming Language Models with Attention Sinks"](https://arxiv.org/abs/2309.17453)* (2023): attention sinks and StreamingLLM.
-- Su, J. *et al.*, *["RoFormer: Enhanced Transformer with Rotary Position Embedding"](https://arxiv.org/abs/2104.09864)* (2021): RoPE.
-- Press, O. *et al.*, *["Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation"](https://arxiv.org/abs/2108.12409)* (2022): ALiBi.
-- Sennrich, R. *et al.*, *["Neural Machine Translation of Rare Words with Subword Units"](https://arxiv.org/abs/1508.07909)* (2016): byte-pair encoding.
-- OpenAI, *["Tokenizer"](https://platform.openai.com/tokenizer)* and the [`tiktoken`](https://github.com/openai/tiktoken) library: the tokeniser of section 2.
-- Anthropic, *["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)* documentation: the cache rules of section 7.
-- Kamradt, G., *["Needle In A Haystack: Pressure Testing LLMs"](https://github.com/gkamradt/LLMTest_NeedleInAHaystack)* (2023): the harness that popularised the needle test.
-- Hsieh, C.-P. *et al.*, *["RULER: What's the Real Context Size of Your Long-Context Language Models?"](https://arxiv.org/abs/2404.06654)* (2024): needle tests extended to harder tasks.
-- Hong, K. *et al.*, *["Context Rot: How Increasing Input Tokens Impacts LLM Performance"](https://www.trychroma.com/research/context-rot)* (Chroma, 2025): degradation with input length.
+- Liu, N. F. *et al.*, *["Lost in the Middle: How Language Models Use Long Contexts"](https://arxiv.org/abs/2307.03172)* (arXiv 2023, TACL 2024): Section 5; Tables 1, 3 and 6 hold its numbers.
+- Xiao, G. *et al.*, *["Efficient Streaming Language Models with Attention Sinks"](https://arxiv.org/abs/2309.17453)* (2023).
+- Su, J. *et al.*, *["RoFormer: Enhanced Transformer with Rotary Position Embedding"](https://arxiv.org/abs/2104.09864)* (2021).
+- Press, O. *et al.*, *["Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation"](https://arxiv.org/abs/2108.12409)* (2022).
+- Sennrich, R. *et al.*, *["Neural Machine Translation of Rare Words with Subword Units"](https://arxiv.org/abs/1508.07909)* (2016).
+- OpenAI, *["Tokenizer"](https://platform.openai.com/tokenizer)* and the [`tiktoken`](https://github.com/openai/tiktoken) library.
+- Anthropic, *["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)* documentation (consulted 23 December 2026): the rules of Section 7.
+- Kamradt, G., *["Needle In A Haystack: Pressure Testing LLMs"](https://github.com/gkamradt/LLMTest_NeedleInAHaystack)* (2023).
+- Hsieh, C.-P. *et al.*, *["RULER: What's the Real Context Size of Your Long-Context Language Models?"](https://arxiv.org/abs/2404.06654)* (2024).
+- Hong, K. *et al.*, *["Context Rot: How Increasing Input Tokens Impacts LLM Performance"](https://www.trychroma.com/research/context-rot)* (Chroma, 2025).
 
 ---
 
 ## What to read next
 
-- **[Post 04 - Tokens, windows, and budgets](ctx-004):** turns tokens and the window into budgets that can be estimated before a call is made.
-- **[Post 25 - Long context vs. RAG: a decision framework](ctx-025):** uses the needle results, and the benchmarks that go past them, to decide when to load a whole corpus and when to retrieve.
+- **[Post 04 - Tokens, windows, and budgets](ctx-004):** turns tokens into a budget that you can estimate before a call is made.
+- **[Post 25 - Long context vs. RAG: a decision framework](ctx-025):** when to load a whole corpus, and when to retrieve.
