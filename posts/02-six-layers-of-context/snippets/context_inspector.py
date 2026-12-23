@@ -1,7 +1,17 @@
-# context_inspector.py: assemble one request body from the six layers and print it
+"""Build one request to a language model from the six layers, and label every part of it.
+
+The script fills each layer with a short invented example, assembles the request body in the shape of
+Anthropic's Messages API, and prints it. Below the body it prints a map that names the layer of every entry.
+
+In the output, look at the messages list. It mixes four layers, and the role alone does not tell them
+apart: four entries have the role "user", and the person in the chat typed only two of them.
+
+Nothing is sent, and no model is called.
+"""
 import json
 from typing import Any
 
+# The names and numbers that the whole series uses, in the order in which the layers are sent.
 LAYERS = {
     1: "System prompt",
     2: "Tools and MCP descriptions",
@@ -23,9 +33,11 @@ def assemble_context(
 ) -> tuple[dict[str, Any], list[tuple[str, int]]]:
     """Return a request body in Anthropic Messages shape and the layer of every entry."""
     messages: list[dict[str, str]] = []
+    # Layers 01 and 02 have fields of their own in the body, so their places are known in advance.
     layer_map: list[tuple[str, int]] = [("system", 1)]
     layer_map += [(f"tools[{i}]", 2) for i in range(len(tool_schemas))]
 
+    # Append one message, and note its place in the list together with its layer.
     def add(message: dict[str, str], layer: int) -> None:
         layer_map.append((f"messages[{len(messages)}]", layer))
         messages.append(message)
@@ -52,8 +64,8 @@ def assemble_context(
         "system": system_prompt,  # layer 01
         "tools": tool_schemas,  # layer 02
         "messages": messages,  # layers 03 to 06
-        "model": "claude-sonnet-4-5",  # illustrative; model ids change over time
-        "max_tokens": 1024,
+        "model": "claude-sonnet-5-6",  # an example; model ids change over time
+        "max_tokens": 1024,  # the limit on the answer; like the model, a setting and not a layer
     }
     return body, layer_map
 

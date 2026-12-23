@@ -18,38 +18,38 @@
         "history"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "The series sorts the six layers into four lifetime classes. Which layer is the growing tail, the one that gains content on every call and runs out of room first?",
+      "updated": "2026-12-23",
+      "prompt": "The series sorts the six layers into four classes by lifetime. Which layer is the growing tail, the one that gets longer with every turn and is usually the first to run out of room?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "04 Retrieved chunks",
           "correct": false,
-          "feedback": "Retrieved chunks change every turn, but each call fetches a fresh set; they are replaced, not accumulated. Layer 04 belongs to the per-turn injection."
+          "feedback": "Retrieved chunks change every turn, but each turn brings a fresh set. They are replaced and do not pile up, so layer 04 is part of the per-turn injection."
         },
         {
           "key": "b",
           "text": "05 Conversation history",
           "correct": true,
-          "feedback": "Right. Every call adds the previous turn to the history, so layer 05 keeps growing while the others stay roughly the same size."
+          "feedback": "Right. Each exchange is added to the history, so layer 05 keeps growing, while the other layers stay roughly the same size."
         },
         {
           "key": "c",
           "text": "02 Tools and MCP descriptions",
           "correct": false,
-          "feedback": "The tool list can be large, but it is the same on every call. That makes layer 02 part of the stable prefix, not a tail that grows."
+          "feedback": "The tool list can be long, but it is the same on every call. That makes layer 02 part of the stable prefix, and not a tail that grows."
         },
         {
           "key": "d",
           "text": "06 User instruction",
           "correct": false,
-          "feedback": "The user instruction is new on every call, but it replaces the previous one and stays small. It is the trigger, not the growing tail."
+          "feedback": "The user instruction is new every turn, but it replaces the one before it and stays small. It is the trigger, and not the growing tail."
         }
       ],
-      "explanation": "Section 3 groups the layers by lifetime: 01 and 02 are the stable prefix, 03 and 04 the per-turn injection, 05 the growing tail and 06 the trigger. Only the history accumulates across calls.",
+      "explanation": "Section 3 sorts the layers by lifetime: 01 and 02 are the stable prefix, 03 and 04 the per-turn injection, 05 the growing tail and 06 the trigger. Only the history keeps what earlier turns added.",
       "hints": [
-        "Ask which layer is resent on every call with one more turn appended."
+        "Look for the layer that is sent again with one more turn at its end."
       ]
     },
     {
@@ -66,8 +66,8 @@
         "layer-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Put the six layers of a context window in the order this series sends them, from the first token the model reads to the last.",
+      "updated": "2026-12-23",
+      "prompt": "Put the six layers of a context window in the order in which this series sends them, from the first that the model reads to the last.",
       "items": [
         {
           "key": "a",
@@ -103,9 +103,9 @@
         "b"
       ],
       "partial_credit": true,
-      "explanation": "Sections 3 and 11: the stable prefix (system prompt, then tools and MCP descriptions) comes first, then the per-turn injection (memory and state, then retrieved chunks), then the growing conversation history, and the user instruction last.",
+      "explanation": "Sections 3 and 11: the stable prefix comes first (the system prompt, then the tools and MCP descriptions). The per-turn injection follows (memory and state, then retrieved chunks), then the growing conversation history. The user instruction is last.",
       "hints": [
-        "The layers that are the same on every call come first; the one that is new on every call comes last."
+        "The layers that stay the same on every call come first, and the one that is new every turn comes last."
       ]
     },
     {
@@ -122,8 +122,8 @@
         "lifetime"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Match each layer to its lifetime class. A class may take more than one layer, and one class on the right matches no layer.",
+      "updated": "2026-12-23",
+      "prompt": "Match each layer to its lifetime class. A class can take more than one layer, and one class on the right matches no layer.",
       "left": [
         {
           "key": "a",
@@ -161,11 +161,11 @@
         },
         {
           "key": "c",
-          "text": "Growing tail: gains a turn on every call"
+          "text": "Growing tail: gains a turn with every exchange"
         },
         {
           "key": "d",
-          "text": "Trigger: small, new on every call, sent last"
+          "text": "Trigger: small, new every turn, sent last"
         },
         {
           "key": "e",
@@ -180,9 +180,9 @@
         "e": "c",
         "f": "d"
       },
-      "explanation": "Section 3 names four lifetime classes: 01 and 02 are the stable prefix, 03 and 04 the per-turn injection, 05 the growing tail and 06 the trigger. Memory is stored between sessions, but what reaches the request is chosen for each call, which is why it sits in the per-turn injection. No layer is sent after the history except the user instruction.",
+      "explanation": "Section 3 names four classes: 01 and 02 are the stable prefix, 03 and 04 the per-turn injection, 05 the growing tail and 06 the trigger. Memory is stored between sessions, but what reaches the request is chosen for each call, so it belongs to the per-turn injection. Only the user instruction is sent after the history.",
       "hints": [
-        "Two classes take two layers each, and two take one."
+        "Two classes take two layers each, and two classes take one."
       ]
     },
     {
@@ -200,38 +200,38 @@
         "system-prompt"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A request to OpenAI's Responses API needs a system prompt. Which field carries it as a dedicated top-level parameter?",
+      "updated": "2026-12-23",
+      "prompt": "You send a request to OpenAI's Responses API and want the system prompt in a top-level field of its own. Which field is it?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "`system`",
           "correct": false,
-          "feedback": "`system` is the top-level field of the Anthropic Messages API. The Responses API names its own field differently."
+          "feedback": "`system` is the top-level field of Anthropic's Messages API. The Responses API has another name for it."
         },
         {
           "key": "b",
           "text": "`systemInstruction`",
           "correct": false,
-          "feedback": "`systemInstruction` is Gemini's `generateContent` field. The Responses API does not use it."
+          "feedback": "`systemInstruction` belongs to Gemini's `generateContent`. The Responses API does not use it."
         },
         {
           "key": "c",
           "text": "`instructions`",
           "correct": true,
-          "feedback": "Right. The Responses API takes the system prompt as `instructions`, or as a `developer` item at the start of `input`."
+          "feedback": "Right. The Responses API takes the system prompt as `instructions`. It also accepts it as a `developer` or `system` item in `input`."
         },
         {
           "key": "d",
           "text": "The last item of `input`",
           "correct": false,
-          "feedback": "The last item of `input` is where layer 06, the user instruction, goes. The system prompt is sent first, not last."
+          "feedback": "The last item of `input` is the place of layer 06, the user instruction. The system prompt comes first, not last."
         }
       ],
-      "explanation": "Section 10's table: Anthropic uses `system`, OpenAI Chat Completions a first `system` or `developer` message, the Responses API `instructions` (or a `developer` item in `input`), and Gemini `systemInstruction`.",
+      "explanation": "The table in Section 10 lists them: Anthropic uses `system`, and OpenAI's Chat Completions a first message with the role `system` or `developer`. The Responses API uses `instructions`, or a `developer` or `system` item in `input`, and Gemini uses `systemInstruction`.",
       "hints": [
-        "Each provider names the layer 01 field differently; the table in the post lists all four APIs."
+        "Each provider has its own name for the field of layer 01, and the table in Section 10 lists four APIs."
       ]
     },
     {
@@ -249,8 +249,8 @@
         "history"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "The request body below was assembled the way this post's snippet assembles one. Select every entry of `messages` (counted from 0) that belongs to layer 05, the conversation history.",
+      "updated": "2026-12-23",
+      "prompt": "The request body below was put together in the same way as in the post's script. Select every entry of `messages`, counted from 0, that belongs to layer 05, the conversation history.",
       "stimulus": {
         "kind": "code",
         "language": "json",
@@ -262,37 +262,37 @@
           "key": "a",
           "text": "Entry 1, the assistant message \"Acknowledged.\"",
           "correct": false,
-          "feedback": "It has the assistant role, but no earlier turn produced it: the application wrote it as the second half of the memory exchange, so it is layer 03."
+          "feedback": "It has the assistant role, but no earlier turn produced it. The application wrote it as the second half of the memory exchange, so it is layer 03."
         },
         {
           "key": "b",
           "text": "Entry 2, the message holding the chunk",
           "correct": false,
-          "feedback": "It has the user role, but it carries evidence fetched for this turn. That is layer 04, retrieved chunks."
+          "feedback": "It has the user role, but it carries evidence that was fetched for this turn. That is layer 04, retrieved chunks."
         },
         {
           "key": "c",
           "text": "Entry 3, \"Where is order 1182?\"",
           "correct": true,
-          "feedback": "Right. This is a question the user asked on an earlier turn of the session, resent as history."
+          "feedback": "Right. The user asked this on an earlier turn of the session, and the application sends it again as history."
         },
         {
           "key": "d",
           "text": "Entry 4, \"It shipped on Monday.\"",
           "correct": true,
-          "feedback": "Right. This is the model's answer on that earlier turn, part of the history the application resends."
+          "feedback": "Right. This is the model's answer on that earlier turn, which the application sends again."
         },
         {
           "key": "e",
           "text": "Entry 5, \"And when will my refund arrive?\"",
           "correct": false,
-          "feedback": "The last user message is the current turn, layer 06. It becomes history only on the next call."
+          "feedback": "The last user message is the current turn, layer 06. It becomes history on the next turn."
         }
       ],
-      "explanation": "Section 10: in the Messages shape, layers 03 to 06 share the `messages` list in the layer order. Entries 0 and 1 are the synthetic memory exchange (03), entry 2 the evidence block (04), entries 3 and 4 the earlier turn (05) and entry 5 the user instruction (06). A role alone does not tell the layer.",
+      "explanation": "Section 10: layers 03 to 06 share the `messages` list, in the layer order. Entries 0 and 1 are the memory exchange (03), entry 2 is the evidence (04), entries 3 and 4 are the earlier turn (05), and entry 5 is the user instruction (06). The role alone does not tell you the layer.",
       "hints": [
-        "Walk the list in the layer order 03, 04, 05, 06 rather than by role.",
-        "Ask which entries a real earlier turn of the session produced."
+        "Walk down the list in the order 03, 04, 05, 06, and do not go by the role.",
+        "Which entries come from an earlier turn that really took place?"
       ]
     },
     {
@@ -310,18 +310,18 @@
         "request-body"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "In the request body this post's snippet prints, the second entry of `messages` is `{\"role\": \"assistant\", \"content\": \"Acknowledged.\"}`. Which layer does it belong to, and why is it there?",
+      "updated": "2026-12-23",
+      "prompt": "In the request body that the post's script prints, the second entry of `messages` is `{\"role\": \"assistant\", \"content\": \"Acknowledged.\"}`. Which layer does it belong to, and why is it there?",
       "answer": {
-        "model": "Layer 03, memory and state. The application wrote it as the second half of a synthetic exchange that replays the stored memories; the model never said it on a real earlier turn.",
+        "model": "Layer 03, memory and state. The application wrote it as the second half of a synthetic exchange that replays the stored memories. The model never said it on an earlier turn.",
         "accept": [
           "^(?![\\s\\S]*\\b(not|isn'?t|never|rather than|instead of) (in |part of )?(the )?(layer )?(0?3|memor(y|ies))\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!than )(?<!of )\\b(is|belongs to|part of|in|it'?s) (layer )?0?5\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!than )(?<!of )\\b(is|belongs to|part of|it'?s) (the )?(conversation )?history\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?=[\\s\\S]*(\\b0?3\\b|\\bmemor(y|ies)\\b))(?=[\\s\\S]*(synthetic|fake|fabricat|made[- ]up|invent|inserted|insert|written by|wrote|writes|generated by the app|\\badd(s|ed)?\\b|appended|\\bput\\b|\\bplaced\\b|after the memor|with the memor|replay|acknowledg|exchange|pair|half|completes|follow|never (said|happened|replied|answered)|not (a )?real|isn'?t (a )?real|not an? (actual|genuine)|no (real|actual|earlier) turn|didn'?t (say|happen)|did not (say|happen)))(?=[\\s\\S]*\\b(is|it|it'?s|was|are|belongs?|goes|sits|wrote|writes|written|add(s|ed)?|put|placed|inserted|completes|follows|replays|because|since)\\b)[\\s\\S]*\\S[\\s\\S]*\\s\\S"
         ]
       },
-      "explanation": "Section 6 describes the pattern the snippet uses: memories are replayed as a user message holding the stored facts followed by a short assistant acknowledgement. Both entries are layer 03, even though the second has the assistant role that history turns also have.",
+      "explanation": "Section 6 describes the pattern: the stored facts are replayed as a user message, followed by a short assistant reply that acknowledges them. Both entries are layer 03, although the second has the same role as the assistant's turns in the history.",
       "hints": [
-        "It sits right after the message that holds the memory notes.",
-        "Ask whether any earlier turn of the session produced it."
+        "It comes right after the message with the stored facts.",
+        "Did any earlier turn of the session produce it?"
       ]
     },
     {
@@ -340,8 +340,8 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An agent exposes 12 tools whose names, descriptions and parameter documentation take 350 tokens each (illustrative numbers). The tool list is sent on every call. How many tokens does layer 02 add to each call, and what does layer 02 alone cost in input over 1,000 calls at an illustrative rate of \\$3 per million input tokens, with no caching?",
+      "updated": "2026-12-23",
+      "prompt": "An agent has 12 tools. The name, description and parameters of each take 350 tokens (illustrative), and the whole list is sent on every call. How many tokens does layer 02 add to each call? And what does layer 02 alone cost in input over 1,000 calls, at 2 dollars per million input tokens and without caching?",
       "answer": {
         "parts": [
           {
@@ -352,17 +352,17 @@
           },
           {
             "label": "layer 02 input cost over 1,000 calls",
-            "value": 12.6,
+            "value": 8.4,
             "tolerance": 0.01,
             "unit": "USD"
           }
         ]
       },
-      "precision_note": "12 × 350 = 4,200 tokens per call; 4,200 × 1,000 = 4,200,000 tokens; 4,200,000 × 3 / 1,000,000 = 12.60 dollars. Counting the list once instead of on every call gives 0.0126 dollars, the nearest wrong method.",
-      "explanation": "Section 5: every tool schema rides in the prompt on every call, so layer 02 costs 12 × 350 = 4,200 tokens per call before the user types anything. Over 1,000 calls that is 4.2 million tokens, or \\$12.60 at \\$3 per million.",
+      "precision_note": "12 × 350 = 4,200 tokens per call; 4,200 × 1,000 = 4,200,000 tokens; 4,200,000 × 2 / 1,000,000 = 8.40 dollars. Counting the list once instead of on every call gives 0.0084 dollars, the nearest wrong method.",
+      "explanation": "Section 5: the tool schemas are sent on every call, so layer 02 takes 12 × 350 = 4,200 tokens before the user types anything. Over 1,000 calls that is 4.2 million tokens, or \\$8.40 at \\$2 per million.",
       "hints": [
-        "The whole tool list is resent on each call.",
-        "Multiply tokens per call by the number of calls, then by the rate per token."
+        "The whole tool list is sent again on each call.",
+        "Multiply the tokens per call by the number of calls, and then by the price per token."
       ]
     },
     {
@@ -380,29 +380,29 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "A call sends a stable prefix of 5,000 tokens (layers 01 and 02) followed by 3,000 tokens of layers 03 to 06. The base input rate is an illustrative \\$3 per million tokens, and a cache read is billed at 0.1 times that rate, the factor the post cites for most Anthropic models. Ignoring output and the one-time write premium, give the input cost of this call when the prefix is read from the cache, and when nothing is cached.",
+      "updated": "2026-12-23",
+      "prompt": "A call on Claude Sonnet 5.6 sends a stable prefix of 5,000 tokens (layers 01 and 02) and then 3,000 tokens of layers 03 to 06. Input costs 2 dollars per million tokens, and a cache read costs 0.05 times that. Leave out the output and the higher price of the first write. What does the input of this call cost when the prefix is read from the cache, and what does it cost when nothing is cached?",
       "answer": {
         "parts": [
           {
             "label": "input cost with the prefix read from the cache",
-            "value": 0.0105,
-            "tolerance": 0.0006,
+            "value": 0.0065,
+            "tolerance": 0.0003,
             "unit": "USD"
           },
           {
             "label": "input cost with nothing cached",
-            "value": 0.024,
+            "value": 0.016,
             "tolerance": 0.0001,
             "unit": "USD"
           }
         ]
       },
-      "precision_note": "Hit: 5,000 × 0.30 / 1,000,000 + 3,000 × 3 / 1,000,000 = 0.0015 + 0.009 = 0.0105 dollars. Miss: 8,000 × 3 / 1,000,000 = 0.024 dollars. Applying the 0.1 factor to the whole call gives 0.0024, and applying it to the 3,000 per-turn tokens instead of the prefix gives 0.0159, the two nearest wrong methods.",
-      "explanation": "Section 11: only the identical prefix can be read from the cache, so only the 5,000 tokens of layers 01 and 02 take the cache-read price of \\$0.30 per million; the 3,000 tokens after them pay the full \\$3 per million. That gives \\$0.0105 against \\$0.024 for a call with nothing cached.",
+      "precision_note": "Hit: 5,000 × 0.10 / 1,000,000 + 3,000 × 2 / 1,000,000 = 0.0005 + 0.006 = 0.0065 dollars. Miss: 8,000 × 2 / 1,000,000 = 0.016 dollars. Applying the 0.05 factor to the whole call gives 0.0008, and applying it to the 3,000 per-turn tokens instead of the prefix gives 0.0103, the two nearest wrong methods.",
+      "explanation": "Section 11: only the identical prefix can be read from the cache. So the 5,000 tokens of layers 01 and 02 cost \\$0.10 per million, and the 3,000 tokens after them the full \\$2 per million. That is \\$0.0065, against \\$0.016 with nothing cached.",
       "hints": [
         "Split the call into the part that can come from the cache and the part that cannot.",
-        "Price the 5,000 prefix tokens at 0.1 × \\$3 per million and the rest at \\$3 per million."
+        "Price the 5,000 prefix tokens at 0.05 × \\$2 per million, and the rest at \\$2 per million."
       ]
     },
     {
@@ -421,29 +421,29 @@
         "layout"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Take a call with a 5,000-token stable prefix (layers 01 and 02, matched by the cache in that order) and 3,000 tokens after it, an illustrative \\$3 per million input tokens and cache reads at 0.1 times that rate, ignoring output and the write premium. Over 100 consecutive calls, layout A keeps the prefix identical, so call 1 is a miss and calls 2 to 100 read the prefix from the cache. Layout B formats the time of the call into the system prompt. Give the total input cost of the 100 calls under each layout.",
+      "updated": "2026-12-23",
+      "prompt": "Each call sends a 5,000-token stable prefix (layers 01 and 02, cached in that order) and 3,000 tokens after it. Input costs 2 dollars per million tokens, and a cache read costs 0.05 times that. Leave out the output and the higher price of a cache write. Under layout A, the prefix stays identical over 100 calls, so call 1 misses and calls 2 to 100 read it from the cache. Layout B writes a new request id at the start of the system prompt on every call. What does the input of the 100 calls cost under each layout?",
       "answer": {
         "parts": [
           {
             "label": "layout A, total over 100 calls",
-            "value": 1.0635,
+            "value": 0.6595,
             "tolerance": 0.005,
             "unit": "USD"
           },
           {
             "label": "layout B, total over 100 calls",
-            "value": 2.4,
+            "value": 1.6,
             "tolerance": 0.002,
             "unit": "USD"
           }
         ]
       },
-      "precision_note": "A: 0.024 + 99 × (5,000 × 0.30 + 3,000 × 3) / 1,000,000 = 0.024 + 99 × 0.0105 = 1.0635 dollars. B: the time changes the first layer on every call, so every call is a miss: 100 × 0.024 = 2.40 dollars. Treating call 1 of layout A as a hit gives 1.05, the nearest wrong method.",
-      "explanation": "Section 11 and its figure: a cache reuses the prefix only up to the first entry that differs. Under layout A that is all of layers 01 and 02 from call 2 on; under layout B the system prompt differs on every call, so nothing is ever reused and the cost is more than twice that of layout A.",
+      "precision_note": "A: 0.016 + 99 × (5,000 × 0.10 + 3,000 × 2) / 1,000,000 = 0.016 + 99 × 0.0065 = 0.6595 dollars. B: the request id changes the first layer on every call, so every call is a miss: 100 × 0.016 = 1.60 dollars. Treating call 1 of layout A as a hit gives 0.65, the nearest wrong method.",
+      "explanation": "Section 11 and its figure: a cache reuses the prefix only up to the first difference. Under layout A that is all of layers 01 and 02, from call 2 on. Under layout B the system prompt differs on every call, so nothing is reused, and the input costs more than twice as much.",
       "hints": [
-        "Decide, for each layout, how much of each call's prefix is identical to the previous call's.",
-        "Layout A pays one full-price call and 99 cache-hit calls; layout B pays 100 full-price calls."
+        "For each layout, ask how much of a call's beginning is identical to the call before it.",
+        "Layout A has one call at the full price and 99 with a cache hit. Layout B has 100 calls at the full price."
       ]
     },
     {
@@ -461,39 +461,39 @@
         "anthropic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "On the Anthropic Messages API, a team rewrites its system prompt on every deploy but has kept the same tool list, byte for byte, for months. Between two deploys, which part of a request can still be read from the prompt cache once it has been written?",
+      "updated": "2026-12-23",
+      "prompt": "A team uses Anthropic's Messages API. It rewrites its system prompt with every release, and it has not changed a letter of its tool list for months. Right after a release, which part of a request can still be read from a warm prompt cache?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Nothing: the system prompt is layer 01, so any change to it ends the reusable prefix before the tools.",
+          "text": "Nothing: the system prompt is layer 01, so a change to it ends the reusable prefix before the tools.",
           "correct": false,
-          "feedback": "That holds in the series' layer order, but Anthropic builds its cache prefix in the order tools, system, messages, so the tools come before the system prompt there."
+          "feedback": "That would hold in the layer order of this series. But Anthropic builds its cache prefix in the order tools, system, messages, so there the tools come before the system prompt."
         },
         {
           "key": "b",
-          "text": "The tool definitions, which come first in Anthropic's cache prefix, given a cache breakpoint after them.",
+          "text": "The tool definitions, which come first in Anthropic's cache prefix, if a cache marker stands after them.",
           "correct": true,
-          "feedback": "Right. The cache prefix runs tools, system, messages, so an unchanged tool list stays reusable even when the system prompt changes, as long as a breakpoint marks the end of the tools."
+          "feedback": "Right. The prefix runs tools, system, messages. An unchanged tool list stays reusable when the system prompt changes, as long as a marker stands at the end of the tools."
         },
         {
           "key": "c",
-          "text": "The conversation history, because earlier turns do not change.",
+          "text": "The conversation history, because the earlier turns of a chat do not change.",
           "correct": false,
-          "feedback": "The history comes after the system prompt in the cache prefix. Once the system prompt differs, nothing after it can match, however stable it is."
+          "feedback": "The history comes after the system prompt in the prefix. Once the system prompt differs, nothing after it can match, however stable it is."
         },
         {
           "key": "d",
-          "text": "Everything except the system prompt, because the cache skips over a changed block and resumes matching right after it, at the messages.",
+          "text": "Everything except the system prompt, because the cache skips the changed block and goes on matching after it.",
           "correct": false,
-          "feedback": "A prompt cache does not skip a block. A hit needs an identical prefix, so matching stops at the first difference."
+          "feedback": "A prompt cache does not skip a block. A hit needs an identical prefix, so the match ends at the first difference."
         }
       ],
-      "explanation": "Section 11: a hit needs an identical prefix, and Anthropic builds that prefix in the order `tools`, `system`, `messages`. A changed system prompt therefore ends the reusable prefix after the tools, not before them.",
+      "explanation": "Section 11: a hit needs an identical prefix, and Anthropic builds that prefix in the order `tools`, `system`, `messages`. A changed system prompt therefore ends the reusable part after the tools, and not before them.",
       "hints": [
-        "The cache matches from the start of the prefix and stops at the first difference.",
-        "Check the order in which Anthropic assembles its cache prefix."
+        "The cache matches from the start and stops at the first difference.",
+        "In which order does Anthropic build its cache prefix?"
       ]
     },
     {
@@ -504,25 +504,25 @@
       "outcomes": [
         "o3"
       ],
-      "section": "9",
+      "section": "11",
       "est_minutes": 3,
       "tags": [
         "layer-order",
         "user-instruction"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Give one reason the user instruction is placed last in the window rather than first.",
+      "updated": "2026-12-23",
+      "prompt": "Give one reason why the user instruction is placed last in the window and not first.",
       "answer": {
-        "model": "It is the one part that is new on every call, so placing it last keeps everything before it an identical, cacheable prefix. Also, models use information at the end of a long input more reliably than in the middle.",
+        "model": "It is the one part that is new every turn, so placing it last keeps everything stable before it as an identical, cacheable prefix. Also, models use information at the end of a long input more reliably than in the middle.",
         "accept": [
           "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(model|it|llms?) (reads?|attends?|sees?|uses?|remembers?) (the )?(start|beginning|first part)s? (best|most|first|better)\\b(?![\\s\\S]*\\bend\\b))(?![\\s\\S]*\\b(largest|biggest|longest|most tokens)\\b)(?![\\s\\S]*\\b(cache|caches|cached) (the )?(user )?(instruction|question|request)\\b)(?![\\s\\S]*\\b(it|instruction|question|request|message) (never|rarely|doesn'?t|does not|won'?t|will not) (change|vary|differ)s?\\b)(?![\\s\\S]*\\b(end|last part|final part)s? (of the (input|window|prompt) )?(is|are|gets?) (ignored|forgotten|skipped|lost|read least|used least|attended least)\\b)(?![\\s\\S]*\\b(ignores?|forgets?|skips?|loses?) the end\\b)(?![\\s\\S]*\\b(reads?|uses?|attends? to|sees?|recalls?|remembers?) (the )?middle( of [\\w ]+?)? (best|most|better|more)\\b)(?=[\\s\\S]*\\b(is|are|it|so|because|since|keeps?|goes|go|placed?|placing|put|changes?|varies|differs?|would|break|breaks|use|uses|read|reads|attend|attends|recall|recalls)\\b)(?=[\\s\\S]*(cach|prefix))(?=[\\s\\S]*(chang|new|differ|vari|fresh|volatile|not stable|unstable|isn'?t stable|every (call|turn|request)|each (call|turn|request)|per[- ](call|turn)))[\\s\\S]*\\s\\S",
           "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(model|it|llms?) (reads?|attends?|sees?|uses?|remembers?) (the )?(start|beginning|first part)s? (best|most|first|better)\\b(?![\\s\\S]*\\bend\\b))(?![\\s\\S]*\\b(largest|biggest|longest|most tokens)\\b)(?![\\s\\S]*\\b(cache|caches|cached) (the )?(user )?(instruction|question|request)\\b)(?![\\s\\S]*\\b(it|instruction|question|request|message) (never|rarely|doesn'?t|does not|won'?t|will not) (change|vary|differ)s?\\b)(?![\\s\\S]*\\b(end|last part|final part)s? (of the (input|window|prompt) )?(is|are|gets?) (ignored|forgotten|skipped|lost|read least|used least|attended least)\\b)(?![\\s\\S]*\\b(ignores?|forgets?|skips?|loses?) the end\\b)(?![\\s\\S]*\\b(reads?|uses?|attends? to|sees?|recalls?|remembers?) (the )?middle( of [\\w ]+?)? (best|most|better|more)\\b)(?=[\\s\\S]*\\b(is|are|it|so|because|since|keeps?|goes|go|placed?|placing|put|changes?|varies|differs?|would|break|breaks|use|uses|read|reads|attend|attends|recall|recalls)\\b)(?=[\\s\\S]*\\b(models?|llms?|attention|attends?|accuracy|recall|information|lost in the middle)\\b)(?=[\\s\\S]*\\b(end|middle)\\b)[\\s\\S]*\\s\\S"
         ]
       },
-      "explanation": "Sections 9 and 11 give two reasons: the user instruction changes on every call, and anything that changes ends the reusable prefix, so it goes after the stable layers; and Liu et al. found that models use information at the start and the end of a long input best, so the question belongs at the end.",
+      "explanation": "Section 11 gives two reasons. The user instruction changes every turn, and anything that changes ends the reusable prefix, so it goes after the stable layers. The second reason is position: Liu et al. found that models often used information best at the start and the end of a long input, and Anthropic reports better answers in tests with the question at the end.",
       "hints": [
-        "Think about what a prompt cache needs, or about where in a long input models use information best."
+        "Think of what a prompt cache needs, or of where in a long input models use information best."
       ]
     },
     {
@@ -540,8 +540,8 @@
         "symptoms"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "Match each bug report to the layer to inspect first.",
+      "updated": "2026-12-23",
+      "prompt": "Match each complaint to the layer that you would inspect first.",
       "left": [
         {
           "key": "a",
@@ -602,9 +602,9 @@
         "e": "e",
         "f": "f"
       },
-      "explanation": "Section 12's table: stale facts from documents point at the retrieved chunks (the old version is still indexed), a forgotten preference at memory, a lost format rule after a release at the system prompt, a wrong tool at the tool descriptions, a lost thread in a long chat at the history, and an answer to the wrong question at the placement of the user instruction.",
+      "explanation": "The table in Section 12: an outdated fact from the documents points at the retrieved chunks, because the old version may still be in the index. A forgotten preference points at memory, and a format rule that is lost after a release at the system prompt. A wrong tool points at the tool descriptions, a lost thread in a long chat at the history, and an answer to another question at the place of the user instruction.",
       "hints": [
-        "Ask, for each report, which layer should have carried the missing or wrong information."
+        "For each complaint, ask which layer should have carried the information that was missing or wrong."
       ]
     },
     {
@@ -616,46 +616,46 @@
         "o4",
         "o3"
       ],
-      "section": "13",
+      "section": "11",
       "est_minutes": 4,
       "tags": [
         "diagnosis",
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
-      "prompt": "An assistant's answers are fine, but its input bill has not dropped since prompt caching was switched on, and the usage block of every response reports `cache_read_input_tokens: 0`. The system prompt opens with \"Today is {weekday}, {date} {time}.\" Which change fixes it?",
+      "updated": "2026-12-23",
+      "prompt": "A theatre's assistant has the patron's name in the first line of its system prompt. All the rest of layers 01 and 02 is the same for everybody, and the only cache marker stands after both. Many patrons chat at the same time. Which calls can read layers 01 and 02 from the cache?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Move the date and time out of the system prompt into a later layer, such as the user turn.",
-          "correct": true,
-          "feedback": "Right. The time makes layer 01 differ on every call, so no prefix ever matches. Moved after the stable layers, it no longer breaks the prefix."
+          "text": "None, because a system prompt with a name in it can never be cached.",
+          "correct": false,
+          "feedback": "The name is not forbidden. The next call for the same patron starts with exactly the same tokens, so it can match."
         },
         {
           "key": "b",
-          "text": "Trim the conversation history, which has grown too long for the prompt cache to store alongside the system prompt.",
+          "text": "All calls, except for the one line with the name.",
           "correct": false,
-          "feedback": "History length does not stop the prefix before it from matching. A cache read of zero on every call means the very first layer already differs."
+          "feedback": "A cache does not skip a changed line and resume after it. The marked part matches as a whole or not at all."
         },
         {
           "key": "c",
-          "text": "Shorten the user instruction so that it fits in the cache.",
-          "correct": false,
-          "feedback": "The user instruction is meant to be outside the cache; it is new on every call. Its length has no effect on whether the prefix matches."
+          "text": "Only a later call for the same patron, while the entry is still alive.",
+          "correct": true,
+          "feedback": "Right. Every patron needs an entry of their own, and each one has to be written first, at more than the normal price."
         },
         {
           "key": "d",
-          "text": "Send fewer retrieved chunks per call.",
+          "text": "All calls within the lifetime of the first entry, because the difference is only one word.",
           "correct": false,
-          "feedback": "Retrieved chunks come after the stable prefix, so their number cannot explain a prefix that never matches."
+          "feedback": "The match has to be 100 percent identical. One different word is enough to miss."
         }
       ],
-      "explanation": "Sections 11 and 13: a cache hit needs an identical prefix. A value that changes on every call, written into layer 01, makes every call differ from its first tokens, so the cache-read count stays at zero; moving it into layer 03, 04 or 06 restores the stable prefix.",
+      "explanation": "Section 11: a hit needs an identical beginning up to the marker. With the name in layer 01, the entry is split into one for each patron. Moved into layer 03, the name disturbs nothing, and all patrons share one entry.",
       "hints": [
-        "A cache-read count of zero means the match fails at the very start.",
-        "Find the one value in the stable prefix that differs from call to call."
+        "Compare the marked part of two calls: first for the same patron, then for two different ones.",
+        "A match is all or nothing up to the marker."
       ]
     },
     {
@@ -673,11 +673,11 @@
         "checklist"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "kind": "explain",
-      "prompt": "A user reports: \"Since Tuesday it ignores our rule to answer in British English, but only in long chats.\" Walk the layers from 01 to 06: name the two layers most likely at fault, say what to inspect in each and what finding would confirm it, and explain why the words \"since Tuesday\" and \"only in long chats\" point where they do.",
+      "prompt": "A user reports: \"Since Tuesday it ignores our rule to answer in British English, but only in long chats.\" Walk through the layers from 01 to 06. Name the two that are most likely at fault. For each, say what you would inspect and what finding would confirm it. Then explain what the words \"since Tuesday\" and \"only in long chats\" tell you.",
       "answer_length": "two short paragraphs",
-      "solution": "1. **Layer 01, the system prompt.** The rule lives there, and \"since Tuesday\" points at a change: diff the system prompt between the last good deploy and Tuesday's. A rule that was edited, truncated, moved to the middle of a longer prompt or contradicted by a new rule confirms it.\n2. **Layer 05, the conversation history.** \"Only in long chats\" points at the layer that grows: in a long chat the history dominates the window, and if a compaction or summary step (or a sliding window) was introduced or changed on Tuesday, older turns that restated the rule may have been dropped, or the summary may carry American spelling forward. Inspect the assembled request of a long chat: check whether the rule is still present and how much history now sits between it and the user instruction.\n3. **Why the walk stops there.** Layers 02 to 04 do not carry a spelling rule, and layer 06 is the user's own sentence. The two clues are complementary: a change on a date suggests a deploy, which edits 01 or the history policy; a dependence on length points at 05. Printing one assembled long-chat request answers both at once.",
+      "solution": "1. **Layer 01, the system prompt.** The rule lives there, and \"since Tuesday\" points at a change. Compare the system prompt of the last good release with Tuesday's. The finding that confirms it is a rule that was edited, truncated, moved to the middle of a longer prompt or contradicted by a new rule.\n2. **Layer 05, the conversation history.** \"Only in long chats\" points at the layer that grows. In a long chat the history can fill most of the request. Perhaps a sliding window or a summary step was introduced or changed on Tuesday. Then older turns that repeated the rule may be gone, or the summary may carry American spelling forward. Print the assembled request of a long chat, and check whether the rule is still there and how much history stands between it and the user instruction.\n3. **Why the walk stops there.** Layers 02 to 04 do not normally carry a spelling rule, and layer 06 is the user's own sentence. The two clues complement each other: a date suggests a release, which can change layer 01 or the way the history is trimmed, and a dependence on length suggests layer 05. One printed request from a long chat helps to test both.",
       "rubric": [
         {
           "criterion": "Names layer 01 and says to diff or read the rule as deployed since Tuesday",
@@ -696,10 +696,10 @@
           "points": 1
         }
       ],
-      "explanation": "Section 12 maps an ignored instruction to the system prompt and a lost thread in long chats to the history; the checklist walks the layers from 01 to 06 and asks of each whether it carries what it should. Here the date clue points at a deploy and the length clue at the growing tail.",
+      "explanation": "Section 12 links an ignored instruction to the system prompt and a lost thread in long chats to the history. The checklist then walks from 01 to 06 and asks of each layer whether it carries what it should. Here the date points at a release, and the length of the chat at the growing tail.",
       "hints": [
         "Which layer holds the rule, and which layer changes with the length of the chat?",
-        "A clue about a date suggests a deploy; a clue about length suggests the growing tail."
+        "A date suggests a release. Length suggests the growing tail."
       ]
     },
     {
@@ -719,11 +719,11 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-12",
+      "updated": "2026-12-23",
       "kind": "design",
-      "prompt": "Design the request layout for a customer-support assistant that has: a 2,500-token policy and style guide, 15 tool schemas, the customer's stored profile and preferences, up to six help-centre chunks retrieved per question, the session's earlier turns, the current date, and the customer's new message. Assign each piece to a layer, give the order in which they are sent, say where the date goes and why, and say what happens to the cost and the context window as a chat gets long. Name the later posts that treat the cost arithmetic and the history policy.",
+      "prompt": "Design the request of a customer-support assistant. It has a policy and style guide of 2,500 tokens, 15 tool schemas, the customer's stored profile and preferences, up to six help-centre chunks fetched for each question, the earlier turns of the session, the current date, and the customer's new message. Assign each piece to a layer and give the order in which they are sent. Say where the date goes and why. Then say what happens to the cost and to the context window as a chat gets long, and name the later posts that treat the costs and the trimming of the history.",
       "answer_length": "half a page",
-      "solution": "1. **Layers.** Policy and style guide: 01 System prompt. The 15 tool schemas: 02 Tools and MCP descriptions. Profile and preferences: 03 Memory and state, selected per call. Help-centre chunks: 04 Retrieved chunks. Earlier turns: 05 Conversation history. The new message: 06 User instruction.\n2. **Order.** 01, 02, 03, 04, 05, 06: the stable prefix first, then the per-turn injection, then the growing history, and the new message last, at the end, one of the two places where models use information most reliably, and where it does not break the prefix.\n3. **The date.** It changes daily (and a time would change every call), so it must not go into layer 01: there it would make every call a cache miss. It belongs with the per-turn material, for example in layer 03 as session state or at the start of the user turn.\n4. **Cost and window as the chat grows.** The prefix (policy and tools) is read from the cache after the first call; everything after it is billed at the full rate, and layer 05 grows by one turn per call, so the per-call input and the bill climb until a history policy (sliding window, rolling summary, selective recall) holds it in budget, before the window itself overflows.\n5. **Posts.** Post 05 works the caching and pricing arithmetic; post 12 treats the history policy as compression.",
+      "solution": "1. **Layers.** Policy and style guide: 01 System prompt. The 15 tool schemas: 02 Tools and MCP descriptions. Profile and preferences: 03 Memory and state, selected for each call. Help-centre chunks: 04 Retrieved chunks. Earlier turns: 05 Conversation history. The new message: 06 User instruction.\n2. **Order.** 01, 02, 03, 04, 05, 06. The stable prefix comes first, then the per-turn injection, then the growing history. The new message is last: there it does not break the prefix, and the end is one of the two places where models often use information best.\n3. **The date.** It changes once a day, and a clock would change every minute. In layer 01, each change would end the cached prefix, and the next call would have to write it again. So it goes with the material of the turn, for example into layer 03 as state or at the start of the user turn.\n4. **Cost and window as the chat grows.** After the first call, the policy and the tools are read from the cache as long as it stays warm. What follows them is billed at the full rate, and layer 05 gains a turn with every exchange. So the input per call and the bill climb, until the history is trimmed (sliding window, rolling summary or selective recall). Without trimming, the window itself overflows in the end.\n5. **Posts.** Post 05 works out caching and prices, and post 12 treats the trimming of the history as compression.",
       "rubric": [
         {
           "criterion": "Assigns all six pieces to the right layers",
@@ -738,53 +738,22 @@
           "points": 2
         },
         {
-          "criterion": "Explains that layer 05 grows and needs a history policy before the window overflows",
+          "criterion": "Explains that layer 05 grows and has to be trimmed before the window overflows",
           "points": 1
         },
         {
-          "criterion": "Names post 05 for the cost arithmetic and post 12 for the history policy",
+          "criterion": "Names post 05 for the costs and post 12 for the history",
           "points": 1
         }
       ],
-      "explanation": "Sections 3 and 11 fix the layer order and the reason for it; section 13 shows what a per-turn value in the stable prefix does to the cache; section 8 lists the history strategies. Post 05 prices the layout with and without caching, and post 12 treats the history policy as compression.",
+      "explanation": "Sections 3 and 11 give the layer order and the reasons for it, and Section 11 shows what a changing value in the stable prefix does to the cache. Section 8 lists the strategies for the history. Post 05 prices a layout with and without caching, and post 12 treats the history as something to compress.",
       "hints": [
-        "Sort the pieces by lifetime first; the order follows from the lifetimes.",
-        "For the date, ask how often it changes and what that does to the prefix."
+        "Sort the pieces by lifetime first. The order follows from that.",
+        "For the date, ask how often it changes and what each change does to the prefix."
       ],
       "connects": [
         "ctx-005",
         "ctx-012"
-      ]
-    },
-    {
-      "id": "ctx-002-q16",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2",
-        "o1"
-      ],
-      "section": "10",
-      "est_minutes": 12,
-      "tags": [
-        "request-body",
-        "layer-order"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-12",
-      "kind": "fix",
-      "language": "python",
-      "prompt": "`assemble` should build an Anthropic Messages body with the layers in the series' order: the system prompt and the tools as top-level fields, then in `messages` the memory exchange, the retrieved chunks, the history and, last, the user instruction. The starter returns a body with every layer present, but one layer is in the wrong place. Fix it.",
-      "starter": "def assemble(system_prompt, tools, memory, chunks, history, instruction):\n    \"\"\"Return an Anthropic Messages body with the six layers in the series' order.\n\n    memory and chunks are lists of strings; history is a list of {\"role\", \"content\"} turns.\n    \"\"\"\n    messages = []\n    if memory:\n        messages.append({\"role\": \"user\", \"content\": \"<memory>\" + \"\\n\".join(memory) + \"</memory>\"})\n        messages.append({\"role\": \"assistant\", \"content\": \"Acknowledged.\"})\n    if chunks:\n        messages.append({\"role\": \"user\", \"content\": \"\\n\".join(f\"<chunk>{c}</chunk>\" for c in chunks)})\n    messages.append({\"role\": \"user\", \"content\": instruction})\n    messages.extend(history)\n    return {\"system\": system_prompt, \"tools\": tools, \"messages\": messages}\n",
-      "solution": "def assemble(system_prompt, tools, memory, chunks, history, instruction):\n    \"\"\"Return an Anthropic Messages body with the six layers in the series' order.\n\n    memory and chunks are lists of strings; history is a list of {\"role\", \"content\"} turns.\n    \"\"\"\n    messages = []\n    if memory:\n        messages.append({\"role\": \"user\", \"content\": \"<memory>\" + \"\\n\".join(memory) + \"</memory>\"})\n        messages.append({\"role\": \"assistant\", \"content\": \"Acknowledged.\"})\n    if chunks:\n        messages.append({\"role\": \"user\", \"content\": \"\\n\".join(f\"<chunk>{c}</chunk>\" for c in chunks)})\n    messages.extend(history)\n    messages.append({\"role\": \"user\", \"content\": instruction})\n    return {\"system\": system_prompt, \"tools\": tools, \"messages\": messages}\n",
-      "tests": "hist = [{\"role\": \"user\", \"content\": \"How do webhooks work?\"},\n        {\"role\": \"assistant\", \"content\": \"A webhook is an HTTP callback.\"}]\nbody = assemble(\"You are a helpful assistant.\", [{\"name\": \"search_docs\"}], [\"User prefers Python.\"],\n                [\"Webhooks are HTTP callbacks.\"], hist, \"Now rotate the signing secret.\")\nm = body[\"messages\"]\n\n# 1. Layers 01 and 02 are top-level fields, not messages.\nassert body[\"system\"] == \"You are a helpful assistant.\", \"the system prompt belongs in the system field\"\nassert body[\"tools\"] == [{\"name\": \"search_docs\"}], \"the tool list belongs in the tools field\"\nassert all(x[\"role\"] in (\"user\", \"assistant\") for x in m), \"no system message inside messages\"\n\n# 2. The user instruction is the last entry.\nassert m[-1] == {\"role\": \"user\", \"content\": \"Now rotate the signing secret.\"}, m[-1]\n\n# 3. The history comes right before it, unchanged and in order.\nassert m[-3:-1] == hist, \"the history must sit just before the user instruction\"\n\n# 4. Memory (with its acknowledgement), then chunks, come first.\nassert m[0][\"content\"].startswith(\"<memory>\") and m[1] == {\"role\": \"assistant\", \"content\": \"Acknowledged.\"}\nassert m[2][\"content\"].startswith(\"<chunk>\") and len(m) == 6, len(m)\n\n# 5. Empty layers add nothing, and the instruction is still last.\nbare = assemble(\"s\", [], [], [], [], \"q\")\nassert bare[\"messages\"] == [{\"role\": \"user\", \"content\": \"q\"}], bare[\"messages\"]\n\n# 6. A longer history is kept whole and in order, not cut to its last turn.\nlonger = hist + [{\"role\": \"user\", \"content\": \"And retries?\"}, {\"role\": \"assistant\", \"content\": \"They back off.\"}]\nm6 = assemble(\"s\", [], [], [], longer, \"q\")[\"messages\"]\nassert m6 == longer + [{\"role\": \"user\", \"content\": \"q\"}], m6\nprint(\"all tests passed\")\n",
-      "entry": "python solution_and_tests.py",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 10's snippet appends the history and then the user instruction, so the instruction is always the last entry of `messages`. The starter appends the instruction before the history, which turns the current question into a stale-looking early turn and leaves an old assistant reply as the last thing the model reads.",
-      "hints": [
-        "Compare the order of the appends with the order 03, 04, 05, 06.",
-        "The last thing in `messages` should be the one entry that is new on every call."
       ]
     }
   ]

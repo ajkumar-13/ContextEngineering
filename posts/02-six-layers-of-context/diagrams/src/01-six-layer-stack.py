@@ -69,5 +69,5 @@ fig.text(40, tops[1] + 32, "first", "note")
 fig.text(40, tops[6] + 32, "last", "note")
 fig.arrow((60, tops[1] + 48), (60, tops[6] + 12))
 
-fig.caption("The order runs from the layers that rarely change to the one that is new on every call.")
+fig.caption("The order runs from the layers that rarely change to the one that is new every turn.")
 fig.write()

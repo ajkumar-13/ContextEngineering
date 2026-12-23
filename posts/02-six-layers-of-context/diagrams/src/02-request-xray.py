@@ -38,7 +38,7 @@ for i in range(6):
 assert LINES[mi + 7] == "  ],"
 assert LINES[1].startswith('  "system": ') and LINES[ti + 1] == "    {" and LINES[te - 1] == "    }"
 assert '"<memory>' in LINES[mi + 1] and '"<chunk>' in LINES[mi + 3] and "rotate the signing secret" in LINES[mi + 6]
-SETTINGS = (LINES.index('  "model": "claude-sonnet-4-5",'), LINES.index('  "max_tokens": 1024'))
+SETTINGS = (LINES.index('  "model": "claude-sonnet-5-6",'), LINES.index('  "max_tokens": 1024'))
 
 # group consecutive entries of one layer
 groups = []
@@ -66,8 +66,8 @@ fig = Figure(
 X, Y0, LEAD = 40, 128, 24
 # a line holding < or > goes in as escaped Raw, so the kit measures the angle brackets as text, not markup
 SHOWN = [Raw(html.escape(s, quote=False)) if "<" in s else s for s in LINES]
-box = fig.code_block(X, Y0, SHOWN, size=13, leading=LEAD)
-BR = int(-(-(X + box.w + 16) // 4) * 4)
+box = fig.code_block(X, Y0, SHOWN, size=14, leading=LEAD)
+BR = int(-(-(X + box.w + 8) // 4) * 4)
 
 
 def base(k):
@@ -77,10 +77,13 @@ def base(k):
 for label, a, b in groups:
     role = ROLE[label[:2]]
     fig.brace(base(a) - 14, base(b) + 4, BR, side="right", kind="bracket", vertical=True, color=role)
-    fig.text(BR + 20, (base(a) + base(b)) / 2 - 1, label, "label", color=role)
+    # the longest name goes on two lines, so that the code can keep its full size
+    parts = ["02 Tools and MCP", "descriptions"] if label == "02 Tools and MCP descriptions" else [label]
+    for i, part in enumerate(parts):
+        fig.text(BR + 16, (base(a) + base(b)) / 2 - 1 + 20 * i, part, "label", color=role)
 a, b = SETTINGS
 fig.brace(base(a) - 14, base(b) + 4, BR, side="right", kind="bracket", vertical=True)
-fig.text(BR + 20, (base(a) + base(b)) / 2 + 3, "call settings, not a layer", "note")
+fig.text(BR + 16, (base(a) + base(b)) / 2 + 3, "call settings, not a layer", "note")
 
 fig.caption("Layers 01 and 02 have top-level fields of their own; the order inside messages is the layer order.")
 fig.write()

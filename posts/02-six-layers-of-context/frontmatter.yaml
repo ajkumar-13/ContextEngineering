@@ -3,11 +3,11 @@ slug: 02-six-layers-of-context
 title: "02 - The six layers of context"
 summary: "A model receives one flat sequence of tokens on every call. Reading it as six layers with different lifetimes shows where each part sits in a raw request, why the stable layers go first, and which layer to inspect for a symptom."
 date: 2026-05-13
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: beginner
-reading_time: 18
+reading_time: 16
 tags: [context-engineering, context-window, system-prompt, tool-schemas, memory, retrieval, prompt-caching]
 hero: diagrams/01-six-layer-stack.svg
 prerequisites: [ctx-001]

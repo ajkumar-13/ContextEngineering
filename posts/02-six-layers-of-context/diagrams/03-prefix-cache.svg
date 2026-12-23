@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-03-prefix-cache-title" aria-describedby="ctx-03-prefix-cache-desc">
 <title id="ctx-03-prefix-cache-title">A prompt cache reuses the prefix up to the first change</title>
-<desc id="ctx-03-prefix-cache-desc">Two panels, each with two consecutive calls drawn as flat strips of the six layers, 01 System prompt on the left to 06 User instruction on the right, with an equals or not-equals sign between the calls under each layer. Top panel, stable layers first: 01 and 02 are equal, 03 to 06 differ, so on call 2 layers 01 and 02 are read from the cache and 03 to 06 are billed at the full input rate. Bottom panel, the time of the call written into the system prompt: 01 already differs, so nothing is read from the cache and all six are billed at the full input rate.</desc>
+<desc id="ctx-03-prefix-cache-desc">Two panels, each with two calls, one turn apart, drawn as flat strips of the six layers, 01 System prompt on the left to 06 User instruction on the right, with an equals or not-equals sign between the calls under each layer. Top panel, stable layers first: 01 and 02 are equal, 03 to 06 differ, so on call 2 layers 01 and 02 are read from the cache and 03 to 06 are billed at the full input rate. Bottom panel, a new request id written into the system prompt: 01 already differs, so nothing is read from the cache and no layer gets the discount.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -143,7 +143,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="675">A prompt cache reuses the prefix up to the first change</text>
-<text x="40" y="76" class="t-subtitle" data-w="620">Two calls, cached in the layer order 01 to 06. Reuse stops at the first entry that differs.</text>
+<text x="40" y="76" class="t-subtitle" data-w="683">Two calls, one turn apart, cached in the layer order 01 to 06. Reuse stops at the first difference.</text>
 <text x="40" y="136" class="t-head" data-w="144">Stable layers first</text>
 <text x="40" y="192" class="t-label" data-w="35">call 1</text>
 <rect x="104" y="152" width="128" height="64" rx="8" class="f-blue-soft" data-fit="skip"/>
@@ -213,7 +213,7 @@
 <g data-grid="skip">
 <text x="644" y="356" text-anchor="middle" class="t-note" data-w="172">billed at the full input rate</text>
 </g>
-<text x="40" y="408" class="t-head" data-w="414">The time of the call written into the system prompt</text>
+<text x="40" y="408" class="t-head" data-w="395">A new request id written into the system prompt</text>
 <text x="40" y="464" class="t-label" data-w="35">call 1</text>
 <rect x="104" y="424" width="128" height="64" rx="8" class="f-blue-soft" data-fit="skip"/>
 <rect x="104" y="424" width="128" height="64" rx="8" class="w1 nofill s-blue-line" data-fit="skip"/>
@@ -276,7 +276,7 @@
 <text x="848" y="516" text-anchor="middle" class="t-op" data-w="18">≠</text>
 <path d="M104,600 V608 H912 V600" class="s-red w1 nofill"/>
 <g data-grid="skip">
-<text x="508" y="628" text-anchor="middle" class="t-note f-red-ink" data-w="389">nothing read from the cache: all billed at the full input rate</text>
+<text x="508" y="628" text-anchor="middle" class="t-note f-red-ink" data-w="371">nothing read from the cache: no layer gets the discount</text>
 </g>
-<text x="40" y="684" class="t-note" data-w="614">Per-turn data in layer 01 ends the reusable prefix before it starts, however stable the rest is.</text>
+<text x="40" y="684" class="t-note" data-w="647">Data that changes in layer 01 ends the reusable prefix before it starts, however stable the rest is.</text>
 </svg>

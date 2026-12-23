@@ -1,12 +1,12 @@
-"""Post 02, section 11: why the stable layers go first. Two consecutive calls, drawn as flat strips, under two layouts.
+"""Post 02, section 11: why the stable layers go first. Two calls, one turn apart, drawn as flat strips, under two layouts.
 
 Run from anywhere:  python posts/02-six-layers-of-context/diagrams/src/03-prefix-cache.py
 Writes posts/02-six-layers-of-context/diagrams/03-prefix-cache.svg.
 No numbers are drawn. The rule drawn is the one section 11 cites (Anthropic, "Prompt caching"): a cache hit needs
 an identical prefix, so reuse stops at the first entry that differs between the two calls. Which entries differ
 follows from section 3's lifetimes: 01 and 02 are the same on every call; 03 and 04 are assembled for each call;
-05 gains the previous turn; 06 is new. In the second layout a per-turn value (the time of the call) is written into
-01, the first pitfall of the post. The names come from context_inspector.py (LAYERS).
+05 gains the previous turn; 06 is new. In the second layout a value that is new on every call (a request id) is
+written into 01, the first pitfall of the post. The names come from context_inspector.py (LAYERS).
 """
 import runpy
 import sys
@@ -25,7 +25,7 @@ assert all(" ".join(v) == LAYERS[k] for k, v in NAME_LINES.items())
 ROLE = {1: "stable", 2: "stable", 3: "turn", 4: "turn", 5: "history", 6: "user"}
 
 CHANGES_A = {1: False, 2: False, 3: True, 4: True, 5: True, 6: True}   # section 3's lifetimes
-CHANGES_B = {**CHANGES_A, 1: True}                                        # the time of the call written into 01
+CHANGES_B = {**CHANGES_A, 1: True}                                        # a new request id written into 01
 
 
 def cached(changes):
@@ -42,13 +42,13 @@ assert cached(CHANGES_A) == 2 and cached(CHANGES_B) == 0
 
 fig = Figure(
     "03-prefix-cache", "A prompt cache reuses the prefix up to the first change",
-    "Two panels, each with two consecutive calls drawn as flat strips of the six layers, 01 System prompt on "
+    "Two panels, each with two calls, one turn apart, drawn as flat strips of the six layers, 01 System prompt on "
     "the left to 06 User instruction on the right, with an equals or not-equals sign between the calls under "
     "each layer. Top panel, stable layers first: 01 and 02 are equal, 03 to 06 differ, so on call 2 layers 01 "
-    "and 02 are read from the cache and 03 to 06 are billed at the full input rate. Bottom panel, the time of "
-    "the call written into the system prompt: 01 already differs, so nothing is read from the cache and all "
-    "six are billed at the full input rate.",
-    subtitle="Two calls, cached in the layer order 01 to 06. Reuse stops at the first entry that differs.",
+    "and 02 are read from the cache and 03 to 06 are billed at the full input rate. Bottom panel, a new "
+    "request id written into the system prompt: 01 already differs, so nothing is read from the cache and no "
+    "layer gets the discount.",
+    subtitle="Two calls, one turn apart, cached in the layer order 01 to 06. Reuse stops at the first difference.",
     height=720, data_w=True)
 
 X0, CW, GAP, CH = 104, 128, 8, 64
@@ -84,12 +84,12 @@ def panel(top, heading, changes, broken):
         fig.brace(cell_box(1, y2).x, cell_box(n, y2).right, yb, "read from the cache", kind="bracket",
                   color="stable")
     fig.brace(cell_box(n + 1, y2).x, cell_box(6, y2).right, yb,
-              "nothing read from the cache: all billed at the full input rate" if broken
+              "nothing read from the cache: no layer gets the discount" if broken
               else "billed at the full input rate", kind="bracket", color="error" if broken else None)
 
 
 panel(136, "Stable layers first", CHANGES_A, broken=False)
-panel(408, "The time of the call written into the system prompt", CHANGES_B, broken=True)
+panel(408, "A new request id written into the system prompt", CHANGES_B, broken=True)
 
-fig.caption("Per-turn data in layer 01 ends the reusable prefix before it starts, however stable the rest is.")
+fig.caption("Data that changes in layer 01 ends the reusable prefix before it starts, however stable the rest is.")
 fig.write()

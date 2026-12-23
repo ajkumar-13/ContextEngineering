@@ -186,5 +186,5 @@
 <text x="40" y="136" class="t-note" data-w="26">first</text>
 <text x="40" y="456" class="t-note" data-w="25">last</text>
 <path d="M60,152 L60,433" class="flow" marker-end="url(#ctx-01-six-layer-stack-arrow)"/>
-<text x="40" y="504" class="t-note" data-w="570">The order runs from the layers that rarely change to the one that is new on every call.</text>
+<text x="40" y="504" class="t-note" data-w="553">The order runs from the layers that rarely change to the one that is new every turn.</text>
 </svg>

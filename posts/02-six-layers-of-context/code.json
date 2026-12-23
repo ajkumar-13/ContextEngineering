@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-002",
+  "questions": [
+    {
+      "id": "ctx-002-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o1"
+      ],
+      "section": "10",
+      "est_minutes": 12,
+      "tags": [
+        "request-body",
+        "layer-order"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "kind": "fix",
+      "language": "python",
+      "prompt": "`assemble` should build a request body for Anthropic's Messages API with the layers in the order of this series. The system prompt and the tools are top-level fields. In `messages` come the memory exchange, the retrieved chunks, the history and, last, the user instruction. The starter puts every layer into the body, but one of them is in the wrong place. Fix it.",
+      "starter": "def assemble(system_prompt, tools, memory, chunks, history, instruction):\n    \"\"\"Return an Anthropic Messages body with the six layers in the series' order.\n\n    memory and chunks are lists of strings; history is a list of {\"role\", \"content\"} turns.\n    \"\"\"\n    messages = []\n    if memory:\n        messages.append({\"role\": \"user\", \"content\": \"<memory>\" + \"\\n\".join(memory) + \"</memory>\"})\n        messages.append({\"role\": \"assistant\", \"content\": \"Acknowledged.\"})\n    if chunks:\n        messages.append({\"role\": \"user\", \"content\": \"\\n\".join(f\"<chunk>{c}</chunk>\" for c in chunks)})\n    messages.append({\"role\": \"user\", \"content\": instruction})\n    messages.extend(history)\n    return {\"system\": system_prompt, \"tools\": tools, \"messages\": messages}\n",
+      "solution": "def assemble(system_prompt, tools, memory, chunks, history, instruction):\n    \"\"\"Return an Anthropic Messages body with the six layers in the series' order.\n\n    memory and chunks are lists of strings; history is a list of {\"role\", \"content\"} turns.\n    \"\"\"\n    messages = []\n    if memory:\n        messages.append({\"role\": \"user\", \"content\": \"<memory>\" + \"\\n\".join(memory) + \"</memory>\"})\n        messages.append({\"role\": \"assistant\", \"content\": \"Acknowledged.\"})\n    if chunks:\n        messages.append({\"role\": \"user\", \"content\": \"\\n\".join(f\"<chunk>{c}</chunk>\" for c in chunks)})\n    messages.extend(history)\n    messages.append({\"role\": \"user\", \"content\": instruction})\n    return {\"system\": system_prompt, \"tools\": tools, \"messages\": messages}\n",
+      "tests": "hist = [{\"role\": \"user\", \"content\": \"How do webhooks work?\"},\n        {\"role\": \"assistant\", \"content\": \"A webhook is an HTTP callback.\"}]\nbody = assemble(\"You are a helpful assistant.\", [{\"name\": \"search_docs\"}], [\"User prefers Python.\"],\n                [\"Webhooks are HTTP callbacks.\"], hist, \"Now rotate the signing secret.\")\nm = body[\"messages\"]\n\n# 1. Layers 01 and 02 are top-level fields, not messages.\nassert body[\"system\"] == \"You are a helpful assistant.\", \"the system prompt belongs in the system field\"\nassert body[\"tools\"] == [{\"name\": \"search_docs\"}], \"the tool list belongs in the tools field\"\nassert all(x[\"role\"] in (\"user\", \"assistant\") for x in m), \"no system message inside messages\"\n\n# 2. The user instruction is the last entry.\nassert m[-1] == {\"role\": \"user\", \"content\": \"Now rotate the signing secret.\"}, m[-1]\n\n# 3. The history comes right before it, unchanged and in order.\nassert m[-3:-1] == hist, \"the history must sit just before the user instruction\"\n\n# 4. Memory (with its acknowledgement), then chunks, come first.\nassert m[0][\"content\"].startswith(\"<memory>\") and m[1] == {\"role\": \"assistant\", \"content\": \"Acknowledged.\"}\nassert m[2][\"content\"].startswith(\"<chunk>\") and len(m) == 6, len(m)\n\n# 5. Empty layers add nothing, and the instruction is still last.\nbare = assemble(\"s\", [], [], [], [], \"q\")\nassert bare[\"messages\"] == [{\"role\": \"user\", \"content\": \"q\"}], bare[\"messages\"]\n\n# 6. A longer history is kept whole and in order, not cut to its last turn.\nlonger = hist + [{\"role\": \"user\", \"content\": \"And retries?\"}, {\"role\": \"assistant\", \"content\": \"They back off.\"}]\nm6 = assemble(\"s\", [], [], [], longer, \"q\")[\"messages\"]\nassert m6 == longer + [{\"role\": \"user\", \"content\": \"q\"}], m6\nprint(\"all tests passed\")\n",
+      "entry": "python solution_and_tests.py",
+      "expected_output": "all tests passed\n",
+      "explanation": "The code in Section 10 appends the history and then the user instruction, so the instruction is always the last entry of `messages`. The starter appends the instruction before the history. Then the current question looks like an old turn, and the last thing the model reads is an old answer of the assistant.",
+      "hints": [
+        "Compare the order of the appends with the order 03, 04, 05, 06.",
+        "The last entry of `messages` should be the one that is new every turn."
+      ]
+    }
+  ]
+}
