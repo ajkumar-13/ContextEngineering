@@ -3,7 +3,7 @@
 Run from anywhere:  uv run python posts/13-isolate-strategies/diagrams/src/04-isolation-cost.py
 Writes posts/13-isolate-strategies/diagrams/04-isolation-cost.svg.
 Every value is computed by isolation_cost.py (its loop() function and its one_shot and looped tables, all
-sizes illustrative). The split of the isolated design into workers and orchestrator is recomputed here with the
+sizes illustrative, without prompt caching). The split of the isolated design into workers and orchestrator is recomputed here with the
 snippet's loop() and the snippet's arguments, and asserted to add up to the snippet's totals; the totals and the
 dollar figures are asserted against the output section 8 quotes.
 """
@@ -37,9 +37,10 @@ assert parts == {"one shot": (50_000, 7_000), "agent loop": (155_000, 18_000)}
 
 desc = ("Two panels of horizontal bars of input tokens, illustrative sizes. One shot, five 8,000-token documents "
         "and no tool calls: one agent reads 42,000 tokens; the orchestrator and workers read 57,000, 50,000 in the "
-        "five workers and 7,000 in the merge call; 0.1410 against 0.2610 dollars. Agent loop, four tool calls per "
+        "five workers and 7,000 in the merge call; 0.0940 against 0.1740 dollars. Agent loop, four tool calls per "
         "piece returning 2,000 tokens each: one agent reads 483,000 tokens; the orchestrator and workers read "
-        "173,000, 155,000 in the workers and 18,000 in the orchestrator; 1.4940 against 0.5940 dollars.")
+        "173,000, 155,000 in the workers and 18,000 in the orchestrator; 0.9960 against 0.3960 dollars. Dollars are "
+        "without prompt caching.")
 fig = Figure("04-isolation-cost", "Isolation adds tokens to one shot and saves them in a loop", desc,
              subtitle="Input tokens of five pieces of work. Illustrative sizes, computed by isolation_cost.py.",
              height=720, data_w=True)
@@ -60,8 +61,8 @@ for heading, key, hi, ticks, top in panels:
                      segment_labels=lambda v, whole=whole: "" if v in whole else f"{v:,}")
     fig.text(40, top + 200, f"One agent {dollars(*single):.4f} dollars, orchestrator and workers {dollars(*multi):.4f} dollars", "note")
 
-fig.text(40, 604, "Dollars at Claude Sonnet 4.5's rates: 3 and 15 dollars per million tokens (Anthropic's pricing page, early 2026).", "note")
+fig.text(40, 604, "Without caching, at Claude Sonnet 5.6's 2 and 10 dollars per million tokens (Anthropic, 23 December 2026).", "note")
 fig.legend(40, 636, [dict(color="ink", label="one agent"), dict(color="ink-muted", label="workers"),
                                    dict(color="stable", label="orchestrator or merge call")], direction="row")
-fig.caption("Splitting a one-shot job pays the preamble five times; a split loop stops re-reading other pieces' results.")
+fig.caption("Splitting a one-shot job adds preambles and a merge; a split loop stops re-reading other pieces' results.")
 fig.write()

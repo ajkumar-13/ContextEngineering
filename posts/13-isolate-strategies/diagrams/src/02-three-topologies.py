@@ -15,9 +15,9 @@ from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
 for phrase in ("**Sequential pipeline.**", "parse, then analyse, then format", "The risk is latency",
-               "**Fan-out and fan-in (map-reduce).**", "the merge step is where the bugs collect",
-               "**Supervisor and workers.**", "does every worker's job itself",
-               "The first two are workflows in Anthropic's sense", "The supervisor is where the model starts choosing the next step"):
+               "**Fan-out and fan-in (map-reduce).**", "The merge step is where the bugs collect",
+               "**Supervisor and workers.**", "a supervisor does every worker's job itself",
+               "The first two topologies are workflows", "The supervisor is where the model starts choosing the next step"):
     assert phrase in BODY, phrase
 
 fig = Figure(

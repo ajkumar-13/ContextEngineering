@@ -1,7 +1,13 @@
-# sandbox.py: run a noisy command in a child process and return only the structured result
-#
-# Needs tiktoken (in the root environment, encodings cached); no network call. The "install" is a
-# stand-in child process that prints a long, package-manager-style log; nothing is installed.
+"""Run a noisy command, keep its full log in a file, and give the model only five fields.
+
+In the output, compare the size of the full log with the size of what the model receives.
+
+The "install" is a stand-in: a child process that prints a long log in the style of a package manager.
+Nothing is installed. Tokens are counted with OpenAI's o200k_base encoding.
+
+The wrapper takes its summary from the last line of standard output. An error message that a command writes
+to standard error reaches the log file, and not the model.
+"""
 import json
 import subprocess
 import sys

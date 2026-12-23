@@ -3,11 +3,11 @@ slug: 13-isolate-strategies
 title: "13 - Isolate strategies"
 summary: "When to split work across several context windows: sub-agents with clean input and output contracts, sandboxes that keep tool noise out of the window, three topologies, the cost arithmetic, and the case against multi-agent designs."
 date: 2026-05-21
-updated: 2026-10-12
+updated: 2026-12-23
 status: complete
 part: "Part II - The WSCI operating system"
 level: intermediate
-reading_time: 18
+reading_time: 16
 tags: [context-engineering, wsci, isolate, sub-agents, sandboxing, multi-agent, orchestration]
 hero: diagrams/01-subagent-isolation.svg
 prerequisites: [ctx-007]

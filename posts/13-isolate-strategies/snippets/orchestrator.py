@@ -1,8 +1,14 @@
-# orchestrator.py: a framework-free orchestrator and one worker with a typed contract
-#
-# Needs tiktoken (in the root environment, encodings cached); no network call and no API key.
-# The worker's model is a scripted stand-in that makes the tool calls a model would make, so the
-# snippet runs offline. What it shows is the bookkeeping: which tokens land in which window.
+"""A parent agent hands a test run to a worker, and only a checked result comes back.
+
+The worker has a context window of its own. It runs three test files, and their long logs fill that window.
+The parent receives one short reply and checks it against a fixed format before it uses it.
+
+In the output, compare the size of the worker's window with the growth of the parent's. The last line shows
+the check at work: a reply in plain sentences is refused.
+
+The worker's model is a scripted stand-in that makes the tool calls a model would make, so no model is
+called. Tokens are counted with OpenAI's o200k_base encoding; another model's tokeniser gives other numbers.
+"""
 import json
 from dataclasses import asdict, dataclass
 
@@ -16,8 +22,8 @@ def tokens(window):
     return sum(len(ENC.encode(m["content"])) for m in window)
 
 
-# The suite the worker runs: three files, 75 tests, two failing. run_tests returns a verbose log,
-# one line per test and a traceback per failure, in the manner of pytest -v.
+# The suite the worker runs: three files with 75 tests, two of them failing. run_tests returns a long log
+# in the manner of pytest -v: one line for each test, and a traceback for each failure.
 SUITE = {
     "tests/test_api.py": (30, []),
     "tests/test_db.py": (25, ["test_migration_rollback"]),
@@ -54,7 +60,7 @@ def validate(raw: str) -> TestReport:
     """Check the worker's reply against the output contract before the parent uses it."""
     data = json.loads(raw)  # a prose reply fails here
     ok = (isinstance(data, dict) and set(data) == {"passed", "failed"}
-          and isinstance(data["passed"], int) and isinstance(data["failed"], list)
+          and type(data["passed"]) is int and isinstance(data["failed"], list)
           and all(isinstance(name, str) for name in data["failed"]))
     if not ok:
         raise ValueError("the reply does not match the output contract")

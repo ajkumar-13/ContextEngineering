@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-sandbox-wrapper-title" aria-describedby="ctx-03-sandbox-wrapper-desc">
 <title id="ctx-03-sandbox-wrapper-title">The log stays on disk; five fields reach the model</title>
-<desc id="ctx-03-sandbox-wrapper-desc">A child process running a stand-in install command prints a log of 133 lines and 2,385 tokens; its first four lines and its last line are shown. The whole log goes to install.log on disk. A wrapper reads the run and passes five fields to the model's window: ok true, exit_code 0, warnings 12, the summary line and the log file name, 38 tokens, 63 times fewer than the full log.</desc>
+<desc id="ctx-03-sandbox-wrapper-desc">A child process running a stand-in install command prints a log of 133 lines and 2,385 tokens; its first four lines and its last line are shown. The wrapper run_sandboxed captures them, writes them all to install.log on disk, and passes five fields to the model's window: ok true, exit_code 0, warnings 12, the summary line and the log file name, 38 tokens, 63 times fewer than the full log.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -128,7 +128,6 @@
   .f-neutral-soft { fill: var(--ctx-neutral-soft); }
   .s-border { stroke: var(--ctx-border); }
   .s-green-line { stroke: var(--ctx-green-line); }
-  .t-code13 { font-size: 13px; font-weight: 400; font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
 </style>
 <defs>
 <marker id="ctx-03-sandbox-wrapper-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
@@ -139,29 +138,29 @@
 <rect x="40" y="120" width="552" height="208" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="120" width="552" height="208" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="152" class="t-head" data-w="245">Child process: stand-in install</text>
-<text x="56" y="176" class="t-code13" xml:space="preserve" data-w="429">fetch  pkg-000@1.0.0  resolved from the registry cache</text>
-<text x="56" y="200" class="t-code13" data-w="357">warn deprecated pkg-000@1.0.0: upgrade to 2.x</text>
-<text x="56" y="224" class="t-code13" xml:space="preserve" data-w="429">fetch  pkg-001@1.1.1  resolved from the registry cache</text>
-<text x="56" y="248" class="t-code13" xml:space="preserve" data-w="429">fetch  pkg-002@1.2.2  resolved from the registry cache</text>
-<text x="56" y="272" class="t-code13" data-w="175">... 128 more lines ...</text>
-<text x="56" y="296" class="t-code13" data-w="191">added 120 packages in 8s</text>
+<text x="56" y="176" class="t-code" xml:space="preserve" data-w="462">fetch  pkg-000@1.0.0  resolved from the registry cache</text>
+<text x="56" y="200" class="t-code" data-w="385">warn deprecated pkg-000@1.0.0: upgrade to 2.x</text>
+<text x="56" y="224" class="t-code" xml:space="preserve" data-w="462">fetch  pkg-001@1.1.1  resolved from the registry cache</text>
+<text x="56" y="248" class="t-code" xml:space="preserve" data-w="462">fetch  pkg-002@1.2.2  resolved from the registry cache</text>
+<text x="56" y="272" class="t-code" data-w="188">... 128 more lines ...</text>
+<text x="56" y="296" class="t-code" data-w="205">added 120 packages in 8s</text>
 <rect x="656" y="120" width="264" height="96" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="656" y="120" width="264" height="96" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="672" y="152" class="t-head" data-w="144">install.log on disk</text>
 <text x="672" y="176" class="t-label" data-w="154">133 lines, 2,385 tokens</text>
 <text x="672" y="200" class="t-note" data-w="166">kept for a human to read</text>
-<path d="M600,168 L645,168" class="flow" marker-end="url(#ctx-03-sandbox-wrapper-arrow)"/>
 <rect x="656" y="272" width="264" height="56" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="656" y="272" width="264" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="672" y="304" class="t-label" data-w="59">wrapper:</text>
 <text x="736" y="304" class="t-code" data-w="112">run_sandboxed</text>
-<path d="M788,216 L788,269" class="flow" marker-end="url(#ctx-03-sandbox-wrapper-arrow)"/>
-<rect x="40" y="376" width="552" height="96" rx="8" class="f-green-soft" data-fit="skip"/>
-<rect x="40" y="376" width="552" height="96" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
+<path d="M600,300 L645,300" class="flow" marker-end="url(#ctx-03-sandbox-wrapper-arrow)"/>
+<path d="M788,272 L788,219" class="flow" marker-end="url(#ctx-03-sandbox-wrapper-arrow)"/>
+<rect x="40" y="376" width="576" height="96" rx="8" class="f-green-soft" data-fit="skip"/>
+<rect x="40" y="376" width="576" height="96" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
 <text x="56" y="408" class="t-head" data-w="289">Into the model's window: 38 tokens</text>
-<text x="56" y="432" class="t-code13" data-w="349">{"ok": true, "exit_code": 0, "warnings": 12,</text>
-<text x="72" y="456" class="t-code13" data-w="476">"summary": "added 120 packages in 8s", "log": "install.log"}</text>
-<path d="M788,328 L788,424 L595,424" class="flow" marker-end="url(#ctx-03-sandbox-wrapper-arrow)"/>
+<text x="56" y="432" class="t-code" data-w="376">{"ok": true, "exit_code": 0, "warnings": 12,</text>
+<text x="72" y="456" class="t-code" data-w="513">"summary": "added 120 packages in 8s", "log": "install.log"}</text>
+<path d="M788,328 L788,424 L619,424" class="flow" marker-end="url(#ctx-03-sandbox-wrapper-arrow)"/>
 <text x="776" y="364" text-anchor="end" class="t-note" data-w="147">63 times fewer tokens</text>
 <text x="40" y="504" class="t-note" data-w="551">For the model the rest of the output does not exist; for a human it is one file away.</text>
 </svg>

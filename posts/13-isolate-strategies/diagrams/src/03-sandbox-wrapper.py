@@ -36,8 +36,8 @@ assert f"{N_RET} tokens, {RATIO} times fewer than the full log" in BODY
 assert (N_LINES, N_FULL, N_RET, RATIO, len(result)) == (133, 2385, 38, 63, 5)
 
 desc = (f"A child process running a stand-in install command prints a log of {N_LINES} lines and {N_FULL:,} tokens; "
-        f"its first four lines and its last line are shown. The whole log goes to install.log on disk. A wrapper "
-        f"reads the run and passes five fields to the model's window: ok true, exit_code 0, warnings "
+        f"its first four lines and its last line are shown. The wrapper run_sandboxed captures them, writes "
+        f"them all to install.log on disk, and passes five fields to the model's window: ok true, exit_code 0, warnings "
         f"{result['warnings']}, the summary line and the log file name, {N_RET} tokens, {RATIO} times fewer than the "
         f"full log.")
 fig = Figure("03-sandbox-wrapper", "The log stays on disk; five fields reach the model", desc,
@@ -51,7 +51,7 @@ fig.fill(proc, "neutral-soft", radius=8, fit=False)
 fig.outline(proc, "border", radius=8)
 fig.text(proc.x + 16, proc.y + 32, "Child process: stand-in install", "head")
 assert max(map(len, shown)) <= 56
-fig.code_block(proc.x + 16, proc.y + 56, shown, size=13, leading=24)
+fig.code_block(proc.x + 16, proc.y + 56, shown, leading=24)
 
 # 2. the log file
 logb = Box(656, 120, 264, 96)
@@ -60,7 +60,6 @@ fig.outline(logb, "border", radius=8)
 fig.text(logb.x + 16, logb.y + 32, "install.log on disk", "head")
 fig.text(logb.x + 16, logb.y + 56, f"{N_LINES} lines, {N_FULL:,} tokens", "label")
 fig.text(logb.x + 16, logb.y + 80, "kept for a human to read", "note")
-fig.arrow((proc.right + 8, logb.cy), (logb.x - 8, logb.cy))
 
 # 3. the wrapper
 wrap = Box(656, 272, 264, 56)
@@ -68,17 +67,18 @@ fig.fill(wrap, "neutral-soft", radius=8, fit=False)
 fig.outline(wrap, "border", radius=8)
 fig.text(wrap.x + 16, wrap.y + 34, "wrapper:", "label")
 fig.text(wrap.x + 80, wrap.y + 34, "run_sandboxed", "code")
-fig.arrow((logb.cx, logb.bottom + 2), (logb.cx, wrap.y - 2))
+fig.arrow((proc.right + 8, wrap.cy), (wrap.x - 8, wrap.cy))   # the wrapper runs the command and takes its output,
+fig.arrow((logb.cx, wrap.y - 2), (logb.cx, logb.bottom + 2))  # and it writes the log; it does not read the log
 
 # 4. the model's window
-res = Box(40, 376, 552, 96)
+res = Box(40, 376, 576, 96)
 fig.fill(res, "history-soft", radius=8, fit=False)
 fig.outline(res, "history-line", radius=8)
 fig.text(res.x + 16, res.y + 32, f"Into the model's window: {N_RET} tokens", "head")
 cut = returned.index('"summary"')
 json_lines = [returned[:cut].rstrip(), " " + returned[cut:]]
 assert "".join(s.strip() + (" " if i == 0 else "") for i, s in enumerate(json_lines)) == returned
-fig.code_block(res.x + 16, res.y + 56, json_lines, size=13, leading=24)
+fig.code_block(res.x + 16, res.y + 56, json_lines, leading=24)
 fig.arrow((wrap.cx, wrap.bottom + 2), (res.right + 2, res.cy), via=[(wrap.cx, res.cy)])
 fig.text(wrap.cx - 12, 364, f"{RATIO} times fewer tokens", "note", anchor="end")
 

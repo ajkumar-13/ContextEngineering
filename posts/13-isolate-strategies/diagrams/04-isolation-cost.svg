@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-04-isolation-cost-title" aria-describedby="ctx-04-isolation-cost-desc">
 <title id="ctx-04-isolation-cost-title">Isolation adds tokens to one shot and saves them in a loop</title>
-<desc id="ctx-04-isolation-cost-desc">Two panels of horizontal bars of input tokens, illustrative sizes. One shot, five 8,000-token documents and no tool calls: one agent reads 42,000 tokens; the orchestrator and workers read 57,000, 50,000 in the five workers and 7,000 in the merge call; 0.1410 against 0.2610 dollars. Agent loop, four tool calls per piece returning 2,000 tokens each: one agent reads 483,000 tokens; the orchestrator and workers read 173,000, 155,000 in the workers and 18,000 in the orchestrator; 1.4940 against 0.5940 dollars.</desc>
+<desc id="ctx-04-isolation-cost-desc">Two panels of horizontal bars of input tokens, illustrative sizes. One shot, five 8,000-token documents and no tool calls: one agent reads 42,000 tokens; the orchestrator and workers read 57,000, 50,000 in the five workers and 7,000 in the merge call; 0.0940 against 0.1740 dollars. Agent loop, four tool calls per piece returning 2,000 tokens each: one agent reads 483,000 tokens; the orchestrator and workers read 173,000, 155,000 in the workers and 18,000 in the orchestrator; 0.9960 against 0.3960 dollars. Dollars are without prompt caching.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -166,7 +166,7 @@
 <text x="668" y="245" text-anchor="middle" class="t-value f-surface" data-w="38">7,000</text>
 <text x="704" y="245" class="t-value" data-w="47">57,000</text>
 </g>
-<text x="40" y="328" class="t-note" data-w="443">One agent 0.1410 dollars, orchestrator and workers 0.2610 dollars</text>
+<text x="40" y="328" class="t-note" data-w="443">One agent 0.0940 dollars, orchestrator and workers 0.1740 dollars</text>
 <text x="40" y="384" class="t-head" data-w="457">Agent loop: four tool calls per piece, 2,000-token results</text>
 <g data-grid="skip">
 <path d="M240,400V528M336,400V528M432,400V528M528,400V528M624,400V528M720,400V528" class="gridline"/>
@@ -191,13 +191,13 @@
 <text x="40" y="501" class="t-label" data-w="168">orchestrator and workers</text>
 <text x="414.08" y="501" class="t-value" data-w="194"><tspan class="f-ink-muted">155,000</tspan><tspan class="f-ink-muted"> + </tspan><tspan class="f-blue-ink">18,000</tspan> = 173,000</text>
 </g>
-<text x="40" y="584" class="t-note" data-w="443">One agent 1.4940 dollars, orchestrator and workers 0.5940 dollars</text>
-<text x="40" y="604" class="t-note" data-w="737">Dollars at Claude Sonnet 4.5's rates: 3 and 15 dollars per million tokens (Anthropic's pricing page, early 2026).</text>
+<text x="40" y="584" class="t-note" data-w="443">One agent 0.9960 dollars, orchestrator and workers 0.3960 dollars</text>
+<text x="40" y="604" class="t-note" data-w="720">Without caching, at Claude Sonnet 5.6's 2 and 10 dollars per million tokens (Anthropic, 23 December 2026).</text>
 <rect x="40" y="624" width="16" height="16" class="f-ink s-ink w1"/>
 <text x="72" y="636" class="t-label" data-w="68">one agent</text>
 <rect x="168" y="624" width="16" height="16" class="f-ink-muted s-ink-muted w1"/>
 <text x="200" y="636" class="t-label" data-w="53">workers</text>
 <rect x="280" y="624" width="16" height="16" class="f-blue s-blue w1"/>
 <text x="312" y="636" class="t-label" data-w="174">orchestrator or merge call</text>
-<text x="40" y="684" class="t-note" data-w="695">Splitting a one-shot job pays the preamble five times; a split loop stops re-reading other pieces' results.</text>
+<text x="40" y="684" class="t-note" data-w="698">Splitting a one-shot job adds preambles and a merge; a split loop stops re-reading other pieces' results.</text>
 </svg>

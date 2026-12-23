@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-013",
+  "questions": [
+    {
+      "id": "ctx-013-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "5",
+      "est_minutes": 15,
+      "tags": [
+        "contract",
+        "validation",
+        "json"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A sub-agent searches the literature. Its output contract is a JSON object with exactly one key, `papers`. That key holds a list of at most 3 objects, each with exactly the keys `title` and `doi` (the digital object identifier), and both values are non-empty strings. The starter `validate` parses the reply but accepts almost anything that parses. Make it raise `ValueError` for every reply that breaks the contract, and otherwise return the list of `(title, doi)` pairs.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import json\n\n\ndef validate(raw):\n    \"\"\"Check a sub-agent's reply against its output contract.\n\n    The contract: a JSON object with exactly one key, \"papers\", holding a list of at most 3 objects,\n    each with exactly the keys \"title\" and \"doi\", both non-empty strings.\n    Return a list of (title, doi) tuples; raise ValueError for any reply that breaks the contract.\n    \"\"\"\n    data = json.loads(raw)\n    return [(p[\"title\"], p[\"doi\"]) for p in data[\"papers\"]]\n",
+      "solution": "import json\n\n\ndef validate(raw):\n    \"\"\"Check a sub-agent's reply against its output contract.\n\n    The contract: a JSON object with exactly one key, \"papers\", holding a list of at most 3 objects,\n    each with exactly the keys \"title\" and \"doi\", both non-empty strings.\n    Return a list of (title, doi) tuples; raise ValueError for any reply that breaks the contract.\n    \"\"\"\n    data = json.loads(raw)  # prose raises json.JSONDecodeError, a ValueError\n    if not isinstance(data, dict) or set(data) != {\"papers\"}:\n        raise ValueError(\"the reply must be an object with the single key papers\")\n    papers = data[\"papers\"]\n    if not isinstance(papers, list) or len(papers) > 3:\n        raise ValueError(\"papers must be a list of at most 3 entries\")\n    out = []\n    for p in papers:\n        if not isinstance(p, dict) or set(p) != {\"title\", \"doi\"}:\n            raise ValueError(\"each paper must have exactly title and doi\")\n        if not all(isinstance(p[k], str) and p[k] for k in (\"title\", \"doi\")):\n            raise ValueError(\"title and doi must be non-empty strings\")\n        out.append((p[\"title\"], p[\"doi\"]))\n    return out\n",
+      "tests": "import json\n\ngood = {\"papers\": [{\"title\": \"Lost in the Middle\", \"doi\": \"10.1162/tacl_a_00638\"},\n                   {\"title\": \"AutoGen\", \"doi\": \"10.48550/arXiv.2308.08155\"}]}\nassert validate(json.dumps(good)) == [(\"Lost in the Middle\", \"10.1162/tacl_a_00638\"),\n                                      (\"AutoGen\", \"10.48550/arXiv.2308.08155\")]\nassert validate(json.dumps({\"papers\": []})) == []\nthree = {\"papers\": [{\"title\": f\"T{i}\", \"doi\": f\"10.1/{i}\"} for i in range(3)]}\nassert len(validate(json.dumps(three))) == 3\n\n\ndef rejects(reply):\n    try:\n        validate(reply)\n    except ValueError:\n        return True\n    return False\n\n\nbad = [\n    \"Here are the three papers you asked for.\",                                    # prose\n    json.dumps([{\"title\": \"A\", \"doi\": \"10.1/a\"}]),                                 # a list, not an object\n    json.dumps({\"papers\": good[\"papers\"], \"note\": \"found quickly\"}),               # an extra top-level key\n    json.dumps({\"results\": good[\"papers\"]}),                                       # the wrong key\n    json.dumps({\"papers\": \"Lost in the Middle\"}),                                  # papers not a list\n    json.dumps({\"papers\": [{\"title\": f\"T{i}\", \"doi\": f\"10.1/{i}\"} for i in range(4)]}),   # four papers\n    json.dumps({\"papers\": [{\"title\": \"A\"}]}),                                      # doi missing\n    json.dumps({\"papers\": [{\"title\": \"A\", \"doi\": \"10.1/a\", \"year\": 2023}]}),       # an extra field\n    json.dumps({\"papers\": [{\"title\": \"A\", \"doi\": 1234}]}),                         # doi not a string\n    json.dumps({\"papers\": [{\"title\": \"\", \"doi\": \"10.1/a\"}]}),                      # empty title\n    json.dumps({\"papers\": [{\"title\": \"A\", \"doi\": \"\"}]}),                           # empty doi\n    json.dumps({\"papers\": [\"Lost in the Middle\"]}),                                # entry not an object\n]\nfor reply in bad:\n    assert rejects(reply), \"accepted a reply that breaks the contract: \" + reply\nprint(\"all contract checks pass\")\n",
+      "entry": "python -c \"exec(open('solution.py').read()); exec(open('tests.py').read())\"",
+      "expected_output": "all contract checks pass\n",
+      "explanation": "Section 5: the second half of a contract is a check of the reply in code, before the parent uses it. The check covers the shape (an object with one key), the bounds (at most 3 entries), and the fields of every entry with their types. `json.JSONDecodeError` is a `ValueError`, so the parse itself rejects a reply in prose.",
+      "hints": [
+        "List every way in which a reply can break the contract: at the top level, in the list, and in each entry.",
+        "Compare the keys as sets, so that a missing key and an extra key both fail. Then check the length and the types."
+      ]
+    }
+  ]
+}
