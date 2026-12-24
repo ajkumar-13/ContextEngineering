@@ -31,7 +31,7 @@ fig = Figure(
     "frozen; re-run on prompt v13; diff, routes 8 of 8 and rubric 5 of 8; gate, block v13. Bottom: the diff "
     "fixture by fixture, fx-01 to fx-08, each with its route. fx-02, fx-05 and fx-07, the refund questions, "
     "fail the rubric; the other five pass, and every route matches the recorded one.",
-    subtitle="replay.py: 8 fixtures, prompt v12 against the cleanup release v13; a toy, offline.",
+    subtitle="A toy run: 8 frozen questions, first with prompt v12, then with the tidied v13.",
     data_w=True)
 
 STEPS = [

@@ -1,9 +1,13 @@
-"""Replay captured traces against a changed prompt and diff the results, standard library only.
+"""Can a replay of old questions stop a release that breaks some answers?
 
-Offline: `stand_in_model` replaces the model call, so the run is deterministic and needs no key. It answers
-refund questions with the refund window only when the system prompt tells it to, which is the dependence a
-real model can have on an instruction nobody remembers writing. In a live replay the same loop calls the
-model and grades the generative step with the rubric or judge of post 20.
+Eight questions from the trace store are run again, first with the old system prompt (v12) and then with a
+tidied one (v13) that has lost a line. Two checks look at each result: the route is compared exactly, and the
+answer goes through a small rubric. In the output, look at which check notices the lost line.
+
+No model is called. `stand_in_model` takes its place, so every run prints the same result. It states the
+refund window only when the system prompt tells it to. A real model can depend on a line in the same way. In a
+live replay, the same loop would call the model, with the whole recorded input, and a rubric or judge as in
+post 20 would grade the answer.
 """
 
 PROMPT_V12 = (
@@ -11,10 +15,10 @@ PROMPT_V12 = (
     "Always state the refund window: 30 days from delivery.\n"
     "Answer in at most three sentences."
 )
-# The "cleanup" release: the refund-window line was judged redundant and removed.
+# The "cleanup" release: somebody thought that the refund line was redundant and removed it.
 PROMPT_V13 = "You are the support agent for Acme.\nAnswer in at most three sentences."
 
-# Fixtures frozen from the trace store: the input, and the route recorded at capture time.
+# The fixtures: an id, the question, and the route that was recorded when the question first came in.
 FIXTURES = [
     ("fx-01", "Where is my order 4417?", "orders"),
     ("fx-02", "Can I return the blue kettle?", "refunds"),
@@ -28,7 +32,7 @@ FIXTURES = [
 
 
 def route(question):
-    """The deterministic router: checked exactly against the recorded route."""
+    """Sort a question by its words. No model and no prompt take part, so the check can be exact."""
     q = question.lower()
     if any(w in q for w in ("refund", "return", "money back")):
         return "refunds"
@@ -38,7 +42,7 @@ def route(question):
 
 
 def stand_in_model(system, question):
-    """A deterministic stand-in for the model call."""
+    """Take the place of the model: same input, same answer."""
     if route(question) == "refunds":
         answer = "Yes, start the return from the Orders page."
         if "refund window" in system:
@@ -48,11 +52,12 @@ def stand_in_model(system, question):
 
 
 def rubric(question, answer):
-    """The generative check: a refund answer must state the window."""
+    """Check the answer by what it says and not by its wording: a refund answer must state the window."""
     return route(question) != "refunds" or "30 days" in answer
 
 
 def replay(system):
+    """Run all fixtures with one system prompt; return the ids whose route or answer fails."""
     route_diffs, failures = [], []
     for fid, question, recorded_route in FIXTURES:
         if route(question) != recorded_route:

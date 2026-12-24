@@ -169,5 +169,5 @@
 <text x="688" y="404" class="t-label" data-w="76">replay gate</text>
 <text x="688" y="428" class="t-note" data-w="193">restore the line, add a fixture</text>
 <path d="M40,448 L920,448" class="s-border w1 nofill"/>
-<text x="40" y="504" class="t-note" data-w="253">None of the four is fixed in the model.</text>
+<text x="40" y="504" class="t-note" data-w="419">Start with the window or the gate, and not with a larger model.</text>
 </svg>

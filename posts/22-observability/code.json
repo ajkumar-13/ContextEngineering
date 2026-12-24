@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-022",
+  "questions": [
+    {
+      "id": "ctx-022-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5",
+        "o1"
+      ],
+      "section": "3",
+      "est_minutes": 10,
+      "tags": [
+        "usage-fields",
+        "pricing",
+        "cache-hit-rate"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`usage_summary` turns Anthropic's usage block into three numbers for the span of a model call: the total input, the cache-hit rate and the cost. As soon as a call reads or writes the cache, the numbers come out wrong. Fix the function.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def usage_summary(usage, rate_in, rate_out, write_mult=1.25, read_mult=0.05):\n    \"\"\"Return (total_input, hit_rate, dollars) for one call from Anthropic's usage fields.\n\n    usage: dict with input_tokens and output_tokens, and optionally\n           cache_read_input_tokens and cache_creation_input_tokens.\n    rate_in, rate_out: dollars per million tokens.\n    hit_rate: cache-read tokens over all input tokens (0.0 when there is no input).\n    \"\"\"\n    total_input = usage[\"input_tokens\"]\n    read = usage.get(\"cache_read_input_tokens\", 0)\n    hit_rate = read / total_input if total_input else 0.0\n    dollars = total_input * rate_in / 1e6 + usage[\"output_tokens\"] * rate_out / 1e6\n    return total_input, hit_rate, dollars\n",
+      "solution": "def usage_summary(usage, rate_in, rate_out, write_mult=1.25, read_mult=0.05):\n    \"\"\"Return (total_input, hit_rate, dollars) for one call from Anthropic's usage fields.\n\n    usage: dict with input_tokens and output_tokens, and optionally\n           cache_read_input_tokens and cache_creation_input_tokens.\n    rate_in, rate_out: dollars per million tokens.\n    hit_rate: cache-read tokens over all input tokens (0.0 when there is no input).\n    \"\"\"\n    fresh = usage[\"input_tokens\"]\n    read = usage.get(\"cache_read_input_tokens\", 0)\n    write = usage.get(\"cache_creation_input_tokens\", 0)\n    total_input = fresh + read + write\n    hit_rate = read / total_input if total_input else 0.0\n    dollars = (fresh * rate_in + write * rate_in * write_mult + read * rate_in * read_mult\n               + usage[\"output_tokens\"] * rate_out) / 1e6\n    return total_input, hit_rate, dollars\n",
+      "tests": "import math\n\ndef close(a, b):\n    return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)\n\n# The warm call of Section 2 on Claude Sonnet 5.6: 5,900 fresh, 4,600 read, 400 out.\nt, h, d = usage_summary({\"input_tokens\": 5900, \"cache_read_input_tokens\": 4600,\n                         \"cache_creation_input_tokens\": 0, \"output_tokens\": 400}, 2.0, 10.0)\nassert t == 10500, t\nassert close(h, 4600 / 10500), h\nassert close(d, 0.01626), d\n# A first call: the prefix is written, not read.\nt, h, d = usage_summary({\"input_tokens\": 900, \"cache_read_input_tokens\": 0,\n                         \"cache_creation_input_tokens\": 4600, \"output_tokens\": 400}, 2.0, 10.0)\nassert t == 5500 and h == 0.0, (t, h)\nassert close(d, 0.0173), d\n# A one-hour write uses the multiplier it is given (Claude Opus 5.6).\n_, _, d = usage_summary({\"input_tokens\": 0, \"cache_creation_input_tokens\": 1000, \"output_tokens\": 0},\n                        4.0, 20.0, write_mult=2.0)\nassert close(d, 0.008), d\n# Claude Haiku 5.5 has its own rates and its own multiplier for reads.\n_, _, d = usage_summary({\"input_tokens\": 1000, \"cache_read_input_tokens\": 3000, \"output_tokens\": 200},\n                        0.10, 0.50, read_mult=0.1)\nassert close(d, 0.00023), d\n# No cache fields at all, and no input at all.\nt, h, d = usage_summary({\"input_tokens\": 1000, \"output_tokens\": 100}, 2.0, 10.0)\nassert (t, h) == (1000, 0.0) and close(d, 0.003), (t, h, d)\nassert usage_summary({\"input_tokens\": 0, \"output_tokens\": 0}, 2.0, 10.0) == (0, 0.0, 0.0)\n# A call that reads one cached prefix and writes a longer one: both cache fields at once.\nt, h, d = usage_summary({\"input_tokens\": 500, \"cache_read_input_tokens\": 4000,\n                         \"cache_creation_input_tokens\": 1500, \"output_tokens\": 100}, 2.0, 10.0)\nassert t == 6000 and close(h, 4000 / 6000), (t, h)\nassert close(d, 0.00615), d\nprint(\"ok\")\n",
+      "expected_output": "ok\n",
+      "explanation": "Section 3: Anthropic's `input_tokens` counts only the tokens after the last cache breakpoint. So the total adds the two cache fields, and the hit rate divides the reads by that total. For the cost, fresh tokens pay the input price, writes pay `write_mult` times that price, and reads pay `read_mult` times.",
+      "hints": [
+        "What does `input_tokens` count, and what does it leave out?",
+        "Add the three input fields for the total. Then price each of them with its own multiple of `rate_in`."
+      ]
+    }
+  ]
+}

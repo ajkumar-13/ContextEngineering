@@ -1,26 +1,32 @@
-"""The headline dashboard numbers over two weeks of synthetic sessions, standard library only.
+"""Does a dashboard notice when a few more sessions become slow?
 
-The traffic is synthetic and illustrative (seeded, so every run prints the same numbers): most sessions take
-the normal path, and a share take a slow path, an uncached prefix plus a retry. In week B a deploy sends more
-sessions down the slow path. Quality is not simulated: it comes from the evaluation harness of post 20.
+The script invents two weeks of traffic. Most sessions take the normal path, and a few take a slow path:
+the prompt is not in the cache and one call has to be retried. In week B, a release sends more sessions down
+the slow path. In the output, compare how far the mean, the median and the 95th percentile (p95) move from
+one week to the next. Then read the errors: only the timeouts depend on the slow path, so every change in
+the other three rows is chance.
+
+The random numbers are seeded, so every run prints the same table. Quality is not simulated, because it
+comes from the evaluation of post 20.
 """
 import math
 import random
 import statistics
 
 SESSIONS = 1000
-SLOW_SHARE = {"week A": 0.02, "week B": 0.08}       # illustrative
-ERROR_RATE = {"tool_error": 0.010, "schema_invalid": 0.004, "refusal": 0.003}  # per session, illustrative
+SLOW_SHARE = {"week A": 0.02, "week B": 0.08}  # invented
+ERROR_RATE = {"tool_error": 0.010, "schema_invalid": 0.004, "refusal": 0.003}  # per session, the same in both weeks
 TIMEOUT_IF_SLOW = 0.25                               # a slow session times out a quarter of the time
 
 
 def p95(values):
-    """Nearest-rank 95th percentile: the smallest value at or above 95% of the sample."""
+    """The 95th percentile by nearest rank: the smallest value that at least 95% of the sample do not exceed."""
     ordered = sorted(values)
     return ordered[math.ceil(0.95 * len(ordered)) - 1]
 
 
 def week(rng, slow_share):
+    """Invent one week: the latency and cost of each session, and the errors by kind."""
     latency, cost, errors = [], [], dict.fromkeys([*ERROR_RATE, "timeout"], 0)
     for _ in range(SESSIONS):
         slow = rng.random() < slow_share

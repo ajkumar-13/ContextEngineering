@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/22-observability/diagrams/src/02-
 Writes posts/22-observability/diagrams/02-mean-hides-tail.svg.
 
 Where every number comes from: dashboard.py, imported and run with its seed (week, p95, SLOW_SHARE);
-every plotted value is recomputed here and asserted against the table that section 4 quotes. The traffic is
+every plotted value is recomputed here and asserted against the output that section 4 quotes. The traffic is
 synthetic and illustrative, and the subtitle says so.
 """
 import random
@@ -43,7 +43,7 @@ fig = Figure(
     "and week B 8%. Circles are week A, diamonds week B. Latency per session in seconds: mean "
     "4.63 and 5.03, median 4.55 and 4.59, p95 5.58 and 11.18. Cost per session in dollars: median 0.100 and "
     "0.102, p95 0.169 and 0.184.",
-    subtitle="1,000 synthetic sessions a week from dashboard.py; slow path 2% in week A, 8% in week B.",
+    subtitle="1,000 invented sessions a week. The share of slow sessions grows from 2% to 8%.",
     data_w=True)
 
 left, right = fig.row([3, 2])
@@ -58,5 +58,5 @@ fig.legend(40, 456, [
     dict(color="ink-muted", label="week A, 2% slow", mark="circle"),
     dict(color="ink", label="week B, 8% slow", mark="diamond"),
 ], direction="row")
-fig.caption("A dashboard of means shows a 9% drift where the p95 shows a broken path.")
+fig.caption("The mean drifts by 9%. The 95th percentile (p95) shows that something broke.")
 fig.write()

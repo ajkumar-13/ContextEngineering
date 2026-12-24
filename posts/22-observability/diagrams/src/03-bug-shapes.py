@@ -32,7 +32,7 @@ for phrase in ["**Shape 1: context bloat.**", "**Shape 2: buried evidence.**", "
                "**Shape 4: silent regression.**", "layer 05, conversation history", "layer 04, retrieved chunks",
                "layer 02, tools and MCP (Model Context Protocol) descriptions", "layer 01, the system prompt", "tool-result clearing",
                "bookend packing", "first fixes are select and isolate", "fifteen calls in one turn",
-               "restore the line and add a fixture", "add a budget rule"]:
+               "Restore the line, and add a fixture", "add a budget rule"]:
     assert phrase in BODY, phrase
 
 fig = Figure(
@@ -62,5 +62,5 @@ for k, (shape, trace, (layer, role, prompt), fix) in enumerate(ROWS):
     fig.text(COLS[3], y + 32, fix[0], "label")
     fig.text(COLS[3], y + 56, fix[1], "note")
     fig.edge((40, y + ROW_H), (920, y + ROW_H), color="border", width=1)
-fig.caption("None of the four is fixed in the model.")
+fig.caption("Start with the window or the gate, and not with a larger model.")
 fig.write()

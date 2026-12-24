@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="489">The p95 doubles while the median holds</text>
-<text x="40" y="76" class="t-subtitle" data-w="657">1,000 synthetic sessions a week from dashboard.py; slow path 2% in week A, 8% in week B.</text>
+<text x="40" y="76" class="t-subtitle" data-w="592">1,000 invented sessions a week. The share of slow sessions grows from 2% to 8%.</text>
 <text x="40" y="120" class="t-head" data-w="241">Latency per session, seconds</text>
 <g data-grid="skip">
 <path d="M120,136V404M212,136V404M304,136V404M396,136V404M488,136V404" class="gridline"/>
@@ -187,5 +187,5 @@
 <text x="72" y="456" class="t-label" data-w="112">week A, 2% slow</text>
 <path d="M224,446 L230,452 L224,458 L218,452 Z" class="f-ink s-surface w1"/>
 <text x="248" y="456" class="t-label" data-w="112">week B, 8% slow</text>
-<text x="40" y="504" class="t-note" data-w="513">A dashboard of means shows a 9% drift where the p95 shows a broken path.</text>
+<text x="40" y="504" class="t-note" data-w="525">The mean drifts by 9%. The 95th percentile (p95) shows that something broke.</text>
 </svg>

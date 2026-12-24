@@ -1,13 +1,13 @@
 id: ctx-022
 slug: 22-observability
 title: "22 - Observability, tracing, and cost"
-summary: "Every model, retrieval and tool call is recorded as a span in a trace store. This post reads four bug shapes off a trace, builds the four dashboard numbers, monitors the cache-hit rate and replays traces to block a regression."
+summary: "Every model, retrieval and tool call is recorded as a span in a trace store. This post reads four bug shapes off a trace, builds the four dashboard numbers, watches the cache-hit rate, and replays old traces to stop a bad release."
 date: 2026-05-20
-updated: 2026-10-13
+updated: 2026-12-23
 status: complete
 part: "Part IV - Production-grade practice"
 level: intermediate
-reading_time: 17
+reading_time: 16
 tags: [context-engineering, observability, tracing, opentelemetry, cost-engineering, prompt-caching, regression-testing]
 hero: diagrams/01-turn-as-span-tree.svg
 prerequisites: [ctx-005, ctx-020]
