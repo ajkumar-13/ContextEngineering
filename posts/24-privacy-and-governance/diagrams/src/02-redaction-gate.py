@@ -31,13 +31,13 @@ name_hits = [(k, v) for k, v in hits if k == "PERSON"]
 assert [k for k, _ in pattern_hits] == ["CARD", "EMAIL"] and [k for k, _ in name_hits] == ["PERSON"]
 assert sorted(v for _, v in hits) == sorted(seeded)
 assert "a list of first names standing in for an NER model" in BODY
-assert "It costs a model call per check, so it is a fallback for high-risk paths." in BODY
+assert "It costs a model call per check, so keep it for high-risk paths." in BODY
 inv = {v: k for k, v in vault.items()}
 
 desc = (f"The prompt of call-01, a summarise task: \"{text}\" It passes three detectors in order. "
         "1 Patterns with a check find " + " and ".join(f"{k} {v}" for k, v in pattern_hits) + ". "
         "2 The name list, standing in for an NER model, finds " + " and ".join(f"{k} {v}" for k, v in name_hits) + ". "
-        "3 The LLM classifier is drawn dashed: a fallback for high-risk paths, not run in the snippet. "
+        "3 The LLM classifier is drawn dashed: kept for high-risk paths, not run in the snippet. "
         f"The redacted text, \"{redacted}\", goes to the trace store always, and to the window because the task is a "
         "summary. The vault, kept apart with tighter access, holds "
         + ", ".join(f"{k} = {v}" for k, v in vault.items()) + ".")
@@ -57,7 +57,7 @@ fig.text(56, 138, text, "label")
 CW, CG, CY, CH = 272, 32, 216, 152
 heads = [("1 Patterns with a check", "regular expressions, Luhn"),
          ("2 Name list", "stands in for an NER model"),
-         ("3 LLM classifier", "fallback for high-risk paths")]
+         ("3 LLM classifier", "kept for high-risk paths")]
 cards = []
 for i, (h, n) in enumerate(heads):
     b = Box(40 + i * (CW + CG), CY, CW, CH)

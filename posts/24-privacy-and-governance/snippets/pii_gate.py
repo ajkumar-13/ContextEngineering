@@ -1,15 +1,17 @@
-"""Post 24: a detect-and-redact gate in front of the model and the trace store.
+"""One gate in front of the model and the trace store: find personal data, and swap it for placeholders.
 
-Standard library only; no network, no model call. Twenty synthetic prompts carry seeded personal data (names,
-email addresses, phone numbers, payment card numbers, National Insurance numbers). Each prompt passes the gate
-once: detectors run cheapest first, every hit becomes a typed placeholder, and the mapping goes to a separate
-vault. The trace store always receives the redacted text; the model receives the redacted text only when the
-task does not need the values. The script checks that no seeded value reaches the trace store.
+Twenty invented prompts carry 42 values: names, email addresses, phone numbers, payment card numbers and National
+Insurance numbers. The detectors run from cheap to dear. Each value that they find becomes a placeholder with a
+type, such as <EMAIL_1>, and the value itself goes to a separate vault. The trace store always gets the
+placeholders. The model gets them only when the task does not need the values.
 
-Every name, address and number is synthetic: email domains are the reserved example.com and example.org, the
-phone numbers are in ranges reserved for drama, the card numbers are published test numbers, and QQ is not an
-allocated National Insurance prefix. The name list stands in for a named-entity recognition (NER) model, and
-the prompts were written for these detectors, so a clean run tests the plumbing, not the detection rate.
+What to look for in the output: a card-shaped order number that stays, a health detail that no detector sees, and
+the first call, once as it stands in the trace store and once in the vault.
+
+No model is called. The email domains and phone ranges are reserved for examples, the card numbers are published
+test numbers, and QQ is no real National Insurance prefix. A list of first names stands in for a model that
+recognises names. The prompts were written for these detectors, so a clean run tests the plumbing and says
+nothing about how much such detectors would miss on real text.
 """
 import re
 
@@ -17,7 +19,7 @@ FIRST_NAMES = {"Priya", "Tom", "Elena", "Sam", "Ana", "Kenji", "Lucy", "Omar", "
 
 
 def luhn_ok(digits: str) -> bool:
-    """The Luhn checksum that every payment card number satisfies."""
+    """The Luhn checksum, a digit sum that payment card numbers satisfy and most other numbers do not."""
     total = 0
     for i, ch in enumerate(reversed(digits)):
         d = int(ch) * (2 if i % 2 else 1)
@@ -36,7 +38,7 @@ DETECTORS = [
 
 
 def detect(text: str) -> list[tuple[str, str]]:
-    """Return (type, value) for every hit; a span taken by an earlier detector is not matched again."""
+    """Return (type, value) for every hit. Text that an earlier detector took is not matched again."""
     hits, taken = [], []
     for kind, pattern, check in DETECTORS:
         for m in pattern.finditer(text):

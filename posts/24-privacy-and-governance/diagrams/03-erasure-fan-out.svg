@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-03-erasure-fan-out-title" aria-describedby="ctx-03-erasure-fan-out-desc">
 <title id="ctx-03-erasure-fan-out-title">An erasure has to reach every copy</title>
-<desc id="ctx-03-erasure-fan-out-desc">One erasure request for u-017 (Priya Raman, tenant-a) fans out to five stores. Counts are before, after a deletion that stops at the memory store, and after the fan-out: Memory rows, found by subject = u-017: 2, 0, 0; Source documents, found by about u-017: 2, 2, 0; Chunks and index, found by listed in the manifest: 3, 3, 0; Trace store, found by user = u-017: 2, 2, 0. The provider's copy is drawn dashed: its retention terms apply. A memory-only deletion leaves 7 copies. The query "Priya Raman duplicate card charge refund" retrieves doc-a2-c1, doc-a3-c1, doc-a1-c2 before and doc-a1-c2, doc-a4-c1, doc-a1-c1 after, so doc-a2-c1 and doc-a3-c1 are gone from the index.</desc>
+<desc id="ctx-03-erasure-fan-out-desc">One erasure request for u-017 (Priya Raman, tenant-a) goes to seven stores and the provider. Counts are before, after a deletion that stops at the memory store, and after the fan-out: Memory rows, found through the subject field: 2, 0, 0; Source documents, found through their list of people: 2, 2, 0; Chunks and index, found through the manifest: 3, 3, 0; Cached answers, found through the chunks they used: 1, 1, 0; Trace store, found through user, vault, text: 3, 3, 0; Vault entries, found through the values: 2, 2, 0; Test cases, found through the trace they came from: 1, 1, 0. All copies: 14, 12, 0. The provider's copy is drawn dashed: its retention terms apply.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -124,7 +124,6 @@
   .d-proj { stroke-dasharray: 6 4; }
   .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
   .d-lead { stroke-dasharray: 4 4; }
-  .f-neutral-soft { fill: var(--ctx-neutral-soft); }
   .f-red-ink { fill: var(--ctx-red-ink); }
   .f-surface { fill: var(--ctx-surface); }
   .s-border { stroke: var(--ctx-border); }
@@ -136,68 +135,81 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="429">An erasure has to reach every copy</text>
-<text x="40" y="76" class="t-subtitle" data-w="657">One request for u-017 in governed_stores.py; the provider's copy is outside the application.</text>
-<rect x="40" y="248" width="168" height="104" rx="8" class="f-surface" data-fit="skip"/>
-<rect x="40" y="248" width="168" height="104" rx="8" class="emph s-ink" data-fit="skip"/>
-<text x="56" y="284" class="t-head" data-w="130">Erasure request</text>
-<text x="56" y="308" class="t-code" data-w="43">u-017</text>
-<text x="56" y="332" class="t-note" data-w="87">Priya Raman</text>
-<text x="264" y="128" class="t-note" data-w="35">store</text>
-<text x="464" y="128" class="t-note" data-w="59">found by</text>
-<text x="696" y="128" text-anchor="end" class="t-note" data-w="44">before</text>
-<text x="800" y="128" text-anchor="end" class="t-note" data-w="87">memory only</text>
-<text x="904" y="128" text-anchor="end" class="t-note" data-w="49">fan-out</text>
-<rect x="248" y="144" width="672" height="56" rx="8" class="f-surface" data-fit="skip"/>
-<rect x="248" y="144" width="672" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="264" y="176" class="t-label" data-w="91">Memory rows</text>
-<text x="464" y="176" class="t-code" data-w="129">subject = u-017</text>
-<text x="696" y="176" text-anchor="end" class="t-label" data-w="9">2</text>
-<text x="800" y="176" text-anchor="end" class="t-value" data-w="9">0</text>
-<text x="904" y="176" text-anchor="end" class="t-value" data-w="9">0</text>
-<path d="M208,300 L247.11,174.86" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
-<rect x="248" y="212" width="672" height="56" rx="8" class="f-surface" data-fit="skip"/>
-<rect x="248" y="212" width="672" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="264" y="248" class="t-label" data-w="126">Source documents</text>
-<text x="464" y="248" class="t-label" data-w="82">about u-017</text>
-<text x="696" y="248" text-anchor="end" class="t-label" data-w="9">2</text>
-<text x="800" y="248" text-anchor="end" class="t-value f-red-ink" data-w="9">2</text>
-<text x="904" y="248" text-anchor="end" class="t-value" data-w="9">0</text>
-<path d="M208,300 L246.34,242.5" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
-<rect x="248" y="280" width="672" height="56" rx="8" class="f-surface" data-fit="skip"/>
-<rect x="248" y="280" width="672" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="264" y="312" class="t-label" data-w="120">Chunks and index</text>
-<text x="464" y="312" class="t-label" data-w="140">listed in the manifest</text>
-<text x="696" y="312" text-anchor="end" class="t-label" data-w="9">3</text>
-<text x="800" y="312" text-anchor="end" class="t-value f-red-ink" data-w="9">3</text>
-<text x="904" y="312" text-anchor="end" class="t-value" data-w="9">0</text>
-<path d="M208,300 L245.06,307.41" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
-<rect x="248" y="348" width="672" height="56" rx="8" class="f-surface" data-fit="skip"/>
-<rect x="248" y="348" width="672" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="264" y="384" class="t-label" data-w="77">Trace store</text>
-<text x="464" y="384" class="t-code" data-w="103">user = u-017</text>
-<text x="696" y="384" text-anchor="end" class="t-label" data-w="9">2</text>
-<text x="800" y="384" text-anchor="end" class="t-value f-red-ink" data-w="9">2</text>
-<text x="904" y="384" text-anchor="end" class="t-value" data-w="9">0</text>
-<path d="M208,300 L246.6,373.35" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
-<rect x="248" y="416" width="672" height="56" rx="8" class="f-surface" data-fit="skip"/>
-<rect x="248" y="416" width="672" height="56" rx="8" class="w1 nofill s-rule d-proj" data-fit="skip"/>
-<text x="264" y="448" class="t-label" data-w="104">Provider's copy</text>
-<text x="464" y="448" class="t-note" data-w="192">its retention terms, section 4</text>
-<path d="M208,300 L247.2,441.11" class="flow d-proj" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
-<text x="800" y="504" text-anchor="end" class="t-label f-red-ink" data-w="82">7 copies left</text>
-<text x="904" y="504" text-anchor="end" class="t-label" data-w="34">none</text>
-<rect x="40" y="552" width="880" height="96" rx="8" class="f-neutral-soft" data-fit="skip"/>
-<rect x="40" y="552" width="880" height="96" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="56" y="584" class="t-label" data-w="446">Query “Priya Raman duplicate card charge refund”, tenant-a, top 3</text>
-<text x="56" y="616" class="t-note" data-w="44">before</text>
-<text x="56" y="636" class="t-note" data-w="32">after</text>
-<text x="136" y="616" class="t-code f-red-ink" data-w="77">doc-a2-c1</text>
-<text x="248" y="616" class="t-code f-red-ink" data-w="77">doc-a3-c1</text>
-<text x="360" y="616" class="t-code" data-w="77">doc-a1-c2</text>
-<text x="136" y="636" class="t-code" data-w="77">doc-a1-c2</text>
-<text x="248" y="636" class="t-code" data-w="77">doc-a4-c1</text>
-<text x="360" y="636" class="t-code" data-w="77">doc-a1-c1</text>
-<text x="904" y="616" text-anchor="end" class="t-note" data-w="214">the person's ticket and call note</text>
-<text x="904" y="636" text-anchor="end" class="t-note" data-w="220">general policy, another customer</text>
-<text x="40" y="684" class="t-note" data-w="524">A deletion that stops at memory leaves the person in the index and the traces.</text>
+<text x="40" y="76" class="t-subtitle" data-w="730">One customer of shop A in governed_stores.py: how many items in each store still lead to the person.</text>
+<rect x="40" y="304" width="168" height="104" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="40" y="304" width="168" height="104" rx="8" class="emph s-ink" data-fit="skip"/>
+<text x="56" y="340" class="t-head" data-w="130">Erasure request</text>
+<text x="56" y="364" class="t-code" data-w="43">u-017</text>
+<text x="56" y="388" class="t-note" data-w="87">Priya Raman</text>
+<text x="264" y="124" class="t-note" data-w="35">store</text>
+<text x="440" y="124" class="t-note" data-w="95">found through</text>
+<text x="696" y="124" text-anchor="end" class="t-note" data-w="44">before</text>
+<text x="800" y="124" text-anchor="end" class="t-note" data-w="87">memory only</text>
+<text x="904" y="124" text-anchor="end" class="t-note" data-w="49">fan-out</text>
+<rect x="248" y="136" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="136" width="672" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="264" y="168" class="t-label" data-w="91">Memory rows</text>
+<text x="440" y="168" class="t-note" data-w="107">the subject field</text>
+<text x="696" y="168" text-anchor="end" class="t-label" data-w="9">2</text>
+<text x="800" y="168" text-anchor="end" class="t-value" data-w="9">0</text>
+<text x="904" y="168" text-anchor="end" class="t-value" data-w="9">0</text>
+<path d="M208,356 L247.4,162.94" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<rect x="248" y="192" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="192" width="672" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="264" y="224" class="t-label" data-w="126">Source documents</text>
+<text x="440" y="224" class="t-note" data-w="121">their list of people</text>
+<text x="696" y="224" text-anchor="end" class="t-label" data-w="9">2</text>
+<text x="800" y="224" text-anchor="end" class="t-value f-red-ink" data-w="9">2</text>
+<text x="904" y="224" text-anchor="end" class="t-value" data-w="9">0</text>
+<path d="M208,356 L247.18,218.88" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<rect x="248" y="248" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="248" width="672" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="264" y="280" class="t-label" data-w="120">Chunks and index</text>
+<text x="440" y="280" class="t-note" data-w="84">the manifest</text>
+<text x="696" y="280" text-anchor="end" class="t-label" data-w="9">3</text>
+<text x="800" y="280" text-anchor="end" class="t-value f-red-ink" data-w="9">3</text>
+<text x="904" y="280" text-anchor="end" class="t-value" data-w="9">0</text>
+<path d="M208,356 L246.71,274.71" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<rect x="248" y="304" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="304" width="672" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="264" y="336" class="t-label" data-w="111">Cached answers</text>
+<text x="440" y="336" class="t-note" data-w="143">the chunks they used</text>
+<text x="696" y="336" text-anchor="end" class="t-label" data-w="9">1</text>
+<text x="800" y="336" text-anchor="end" class="t-value f-red-ink" data-w="9">1</text>
+<text x="904" y="336" text-anchor="end" class="t-value" data-w="9">0</text>
+<path d="M208,356 L245.54,329.72" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<rect x="248" y="360" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="360" width="672" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="264" y="392" class="t-label" data-w="77">Trace store</text>
+<text x="440" y="392" class="t-note" data-w="104">user, vault, text</text>
+<text x="696" y="392" text-anchor="end" class="t-label" data-w="9">3</text>
+<text x="800" y="392" text-anchor="end" class="t-value f-red-ink" data-w="9">3</text>
+<text x="904" y="392" text-anchor="end" class="t-value" data-w="9">0</text>
+<path d="M208,356 L245.54,382.28" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<rect x="248" y="416" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="416" width="672" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="264" y="448" class="t-label" data-w="85">Vault entries</text>
+<text x="440" y="448" class="t-note" data-w="69">the values</text>
+<text x="696" y="448" text-anchor="end" class="t-label" data-w="9">2</text>
+<text x="800" y="448" text-anchor="end" class="t-value f-red-ink" data-w="9">2</text>
+<text x="904" y="448" text-anchor="end" class="t-value" data-w="9">0</text>
+<path d="M208,356 L246.71,437.29" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<rect x="248" y="472" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="472" width="672" height="48" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="264" y="504" class="t-label" data-w="72">Test cases</text>
+<text x="440" y="504" class="t-note" data-w="168">the trace they came from</text>
+<text x="696" y="504" text-anchor="end" class="t-label" data-w="9">1</text>
+<text x="800" y="504" text-anchor="end" class="t-value f-red-ink" data-w="9">1</text>
+<text x="904" y="504" text-anchor="end" class="t-value" data-w="9">0</text>
+<path d="M208,356 L247.18,493.12" class="flow" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<rect x="248" y="528" width="672" height="48" rx="8" class="f-surface" data-fit="skip"/>
+<rect x="248" y="528" width="672" height="48" rx="8" class="w1 nofill s-rule d-proj" data-fit="skip"/>
+<text x="264" y="560" class="t-label" data-w="104">Provider's copy</text>
+<text x="440" y="560" class="t-note" data-w="258">out of our hands: its own terms decide</text>
+<path d="M208,356 L247.4,549.06" class="flow d-proj" marker-end="url(#ctx-03-erasure-fan-out-arrow)"/>
+<text x="264" y="604" class="t-label" data-w="153">All copies in our stores</text>
+<text x="696" y="604" text-anchor="end" class="t-label" data-w="17">14</text>
+<text x="800" y="604" text-anchor="end" class="t-value f-red-ink" data-w="17">12</text>
+<text x="904" y="604" text-anchor="end" class="t-value" data-w="9">0</text>
+<text x="40" y="684" class="t-note" data-w="444">Memory only: the two memory rows are deleted, and nothing else.</text>
 </svg>

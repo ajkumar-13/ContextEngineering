@@ -24,11 +24,10 @@ ROLE = {1: "stable", 2: "stable", 3: "turn", 4: "turn", 5: "history", 6: "user"}
 # section 2: which channel lands in which layer
 CHANNELS = {3: "Memory rows", 4: "Retrieved chunks", 5: "Tool results", 6: "User message"}
 for k, phrase in {3: "**Layer 03, memory and state.**", 4: "**Layer 04, retrieved chunks.**",
-                  5: "**Layer 05, conversation history**, holds every earlier message of the session and every tool result",
+                  5: "**Layer 05, conversation history**, with earlier messages and all tool results.",
                   6: "**Layer 06, the user instruction.**"}.items():
     assert phrase in BODY, phrase
-assert "two layers are written by the team and four are not" in BODY
-assert "four channels cross one gate at the trust boundary and land in their layers" in BODY
+assert "your team writes two. The other four fill up from outside." in BODY
 assert "the assembled prompt goes to the model and, as a copy, to the trace store" in BODY
 
 desc = ("Six bands, the window as post 02 draws it: 01 System prompt and 02 Tools and MCP descriptions in blue, "

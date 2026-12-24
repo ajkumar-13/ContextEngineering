@@ -1,13 +1,13 @@
 id: ctx-024
 slug: 24-privacy-and-governance
 title: "24 - Privacy, PII, and data governance"
-summary: "Where regulated personal data enters the context and its copies, the trace store first, and where detection, redaction, retention, consent and tenant isolation must sit to govern it without gutting answer quality."
+summary: "Personal data enters the context through four layers and is copied into the trace store and beyond. This post places the gate, the retention rule, the consent check, the erasure and the tenant filter that keep those copies in hand."
 date: 2026-06-03
-updated: 2026-10-13
+updated: 2026-12-24
 status: complete
 part: "Part IV - Production-grade practice"
 level: intermediate
-reading_time: 19
+reading_time: 18
 tags: [context-engineering, privacy, pii, data-governance, redaction, data-retention, tenant-isolation, gdpr]
 hero: diagrams/01-one-gate-two-copies.svg
 prerequisites: [ctx-022, ctx-023]

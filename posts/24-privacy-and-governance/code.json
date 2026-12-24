@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-024",
+  "questions": [
+    {
+      "id": "ctx-024-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "5",
+      "est_minutes": 12,
+      "tags": [
+        "erasure",
+        "fan-out"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "This `erase` answers an erasure request by deleting the person's memory rows and nothing else. Documents, chunks, index entries and traces survive. Fix it so that one call clears all the stores named in the docstring: the memory rows about the person, the documents about them, all chunks of those documents with their index entries, and the traces of the person's own calls. The manifest lists the chunks of each document. Leave everybody else's data untouched, and return the number of items removed from each store.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def erase(subject, stores):\n    \"\"\"Erase every copy of one person's data, in place.\n\n    stores holds:\n      memory    list of rows, each a dict with \"subject\"\n      docs      list of source documents, each a dict with \"id\" and \"about\" (a list of subject ids)\n      chunks    list of chunks, each a dict with \"id\" and \"doc\" (the id of its source document)\n      manifest  dict: document id -> list of that document's chunk ids\n      index     dict: word -> set of chunk ids\n      traces    list of traces, each a dict with \"user\"\n    Return the number of items removed from each store, as a dict.\n    \"\"\"\n    before = len(stores[\"memory\"])\n    stores[\"memory\"] = [r for r in stores[\"memory\"] if r[\"subject\"] != subject]\n    return {\"memory\": before - len(stores[\"memory\"])}\n",
+      "solution": "def erase(subject, stores):\n    \"\"\"Erase every copy of one person's data, in place.\n\n    stores holds:\n      memory    list of rows, each a dict with \"subject\"\n      docs      list of source documents, each a dict with \"id\" and \"about\" (a list of subject ids)\n      chunks    list of chunks, each a dict with \"id\" and \"doc\" (the id of its source document)\n      manifest  dict: document id -> list of that document's chunk ids\n      index     dict: word -> set of chunk ids\n      traces    list of traces, each a dict with \"user\"\n    Return the number of items removed from each store, as a dict.\n    \"\"\"\n    counts = {}\n    before = len(stores[\"memory\"])\n    stores[\"memory\"] = [r for r in stores[\"memory\"] if r[\"subject\"] != subject]\n    counts[\"memory\"] = before - len(stores[\"memory\"])\n    gone_docs = {d[\"id\"] for d in stores[\"docs\"] if subject in d[\"about\"]}\n    stores[\"docs\"] = [d for d in stores[\"docs\"] if d[\"id\"] not in gone_docs]\n    counts[\"docs\"] = len(gone_docs)\n    gone_chunks = set()\n    for doc in gone_docs:\n        gone_chunks |= set(stores[\"manifest\"].pop(doc, []))\n    stores[\"chunks\"] = [c for c in stores[\"chunks\"] if c[\"id\"] not in gone_chunks]\n    counts[\"chunks\"] = len(gone_chunks)\n    for word in list(stores[\"index\"]):\n        stores[\"index\"][word] = stores[\"index\"][word] - gone_chunks\n        if not stores[\"index\"][word]:\n            del stores[\"index\"][word]\n    before = len(stores[\"traces\"])\n    stores[\"traces\"] = [t for t in stores[\"traces\"] if t[\"user\"] != subject]\n    counts[\"traces\"] = before - len(stores[\"traces\"])\n    return counts\n",
+      "tests": "def make():\n    return {\n        \"memory\": [{\"subject\": \"u-1\", \"content\": \"prefers formal English\"}, {\"subject\": \"u-2\", \"content\": \"on the enterprise tier\"},\n                   {\"subject\": \"u-1\", \"content\": \"reported a double charge\"}],\n        \"docs\": [{\"id\": \"d1\", \"about\": [\"u-1\"]}, {\"id\": \"d2\", \"about\": []}, {\"id\": \"d10\", \"about\": [\"u-2\"]}],\n        \"chunks\": [{\"id\": \"d1-c1\", \"doc\": \"d1\"}, {\"id\": \"d1-c2\", \"doc\": \"d1\"}, {\"id\": \"d2-c1\", \"doc\": \"d2\"},\n                   {\"id\": \"d10-c1\", \"doc\": \"d10\"}],\n        \"manifest\": {\"d1\": [\"d1-c1\", \"d1-c2\"], \"d2\": [\"d2-c1\"], \"d10\": [\"d10-c1\"]},\n        \"index\": {\"refund\": {\"d1-c1\", \"d2-c1\"}, \"charge\": {\"d1-c2\", \"d10-c1\"}, \"priya\": {\"d1-c1\"}},\n        \"traces\": [{\"user\": \"u-1\", \"prompt\": \"refund the duplicate charge\"}, {\"user\": \"u-2\", \"prompt\": \"u-1 is my colleague\"},\n                   {\"user\": \"u-1\", \"prompt\": None}],\n    }\n\ns = make()\ncounts = erase(\"u-1\", s)\nassert counts == {\"memory\": 2, \"docs\": 1, \"chunks\": 2, \"traces\": 2}, counts\nassert [r[\"subject\"] for r in s[\"memory\"]] == [\"u-2\"]\nassert [d[\"id\"] for d in s[\"docs\"]] == [\"d2\", \"d10\"]\nassert sorted(c[\"id\"] for c in s[\"chunks\"]) == [\"d10-c1\", \"d2-c1\"]\nassert \"d1\" not in s[\"manifest\"] and s[\"manifest\"][\"d10\"] == [\"d10-c1\"]\nassert s[\"index\"].get(\"refund\") == {\"d2-c1\"} and s[\"index\"].get(\"charge\") == {\"d10-c1\"}\nassert not any(\"d1-c1\" in ids or \"d1-c2\" in ids for ids in s[\"index\"].values())\nassert [t[\"user\"] for t in s[\"traces\"]] == [\"u-2\"]\ns = make()\nassert erase(\"u-9\", s) == {\"memory\": 0, \"docs\": 0, \"chunks\": 0, \"traces\": 0}\nassert s == make()\nprint(\"all tests pass\")\n",
+      "entry": "python -c \"exec(open('solution.py').read()); exec(open('tests.py').read())\"",
+      "expected_output": "all tests pass\n",
+      "explanation": "Section 5: an erasure goes to every store. The manifest names the chunks of each document, so when a document goes, its chunks and index entries go with it. The traces of the person's own calls are found by the user field. A complete procedure also looks for calls by other users that show the person.",
+      "hints": [
+        "Go through the stores in the docstring. How do you find the person's items in each?",
+        "Take the chunks from the manifest. Similar ids, such as d1 and d10, belong to different documents.",
+        "A trace may hold no prompt any more, so look at its user field."
+      ]
+    }
+  ]
+}
