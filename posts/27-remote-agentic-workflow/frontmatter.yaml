@@ -3,11 +3,11 @@ slug: 27-remote-agentic-workflow
 title: "27 - Remote agentic workflow"
 summary: "A coding agent can run on a rented server inside a tmux session reached from any device, fenced by one inbound rule and scoped credentials, with a chat bridge that notifies on three events."
 date: 2026-06-06
-updated: 2026-10-13
+updated: 2026-12-24
 status: complete
 part: "Part V - Workflow and builds"
 level: intermediate
-reading_time: 15
+reading_time: 14
 tags: [context-engineering, remote-agents, coding-agents, ssh, tmux, cloud-security, cost]
 hero: diagrams/00-hero-remote-agentic-workflow.svg
 prerequisites: [ctx-026]

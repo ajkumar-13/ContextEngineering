@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-cost-of-a-month-title" aria-describedby="ctx-02-cost-of-a-month-desc">
-<title id="ctx-02-cost-of-a-month-title">The model bill outweighs a right-sized server</title>
-<desc id="ctx-02-cost-of-a-month-desc">Five horizontal bars of dollars per month on one axis from 0 to 500. Solid, from cited rates: a c6i.4xlarge left running all month, 496.40; a c6i.xlarge all month, 124.10; a Hetzner CPX31, 73.49; a c6i.xlarge stopped outside 176 working hours, 29.92. Dashed, from illustrative task sizes: the model bill for 88 thirty-minute tasks on Claude Opus 4.6 with caching, 443.52.</desc>
+<title id="ctx-02-cost-of-a-month-title">Either bill can be the larger one</title>
+<desc id="ctx-02-cost-of-a-month-desc">Five horizontal bars of dollars per month on one axis from 0 to 500. Solid, from cited rates: a c6i.4xlarge left running all month, 496.40; a c6i.xlarge all month, 124.10; a c6i.xlarge stopped outside 176 working hours, 29.92. Dashed, from illustrative task sizes on Claude Opus 5.6 with caching: the model bill for 88 thirty-minute tasks, 304.13, and for 10, 34.56.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,8 +134,8 @@
 <marker id="ctx-02-cost-of-a-month-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="548">The model bill outweighs a right-sized server</text>
-<text x="40" y="76" class="t-subtitle" data-w="733">Dollars a month: EC2 US East and Hetzner US rates, October 2026; Claude Opus 4.6 as of early 2026.</text>
+<text x="40" y="48" class="t-title" data-w="381">Either bill can be the larger one</text>
+<text x="40" y="76" class="t-subtitle" data-w="709">Dollars a month at rates of 24 December 2026: EC2 in US East, and Claude Opus 5.6 with a cache.</text>
 <rect x="40" y="116" width="16" height="16" class="s-ink w15 nofill"/>
 <text x="72" y="128" class="t-label" data-w="146">cited rate times hours</text>
 <rect x="248" y="116" width="16" height="16" class="s-ink w15 nofill d-proj"/>
@@ -162,9 +162,9 @@
 </g>
 <text x="40" y="232" class="t-label" data-w="107">Model, 88 tasks</text>
 <g data-grid="skip">
-<rect x="256" y="212" width="518.03" height="32" class="f-neutral-soft" data-fit="skip"/>
-<rect x="256" y="212" width="518.03" height="32" class="w15 nofill s-ink d-proj" data-fit="skip"/>
-<text x="786.03" y="233" class="t-value" data-w="47">443.52</text>
+<rect x="256" y="212" width="355.22" height="32" class="f-neutral-soft" data-fit="skip"/>
+<rect x="256" y="212" width="355.22" height="32" class="w15 nofill s-ink d-proj" data-fit="skip"/>
+<text x="623.22" y="233" class="t-value" data-w="47">304.13</text>
 </g>
 <text x="40" y="284" class="t-label" data-w="135">c6i.xlarge, all month</text>
 <g data-grid="skip">
@@ -172,11 +172,11 @@
 <rect x="256" y="264" width="144.95" height="32" class="w15 nofill s-ink" data-fit="skip"/>
 <text x="412.95" y="285" class="t-value" data-w="47">124.10</text>
 </g>
-<text x="40" y="336" class="t-label" data-w="104">Hetzner CPX31</text>
+<text x="40" y="336" class="t-label" data-w="107">Model, 10 tasks</text>
 <g data-grid="skip">
-<rect x="256" y="316" width="85.84" height="32" class="f-neutral-soft" data-fit="skip"/>
-<rect x="256" y="316" width="85.84" height="32" class="w15 nofill s-ink" data-fit="skip"/>
-<text x="353.84" y="337" class="t-value" data-w="38">73.49</text>
+<rect x="256" y="316" width="40.37" height="32" class="f-neutral-soft" data-fit="skip"/>
+<rect x="256" y="316" width="40.37" height="32" class="w15 nofill s-ink d-proj" data-fit="skip"/>
+<text x="308.37" y="337" class="t-value" data-w="38">34.56</text>
 </g>
 <text x="40" y="388" class="t-label" data-w="167">c6i.xlarge, working hours</text>
 <g data-grid="skip">
@@ -184,5 +184,5 @@
 <rect x="256" y="368" width="34.95" height="32" class="w15 nofill s-ink" data-fit="skip"/>
 <text x="302.95" y="389" class="t-value" data-w="38">29.92</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="582">Only a large instance left running rivals the model; the right-sized box is a fraction of it.</text>
+<text x="40" y="504" class="t-note" data-w="616">In a busy month the model costs more than a c6i.xlarge. In a quiet one, the idle server does.</text>
 </svg>

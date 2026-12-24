@@ -17,38 +17,38 @@
         "why-remote"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Which of these four pieces of work gains most from running the coding agent on a remote server instead of the laptop?",
+      "updated": "2026-12-24",
+      "prompt": "Four pieces of work are waiting. Which one gains most when the coding agent runs on a remote server and not on the laptop?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A 40-minute refactor that should keep running after the laptop lid closes.",
+          "text": "A refactoring of 40 minutes that has to go on after the laptop is closed.",
           "correct": true,
-          "feedback": "Right. A long task that must outlive the client is the first reason the post gives for going remote."
+          "feedback": "Right. A long task that has to outlive the laptop's open lid is the first reason to go remote."
         },
         {
           "key": "b",
-          "text": "A run of quick edit-and-test cycles where every keystroke's round trip is felt.",
+          "text": "A series of quick edits and tests, with you typing all the time.",
           "correct": false,
-          "feedback": "Short interactive loops are where remote does not pay back: the network round trip is paid on every keystroke."
+          "feedback": "Here you feel the network's round trip again and again. Quick cycles are where remote work does not pay."
         },
         {
           "key": "c",
-          "text": "A live demo in front of a customer that relies on a responsive local interface.",
+          "text": "A live demo for a customer, on a user interface that must react at once.",
           "correct": false,
-          "feedback": "Demos and pair programming benefit from the local interface; the post lists them among the cases where remote does not pay."
+          "feedback": "Demos and pair programming are better on the machine in front of you."
         },
         {
           "key": "d",
-          "text": "A throwaway prototype whose server setup would take longer than writing it.",
+          "text": "A throwaway prototype that takes less time to write than the server takes to set up.",
           "correct": false,
-          "feedback": "When setup exceeds the work, the remote stack costs more time than it saves."
+          "feedback": "The setup would cost more time than the whole task."
         }
       ],
-      "explanation": "Section 1: a long-running task that should survive closed lids, lost Wi-Fi and meetings is the first reason to go remote. Short interactive cycles, demos and prototypes smaller than the setup are the cases the post says do not pay back.",
+      "explanation": "Section 1: a long task that should survive a closed lid, lost Wi-Fi and meetings is the first reason to go remote. Quick cycles, demos and a prototype that is smaller than the setup are the cases where it does not pay.",
       "hints": [
-        "Ask which task is hurt most when the laptop goes to sleep."
+        "Which task suffers most when the laptop goes to sleep?"
       ]
     },
     {
@@ -66,36 +66,36 @@
         "architecture"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "The agent's server calls a model API, downloads packages and runs a chat bridge, yet its security group carries a single inbound rule, for SSH. Why is that enough?",
+      "updated": "2026-12-24",
+      "prompt": "The agent's server calls a model API, downloads packages and runs a chat bridge. Yet its security group has a single inbound rule, for SSH. Why is that enough?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Every one of those connections is opened from the server outwards, and a security group is stateful, so the responses come back without an inbound rule.",
+          "text": "The server itself opens all those connections, and a security group is stateful, so the answers come back without a rule of their own.",
           "correct": true,
-          "feedback": "Right. Direction is what matters: only the SSH session is opened from outside."
+          "feedback": "Right. What counts is who opens the connection, and only SSH is opened from outside."
         },
         {
           "key": "b",
           "text": "The model API and the package registries connect in on port 443, which a security group always leaves open.",
           "correct": false,
-          "feedback": "The server opens those connections; nothing on the internet connects in to the agent on 443."
+          "feedback": "It is the server that opens those connections. And a security group leaves no inbound port open unless a rule says so."
         },
         {
           "key": "c",
           "text": "The chat bridge receives replies through a Telegram webhook, which does not count as inbound traffic.",
           "correct": false,
-          "feedback": "A webhook is an inbound HTTPS request to the server; the post's bridge long-polls getUpdates precisely to avoid one."
+          "feedback": "A webhook is an inbound HTTPS request. The post's bridge uses long polling so that it does not need one."
         },
         {
           "key": "d",
-          "text": "SSH tunnels carry the model calls and the bridge traffic, so only the SSH port is ever used.",
+          "text": "The model calls and the bridge's traffic travel through the SSH connection, so only the SSH port is used.",
           "correct": false,
-          "feedback": "The model calls go straight from the server over HTTPS; they do not ride the engineer's SSH session."
+          "feedback": "The model calls go straight from the server to the provider over HTTPS. They do not pass through your SSH session."
         }
       ],
-      "explanation": "Section 2: only SSH comes in; the model calls, package downloads and the chat bridge all go out. An EC2 security group is stateful, so responses to outbound requests flow back in without an inbound rule, and the box needs exactly one.",
+      "explanation": "Section 2: only SSH comes in. The model calls, the package downloads and the chat bridge all go out. A security group is stateful, so answers to requests from inside are let in without a rule, and one inbound rule is enough.",
       "hints": [
         "For each connection, ask which end opens it."
       ]
@@ -115,39 +115,39 @@
         "chat-bridge"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A bridge passes each chat reply to the pane as `tmux send-keys -t acme-api REPLY Enter`, with REPLY replaced by the text of the reply as a single argument. The engineer replies with the text `C-c`, meaning to ask the agent what that key does in the editor. What reaches the agent's pane?",
+      "updated": "2026-12-24",
+      "prompt": "A bridge passes each chat reply to the agent's pane with `tmux send-keys -t observatory REPLY Enter`, where REPLY is the text of the reply as one argument. Somebody replies with just `Escape`, to say which key closes the menu. What reaches the pane?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "An interrupt: without -l, tmux first looks the argument up as a key name, and C-c names Ctrl-C.",
+          "text": "The Escape key. Without `-l`, tmux first looks the argument up as a key name, and `Escape` is one.",
           "correct": true,
-          "feedback": "Right. Key-name lookup turns the reply into a keystroke; -l would have sent the three characters."
+          "feedback": "Right. The lookup turns the reply into a keystroke. With `-l`, the six letters would have arrived."
         },
         {
           "key": "b",
-          "text": "The three characters C, minus and c, followed by Enter, because the argument is quoted.",
+          "text": "The six letters and then Enter, because the reply was passed as one quoted argument.",
           "correct": false,
-          "feedback": "Quoting keeps the shell from splitting the argument; tmux still looks the whole argument up as a key name."
+          "feedback": "Quoting keeps the shell from splitting the reply. After that, tmux still looks the whole argument up as a key name."
         },
         {
           "key": "c",
-          "text": "Nothing: tmux rejects an argument that looks like a key name unless -l is given.",
+          "text": "Nothing, because tmux refuses an argument that looks like a key name unless `-l` is given.",
           "correct": false,
-          "feedback": "tmux does not reject it; it sends the key the name stands for."
+          "feedback": "tmux does not refuse it. It sends the key that the name stands for."
         },
         {
           "key": "d",
-          "text": "The text, because send-keys treats only unquoted arguments as key names.",
+          "text": "The six letters, because send-keys takes only unquoted arguments for key names.",
           "correct": false,
-          "feedback": "tmux never sees the shell's quotes; it receives the string C-c either way."
+          "feedback": "tmux never sees the shell's quotes. It receives `Escape` either way."
         }
       ],
-      "explanation": "Section 5: send-keys looks each argument up as a key name first and sends it as characters only if it is not one; the -l flag turns the lookup off. A reply that reads C-c therefore arrives as Ctrl-C unless the bridge passes -l.",
+      "explanation": "Section 5: send-keys first looks each argument up as a key name, and types it as characters only when it is not one. The flag `-l` turns the lookup off. Without it, a reply that reads `Escape` arrives as that key.",
       "hints": [
-        "Think about what tmux does with an argument before it types it.",
-        "C-c is a valid tmux key name."
+        "What does tmux do with an argument before it types it?",
+        "`Escape` is a valid key name in tmux."
       ]
     },
     {
@@ -165,38 +165,38 @@
         "prompt-rules"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A prompt injection in a fetched web page convinces the agent on the remote box to overwrite the vendored dependencies. Which of these measures still stops the write?",
+      "updated": "2026-12-24",
+      "prompt": "Hidden text in a web page persuades the agent on the remote server to overwrite the vendored dependencies. Which of these measures still stops the write?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "The vendored directory is mounted read-only.",
           "correct": true,
-          "feedback": "Right. The filesystem refuses the write whatever the agent has been persuaded to do."
+          "feedback": "Right. The filesystem refuses the write, whatever the agent has been persuaded to do."
         },
         {
           "key": "b",
-          "text": "A line in the system prompt: never modify vendored code.",
+          "text": "A line in the system prompt says: never change vendored code.",
           "correct": false,
-          "feedback": "A prompt rule is text in the window that the injected text competes with; it is followed most of the time and bypassed some of the time."
+          "feedback": "This line is text in the window, and so is the hidden text that argues against it. It often works, and nothing enforces it."
         },
         {
           "key": "c",
-          "text": "A rule in AGENTS.md listing the vendored directory as off limits.",
+          "text": "AGENTS.md lists the vendored directory as off limits.",
           "correct": false,
-          "feedback": "AGENTS.md reaches the model as more context; it does not stop a write the model decides to make."
+          "feedback": "AGENTS.md reaches the model as more context. It cannot stop a write that the model decides to make."
         },
         {
           "key": "d",
-          "text": "An instruction to ask for confirmation before editing any file.",
+          "text": "The agent is told to ask for confirmation before it edits a file.",
           "correct": false,
-          "feedback": "The confirmation is requested by the same model that was persuaded; nothing outside the model enforces it."
+          "feedback": "The model that has just been persuaded would have to ask. Nothing outside the model makes it do so."
         }
       ],
-      "explanation": "Section 7: every control that matters lives outside the model's window: the network, IAM, the filesystem, a hook in the host. A read-only mount is enforced by the filesystem, so no text the model reads can switch it off; prompt rules, AGENTS.md lines and self-requested confirmations all depend on the model.",
+      "explanation": "Section 7: the controls that count stand outside the model. A read-only mount is enforced by the filesystem, so no text that the model reads can switch it off, as long as the agent has no root rights. A line in the prompt, a rule in AGENTS.md and a promise to ask all depend on the model.",
       "hints": [
-        "Ask which measure does not depend on the model choosing to obey."
+        "Which measure works even if the model does not want to obey?"
       ]
     },
     {
@@ -216,38 +216,38 @@
         "persistence"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "To save money, a team stops its c6i.xlarge agent box every evening and starts it every morning. Which statement about the morning after is correct?",
+      "updated": "2026-12-24",
+      "prompt": "To save money, a team stops its c6i.xlarge every evening and starts it again every morning. Which statement about the next morning is right?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The tmux session and the agent process are gone, the box has a new public IPv4 address unless an Elastic IP is attached, and its EBS volume was billed overnight.",
+          "text": "The tmux session and the agent's process are gone, the server has a new public IPv4 address unless it has an Elastic IP, and its disk was billed overnight.",
           "correct": true,
-          "feedback": "Right. A stop loses memory and the automatically assigned address, and EBS storage is charged while stopped."
+          "feedback": "Right. A stop clears the memory and gives the automatic address back, while the disk stays and is billed."
         },
         {
           "key": "b",
-          "text": "The tmux session is still there, because tmux sessions outlive disconnects.",
+          "text": "The tmux session is still there, because tmux sessions survive a lost connection.",
           "correct": false,
-          "feedback": "They outlive SSH disconnects, not a stopped machine: a stop loses everything in memory, the tmux server included."
+          "feedback": "They survive a lost SSH connection. A stopped machine loses everything in memory, and tmux lives there."
         },
         {
           "key": "c",
-          "text": "Nothing at all was billed overnight, because a stopped instance costs nothing.",
+          "text": "Nothing was billed overnight, because a stopped instance costs nothing.",
           "correct": false,
-          "feedback": "Instance usage stops, but the EBS volumes are still charged while the instance is stopped."
+          "feedback": "The hours of the instance are no longer billed. Its disk still is, and so is an Elastic IP if it has one."
         },
         {
           "key": "d",
-          "text": "The box keeps its address, because a stop is not a termination.",
+          "text": "The server keeps its automatic public address, because it was stopped and not deleted.",
           "correct": false,
-          "feedback": "The automatically assigned public IPv4 address is released at stop; a new one is assigned at start unless an Elastic IP is attached."
+          "feedback": "The automatic public address is given back at the stop. At the start, the server gets a new one."
         }
       ],
-      "explanation": "Section 6: stopping an instance loses its memory, so tmux and the agent end and the conversation comes back only through claude --continue; the instance gets a new public IPv4 address at start unless an Elastic IP is attached; and EBS volumes are billed while it is stopped (AWS, How EC2 instance stop and start works).",
+      "explanation": "Section 6: a stop clears the memory, so tmux and the agent end, and `claude --continue` brings back only the conversation. The public IPv4 address changes unless the server has an Elastic IP. The disks, and an Elastic IP, are billed while the server is stopped.",
       "hints": [
-        "Separate what lives in memory from what lives on disk.",
+        "Separate what lives in memory from what lives on the disk.",
         "Then ask what AWS still charges for a stopped instance."
       ]
     },
@@ -266,8 +266,8 @@
         "ec2"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A repository needs 16 GiB of memory, so the team picks a c6i.2xlarge at 0.34 dollars an hour (On-Demand, Linux, US East (N. Virginia), consulted October 2026). What does it cost for a 730-hour month left running, and for 176 working hours with the box stopped otherwise (instance hours only)?",
+      "updated": "2026-12-24",
+      "prompt": "A repository needs 16 GiB of memory, so the team rents a c6i.2xlarge at 0.34 dollars an hour (On-Demand, Linux, US East (N. Virginia), consulted 24 December 2026). What does the instance cost in a month of 730 hours if it is never stopped? And what does it cost if it runs only for 176 working hours?",
       "answer": {
         "parts": [
           {
@@ -284,10 +284,10 @@
           }
         ]
       },
-      "precision_note": "0.34 × 730 = 248.20 and 0.34 × 176 = 59.84, as the EC2 loop of snippets/remote_costs.py prices c6i.2xlarge (rate × MONTH_H, rate × WORK_H). Using the c6i.xlarge rate of 0.17 by mistake gives 124.10 and 29.92.",
-      "explanation": "Section 6: a server bill is the hourly rate times the hours it runs. At 0.34 dollars an hour, $0.34 \\times 730 = 248.20$ dollars for the month and $0.34 \\times 176 = 59.84$ for the working hours; the snippet prints the first.",
+      "precision_note": "0.34 × 730 = 248.20 and 0.34 × 176 = 59.84. With the rate of the c6i.xlarge, 0.17, the results would be 124.10 and 29.92.",
+      "explanation": "Section 6: the server costs its rate times its hours. For the whole month that is $0.34 \\times 730 = 248.20$ dollars, and for the working hours $0.34 \\times 176 = 59.84$.",
       "hints": [
-        "Multiply the hourly rate by the hours in each schedule."
+        "Multiply the hourly rate by the hours, once for each case."
       ]
     },
     {
@@ -305,29 +305,29 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "An illustrative agent task makes 40 calls to Claude Opus 4.6 (5 dollars per million input tokens, 25 per million output, as of early 2026), each with 60,000 input tokens and 2,000 output tokens. Price the task with no caching, and with 90% of each call's input read from the cache at 0.1 times the input price and the other 10% written to it at 1.25 times.",
+      "updated": "2026-12-24",
+      "prompt": "An agent task (illustrative sizes) makes 40 calls to Claude Opus 5.6, each with 60,000 input tokens and 2,000 output tokens. A million input tokens cost 4 dollars, and a million output tokens 20. What does the task cost without a cache? And what does it cost if 90% of each call's input is read from the cache, at 0.05 times the input price, and the other 10% is written to it, at 1.25 times?",
       "answer": {
         "parts": [
           {
             "label": "uncached",
-            "value": 14.0,
+            "value": 11.2,
             "tolerance": 0.005,
             "unit": "dollars"
           },
           {
             "label": "cached",
-            "value": 4.58,
+            "value": 3.23,
             "tolerance": 0.005,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "Uncached: 40 × 60,000 × 5 / 10^6 = 12.00 input + 40 × 2,000 × 25 / 10^6 = 2.00 output = 14.00. Cached: reads 40 × 54,000 × 0.5 / 10^6 = 1.08, writes 40 × 6,000 × 6.25 / 10^6 = 1.50, output 2.00, total 4.58, as task_cost(cache=True) in snippets/remote_costs.py computes with these sizes. Forgetting the writes gives 3.08; billing the uncached 10% at the base rate gives 4.28.",
-      "explanation": "Section 6: input is tokens times the rate, so the uncached task is $12.00 + 2.00 = 14.00$ dollars. Cached, the 54,000 read tokens per call cost 0.5 dollars per million and the 6,000 written tokens 6.25, so $1.08 + 1.50 + 2.00 = 4.58$ dollars.",
+      "precision_note": "Without a cache: 40 × 60,000 × 4 / 10^6 = 9.60 for input and 40 × 2,000 × 20 / 10^6 = 1.60 for output, 11.20 together. With it: reads 40 × 54,000 × 0.20 / 10^6 = 0.432, writes 40 × 6,000 × 5 / 10^6 = 1.20, output 1.60, 3.232 together. Forgetting the writes gives 2.03. Billing the written 10% at the plain input price gives 2.99.",
+      "explanation": "Section 6: tokens times the rate. Without a cache, the task costs $9.60 + 1.60 = 11.20$ dollars. With it, the 54,000 tokens that each call reads cost 0.20 dollars per million, and the 6,000 that it writes cost 5. That makes $0.43 + 1.20 + 1.60 = 3.23$ dollars.",
       "hints": [
-        "Price input and output separately and add them.",
-        "For the cached case, split each call's input into the read part (0.1 times 5 dollars per million) and the written part (1.25 times)."
+        "Price the input and the output separately, and add them.",
+        "With the cache, split each call's input: 54,000 tokens at 0.05 times 4 dollars per million, and 6,000 at 1.25 times 4 dollars."
       ]
     },
     {
@@ -345,18 +345,18 @@
         "egress"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A remote box that also serves build artefacts sends 250 GB a month to the internet. With AWS's free allowance and first-tier rate for US East (N. Virginia), consulted October 2026, what is the month's data-transfer-out charge, assuming nothing else in the account uses the allowance?",
+      "updated": "2026-12-24",
+      "prompt": "A remote server also hands out build results, and sends 250 GB a month to the internet. In US East (N. Virginia), AWS gives the first 100 GB a month free and then charges 0.09 dollars per GB (consulted 24 December 2026). Nothing else in the account uses the free amount. What does the traffic cost in that month?",
       "answer": {
         "value": 13.5,
         "tolerance": 0.005,
         "unit": "dollars"
       },
-      "precision_note": "(250 − 100) × 0.09 = 13.50, as egress() in snippets/remote_costs.py computes. Charging every GB, 250 × 0.09, gives the wrong 22.50.",
-      "explanation": "Section 6: the first 100 GB a month of data transfer out to the internet is free and the next tier costs 0.09 dollars per GB, so $(250 - 100) \\times 0.09 = 13.50$ dollars.",
+      "precision_note": "(250 − 100) × 0.09 = 13.50. Charging all 250 GB would give 22.50.",
+      "explanation": "Section 6: the first 100 GB are free, and the rest costs 0.09 dollars per GB, so the traffic costs $(250 - 100) \\times 0.09 = 13.50$ dollars.",
       "hints": [
-        "Subtract the free allowance before applying the rate.",
-        "The allowance is 100 GB a month; the rate is 0.09 dollars per GB."
+        "Subtract the free amount before you apply the rate.",
+        "The first 100 GB are free, and each further GB costs 0.09 dollars."
       ]
     },
     {
@@ -374,32 +374,32 @@
         "hooks"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "An agent on the remote box needs a permission decision while the engineer is out. Put the steps of the round trip in order, from the agent stopping to the reply arriving in its session.",
+      "updated": "2026-12-24",
+      "prompt": "The agent needs to know which of two file names you prefer, and you are out. It asks in the conversation, and no permission prompt is open. Put the steps of the round trip in order, from the question to your answer in the session.",
       "items": [
         {
           "key": "a",
-          "text": "Holding the reply, the bridge checks that the pane is still running the agent."
+          "text": "The bridge holds the reply and checks that the pane is still running the agent."
         },
         {
           "key": "b",
-          "text": "The Notification hook fires and posts to the engineer's chat."
+          "text": "The Notification hook fires and posts to your chat."
         },
         {
           "key": "c",
-          "text": "The agent waits on a permission prompt."
+          "text": "The agent ends its turn with a question and waits."
         },
         {
           "key": "d",
-          "text": "The bridge, long-polling getUpdates, receives the reply and checks the chat id."
+          "text": "The bridge's long poll returns the reply, and the bridge checks which chat it comes from."
         },
         {
           "key": "e",
-          "text": "The engineer answers from the phone."
+          "text": "You answer from the phone."
         },
         {
           "key": "f",
-          "text": "The bridge types the reply with send-keys -l, then sends Enter."
+          "text": "The bridge types the reply with `send-keys -l` and then sends Enter."
         }
       ],
       "answer": [
@@ -410,7 +410,7 @@
         "a",
         "f"
       ],
-      "explanation": "Section 5: the agent blocks on a prompt, the Notification hook reports it, the engineer replies, the bridge's long poll picks the reply up and keeps it only if it comes from the allowed chat, checks that the agent is still the pane's program (section 9), and types it literally before pressing Enter.",
+      "explanation": "Section 5: the agent waits, and the Notification hook reports it. You answer. The bridge's long poll picks the answer up, and keeps it only if it comes from the allowed chat. Then the bridge checks that the agent is still running in the pane, types the text literally and presses Enter. With a permission prompt open, that Enter could confirm the highlighted choice, so the bridge would have to type nothing.",
       "hints": [
         "Start with what makes the agent need a person, and end with the keystrokes in the pane."
       ]
@@ -430,8 +430,8 @@
         "notifications"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Match each event of a remote session to the mechanism that handles it in a Claude Code setup like the post's. One mechanism matches no event.",
+      "updated": "2026-12-24",
+      "prompt": "Match each event of a remote session to the mechanism that handles it, in a Claude Code setup like the post's. One mechanism is left over.",
       "left": [
         {
           "key": "a",
@@ -439,21 +439,21 @@
         },
         {
           "key": "b",
-          "text": "The agent waits on a permission prompt"
+          "text": "The agent waits at a permission prompt"
         },
         {
           "key": "c",
-          "text": "An error the agent cannot resolve"
+          "text": "The agent meets an error that it cannot resolve"
         },
         {
           "key": "d",
-          "text": "The engineer's reply must reach the running session"
+          "text": "Your typed answer has to reach the running session"
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "A call to a notify_user tool the agent was given"
+          "text": "A call to `notify_user`, a tool that the agent was given"
         },
         {
           "key": "b",
@@ -461,15 +461,15 @@
         },
         {
           "key": "c",
-          "text": "tmux send-keys -l from the bridge"
+          "text": "`tmux send-keys -l`, run by the bridge"
         },
         {
           "key": "d",
-          "text": "The Notification hook, matching permission_prompt"
+          "text": "The Notification hook with the matcher `permission_prompt`"
         },
         {
           "key": "e",
-          "text": "A PreToolUse hook that blocks the command"
+          "text": "A PreToolUse hook that blocks a command"
         }
       ],
       "answer": {
@@ -478,9 +478,9 @@
         "c": "a",
         "d": "c"
       },
-      "explanation": "Section 5: Stop fires when Claude finishes responding (complete); Notification fires on a notification, and its permission_prompt type marks a blocked agent; the third event is an explicit notify_user call; the reply goes in through send-keys -l. A PreToolUse hook is section 7's deny-list, which blocks a command rather than notifying anyone.",
+      "explanation": "Section 5: Stop fires when Claude finishes responding. Notification with `permission_prompt` reports a waiting approval. An error that the agent cannot resolve is reported by the agent itself, through `notify_user`. The bridge types your answer with `send-keys -l`. The PreToolUse hook is left over: it is the deny-list of Section 7, which blocks a command and notifies nobody.",
       "hints": [
-        "Two events map straight onto hook events; one needs the agent to act; one is the bridge's job."
+        "Two events belong to hooks. For one the agent itself has to act, and one is the bridge's work."
       ]
     },
     {
@@ -499,18 +499,18 @@
         "security-group"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In one sentence: why does the post's chat bridge receive replies by long-polling the Telegram Bot API's getUpdates instead of registering a webhook?",
+      "updated": "2026-12-24",
+      "prompt": "In one sentence: why does the post's chat bridge fetch replies by long polling (`getUpdates` of the Telegram Bot API) and not through a webhook?",
       "answer": {
-        "model": "A webhook needs Telegram to reach the server on an inbound HTTPS port, while long polling is an outbound request from the server, so the box keeps SSH as its single inbound rule.",
+        "model": "A webhook needs an inbound HTTPS port so that Telegram can reach the server, while long polling is a request that goes out from the server, so SSH stays the only inbound rule.",
         "accept": [
-          "^(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might)\\b)(?=[\\s\\S]*\\b(web ?hooks?|poll\\w*|getupdates)\\b)(?=[\\s\\S]*\\b(needs?|requires?|opens?|keeps?|means?|would|avoids?|has to|have to|must|uses?|is|are|only|stays?|leaves?|lets?|allows?|preserves?|adds?|calls?|connects?|reach\\w*|makes?|works?|goes|initiat\\w*)\\b)(?=[\\s\\S]*(\\binbound\\b|\\bincoming\\b|\\bopen\\w*\\b[^.;]{0,30}\\bports?\\b|\\bports?\\b[^.;]{0,20}\\bopen\\b|\\blisten\\w*|\\bexpos\\w*|\\b(one|single|only) (inbound )?rule\\b|\\bfirewall\\b|\\bsecurity group\\b|\\bfrom outside\\b|\\bconnects? in\\b|\\bcalls? in\\b))(?![\\s\\S]*\\bpoll\\w*\\b(?:(?!web ?hook|\\bnot\\b|n't|\\bnever\\b|\\bno\\b|\\bwithout\\b)[^.;]){0,40}\\b(needs?|requires?|opens?|exposes?|uses?|takes?|adds?)\\b(?:(?!\\bnot\\b|\\bno\\b)[^.;]){0,30}\\b(an? |another |extra |new |its own )?(inbound|incoming|open|listening|exposed)\\b)(?![\\s\\S]*\\bpoll\\w*\\b(?:(?!web ?hook|\\bnot\\b|n't)[^.;]){0,20}\\b(is|are)\\b(?:(?!\\bnot\\b)[^.;]){0,10}\\b(inbound|incoming)\\b)(?![\\s\\S]*\\bweb ?hooks?\\b[^.;]{0,30}\\b(is|are|only|just|stays?)\\b[^.;]{0,12}\\boutbound\\b)(?![\\s\\S]*\\bweb ?hooks?\\b[^.;]{0,30}\\b(needs?|requires?|opens?)\\s+no\\b)(?![\\s\\S]*\\bweb ?hooks?\\b[^.;]{0,30}\\b(does not|doesn't|do not|don't|never|would not|wouldn't)\\s+(need|require|open|add|use)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(?:poll\\w*|getupdates)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,45}\\b(?:needs?|requires?|opens?|exposes?|uses?|has|keeps?|adds?|lets?|allows?|leaves?)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,40}\\b(?:inbound|incoming|ports?|connect\\w* in|connect to|come in|through the (?:firewall|security group))\\b)(?![\\s\\S]*\\b(?:poll\\w*|getupdates)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,15}\\b(?:is|are|comes?)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,12}\\b(?:inbound|incoming|in)\\b)(?![\\s\\S]*\\bweb ?-?hooks?\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|single|one|cannot|less|instead|poll\\w*)\\b|n't)[^.;,]){0,35}\\b(?:outbound|outgoing|goes out|go out|calls? out)\\b)(?![\\s\\S]*\\bweb ?-?hooks?\\b(?:(?!\\bpoll)[^.;,]){0,20}\\b(?:(?:needs?|requires?|opens?|uses?) no|without|(?:does not|do not|would not|never|doesn't|don't|wouldn't) (?:need|require|open|use|expose|add))\\b)(?![\\s\\S]*\\bweb ?-?hooks?\\b(?:(?!\\bpoll)[^.;,]){0,25}\\b(?:uses?|over|through|via|shares?|on)\\b[^.;,]{0,12}\\bssh\\b)(?=[\\s\\S]*\\bweb ?-?hooks?\\b[^.;]{0,70}\\b(?:inbound|incoming|ports?|rules?|exposed?|exposes|(?:comes?|connects?|reach\\w*|calls?) (?:in|to|into)|open to)\\b(?! (?:messages?|replies|texts?|updates?))|[\\s\\S]*\\b(?:(?:poll\\w*|getupdates)|server|bridge|bot|we|it)\\b[^.;]{0,45}\\b(?:outgoing|outbound|goes out|go out|going out|calls? out|(?:connects?|talks?) to telegram|asks? telegram|fetch\\w* from telegram|(?:opens?|starts?|makes?) the (?:connection|request) itself)\\b|[\\s\\S]*(?:\\b(?:no|not|never|nothing|without|avoid\\w*|only|single|one|another|extra|second)\\b|n't)[^.;]{0,45}\\b(?:ports?|inbound|incoming|rules?|connects? to|connects? in|comes? in|reach\\w* (?:the|our|your) server)\\b(?! (?:messages?|replies|texts?|updates?)))(?=(?:\\S+\\s+){3}\\S)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Section 5: the Bot API offers two mutually exclusive ways to receive updates, getUpdates long polling or a webhook, which needs an inbound HTTPS port (443, 80, 88 or 8443). Polling is opened from the server, so section 2's one inbound rule, for SSH, stays the only one.",
+      "explanation": "Section 5: the Bot API offers two ways to receive messages, and a bot uses one or the other. A webhook needs an inbound HTTPS port (443, 80, 88 or 8443). A long poll is opened from the server, so the one inbound rule, for SSH, stays the only one.",
       "hints": [
-        "Ask which side opens the connection in each method.",
-        "Recall how many inbound rules section 2 allows."
+        "Who opens the connection in each of the two ways?",
+        "How many inbound rules does Section 2 allow?"
       ]
     },
     {
@@ -527,47 +527,17 @@
         "tmux"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Which flag of tmux send-keys turns off key-name lookup, so that a chat reply is typed into the pane as the text it is?",
+      "updated": "2026-12-24",
+      "prompt": "Which flag tells `tmux send-keys` not to look for key names, so that a chat reply is typed into the pane exactly as it was written?",
       "answer": {
         "model": "-l",
         "accept": [
           "^(?![\\s\\S]*\\b(not|never|without|instead of|rather than|isn't|no)\\s+(the\\s+)?[`'\\\"]?-l(?![\\w-]))(?![\\s\\S]*(?:^|[\\s`'\\\"(,/])-(?![lt]\\b)[a-z]\\b)(?=[\\s\\S]*(?:^|[\\s`'\\\"(])-l(?![\\w-]))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Section 5: send-keys first looks each argument up as a key name; -l disables the lookup and sends the argument as literal characters, which is why the bridge's loop passes it.",
+      "explanation": "Section 5: send-keys first looks each argument up as a key name. The flag `-l` (literal) turns that off, and the text arrives as plain characters.",
       "hints": [
-        "Look at the bridge loop's first send-keys line."
-      ]
-    },
-    {
-      "id": "ctx-027-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3",
-        "o5"
-      ],
-      "section": "5",
-      "est_minutes": 12,
-      "tags": [
-        "chat-bridge",
-        "tmux"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "`bridge_commands` turns one chat update into the `tmux` commands that type it into the agent's pane, by the rules in its docstring. The starter types a stranger's message and an empty one, looks the text up as a key name (or, if it starts with a dash, as flags), and sends Enter in the same call. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def bridge_commands(update, allowed_chat, pane_command, session):\n    \"\"\"Return the tmux commands (argument lists) that put one chat reply into the agent's session.\n\n    update is {\"chat_id\": int, \"text\": str}. Return [] unless the message comes from allowed_chat, the pane is\n    running the agent (pane_command == \"claude\") and the text is not empty. Otherwise return two commands: the\n    text typed literally (no key-name lookup, never read as a flag), then Enter on its own.\n    \"\"\"\n    text = update[\"text\"]\n    if pane_command != \"claude\":\n        return []\n    return [[\"tmux\", \"send-keys\", \"-t\", session, text, \"Enter\"]]\n",
-      "solution": "def bridge_commands(update, allowed_chat, pane_command, session):\n    \"\"\"Return the tmux commands (argument lists) that put one chat reply into the agent's session.\n\n    update is {\"chat_id\": int, \"text\": str}. Return [] unless the message comes from allowed_chat, the pane is\n    running the agent (pane_command == \"claude\") and the text is not empty. Otherwise return two commands: the\n    text typed literally (no key-name lookup, never read as a flag), then Enter on its own.\n    \"\"\"\n    text = update[\"text\"]\n    if update[\"chat_id\"] != allowed_chat or pane_command != \"claude\" or not text:\n        return []\n    return [[\"tmux\", \"send-keys\", \"-t\", session, \"-l\", \"--\", text],\n            [\"tmux\", \"send-keys\", \"-t\", session, \"Enter\"]]\n",
-      "tests": "def _target(cmd):\n    return cmd[cmd.index(\"-t\") + 1]\n\n\nOK = {\"chat_id\": 42, \"text\": \"yes, merge it\"}\ncmds = bridge_commands(OK, 42, \"claude\", \"proj-x\")\nassert len(cmds) == 2, cmds\ntyped, enter = cmds\nassert typed[:2] == [\"tmux\", \"send-keys\"] and _target(typed) == \"proj-x\", typed\nassert \"-l\" in typed and typed[-1] == \"yes, merge it\" and \"Enter\" not in typed, typed\nassert enter[:2] == [\"tmux\", \"send-keys\"] and _target(enter) == \"proj-x\", enter\nassert enter[-1] == \"Enter\" and \"-l\" not in enter, enter\n\n# a stranger's message, a pane that is not the agent, an empty reply: nothing is typed\nassert bridge_commands({\"chat_id\": 7, \"text\": \"rm -rf ~\"}, 42, \"claude\", \"proj-x\") == []\nassert bridge_commands(OK, 42, \"bash\", \"proj-x\") == []\nassert bridge_commands({\"chat_id\": 42, \"text\": \"\"}, 42, \"claude\", \"proj-x\") == []\n\n# a reply that looks like a key name is still typed as text\ntyped, _ = bridge_commands({\"chat_id\": 42, \"text\": \"C-c\"}, 42, \"claude\", \"acme-api\")\nassert \"-l\" in typed and typed[-1] == \"C-c\" and _target(typed) == \"acme-api\", typed\n# a reply that starts with a dash is still text: \"--\" ends the options before it\ntyped, _ = bridge_commands({\"chat_id\": 42, \"text\": \"-R hi\"}, 42, \"claude\", \"acme-api\")\nassert typed[-2:] == [\"--\", \"-R hi\"], typed\nprint(\"all tests passed\")\n",
-      "explanation": "Section 5 and section 9: the bridge accepts the engineer's chat only, checks that the pane still runs the agent, types the reply with -l so tmux does no key-name lookup, after -- so a leading dash is not read as a flag, and sends Enter as a separate key. Anything else returns no commands.",
-      "hints": [
-        "Read the docstring's three conditions and check that each one is tested.",
-        "The literal text and the Enter key are two separate send-keys calls, and only the first takes -l.",
-        "A reply such as -R hi would be parsed as options unless something ends the options first."
+        "Look at the bridge loop: the line that types the reply has it, and the line that sends Enter does not."
       ]
     },
     {
@@ -586,41 +556,41 @@
         "setup"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A four-person team at a payments company runs coding agents on laptops. Its integration tests need about 14 GB of memory and a local Postgres, agent tasks often run 30 to 60 minutes, and compliance forbids cloud credentials on laptops. Decide whether to move the agents to a remote server, and specify the minimum stack: the machine, how people log in, the network rule, the identity of the box, where the agent runs and how a session survives a closed laptop.",
+      "updated": "2026-12-24",
+      "prompt": "A team of four at a payments company runs coding agents on laptops. The integration tests need about 14 GB of memory and a local Postgres. Agent tasks often take 30 to 60 minutes. Compliance forbids cloud credentials on laptops. Decide whether the agents should move to a remote server, and specify the smallest setup that does the job: the machine, how people log in, the network rule, the identity of the server, where the agent runs, and how a session survives a closed laptop.",
       "kind": "design",
       "answer_length": "half a page",
-      "solution": "**Decision.** Remote pays here on three of section 1's four counts: tasks long enough to outlive a closed laptop, tests that need more memory than a laptop spares, and a compliance rule that is exactly the separation of compute from credentials. It would not pay for short edit-and-test loops, so those can stay local.\n\n**Machine.** A box with at least 16 GiB of memory, such as a c6i.2xlarge (8 vCPUs, 16 GiB), or one per person if tasks overlap; Ubuntu 24.04.\n\n**Login.** Keys only, no passwords, no root login, a non-default port, fail2ban, MFA, checked with sshd -t before a restart and tested from a second session; or EC2 Instance Connect so no long-lived key sits on a laptop.\n\n**Network.** A security group with one inbound rule, SSH from the office range or a bastion, never 0.0.0.0/0; outbound HTTPS for the model API and registries.\n\n**Identity.** An IAM instance role scoped to what the work needs, giving the box temporary credentials, so no access keys exist on the box or a laptop; staging credentials only, production through CI/CD; a deploy key per repository.\n\n**Agent and persistence.** The agent installed on the server, its API key readable by the agent user only, running inside one tmux session per project; tmux attach from any client, VS Code Remote - SSH for editing, and claude --continue if the process ever ends.",
+      "solution": "**Decision.** Going remote pays here, for three of the four reasons in Section 1. The tasks are long enough to outlive a closed laptop, the tests need more memory than a laptop can spare, and the compliance rule asks for exactly the separation of compute from credentials. Quick cycles of edit and test can stay local, without cloud credentials.\n\n**Machine.** At least 16 GiB of memory, for example a c6i.2xlarge (8 vCPUs, 16 GiB) with Ubuntu 24.04. If tasks overlap, take a larger machine or one per person, because one test run alone needs 14 GB.\n\n**Login.** An ordinary user without `sudo` for the agent, beside an administrator that stays with the team. SSH with keys only, no passwords, no root login, a port other than 22, `fail2ban` and MFA. To change the port safely, open it in the security group first, check the file with `sshd -t`, run `systemctl daemon-reload` and restart `ssh.socket`, and stay logged in until a second session has come in. EC2 Instance Connect is the alternative, and leaves no long-lived key on a laptop.\n\n**Network.** A security group with one inbound rule: SSH from the office range or a bastion host, never from 0.0.0.0/0. HTTPS and, for the deploy keys, SSH go out, to the model API and the package registries.\n\n**Identity.** An instance role that grants only what the work needs. It gives the server temporary credentials, so no access key is stored on the server or on a laptop. The agent has staging credentials only, production is reached through CI/CD, and each repository has its own deploy key.\n\n**Agent and persistence.** The agent runs on the server, in one tmux session per project, and its API key is readable by its own user only. Any client attaches with `tmux attach`, or edits through VS Code Remote - SSH. If the process ends, `claude --continue` brings the conversation back.",
       "rubric": [
         {
-          "criterion": "Decides for remote with reasons tied to task length, machine size and credential separation, and names a case that stays local",
+          "criterion": "Decides for the remote server, with reasons from task length, memory and the separation of credentials, and names work that stays local",
           "points": 2
         },
         {
-          "criterion": "Sizes the machine to the memory need (at least 16 GiB) and names an instance or equivalent",
+          "criterion": "Chooses a machine with at least 16 GiB of memory and names an instance type or an equivalent",
           "points": 1
         },
         {
-          "criterion": "Key-only SSH with the other hardening, or EC2 Instance Connect, and a safe way to change the port",
+          "criterion": "SSH with keys only and further hardening, or EC2 Instance Connect, and a safe way to change the port",
           "points": 2
         },
         {
-          "criterion": "One inbound rule from a known range; everything else outbound",
+          "criterion": "One inbound rule, for SSH from a known range, and everything else outbound",
           "points": 1
         },
         {
-          "criterion": "A scoped instance role instead of stored keys, staging credentials only, a deploy key",
+          "criterion": "A narrow instance role and no stored keys, staging credentials only, and a deploy key",
           "points": 2
         },
         {
-          "criterion": "The agent in a tmux session per project, reattached from any client, with a way back if the process ends",
+          "criterion": "One tmux session per project with the agent inside, reachable from any client, and a way back if the process ends",
           "points": 2
         }
       ],
-      "explanation": "Sections 1 and 3: the decision rests on task length, machine size, devices and credential separation, and the minimum stack is a right-sized VM, hardened SSH, one inbound rule, a scoped instance role and the agent inside tmux.",
+      "explanation": "Sections 1 and 3: the decision follows from the length of the tasks, the memory they need and the place of the credentials. The smallest setup is a machine of the right size, hardened SSH, one inbound rule, a narrow instance role, and the agent inside tmux.",
       "hints": [
-        "Check each of section 1's reasons against the team's situation before designing anything.",
-        "Then walk section 3's steps in order and say what each one becomes for this team."
+        "Compare each reason of Section 1 with the team's situation before you design anything.",
+        "Then go through the steps of Section 3 in order, and say what each one becomes for this team."
       ]
     },
     {
@@ -640,40 +610,40 @@
         "chat-bridge"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "connects": [
         "ctx-023"
       ],
-      "prompt": "Post 23 tags every piece of content as system, user or external, and names four defences, D1 to D4. Apply them to the remote box's chat bridge: which messages are user content and which are external, what each defence becomes on this box, and what goes wrong if the bridge skips the tagging.",
+      "prompt": "Post 23 gives every piece of content one of three tags, system, user or external, and names four defences, D1 to D4. Apply them to the chat bridge of the remote server. Which messages are user content, and which are external? What does each defence become on this server? And what goes wrong if the bridge does not tag at all?",
       "kind": "connect",
       "answer_length": "one paragraph",
-      "solution": "The bridge sets the tag from the channel, never from the text: a message from the engineer's own chat id is `user` content and may instruct the agent; a message from any other chat, and anything quoted from a web page or email, is `external` and is data only. D3 (filter at trust boundaries) is the chat-id check itself: external messages never reach send-keys. D1 (the model is not the permission system) is the PreToolUse deny-list hook and the person who answers a permission prompt through the Notification hook, checks the model cannot rewrite. D2 (constrain each tool's blast radius) is the scoped instance role, read-only mounts and staging-only credentials, which bound what any command can do. D4 (never merge attacker text into trusted context) means a stranger's message must never be saved as a rule in memory or AGENTS.md. Without the tagging, anyone who finds the bot can type instructions straight into an agent with a shell, the attack post 23 describes with a far shorter chain.",
+      "solution": "The tag comes from the channel, never from the text. A message from your own private chat is `user` content and may instruct the agent. A message from any other chat is `external`, and so is anything quoted from a web page or an email: it is data only. D1 (the model is not the permission system) is the deny-list hook, and also the person who answers a permission prompt over SSH, where the menu is visible. A typed reply from the bridge is no such answer, because its Enter can confirm the highlighted choice. D2 (constrain what each tool can do) is the narrow instance role, the read-only mounts and the staging credentials. They limit the damage of any command. D3 (filter at trust boundaries) is the check of the chat id: an external message never reaches send-keys. D4 (never merge an attacker's text into trusted context) means that a stranger's message is never saved as a rule in memory or in AGENTS.md. Without the tags, anybody who finds the bot can type instructions into an agent with a shell. The attacks of post 23 needed a hidden text that the agent happened to read, and here a chat message is enough.",
       "rubric": [
         {
-          "criterion": "Tags by channel: the allowed chat id is user, everything else external",
+          "criterion": "Tags by channel: the allowed chat is user, everything else is external",
           "points": 2
         },
         {
-          "criterion": "Maps D3 to the bridge's chat-id check before send-keys",
+          "criterion": "D3 is the check of the chat id before send-keys",
           "points": 1
         },
         {
-          "criterion": "Maps D1 to checks outside the model (hook, human approval) and D2 to role, mounts, staging credentials",
+          "criterion": "D1 is a check outside the model (the hook, a person at the permission prompt), and D2 is the role, the mounts and the staging credentials",
           "points": 2
         },
         {
-          "criterion": "Maps D4 to not writing external text into memory or rules files",
+          "criterion": "D4 is not writing external text into memory or rules files",
           "points": 1
         },
         {
-          "criterion": "States the failure: a stranger's text reaches an agent with a shell",
+          "criterion": "Names the failure: a stranger's text reaches an agent with a shell",
           "points": 1
         }
       ],
-      "explanation": "Section 7 applies post 23's trust tag to the bridge: the engineer's chat is user, any other sender external and never typed into the session; the hook and human approval are D1, the role, mounts and staging credentials D2, the chat-id check D3.",
+      "explanation": "Section 7: your own chat has the tag user, and any other sender is external and never typed into the session. The hook is D1, the role, the mounts and the staging credentials are D2, the check of the chat is D3, and keeping strangers' text out of memory is D4.",
       "hints": [
-        "Start from how post 23 decides a tag: by the channel, not the content.",
-        "Then take D1 to D4 in turn and find the control on the box that plays each part."
+        "How does post 23 decide on a tag: by the channel or by the content?",
+        "Then take D1 to D4 one by one, and find the control on the server that plays each part."
       ]
     },
     {
@@ -692,39 +662,39 @@
         "decision"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A manager proposes moving the team's agents to c6i.xlarge boxes to cut costs, citing the laptops' price. Using the post's figures (124.10 dollars a month for a c6i.xlarge left running, 443.52 dollars of illustrative model spend for 88 cached tasks), which conclusion is sound?",
+      "updated": "2026-12-24",
+      "prompt": "A manager wants to move the team's agents to a remote server to cut costs, because a server is cheaper than new laptops. A c6i.xlarge that is never stopped costs 124.10 dollars a month. The team's 88 cached tasks a month (illustrative) cost 304.13 dollars for the model. Which conclusion is sound?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The server is a minor line next to the model bill; the move is justified by the workflow, and a cost cut has to come from caching, compression or smaller sub-agent budgets.",
+          "text": "The move adds the server's bill and leaves the model's unchanged. The reason for it has to be the workflow, and savings have to come from the cache, compression or smaller budgets for sub-agents.",
           "correct": true,
-          "feedback": "Right. At these sizes the model costs several times the server, so the server choice barely moves the total."
+          "feedback": "Right. The model's bill is the larger one here, and it does not depend on where the agent runs."
         },
         {
           "key": "b",
-          "text": "The move cuts costs, because a 124.10-dollar server is cheaper than a laptop.",
+          "text": "The move cuts costs, because 124.10 dollars a month is less than the price of a laptop.",
           "correct": false,
-          "feedback": "The comparison leaves out the model bill, which is the same wherever the agent runs and dominates the total."
+          "feedback": "This leaves out the model's bill, which stays the same. And people still need a laptop to reach the server."
         },
         {
           "key": "c",
-          "text": "The move doubles costs, because the server bill is added on top of an unchanged model bill.",
+          "text": "The move doubles the costs, because the server's bill comes on top of an unchanged model bill.",
           "correct": false,
-          "feedback": "124.10 on top of 443.52 is about 28% more, not double, and stopping the box outside working hours brings it to 29.92."
+          "feedback": "It does come on top, but 124.10 on 304.13 is about 41% more, and not double. With 176 working hours it is 29.92 dollars, about 10% more."
         },
         {
           "key": "d",
-          "text": "The model bill falls on the server, because calls from a data centre are billed at a lower rate.",
+          "text": "The move makes the model cheaper, because calls from a data centre are billed at a lower rate.",
           "correct": false,
-          "feedback": "The per-token price does not depend on where the call comes from; the same provider is reached from either place."
+          "feedback": "The price per token does not depend on where the call comes from."
         }
       ],
-      "explanation": "Section 6: at the illustrative sizes the model costs 443.52 dollars a month against 124.10 for a c6i.xlarge left running, or 29.92 for working hours. The savings over a laptop are not the point; the workflow is, and the model's own levers (caching, compression, sub-agent budgets) are what cut the bill.",
+      "explanation": "Section 6: the model charges the same wherever the agent runs, 304.13 dollars here, and the server comes on top, with 124.10 dollars or with 29.92 for working hours only. What you buy is the workflow. The model's bill falls with the cache, compression and budgets for sub-agents.",
       "hints": [
-        "Add the two bills and see which one the server choice changes.",
-        "Ask which of the two bills depends on where the agent runs."
+        "Which of the two bills depends on where the agent runs?",
+        "Add them up before and after the move."
       ]
     }
   ]

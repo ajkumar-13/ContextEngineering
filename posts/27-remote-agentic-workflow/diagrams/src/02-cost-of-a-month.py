@@ -4,10 +4,9 @@ Run from the series root:  uv run python posts/27-remote-agentic-workflow/diagra
 Writes posts/27-remote-agentic-workflow/diagrams/02-cost-of-a-month.svg.
 
 Where every number comes from: remote_costs.py, imported, its values asserted against what it prints
-and what section 6 quotes. Server bars are cited hourly or monthly rates times hours (AWS "Amazon EC2 On-Demand
-Pricing", US East (N. Virginia), Linux; Hetzner "Price adjustment", US locations from 15 June 2026; both consulted
-October 2026): solid outlines. The model bar rests on illustrative task sizes on cited Claude Opus 4.6 prices
-(as of early 2026): dashed outline, and the legend says so.
+and what section 6 quotes. Server bars are cited hourly rates times hours (AWS "Amazon EC2 On-Demand Pricing", US
+East (N. Virginia), Linux, consulted 24 December 2026): solid outlines. The model bars rest on illustrative task
+sizes on cited Claude Opus 5.6 prices (post 05): dashed outline, and the legend says so.
 """
 import runpy
 import sys
@@ -23,28 +22,27 @@ BODY = (POST / "index.md").read_text(encoding="utf-8")
 
 H = M["MONTH_H"]
 xl, big = M["EC2"]["c6i.xlarge"][2], M["EC2"]["c6i.4xlarge"][2]
-assert (xl, big, M["HETZNER_CPX31"], M["WORK_H"], round(H)) == (0.17, 0.68, 73.49, 176, 730)
+assert (xl, big, M["WORK_H"], round(H)) == (0.17, 0.68, 176, 730)
 r, w, o = M["task_cost"](cache=True)
-model = M["TASKS"] * (r + w + o)
+model, few = M["TASKS"] * (r + w + o), M["FEW_TASKS"] * (r + w + o)
 ROWS = [  # label, dollars a month, cited (solid) or illustrative (dashed)
     ("c6i.4xlarge, all month", big * H, True),
     ("Model, 88 tasks", model, False),
     ("c6i.xlarge, all month", xl * H, True),
-    ("Hetzner CPX31", M["HETZNER_CPX31"], True),
+    ("Model, 10 tasks", few, False),
     ("c6i.xlarge, working hours", xl * M["WORK_H"], True),
 ]
-assert [f"{v:.2f}" for _, v, _ in ROWS] == ["496.40", "443.52", "124.10", "73.49", "29.92"]
-assert M["TASKS"] == 88
-for phrase in ("496.40", "443.52", "124.10", "73.49", "29.92", "The figure below sets the month side by side."):
+assert [f"{v:.2f}" for _, v, _ in ROWS] == ["496.40", "304.13", "124.10", "34.56", "29.92"]
+assert (M["TASKS"], M["FEW_TASKS"]) == (88, 10)
+for phrase in ("496.40", "304.13", "124.10", "34.56", "29.92", "88 tasks cost 304.13 dollars", "Ten tasks cost 34.56 dollars"):
     assert phrase in BODY, phrase
 
 desc = ("Five horizontal bars of dollars per month on one axis from 0 to 500. Solid, from cited rates: a "
-        "c6i.4xlarge left running all month, 496.40; a c6i.xlarge all month, 124.10; a Hetzner CPX31, 73.49; a "
-        "c6i.xlarge stopped outside 176 working hours, 29.92. Dashed, from illustrative task sizes: the model "
-        "bill for 88 thirty-minute tasks on Claude Opus 4.6 with caching, 443.52.")
-fig = Figure("02-cost-of-a-month", "The model bill outweighs a right-sized server", desc,
-             subtitle="Dollars a month: EC2 US East and Hetzner US rates, October 2026; Claude Opus 4.6 as of "
-                      "early 2026.",
+        "c6i.4xlarge left running all month, 496.40; a c6i.xlarge all month, 124.10; a "
+        "c6i.xlarge stopped outside 176 working hours, 29.92. Dashed, from illustrative task sizes on Claude "
+        "Opus 5.6 with caching: the model bill for 88 thirty-minute tasks, 304.13, and for 10, 34.56.")
+fig = Figure("02-cost-of-a-month", "Either bill can be the larger one", desc,
+             subtitle="Dollars a month at rates of 24 December 2026: EC2 in US East, and Claude Opus 5.6 with a cache.",
              data_w=True)
 
 X0, X1, HI = 256, 840, 500
@@ -73,5 +71,5 @@ for k, (label, v, cited) in enumerate(ROWS):
         fig.outline(bar, "ink", width=1.5, dash=None if cited else "proj")
         fig.text(bar.right + 12, y + 21, f"{v:.2f}", "value", snap=False)
 
-fig.caption("Only a large instance left running rivals the model; the right-sized box is a fraction of it.")
+fig.caption("In a busy month the model costs more than a c6i.xlarge. In a quiet one, the idle server does.")
 fig.write()

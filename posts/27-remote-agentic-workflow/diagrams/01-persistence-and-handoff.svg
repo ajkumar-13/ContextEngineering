@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-persistence-and-handoff-title" aria-describedby="ctx-01-persistence-and-handoff-desc">
 <title id="ctx-01-persistence-and-handoff-title">One session, three clients, no restart</title>
-<desc id="ctx-01-persistence-and-handoff-desc">A time line from left to right with no clock times. Three client lanes sit above two bars. Laptop: attached from the start, when it creates the session and starts the task, until the lid closes. Phone: a notification that the agent is blocked, sent up from the session by the Notification hook, then a reply sent through the chat bridge, which types it into the session, then a notification that the task is complete, sent by the Stop hook. Second computer: VS Code attaches after that and stays attached. Below, the tmux session on the server runs from start to end without a break, and the agent's task runs inside it from the start until it completes.</desc>
+<desc id="ctx-01-persistence-and-handoff-desc">A time line from left to right with no clock times. Three client lanes sit above two bars. Laptop: attached from the start, when it creates the session and starts the task, until the lid closes. Phone: a notification that the agent has a question and waits, sent up from the session by the Notification hook, then a reply sent through the chat bridge, which types it into the session, then a notification that the task is complete, sent by the Stop hook. Second computer: VS Code attaches after that and stays attached. Below, the tmux session on the server runs from start to end without a break, and the agent's task runs inside it from the start until it completes.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -139,7 +139,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="450">One session, three clients, no restart</text>
-<text x="40" y="76" class="t-subtitle" data-w="731">A working day on the remote box: clients attach and leave while the tmux session and the task run on.</text>
+<text x="40" y="76" class="t-subtitle" data-w="712">One task on the remote server: clients attach and leave while the tmux session and the task run on.</text>
 <text x="40" y="148" class="t-label" data-w="48">Laptop</text>
 <path d="M232,144 L920,144" class="s-grid w075 nofill"/>
 <text x="40" y="220" class="t-label" data-w="44">Phone</text>
@@ -153,7 +153,7 @@
 <path d="M512,210 L518,216 L512,222 L506,216 Z" class="f-ink s-surface w1"/>
 <path d="M600,210 L606,216 L600,222 L594,216 Z" class="f-ink s-surface w1"/>
 <path d="M744,210 L750,216 L744,222 L738,216 Z" class="f-ink s-surface w1"/>
-<text x="500" y="220" text-anchor="end" class="t-note" data-w="175">Notification hook: blocked</text>
+<text x="500" y="220" text-anchor="end" class="t-note" data-w="193">Notification hook: a question</text>
 <text x="612" y="204" class="t-note" data-w="33">reply</text>
 <text x="756" y="220" class="t-note" data-w="140">Stop hook: complete</text>
 <rect x="776" y="276" width="144" height="24" rx="4" class="f-neutral-soft" data-fit="skip"/>
@@ -176,5 +176,5 @@
 <text x="852" y="336" class="t-note" data-w="42">attach</text>
 <path d="M512,360 L512,227" class="flow w1" marker-end="url(#ctx-01-persistence-and-handoff-arrow)"/>
 <path d="M744,360 L744,227" class="flow w1" marker-end="url(#ctx-01-persistence-and-handoff-arrow)"/>
-<text x="40" y="504" class="t-note" data-w="406">Only the session has to stay up; any client can come and go.</text>
+<text x="40" y="504" class="t-note" data-w="407">Only the session has to stay up. Any client can come and go.</text>
 </svg>

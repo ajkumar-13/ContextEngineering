@@ -18,19 +18,19 @@ from figkit import Figure, Box  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in ("Port 52222", "Only SSH comes **in**", "all go **out**", "exactly one inbound rule",
-               "long-polls the Telegram Bot API's `getUpdates`", "**IAM instance role**",
-               "typing the reply into the agent's `tmux` pane", "drawn in the figure at the top of the post",
-               "Claude Opus 4.6 (as of early 2026)"):
+               "long-polls the Telegram Bot API's `getUpdates`", "The **instance role**",
+               "types your reply into the agent's `tmux` pane", "The figure at the top shows them",
+               "that of Claude Opus 5.6, reached over HTTPS"):
     assert phrase in BODY, phrase
 
 desc = ("Four boxes from left to right. Thin clients: a laptop with SSH or VS Code, and a phone with an SSH app "
         "and a chat app. A dashed security-group boundary admits one inbound connection, SSH on port 52222. "
         "Inside it a cloud VM with a scoped instance role holds a tmux session running the coding agent with the "
         "repository and the toolchain, and a chat bridge that types replies into the session with send-keys. "
-        "Both reach out: the agent to the model API, Claude Opus 4.6 or a peer, over HTTPS on port 443, and the "
+        "Both reach out: the agent to the model API, for example Claude Opus 5.6, over HTTPS on port 443, and the "
         "bridge to a chat service such as the Telegram Bot API, which it polls. The chat service carries "
         "notifications to the phone and replies back.")
-fig = Figure("00-hero-remote-agentic-workflow", "Only SSH comes in; everything else goes out", desc,
+fig = Figure("00-hero-remote-agentic-workflow", "Only SSH comes in, and everything else goes out", desc,
              subtitle="The four boxes of a remote agent: thin clients, the server, the agent and its toolchain, "
                       "the model API.",
              data_w=True)
@@ -68,7 +68,7 @@ fig.arrow((bridge.right - 72, bridge.y - 2), (bridge.right - 72, tmux.bottom + 2
 
 # the outside services
 model = Box(768, 200, 152, 104)
-box(model, "Model API", ["Claude Opus 4.6", "or a peer"])
+box(model, "Model API", ["for example", "Claude Opus 5.6"])
 chat = Box(768, 344, 152, 72)
 box(chat, "Chat service", ["Telegram Bot API"])
 
@@ -82,7 +82,8 @@ fig.text(712, 276, "443", "note", anchor="middle")
 fig.arrow((bridge.right + 2, 380), (chat.x - 2, 380))
 fig.text(712, 368, "polls out", "note", anchor="middle")
 fig.arrow((chat.cx, chat.bottom + 2), (phone.cx, phone.bottom + 2), via=[(chat.cx, 476), (phone.cx, 476)])
+fig.arrow((phone.cx, phone.bottom + 2), (chat.cx, chat.bottom + 2), via=[(phone.cx, 476), (chat.cx, 476)])
 fig.text(chat.cx - 12, 452, "notify, reply", "note", anchor="end")
 
-fig.caption("The session lives on the server; a client only attaches to it, from wherever the engineer is.")
+fig.caption("The session lives on the server. A client only attaches to it, from wherever you are.")
 fig.write()

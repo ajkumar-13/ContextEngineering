@@ -17,32 +17,32 @@ from figkit import Figure  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-for phrase in ("**security group** is the instance's virtual firewall", "EC2 Instance Connect", "**MFA on SSH**",
-               "**IAM instance role**", "**A deny-list of dangerous commands at the hook level**",
-               "**Read-only mounts**", "**No production credentials on the development box.**",
-               "**An audit log**", "the table below lists every control in one place"):
+for phrase in ("its **security group**, is stateful", "EC2 Instance Connect", "**Multi-factor authentication (MFA) on SSH,**",
+               "The **instance role**", "**A deny-list of dangerous commands, in a hook:**",
+               "**Read-only mounts**", "**No production credentials,**",
+               "**An audit log**", "Each control is enforced outside the model"):
     assert phrase in BODY, phrase
 
 ROWS = [
     ["What is fenced", "The control", "Enforced by"],
     ["Who can reach the box", "security group: SSH from a known range", "the cloud network"],
-    ["How a person logs in", "keys only, MFA, or Instance Connect", "sshd and IAM"],
-    ["Which cloud APIs it may call", "a scoped instance role", "IAM"],
+    ["How a person logs in", "keys only, MFA, or Instance Connect", "sshd and AWS"],
+    ["Which AWS services it may use", "a scoped instance role", "AWS"],
     ["What the agent may run", "a deny-list hook", "the host, before the tool"],
     ["What it may write", "read-only mounts", "the filesystem"],
     ["What it can deploy", "staging credentials only", "the CI/CD pipeline"],
-    ["What it did", "an audit log of every command", "logging the agent cannot edit"],
+    ["What it did", "an audit log of every command", "storage outside its reach"],
 ]
 desc = ("A table of seven rows and three columns: what is fenced, the control, and what enforces it. Who can "
         "reach the box: a security group allowing SSH from a known range, enforced by the cloud network. How a "
-        "person logs in: keys only, MFA, or EC2 Instance Connect, enforced by sshd and IAM. Which cloud APIs "
-        "it may call: a scoped instance role, enforced by IAM. What the agent may run: a deny-list hook, enforced by "
+        "person logs in: keys only, MFA, or EC2 Instance Connect, enforced by sshd and AWS. Which AWS services "
+        "it may use: a scoped instance role, enforced by AWS. What the agent may run: a deny-list hook, enforced by "
         "the host before the tool runs. What it may write: read-only mounts, enforced by the filesystem. What it "
         "can deploy: staging credentials only, enforced by the CI/CD pipeline. What it did: an audit log of every "
-        "command, kept by logging the agent cannot edit.")
+        "command, in storage outside its reach.")
 fig = Figure("03-remote-controls", "Every control on the box sits outside the prompt", desc,
              subtitle="What is fenced on a remote agent box, the control that fences it, and what enforces it.",
              data_w=True)
 fig.table(40, 120, ROWS, [240, 336, 304], row_h=44)
-fig.caption("Nothing the model reads can switch off a control that lives in the network, IAM or the filesystem.")
+fig.caption("The hook, the mounts and the log hold only while the agent has no root rights.")
 fig.write()

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-00-hero-remote-agentic-workflow-title" aria-describedby="ctx-00-hero-remote-agentic-workflow-desc">
-<title id="ctx-00-hero-remote-agentic-workflow-title">Only SSH comes in; everything else goes out</title>
-<desc id="ctx-00-hero-remote-agentic-workflow-desc">Four boxes from left to right. Thin clients: a laptop with SSH or VS Code, and a phone with an SSH app and a chat app. A dashed security-group boundary admits one inbound connection, SSH on port 52222. Inside it a cloud VM with a scoped instance role holds a tmux session running the coding agent with the repository and the toolchain, and a chat bridge that types replies into the session with send-keys. Both reach out: the agent to the model API, Claude Opus 4.6 or a peer, over HTTPS on port 443, and the bridge to a chat service such as the Telegram Bot API, which it polls. The chat service carries notifications to the phone and replies back.</desc>
+<title id="ctx-00-hero-remote-agentic-workflow-title">Only SSH comes in, and everything else goes out</title>
+<desc id="ctx-00-hero-remote-agentic-workflow-desc">Four boxes from left to right. Thin clients: a laptop with SSH or VS Code, and a phone with an SSH app and a chat app. A dashed security-group boundary admits one inbound connection, SSH on port 52222. Inside it a cloud VM with a scoped instance role holds a tmux session running the coding agent with the repository and the toolchain, and a chat bridge that types replies into the session with send-keys. Both reach out: the agent to the model API, for example Claude Opus 5.6, over HTTPS on port 443, and the bridge to a chat service such as the Telegram Bot API, which it polls. The chat service carries notifications to the phone and replies back.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,7 +134,7 @@
 <marker id="ctx-00-hero-remote-agentic-workflow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="548">Only SSH comes in; everything else goes out</text>
+<text x="40" y="48" class="t-title" data-w="599">Only SSH comes in, and everything else goes out</text>
 <text x="40" y="76" class="t-subtitle" data-w="723">The four boxes of a remote agent: thin clients, the server, the agent and its toolchain, the model API.</text>
 <text x="40" y="184" class="t-head" data-w="95">Thin clients</text>
 <rect x="40" y="200" width="120" height="104" rx="8" class="f-neutral-soft" data-fit="skip"/>
@@ -166,8 +166,8 @@
 <rect x="768" y="200" width="152" height="104" rx="8" class="f-surface" data-fit="skip"/>
 <rect x="768" y="200" width="152" height="104" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
 <text x="784" y="228" class="t-head" data-w="85">Model API</text>
-<text x="784" y="252" class="t-label" data-w="112">Claude Opus 4.6</text>
-<text x="784" y="276" class="t-label" data-w="61">or a peer</text>
+<text x="784" y="252" class="t-label" data-w="80">for example</text>
+<text x="784" y="276" class="t-label" data-w="112">Claude Opus 5.6</text>
 <rect x="768" y="344" width="152" height="72" rx="8" class="f-surface" data-fit="skip"/>
 <rect x="768" y="344" width="152" height="72" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
 <text x="784" y="372" class="t-head" data-w="102">Chat service</text>
@@ -181,6 +181,7 @@
 <path d="M616,380 L765,380" class="flow" marker-end="url(#ctx-00-hero-remote-agentic-workflow-arrow)"/>
 <text x="712" y="368" text-anchor="middle" class="t-note" data-w="58">polls out</text>
 <path d="M844,416 L844,476 L100,476 L100,419" class="flow" marker-end="url(#ctx-00-hero-remote-agentic-workflow-arrow)"/>
+<path d="M100,416 L100,476 L844,476 L844,419" class="flow" marker-end="url(#ctx-00-hero-remote-agentic-workflow-arrow)"/>
 <text x="832" y="452" text-anchor="end" class="t-note" data-w="79">notify, reply</text>
-<text x="40" y="504" class="t-note" data-w="599">The session lives on the server; a client only attaches to it, from wherever the engineer is.</text>
+<text x="40" y="504" class="t-note" data-w="551">The session lives on the server. A client only attaches to it, from wherever you are.</text>
 </svg>

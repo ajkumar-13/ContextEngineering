@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-remote-controls-title" aria-describedby="ctx-03-remote-controls-desc">
 <title id="ctx-03-remote-controls-title">Every control on the box sits outside the prompt</title>
-<desc id="ctx-03-remote-controls-desc">A table of seven rows and three columns: what is fenced, the control, and what enforces it. Who can reach the box: a security group allowing SSH from a known range, enforced by the cloud network. How a person logs in: keys only, MFA, or EC2 Instance Connect, enforced by sshd and IAM. Which cloud APIs it may call: a scoped instance role, enforced by IAM. What the agent may run: a deny-list hook, enforced by the host before the tool runs. What it may write: read-only mounts, enforced by the filesystem. What it can deploy: staging credentials only, enforced by the CI/CD pipeline. What it did: an audit log of every command, kept by logging the agent cannot edit.</desc>
+<desc id="ctx-03-remote-controls-desc">A table of seven rows and three columns: what is fenced, the control, and what enforces it. Who can reach the box: a security group allowing SSH from a known range, enforced by the cloud network. How a person logs in: keys only, MFA, or EC2 Instance Connect, enforced by sshd and AWS. Which AWS services it may use: a scoped instance role, enforced by AWS. What the agent may run: a deny-list hook, enforced by the host before the tool runs. What it may write: read-only mounts, enforced by the filesystem. What it can deploy: staging credentials only, enforced by the CI/CD pipeline. What it did: an audit log of every command, in storage outside its reach.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -165,10 +165,10 @@
 <text x="624" y="192" class="t-label" data-w="120">the cloud network</text>
 <text x="48" y="236" class="t-label" data-w="141">How a person logs in</text>
 <text x="288" y="236" class="t-label" data-w="246">keys only, MFA, or Instance Connect</text>
-<text x="624" y="236" class="t-label" data-w="93">sshd and IAM</text>
-<text x="48" y="280" class="t-label" data-w="189">Which cloud APIs it may call</text>
+<text x="624" y="236" class="t-label" data-w="99">sshd and AWS</text>
+<text x="48" y="280" class="t-label" data-w="211">Which AWS services it may use</text>
 <text x="288" y="280" class="t-label" data-w="151">a scoped instance role</text>
-<text x="624" y="280" class="t-label" data-w="28">IAM</text>
+<text x="624" y="280" class="t-label" data-w="34">AWS</text>
 <text x="48" y="324" class="t-label" data-w="162">What the agent may run</text>
 <text x="288" y="324" class="t-label" data-w="108">a deny-list hook</text>
 <text x="624" y="324" class="t-label" data-w="162">the host, before the tool</text>
@@ -180,6 +180,6 @@
 <text x="624" y="412" class="t-label" data-w="124">the CI/CD pipeline</text>
 <text x="48" y="456" class="t-label" data-w="73">What it did</text>
 <text x="288" y="456" class="t-label" data-w="208">an audit log of every command</text>
-<text x="624" y="456" class="t-label" data-w="198">logging the agent cannot edit</text>
-<text x="40" y="504" class="t-note" data-w="644">Nothing the model reads can switch off a control that lives in the network, IAM or the filesystem.</text>
+<text x="624" y="456" class="t-label" data-w="167">storage outside its reach</text>
+<text x="40" y="504" class="t-note" data-w="525">The hook, the mounts and the log hold only while the agent has no root rights.</text>
 </svg>

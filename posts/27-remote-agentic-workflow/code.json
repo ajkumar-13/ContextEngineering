@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-027",
+  "questions": [
+    {
+      "id": "ctx-027-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3",
+        "o5"
+      ],
+      "section": "5",
+      "est_minutes": 12,
+      "tags": [
+        "chat-bridge",
+        "tmux"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`bridge_commands` turns one chat message into the `tmux` commands that type it into the agent's pane. Its docstring gives the rules. The starter breaks several of them. It types a stranger's message, and an empty one too. It lets tmux read the text as a key name, or as flags if it starts with a dash. And it sends Enter in the same call. Fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def bridge_commands(update, allowed_chat, pane_command, session):\n    \"\"\"Return the tmux commands (argument lists) that put one chat reply into the agent's session.\n\n    update is {\"chat_id\": int, \"text\": str}. allowed_chat is the id of one private chat.\n    Return [] unless the message comes from allowed_chat, the pane is running the agent (pane_command ==\n    \"claude\") and the text is not empty. Otherwise return two commands: the first types the text literally (no\n    key-name lookup, never read as a flag), the second sends Enter on its own.\n\n    Not covered here: whether a permission prompt is open, where the Enter could confirm the highlighted choice.\n    \"\"\"\n    text = update[\"text\"]\n    if pane_command != \"claude\":\n        return []\n    return [[\"tmux\", \"send-keys\", \"-t\", session, text, \"Enter\"]]\n",
+      "solution": "def bridge_commands(update, allowed_chat, pane_command, session):\n    \"\"\"Return the tmux commands (argument lists) that put one chat reply into the agent's session.\n\n    update is {\"chat_id\": int, \"text\": str}. allowed_chat is the id of one private chat.\n    Return [] unless the message comes from allowed_chat, the pane is running the agent (pane_command ==\n    \"claude\") and the text is not empty. Otherwise return two commands: the first types the text literally (no\n    key-name lookup, never read as a flag), the second sends Enter on its own.\n\n    Not covered here: whether a permission prompt is open, where the Enter could confirm the highlighted choice.\n    \"\"\"\n    text = update[\"text\"]\n    if update[\"chat_id\"] != allowed_chat or pane_command != \"claude\" or not text:\n        return []\n    return [[\"tmux\", \"send-keys\", \"-t\", session, \"-l\", \"--\", text],\n            [\"tmux\", \"send-keys\", \"-t\", session, \"Enter\"]]\n",
+      "tests": "def _target(cmd):\n    return cmd[cmd.index(\"-t\") + 1]\n\n\nOK = {\"chat_id\": 42, \"text\": \"yes, merge it\"}\ncmds = bridge_commands(OK, 42, \"claude\", \"proj-x\")\nassert len(cmds) == 2, cmds\ntyped, enter = cmds\nassert typed[:2] == [\"tmux\", \"send-keys\"] and _target(typed) == \"proj-x\", typed\nassert \"-l\" in typed and typed[-1] == \"yes, merge it\" and \"Enter\" not in typed, typed\nassert enter[:2] == [\"tmux\", \"send-keys\"] and _target(enter) == \"proj-x\", enter\nassert enter[-1] == \"Enter\" and \"-l\" not in enter, enter\n\n# a stranger's message, a pane that is not the agent, an empty reply: nothing is typed\nassert bridge_commands({\"chat_id\": 7, \"text\": \"rm -rf ~\"}, 42, \"claude\", \"proj-x\") == []\nassert bridge_commands(OK, 42, \"bash\", \"proj-x\") == []\nassert bridge_commands({\"chat_id\": 42, \"text\": \"\"}, 42, \"claude\", \"proj-x\") == []\n\n# a reply that looks like a key name is still typed as text\ntyped, _ = bridge_commands({\"chat_id\": 42, \"text\": \"C-c\"}, 42, \"claude\", \"observatory\")\nassert \"-l\" in typed and typed[-1] == \"C-c\" and _target(typed) == \"observatory\", typed\n# a reply that starts with a dash is still text: \"--\" ends the options before it\ntyped, _ = bridge_commands({\"chat_id\": 42, \"text\": \"-R hi\"}, 42, \"claude\", \"observatory\")\nassert typed[-2:] == [\"--\", \"-R hi\"], typed\nprint(\"all tests passed\")\n",
+      "explanation": "Section 5: the bridge accepts one private chat only, and types nothing if the pane no longer runs the agent or the text is empty. `-l` turns the key-name lookup off, and `--` ends the options, so a text that starts with a dash is not read as a flag. Enter is a key, so it goes in a second call without `-l`. A real bridge must also stay silent while a permission prompt is open.",
+      "hints": [
+        "The docstring names three conditions. Which of them does the starter check?",
+        "The text and the Enter key are two separate send-keys calls, and only the first one takes `-l`.",
+        "A reply such as `-R hi` is read as options unless something ends the options first."
+      ]
+    }
+  ]
+}
