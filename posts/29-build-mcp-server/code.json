@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-029",
+  "questions": [
+    {
+      "id": "ctx-029-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o5"
+      ],
+      "section": "10",
+      "est_minutes": 12,
+      "tags": [
+        "permission-boundary",
+        "running-total"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`decide(amount, deposit, paid)` decides one request to pay back part of a deposit, when `paid` dollars have already been paid back on this loan. It must return \"refuse\" if the amount is not a positive finite number, or if `paid + amount` exceeds `deposit`. It must return \"confirm\" if `paid + amount` exceeds `LIMIT`, and \"pay\" otherwise. A running total exactly at the limit is automatic. The starter looks at each request alone, as the companion does, so several small payments get past it. Fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "LIMIT = 100  # dollars\n\n\ndef decide(amount, deposit, paid):\n    \"\"\"Return \"pay\", \"confirm\" or \"refuse\" for one request.\"\"\"\n    if amount > deposit:\n        return \"refuse\"\n    if amount > LIMIT:\n        return \"confirm\"\n    return \"pay\"\n",
+      "solution": "import math\n\nLIMIT = 100  # dollars\n\n\ndef decide(amount, deposit, paid):\n    \"\"\"Return \"pay\", \"confirm\" or \"refuse\" for one request.\"\"\"\n    if not isinstance(amount, (int, float)) or isinstance(amount, bool):\n        return \"refuse\"\n    if not math.isfinite(amount) or amount <= 0:\n        return \"refuse\"\n    total = paid + amount\n    if total > deposit:\n        return \"refuse\"\n    if total > LIMIT:\n        return \"confirm\"\n    return \"pay\"\n",
+      "tests": "# Single requests behave as before.\nassert decide(50, 150, 0) == \"pay\"\nassert decide(160, 400, 0) == \"confirm\"\nassert decide(160, 150, 0) == \"refuse\"\nassert decide(100, 400, 0) == \"pay\"   # at the limit is automatic\n\n# Small pieces no longer get past the limit.\nassert decide(75, 400, 0) == \"pay\"\nassert decide(75, 400, 75) == \"confirm\"\nassert decide(50, 400, 50) == \"pay\"   # running total exactly 100\nassert decide(51, 400, 50) == \"confirm\"\n\n# The deposit counts earlier payments too.\nassert decide(10, 150, 145) == \"refuse\"\nassert decide(5, 150, 145) == \"confirm\"\nassert decide(40, 40, 0) == \"pay\"\nassert decide(10, 40, 35) == \"refuse\"\n\n# Bad amounts are refused, whoever calls the function.\nfor bad in (0, -5, -0.01, float(\"nan\"), float(\"inf\"), \"100\", None):\n    assert decide(bad, 400, 0) == \"refuse\", bad\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 10: a limit that looks at each call alone falls to small pieces, because the tool keeps no history. Compare the running total, `paid + amount`, with both the deposit and the limit. Checking the amount inside the function covers callers that never pass through `tools/call` (Section 8). A NaN (not a number) fails every comparison, so it has to be refused explicitly.",
+      "hints": [
+        "Use the running total in both comparisons.",
+        "What do the starter's comparisons return for `float(\"nan\")`, and what for -5?"
+      ]
+    }
+  ]
+}

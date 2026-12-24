@@ -1,25 +1,25 @@
-# acme-support MCP server
+# tool-library MCP server
 
 ## Identity
-This MCP server connects an agent to the Acme customer-support backend.
-It exposes three tools, one resource, and one prompt template.
+This MCP server connects an agent to the loans desk of a village tool library.
+It offers three tools, one resource, and one prompt template.
 
 ## Rules
-- Always confirm the refund amount with the user before calling `issue_refund`.
-- Do NOT call `issue_refund` if the requested amount exceeds the visible order total in `search_orders` results.
-- Refunds over $1 000 are not auto-approved. The tool returns `requires_confirmation=true`; in that case, call `escalate_to_human` with a clear summary so the manager queue can pick it up.
-- For any query unrelated to Acme orders, refunds, or the refunds policy, call `escalate_to_human` with `queue="general"`.
+- Always confirm the amount with the user before calling `repay_deposit`.
+- Do NOT call `repay_deposit` if the requested amount exceeds the deposit shown in the `search_loans` results.
+- Payments over $100 are not automatic. The tool returns `requires_confirmation=true`; in that case, call `escalate_to_human` with a clear summary and `queue="treasurer"`.
+- For any query unrelated to loans, deposits, or the deposit policy, call `escalate_to_human` with `queue="general"`.
 
 ## Format
-- When citing the refunds policy, quote it with the section heading.
+- When citing the deposit policy, quote it with the section heading.
 - After every tool call, summarise the structured result in one sentence before continuing.
 
 ## Knowledge
-- Office hours for human handoff are 9:00 to 18:00 IST.
-- Refunds threshold: $1 000.
-- The `orders.json` data is a demo set; production servers replace it.
+- The treasurer reads the queue from Monday to Friday, 09:00 to 18:00.
+- Limit for automatic payment: $100.
+- The `loans.json` data is a demo set; a real server reads a database.
 
 ## Tools (summary)
-- `search_orders(email?, order_id?)`: read; safe; idempotent.
-- `issue_refund(order_id, amount, reason)`: write; bounded by threshold.
+- `search_loans(email?, loan_id?)`: read; safe; idempotent.
+- `repay_deposit(loan_id, amount, reason)`: write; bounded by the limit.
 - `escalate_to_human(summary, queue?)`: workflow; safe.

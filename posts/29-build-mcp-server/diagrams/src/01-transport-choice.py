@@ -2,11 +2,11 @@
 
 Run from the series root:  uv run python posts/29-build-mcp-server/diagrams/src/01-transport-choice.py
 Writes posts/29-build-mcp-server/diagrams/01-transport-choice.svg.
-The mechanics are the specification's (revision 2026-07-28, stdio and Streamable HTTP pages, consulted October
+The mechanics are the specification's (revision 2026-07-28, stdio and Streamable HTTP pages, consulted December
 2026) as section 2 quotes them, asserted against the body. The one set of numbers drawn, the default bind address
-127.0.0.1, port 8000 and path /mcp, is the Python SDK's: run_streamable_http_async's defaults in mcp 2.3.0 and
-FastMCP's settings in mcp 1.30.0, both read with inspect.signature on 13 October 2026; the body states it. The
-host's log is Claude Desktop's mcp-server-NAME.log ("Connect to local MCP servers", consulted October 2026).
+127.0.0.1, port 8000 and path /mcp, is the Python SDK's: streamable_http_app's and run's defaults in mcp 2.3.0 and
+2.4.1, read from the installed packages on 24 December 2026; the body states it. The
+host's log is Claude Desktop's mcp-server-NAME.log ("Connect to local MCP servers", consulted December 2026).
 """
 import sys
 from pathlib import Path
@@ -20,19 +20,19 @@ BODY = (POST / "index.md").read_text(encoding="utf-8")
 SDK_DEFAULTS = {"host": "127.0.0.1", "port": 8000, "path": "/mcp"}  # source: the SDK signatures named above
 for phrase in ('"the client launches the MCP server as a subprocess"',
                '"MUST NOT write anything to its `stdout` that is not a valid MCP message"',
-               "the server is one process serving many clients, each message a POST to one endpoint",
+               "one process serves many clients, and each message is a POST to one endpoint",
                '"MUST validate the `Origin` header"', '"SHOULD implement proper authentication"',
-               "the SDK binds 127.0.0.1 port 8000 at `/mcp` by default",
-               "a stdio server runs with the user's own permissions"):
+               "By default it listens on 127.0.0.1, port 8000, at `/mcp`",
+               "runs with your user account permissions"):
     assert phrase in BODY, phrase
 
 desc = ("Two panels. Left, stdio: a host launches the server as a subprocess. Requests go from host to server on "
         "standard input and responses come back on standard output, one JSON-RPC message per line; the server's "
         "standard error goes to a log file the host keeps. The server runs with the user's permissions. Right, "
         "Streamable HTTP: client A, client B and any process that can reach the port send HTTP POST requests to "
-        "the endpoint /mcp. Each passes an Origin check and authentication before it reaches one long-lived server "
-        "process, which the Python SDK binds to 127.0.0.1 port 8000 by default.")
-fig = Figure("01-transport-choice", "stdio reaches one user; HTTP reaches the network", desc,
+        "the endpoint /mcp. Each has to pass an Origin check and authentication, which you must put there, before it reaches one "
+        "long-lived server process, which the Python SDK binds to 127.0.0.1 port 8000 by default.")
+fig = Figure("01-transport-choice", "stdio serves one host; HTTP serves whoever gets there", desc,
              subtitle="MCP's two standard transports, specification revision 2026-07-28.", data_w=True)
 left, right = fig.row(2, y=128, h=344)
 
@@ -80,8 +80,8 @@ fig.text(hs.x + 16, hs.y + 132, SDK_DEFAULTS["host"], "code")
 fig.text(hs.x + 16, hs.y + 156, f"port {SDK_DEFAULTS['port']}", "label")
 fig.text(hs.x + 16, hs.y + 180, SDK_DEFAULTS["path"], "code")
 fig.arrow((gate.right + 2, gate.cy), (hs.x - 2, gate.cy))
-fig.text(right.x, 400, "Every request is a POST to /mcp. The bind shown is", "note")
-fig.text(right.x, 420, "the SDK's default; reach is whatever can route there.", "note")
+fig.text(right.x, 400, "Address, port and path are the SDK's defaults.", "note")
+fig.text(right.x, 420, "Authentication is not: you have to add it.", "note")
 
-fig.caption("Moving from stdio to HTTP turns a local process into a network service; the checks come first.")
+fig.caption("Moving from stdio to HTTP turns a local process into a network service, so the checks come first.")
 fig.write()

@@ -1,12 +1,12 @@
-A customer has written in. Triage the message and propose a next step.
+A member has written in. Triage the message and propose a next step.
 
-Customer message:
+Member message:
 ---
-{customer_msg}
+{member_msg}
 ---
 
 Decide:
-1. Is this about an order, a refund, the product, or something else?
+1. Is this about a loan, a deposit, a tool, or something else?
 2. What single tool call (if any) would move this forward?
 3. What is the one-sentence reply you would draft for the user?
 

@@ -1,13 +1,13 @@
 id: ctx-029
 slug: 29-build-mcp-server
 title: "29 - Build #2: MCP server from scratch"
-summary: "An MCP server built end to end: three tools, a resource and a prompt, typed schemas, a refund threshold enforced in code, tests on both call paths, and the steps to wire it into a host."
+summary: "An MCP server built end to end: three tools, a resource and a prompt, typed schemas, a payment limit enforced in code, tests on both call paths, and the steps to wire it into a host."
 date: 2026-06-08
-updated: 2026-10-13
+updated: 2026-12-24
 status: complete
 part: "Part V - Workflow and builds"
 level: advanced
-reading_time: 22
+reading_time: 17
 tags: [context-engineering, mcp, tools, permissions, security, testing, python]
 hero: diagrams/00-hero-build-mcp-server.svg
 prerequisites: [ctx-015, ctx-023]
@@ -16,7 +16,7 @@ outcomes:
   - id: o1
     text: "Write an MCP server with tools, a resource and a prompt, typed parameters and structured results, and say what each becomes on the wire."
   - id: o2
-    text: "Enforce a write tool's permission boundary in the server's code, so a refund over the threshold asks for confirmation instead of acting."
+    text: "Enforce a write tool's permission boundary in the server's code, so a payment over the limit asks for confirmation instead of acting."
   - id: o3
     text: "Audit a server against the iron triangle and the four architectural defences, and name the line of code or the gap behind each."
   - id: o4

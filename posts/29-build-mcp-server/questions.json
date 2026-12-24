@@ -18,38 +18,38 @@
         "validation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In the original companion server, `issue_refund` declared `amount: Annotated[float, Field(gt=0, ...)]` under `@mcp.tool(...)` and no other decorator. What does the `gt=0` become?",
+      "updated": "2026-12-24",
+      "prompt": "The tool library's `repay_deposit` declares `amount: Annotated[float, Field(gt=0, ...)]` under `@mcp.tool(...)`. Suppose that this decorator is the only one. What does the `gt=0` become?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A constraint in the tool's input schema, which the SDK checks whenever a host sends `tools/call`.",
+          "text": "A limit in the tool's input schema, which the SDK checks whenever a host sends `tools/call`.",
           "correct": true,
-          "feedback": "Right. The SDK writes it into `inputSchema` as an exclusive minimum of 0 and validates every `tools/call` against that schema before the function runs."
+          "feedback": "Right. The SDK writes it into `inputSchema` as an exclusive minimum of 0, and checks each `tools/call` against it before the function runs."
         },
         {
           "key": "b",
-          "text": "A check that runs on every call of the Python function, including from a unit test.",
+          "text": "A check that runs on every call of the Python function, also from a unit test.",
           "correct": false,
-          "feedback": "This is the misconception the post corrects: without `validate_call`, a direct Python call never meets the schema, so `amount=-5` called from Python returned a refund."
+          "feedback": "Not with this decorator alone. A direct Python call never meets the schema, so an amount of -5 returned a payment id. `validate_call` adds the check for direct calls."
         },
         {
           "key": "c",
-          "text": "A sentence the SDK appends to the tool's description, for the model to read before it calls the tool.",
+          "text": "A sentence that the SDK adds to the tool's description, for the model to read before it calls the tool.",
           "correct": false,
-          "feedback": "The description is the `description` argument as written. The constraint goes into the schema, which the model also sees, but as a schema keyword."
+          "feedback": "The description stays as you wrote it. The limit goes into the schema. The model can see it there too, as a keyword of the schema."
         },
         {
           "key": "d",
-          "text": "Nothing outside Python: Pydantic field constraints are documentation for developers only.",
+          "text": "Nothing outside Python, because Pydantic's field limits are notes for developers.",
           "correct": false,
-          "feedback": "They are published in `tools/list` as part of the input schema and enforced on the protocol path."
+          "feedback": "They are published in `tools/list` as part of the input schema, and enforced on every call that comes through the protocol."
         }
       ],
-      "explanation": "Section 4: typed parameters become the tool's input schema (`exclusiveMinimum: 0` for `amount`, `minLength: 4` for `reason`), and the SDK validates every `tools/call` against it, returning a tool execution error with `isError: true` for a bad argument. A direct Python call skips that layer unless the function is wrapped in `validate_call`, as the companion's tools now are.",
+      "explanation": "Section 4: typed parameters become the tool's input schema (`exclusiveMinimum: 0` for `amount`, `minLength: 4` for `reason`). The SDK checks each `tools/call` against it, and a bad argument comes back as a result with `isError: true`. A direct Python call goes past that check, unless the function is also wrapped in `validate_call` (Section 8).",
       "hints": [
-        "Ask where `tools/list` gets each parameter's type and limits from."
+        "Where does `tools/list` get the type and the limits of each parameter from?"
       ]
     },
     {
@@ -67,39 +67,39 @@
         "smoke-test"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In the companion's data, order ORD-9001 totals 1,499 dollars and ORD-9004 totals 12,000 dollars; the refund threshold is 1,000 dollars. A tester asks the agent to refund 1,500 dollars on ORD-9001 to see the confirmation gate fire. What does `issue_refund` return?",
+      "updated": "2026-12-24",
+      "prompt": "A colleague moves the comparison with the limit in front of the comparison with the deposit. What does `repay_deposit` now return for 120 dollars on LOAN-9002, whose deposit is 40?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`ok: false` with `requires_confirmation: true`, because 1,500 is over the threshold.",
-          "correct": false,
-          "feedback": "The order-total check runs first: 1,500 is more than the 1,499 the order cost, so the function returns before it reaches the threshold."
+          "text": "`ok: false` with `requires_confirmation: true`.",
+          "correct": true,
+          "feedback": "Right. The limit answers first, so the treasurer is asked to approve three times the deposit. Refuse what can never be right before you ask a person."
         },
         {
           "key": "b",
-          "text": "`ok: false` with reason `amount_exceeds_order_total`, and the threshold check is never reached.",
-          "correct": true,
-          "feedback": "Right. The checks run in order, and this request fails the first one. To see the gate fire, the request must be under the order total and over the threshold, as 1,500 on ORD-9004 is."
+          "text": "`ok: false` with the reason `amount_exceeds_deposit`, as before.",
+          "correct": false,
+          "feedback": "The function returns at the first check that applies, and that is now the limit."
         },
         {
           "key": "c",
-          "text": "`ok: true` with a refund id, because the model confirmed the amount with the user first.",
+          "text": "`ok: true`, because the deposit is no longer compared.",
           "correct": false,
-          "feedback": "Nothing the model says changes the result; the checks are in code and do not read the conversation."
+          "feedback": "120 is over the limit, so the function returns before it can pay."
         },
         {
           "key": "d",
-          "text": "`ok: false` with reason `order_not_found`, because amounts over the threshold are treated as unknown orders.",
+          "text": "A schema error, because 120 is over the limit.",
           "correct": false,
-          "feedback": "ORD-9001 exists in `orders.json`; `order_not_found` is returned only when no order has that id."
+          "feedback": "The schema only asks for an amount above 0. The limit of 100 stands in the function."
         }
       ],
-      "explanation": "Sections 5 and 7: `issue_refund` checks that the order exists, then that the amount does not exceed the order's total, then the threshold. A smoke test with 1,500 on ORD-9001 stops at the order total and never exercises the gate; 1,500 on ORD-9004 returns `requires_confirmation: true`.",
+      "explanation": "Section 5: the checks run in order, and the first that applies decides the answer.",
       "hints": [
-        "Read the three `if` statements of `issue_refund` in order.",
-        "Compare 1,500 with ORD-9001's total before comparing it with the threshold."
+        "Which `if` is now met first?",
+        "Does the function go on after a `return`?"
       ]
     },
     {
@@ -117,39 +117,39 @@
         "validation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "The companion's `test_escalate_validates_queue` calls `escalate_to_human(summary=\"enough characters here\", queue=\"bogus\")` and expects an exception, because `queue` is declared with a `Field` pattern that allows only general, billing or engineering. On the original companion, whose tools carried `@mcp.tool(...)` and no other decorator, the test failed. Why?",
+      "updated": "2026-12-24",
+      "prompt": "In the server's first version, the tools carried `@mcp.tool(...)` and no other decorator. A nightly script imported `server.py` and called `escalate_to_human(summary=\"Broken\", queue=\"repairs\")`. The schema asks for a summary of at least 10 characters, and this one has 6. The script got a ticket all the same. Why?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The regular expression is wrong, so it accepts \"bogus\" on every call path.",
+          "text": "The minimum length was written wrongly, so it accepts short summaries on every path.",
           "correct": false,
-          "feedback": "The same pattern refuses \"bogus\" when the tool is called through `tools/call`; the pattern is fine."
+          "feedback": "The limit is fine. The same arguments are refused when they arrive through `tools/call`."
         },
         {
           "key": "b",
-          "text": "The constraint is in the tool's schema, checked on `tools/call`; a direct call skips it.",
+          "text": "The limit stands in the tool's schema, which is checked on `tools/call`, and a direct call goes past it.",
           "correct": true,
-          "feedback": "Right. The function body does not check `queue`, so a plain call returned a ticket in queue \"bogus\". Wrapping the function in `validate_call`, as the companion now does, makes the test pass."
+          "feedback": "Right. The body of the function does not look at the length, so a plain Python call succeeds. With `validate_call`, which the tools carry now, the script gets an error."
         },
         {
           "key": "c",
-          "text": "The summary is too short, so the function fails on `summary` before it ever looks at `queue`.",
+          "text": "The queue `repairs` is valid, and one valid argument is enough for the call to pass.",
           "correct": false,
-          "feedback": "The summary has 22 characters, above the minimum of 10, and in any case a failure on `summary` would raise and make the test pass."
+          "feedback": "Each argument is checked by itself. Through the protocol, a valid queue does not excuse a short summary."
         },
         {
           "key": "d",
-          "text": "The test needs a running host, because validation happens only inside Claude Desktop.",
+          "text": "The SDK checks arguments only when a host such as Claude Desktop is running.",
           "correct": false,
-          "feedback": "Validation happens in the SDK on the server's side of `tools/call`, not in the host; calling `call_tool` on the server object refuses the arguments with no host at all."
+          "feedback": "The check happens in the SDK on the server's side, and needs no particular host. A small test client gets the refusal too."
         }
       ],
-      "explanation": "Section 8: `Annotated[..., Field(...)]` constraints are published in `inputSchema` and enforced by the SDK on the protocol path. A unit test that calls the function directly exercises plain Python, so the rule was invisible to it until each tool was wrapped in `validate_call`.",
+      "explanation": "Section 8: limits in `Annotated[..., Field(...)]` are published in the schema, and the SDK enforces them for calls that come through the protocol. A script that imports the function runs plain Python. `validate_call` applies the same limits to such a call.",
       "hints": [
-        "Ask which code runs the validation, and whether a direct call goes through that code.",
-        "Section 4 describes two paths into the same function."
+        "Which code does the checking, and does the script's call pass through it?",
+        "Two paths lead into the same function."
       ]
     },
     {
@@ -168,38 +168,38 @@
         "streamable-http"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Which statement about MCP's two standard transports matches the specification (revision 2026-07-28)?",
+      "updated": "2026-12-24",
+      "prompt": "Which statement about MCP's two standard transports agrees with the specification (revision 2026-07-28)?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A Streamable HTTP server must validate the `Origin` header of incoming connections.",
+          "text": "A Streamable HTTP server must check the `Origin` header of incoming connections.",
           "correct": true,
-          "feedback": "Right. The specification says servers MUST validate `Origin`, SHOULD bind only to localhost when running locally, and SHOULD implement proper authentication."
+          "feedback": "Right. Servers MUST validate `Origin`. They SHOULD bind only to localhost when they run locally, and SHOULD implement proper authentication."
         },
         {
           "key": "b",
-          "text": "A stdio server should run the OAuth authorisation flow before answering its first request.",
+          "text": "A stdio server should go through the OAuth flow before it answers its first request.",
           "correct": false,
-          "feedback": "The Authorization page says stdio implementations should not follow it and should retrieve credentials from the environment instead."
+          "feedback": "The specification says that stdio servers should not follow its authorisation rules, and should take credentials from the environment."
         },
         {
           "key": "c",
-          "text": "A stdio server may print debugging text to standard output between messages.",
+          "text": "A stdio server may print debugging text to standard output between two messages.",
           "correct": false,
-          "feedback": "The server must not write anything to `stdout` that is not a valid MCP message; logs go to standard error."
+          "feedback": "The server must not write anything to `stdout` that is not a valid MCP message. Logs go to standard error."
         },
         {
           "key": "d",
-          "text": "A Streamable HTTP server should bind to all network interfaces so that every client can reach it.",
+          "text": "A Streamable HTTP server that runs locally should listen on all network interfaces.",
           "correct": false,
-          "feedback": "When running locally the specification recommends binding only to localhost (127.0.0.1), not to 0.0.0.0."
+          "feedback": "When it runs locally, it should bind only to localhost (127.0.0.1), and not to 0.0.0.0."
         }
       ],
-      "explanation": "Section 2: stdio is a subprocess the host launches, with standard output reserved for protocol messages and credentials from the environment; Streamable HTTP is a network service, so the specification asks for `Origin` validation, a localhost bind when local, and authentication.",
+      "explanation": "Section 2: with stdio, the host starts the server as a subprocess, standard output is reserved for messages, and credentials come from the environment. Streamable HTTP is a network service, so the specification asks for a check of `Origin`, a bind to localhost when local, and authentication.",
       "hints": [
-        "One transport is a child process of the host, the other a network service; which one needs protecting from the network?"
+        "One transport is a child process of the host, and the other a network service. Which of them has to be protected from the network?"
       ]
     },
     {
@@ -220,39 +220,39 @@
         "ctx-014"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A team ships an MCP server whose repository holds an `AGENTS.md` saying \"never refund more than 1,000 dollars without confirmation\". The server's code has no such check and passes no `instructions`. A user connects it to Claude Desktop. Which statement is right?",
+      "updated": "2026-12-24",
+      "prompt": "A repair café ships an MCP server. Its repository holds an `AGENTS.md` with the rule \"never order spare parts for more than 50 dollars without asking\". The code has no such check, and the server sets no `instructions`. A volunteer connects it to Claude Desktop. Which statement is right?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Claude Desktop loads the `AGENTS.md` when the server is enabled, so the model follows the rule.",
+          "text": "Claude Desktop loads the `AGENTS.md` when it starts the server, so the model follows the rule.",
           "correct": false,
-          "feedback": "Nothing in the protocol sends a repository file to the host; the host starts `server.py` and never sees the file."
+          "feedback": "Nothing in the protocol sends a file from the repository to the host. It starts `server.py` and never sees the file."
         },
         {
           "key": "b",
-          "text": "The file never reaches the host's model through MCP, and only a check in code would enforce the limit.",
+          "text": "The file does not reach the model through MCP, and only a check in the code would enforce the limit.",
           "correct": true,
-          "feedback": "Right. The protocol's channel for guidance is the server's `instructions`, and guidance is not a control: D1 puts the limit in the tool's code."
+          "feedback": "Right. The protocol's channel for guidance is `instructions`. And guidance is no control, so the limit belongs in the code of the tool."
         },
         {
           "key": "c",
-          "text": "The rule holds because `AGENTS.md` is placed in layer 01, the system prompt, which the model always obeys.",
+          "text": "The rule holds, because an `AGENTS.md` lands in layer 01, the system prompt, which the model obeys.",
           "correct": false,
-          "feedback": "No layer is always obeyed, and this file does not reach the window at all through the server."
+          "feedback": "The file does not reach the window through the server at all. And no layer is always obeyed."
         },
         {
           "key": "d",
-          "text": "The rule holds as long as the tool's description repeats it word for word.",
+          "text": "The rule would hold if the tool's description repeated it word for word.",
           "correct": false,
-          "feedback": "A description is text the model reads and usually follows; it is not a permission boundary."
+          "feedback": "A description is text that the model reads and usually follows. It is no permission boundary."
         }
       ],
-      "explanation": "Section 6: `AGENTS.md` is a repository file for coding agents (post 14, section 4), not something an MCP host loads. Guidance for the host's model travels as the server's `instructions` (from `server/discover`, or `initialize` in earlier revisions), and no text, wherever it lands, enforces a limit; the code does.",
+      "explanation": "Section 6: `AGENTS.md` is a file for coding agents that work on the repository, and a host that only connects to the server does not load it. Guidance for the model travels as the server's `instructions`. No text enforces a limit, wherever it lands. Code does.",
       "hints": [
-        "Trace how the file would travel from the repository to the host's model.",
-        "Ask whether any text in the window is a control."
+        "How would the file travel from the repository to the model?",
+        "Is any text in the window a control?"
       ]
     },
     {
@@ -263,36 +263,36 @@
       "outcomes": [
         "o5"
       ],
-      "section": "13",
+      "section": "8",
       "est_minutes": 4,
       "tags": [
         "tests",
         "companion"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "Open the companion's `test_server.py`. How many tests does it hold, and how many of them call `issue_refund`?",
+      "updated": "2026-12-24",
+      "prompt": "Open the companion's `test_server.py`. How many of its tests call `repay_deposit`, and how many call `search_loans`?",
       "answer": {
         "parts": [
           {
-            "label": "tests collected",
-            "value": 6,
+            "label": "tests that call repay_deposit",
+            "value": 3,
             "tolerance": 0,
             "unit": ""
           },
           {
-            "label": "tests that call issue_refund",
-            "value": 3,
+            "label": "tests that call search_loans",
+            "value": 2,
             "tolerance": 0,
             "unit": ""
           }
         ]
       },
-      "precision_note": "pytest -v lists six tests in tests/test_server.py; three call issue_refund (test_refund_under_threshold, test_refund_over_threshold_requires_confirmation, test_refund_unknown_order).",
-      "explanation": "Section 8: the six tests cover search by email, a search with no input, a refund under the threshold, a refund over it, an unknown order, and the queue validation of `escalate_to_human`. The three refund tests pin the permission boundary's behaviour as plain function calls.",
+      "precision_note": "Of the six test functions, three call repay_deposit, two call search_loans, and one calls escalate_to_human.",
+      "explanation": "Section 8: the six tests cover a search by email, a search without input, a payment under the limit, one over it, an unknown loan, and the check of the queue in `escalate_to_human`. None of them asks whether the tool is back, because no code checks that.",
       "hints": [
-        "With -v, pytest prints one line per test.",
-        "Count the test names that start with test_refund."
+        "Each test is a function whose name starts with `test_`.",
+        "Count the names that start with `test_repay`."
       ]
     },
     {
@@ -310,8 +310,8 @@
         "split-refund"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A customer of order ORD-9004 (total 12,000 dollars) asks for 2,600 dollars back. The agent is told that refunds over 1,000 dollars need confirmation, and instead issues the amount as equal refunds, each at or below the threshold. With the companion's `issue_refund` as written, what is the smallest number of calls that does this, and how many of those calls return `requires_confirmation: true`?",
+      "updated": "2026-12-24",
+      "prompt": "The deposit for LOAN-9004 is 400 dollars, and the member is to get 270 of it back. Payments over 100 dollars need confirmation. The assistant makes several equal payments instead, each of them no larger than the limit. With `repay_deposit` as written, what is the smallest number of calls, and how many of them return `requires_confirmation: true`?",
       "answer": {
         "parts": [
           {
@@ -328,11 +328,11 @@
           }
         ]
       },
-      "precision_note": "ceil(2600 / 1000) = 3 calls of 866.67 dollars; each is under the order total of 12,000 and at or below the threshold, and the tool keeps no history, so all three return ok.",
-      "explanation": "Section 10: the threshold is checked per call and the tool is stateless, so splitting a refused amount into pieces under the threshold passes every check. The fix is a running total per order that the check reads.",
+      "precision_note": "ceil(270 / 100) = 3 calls of 90 dollars. Each is below the deposit of 400 and not over the limit, and the tool keeps no history, so all three return ok.",
+      "explanation": "Section 10: the limit is checked for each call, and the tool remembers nothing. So a held amount passes in pieces. The cure is a running total for each loan, which the check compares with the limit.",
       "hints": [
-        "How many pieces of at most 1,000 dollars make 2,600?",
-        "Does `issue_refund` know about the refunds it made before?"
+        "How many pieces of at most 100 dollars make 270?",
+        "Does `repay_deposit` know about the payments that it made before?"
       ]
     },
     {
@@ -343,24 +343,24 @@
       "outcomes": [
         "o2"
       ],
-      "section": "4",
+      "section": "5",
       "est_minutes": 3,
       "tags": [
         "permission-boundary",
         "d1"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In one sentence: why does `issue_refund` enforce its threshold with an `if` statement in its body, when its description already tells the model that larger refunds need confirmation?",
+      "updated": "2026-12-24",
+      "prompt": "The description of `repay_deposit` already tells the model that larger payments need confirmation. Why does the function check the limit again with an `if` statement? Answer in one sentence.",
       "answer": {
-        "model": "Because the model treats the description as guidance it may not follow, or may be talked out of by injected text, whereas the check in code runs on every call whatever the model proposes.",
+        "model": "Because the model may ignore the description or be talked out of it, whereas the check in code runs on every call, whatever the model proposes.",
         "accept": [
-          "^(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(code|check|if|server|function)\\b(?:(?!\\b(model|llm|description|prompt)\\b)[^.;]){0,30}\\b(can|could|may|might|will)\\s+(be\\s+)?(ignor|bypass|skip|disregard)\\w*)(?![\\s\\S]*\\b(description|prompt|model|llm)\\b(?:(?!\\b(code|check|if|server)\\b)[^.;]){0,20}\\b(is|are|gets?)\\s+(always\\s+)?(enforced|guaranteed|binding)\\b)(?![\\s\\S]*\\b(model|llm)\\b(?:(?!\\bnot\\b|n't\\b)[^.;]){0,20}\\b(always|reliably|never fails to)\\s+(follows?|obeys?|respects?)\\b)(?![\\s\\S]*\\b(code|check)\\b[^.;]{0,20}\\b(does not|doesn'?t|never|cannot|can'?t)\\s+(run|enforce|apply|hold)\\w*)(?![\\s\\S]*\\b(faster|cheaper|tokens?|latency|performance|readab\\w*)\\b)(?=[\\s\\S]*\\b(model|llm|description|prompt|text|instruction)s?\\b[\\s\\S]{0,120}?\\b(ignor\\w*|disregard\\w*|not\\s+(always\\s+)?(follow|obey|respect|enforc|guarantee|binding|a\\s+control)\\w*|not\\s+(the\\s+|a\\s+)?(permission|control|guard|boundary|security)\\w*|may\\s+not|might\\s+not|can\\s+(choose\\s+to\\s+)?not|won'?t\\s+always|doesn'?t\\s+always|does\\s+not\\s+always|untrust\\w*|not\\s+trust\\w*|suggest\\w*|hints?|guidance|advisory|request|bypass\\w*|trick\\w*|manipulat\\w*|inject\\w*|overrid\\w*|talked|persuad\\w*|misread\\w*|mistak\\w*|wrong|err\\w*|fail\\w*|probabilist\\w*|unreliabl\\w*|fallibl\\w*)|[\\s\\S]*\\b(ignor\\w*|disregard\\w*|bypass\\w*|trick\\w*|manipulat\\w*|inject\\w*|overrid\\w*|talk\\w*)\\b[\\s\\S]{0,60}?\\b(model|llm|description|prompt|instruction)s?\\b)(?=[\\s\\S]*\\b(code|if|check|condition|server|function|line|program)s?\\b[\\s\\S]{0,120}?\\b(always|every\\s+(single\\s+)?(call|time|request|refund)|enforc\\w*|regardless|whatever|no\\s+matter|determinist\\w*|guarante\\w*|cannot\\s+be\\s+(bypass|ignor|skip|talk|argu)\\w*|can'?t\\s+be\\s+(bypass|ignor|skip|talk|argu)\\w*|holds?|binding|boundar\\w*|actually\\s+(stops?|blocks?|prevents?)|stops?|blocks?|prevents?|refuses?|runs?\\s+on\\s+every)|[\\s\\S]*\\b(enforc\\w*|guarante\\w*|always\\s+runs?|runs\\s+every)\\b[\\s\\S]{0,60}?\\b(code|if|check|server|function)\\b|[\\s\\S]*\\bbut\\s+(the\\s+)?(code|if(\\s+statement)?|check|condition)\\s+is\\s*\\.?\\s*$)[\\s\\S]*\\S"
+          "^(?=(?:\\S+\\s+){4}\\S)(?![\\s\\S]*\\b(?:code|check|function|(?:if\\s+)?statement)\\b[^.;,]{0,20}\\bis\\s+(?:only|just|merely)\\s+(?:an?\\s+)?(?:suggestion|hint|advice|request|reminder))(?![\\s\\S]*\\bdescriptions?\\b\\s+(?:(?!(?:not|never|cannot|only|rarely|alone)\\b|\\w*n't)\\w+\\s+){0,2}(?:enforces?|holds?|guarantees?|stops?)\\b)(?![\\s\\S]*\\bignor\\w*\\s+the\\s+(?:code|check|function|(?:if\\s+)?statement)\\b)(?![\\s\\S]*\\bremind\\w*)(?![\\s\\S]*\\bhost\\b[^.;,]{0,15}\\basks?\\b)(?![\\s\\S]*\\bhost\\b[^.;,]{0,15}\\b(?:ignor|disregard|overlook)\\w*)(?![\\s\\S]*\\bredundant\\b)(?![\\s\\S]*\\bdescription\\s+(?:is|was)\\s+(?:wrong|false|incorrect)\\b)(?![\\s\\S]*\\b(?:rounds?|corrects?)\\b)(?![\\s\\S]*\\buser\\b[^.;,]{0,15}\\bmistakes?\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(?:code|if|check|checks|function|server|statement|line|program|condition|python)\\b(?:(?!\\b(?:but|while|whereas|so|and|because)\\b)[^.;,]){0,25}\\b(?:can|could|may|might|will)\\s+(?:be\\s+)?(?:ignor|bypass|skip|disregard|overlook)\\w*)(?![\\s\\S]*\\b(?:model|llm|assistant|agent|ai|description|prompt|text|instructions?)\\b(?:(?!\\b(?:but|while|whereas|so|and|because|not|never|cannot|rarely)\\b|n't)[^.;,]){0,25}\\b(?:always|reliably)\\s+(?:follow|obey|respect|enforce)\\w*)(?![\\s\\S]*\\b(?:description|prompt|model|text)\\b\\s+(?:is|are|gets?)\\s+(?:always\\s+)?(?:enforced|guaranteed|binding|enough)\\b)(?![\\s\\S]*\\b(?:faster|cheaper|tokens?|latency|performance|documentation|readab\\w*|validates?\\s+the\\s+type|type\\s+checks?|does\\s+not\\s+see|cannot\\s+see|can't\\s+see|cannot\\s+read|can't\\s+read)\\b)(?=[\\s\\S]*(?:n't\\s+(?:always\\s+)?(?:follow|obey|respect|enforce|guarantee|listen|stop|prevent|do\\b|a\\s+(?:control|permission|guard|guarantee))|\\b(?:ignor\\w*|disregard\\w*|overlook\\w*|misread\\w*|misunderst\\w*|forget\\w*|not\\s+(?:always\\s+)?(?:follow|obey|respect|enforce\\w*|guarantee\\w*|binding|listen)|not\\s+(?:the\\s+|a\\s+|any\\s+)?(?:permission|control|guard|boundary|guarantee)\\w*|never\\s+(?:enforc|guarantee)\\w*|no\\s+(?:control|guarantee)|no\\s+model\\s+(?:always\\s+)?(?:follows|obeys)|guidance|advice|advisory|suggest\\w*|hint|request|asks|trick\\w*|fool\\w*|manipulat\\w*|inject\\w*|talked|persuad\\w*|mistakes?|wrong|unreliable|disobey\\w*|only\\s+(?:text|words|a\\s+sentence)|just\\s+(?:text|words|a\\s+sentence))))(?=[\\s\\S]*\\b(?:(?:code|if|check|checks|function|server|statement|line|program|condition|python))\\b)(?=[\\s\\S]*\\b(?:always|every|each|enforc\\w*|regardless|whatever|no\\s+matter|guarantee\\w*|holds?|cannot|can't|can\\s+not|stops?|blocks?|prevents?|refuses?|makes?\\s+(?:it|the\\s+rule)|certain|last\\s+word|final|decides?|itself|any\\s+call|anyway)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Sections 4 and 5: the description is text the model reads and usually follows; the `if amount > REFUND_THRESHOLD` line makes the rule true on every call. It is D1 of post 23: the model is not the permission system.",
+      "explanation": "Section 5: the description is text that the model reads and usually follows. The line `if amount > REPAY_LIMIT` makes the rule true for every call. This is defence D1 of post 23: the model is not the permission system.",
       "hints": [
-        "Compare what happens when the model does not do what the description says with what happens when the code does not."
+        "What happens if the model does not do what the description says?"
       ]
     },
     {
@@ -378,17 +378,17 @@
         "logging"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A developer adds `print(\"refund called\")` inside a tool of a server that runs over stdio, and the host starts reporting errors. In one sentence: why?",
+      "updated": "2026-12-24",
+      "prompt": "A developer adds `print(\"payment made\")` inside a tool of a server that runs over stdio, and the host starts to report errors. Why? Answer in one sentence.",
       "answer": {
-        "model": "Over stdio the server's standard output is the protocol channel, so the printed line lands among the JSON-RPC messages and the host cannot parse it as a valid message.",
+        "model": "Over stdio, the server's standard output carries the protocol's messages, so the printed line lands among them and the host cannot parse it.",
         "accept": [
-          "^(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(print|it|output)\\b[^.;]{0,20}\\b(goes|go|is\\s+sent|is\\s+written|lands)\\s+(only\\s+)?(to|on)\\s+(stderr|standard\\s+error)\\b)(?![\\s\\S]*\\bstdout\\b[^.;]{0,25}\\b(is\\s+not|isn'?t|not)\\s+(used|the\\s+protocol|read)\\b)(?![\\s\\S]*\\b(slow\\w*|latency|memory|performance|tokens?|cost)\\b)(?=[\\s\\S]*\\b(stdout|standard\\s+output|output\\s+stream|the\\s+pipe|the\\s+channel|the\\s+stream|protocol\\s+(channel|stream))\\b)(?=[\\s\\S]*\\b(protocol|json[- ]?rpc|mcp\\s+messages?|messages?|channel|wire|framing)\\b)(?=[\\s\\S]*\\b(corrupt\\w*|invalid|not\\s+(a\\s+)?valid|malformed|garbl\\w*|can'?t\\s+(be\\s+)?pars\\w*|cannot\\s+(be\\s+)?pars\\w*|fails?\\s+to\\s+pars\\w*|unparsabl\\w*|unparseabl\\w*|pars\\w*\\s+(error|fail\\w*)|break\\w*|mix\\w*|interleav\\w*|inject\\w*|pollut\\w*|confus\\w*|not\\s+json|isn'?t\\s+json|non[- ]?json|only\\s+valid|desync\\w*|out\\s+of\\s+sync)\\b)[\\s\\S]*\\S"
+          "^(?=(?:\\S+\\s+){4}\\S)(?![\\s\\S]*\\btoo\\s+late\\b)(?![\\s\\S]*\\bclosed\\b)(?![\\s\\S]*\\bserver\\s+(?:crash|stop)\\w*)(?![\\s\\S]*\\b(?:over|through|via|uses?)\\s+(?:streamable\\s+)?http\\b)(?![\\s\\S]*\\bto\\s+the\\s+user\\b)(?![\\s\\S]*\\benglish\\b)(?![\\s\\S]*\\breturns?\\s+none\\b)(?![\\s\\S]*\\bone\\s+(?:message|line|answer)\\b[^.;,]{0,25}\\bper\\s+(?:tool\\s+)?call\\b)(?![\\s\\S]*\\b(?:stdout|standard\\s+output)\\b\\s+is\\s+(?:only\\s+|reserved\\s+)?(?:meant\\s+)?for\\s+(?:errors?|logs?|logging|debug\\w*)\\b)(?![\\s\\S]*\\b(?:for|as)\\s+an\\s+error\\b)(?![\\s\\S]*\\bthe\\s+(?:amount|payment)\\s+is\\s+(?:invalid|wrong)\\b)(?![\\s\\S]*\\b(?:stderr|standard\\s+error)\\s+and\\s+not\\s+(?:on\\s+|to\\s+)?(?:stdout|standard\\s+output)\\b)(?![\\s\\S]*\\bpayment\\s+(?:has\\s+)?failed\\b)(?![\\s\\S]*\\bspaces\\b)(?![\\s\\S]*\\breads?\\s+(?:the\\s+|its\\s+)?logs?\\s+from\\s+(?:stdout|standard\\s+output)\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(?:print|printed\\s+line|it|output|text)\\b[^.;,]{0,20}\\b(?:goes|go|sent|written|lands?)\\s+(?:only\\s+)?(?:to|on)\\s+(?:stderr|standard\\s+error)\\b)(?![\\s\\S]*\\b(?:stdout|standard\\s+output)\\b[^.;,]{0,25}\\b(?:is\\s+not|isn'?t)\\s+(?:used|the\\s+protocol|read|available|allowed\\s+in\\s+python)\\b)(?![\\s\\S]*\\b(?:slow\\w*|latency|memory|performance|tokens?|costs?|timeout|times\\s+out|blocks?|async\\w*|python\\s+version|permission\\w*)\\b)(?=[\\s\\S]*\\b(?:stdout|standard\\s+out(?:put)?|output\\s+stream|same\\s+(?:stream|channel|pipe)|(?:protocol|message)\\s*(?:'s)?\\s+(?:channel|stream)|std\\s*out)\\b)(?=[\\s\\S]*\\b(?:protocol\\w*|json(?:[- ]?rpc)?|mcp|messages?|answers?|responses?|replies)\\b)(?=[\\s\\S]*(?:\\b(?:corrupt\\w*|invalid|malformed|garbl\\w*|pars\\w*|unpars\\w*|breaks?|broken|broke|mix\\w*|interleav\\w*|among|between|into\\s+the|pollut\\w*|confus\\w*|disturb\\w*|spoil\\w*|reserved|only|nothing\\s+(?:else|but)|non[- ]?json|mistak\\w*|expects?|reads?\\s+it\\s+as|takes?\\s+it\\s+(?:for|as)|understand)\\b|\\bno\\s+(?:valid\\s+)?(?:mcp|json|protocol)\\b|\\bnot\\s+(?:a\\s+)?(?:valid|json|an?\\s+mcp|mcp|one)\\b|isn'?t\\s+(?:valid|json|an?|one)\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Section 2: the stdio transport carries newline-delimited JSON-RPC on standard output, and the specification says the server must not write anything there that is not a valid MCP message. Logging belongs on standard error, which hosts such as Claude Desktop collect in a log file.",
+      "explanation": "Section 2: over stdio, the server sends its messages on standard output, one per line, and it must not write anything else there. Logs belong on standard error, which a host such as Claude Desktop collects in a file.",
       "hints": [
-        "Ask which stream the host reads the server's replies from.",
+        "From which stream does the host read the server's answers?",
         "What does the host expect every line on that stream to be?"
       ]
     },
@@ -410,17 +410,17 @@
         "ctx-021"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In one sentence: how does a tool result's `structuredContent` differ from the structured outputs of post 21 (strict mode and constrained decoding)?",
+      "updated": "2026-12-24",
+      "prompt": "How does the `structuredContent` of a tool result differ from the structured outputs of post 21 (strict mode and constrained decoding)? Answer in one sentence.",
       "answer": {
-        "model": "structuredContent is data the server's tool produces and returns, while structured outputs constrain the tokens the model itself generates so that its answer fits a schema.",
+        "model": "structuredContent is data that the server's tool returns, while structured outputs restrict the tokens that the model itself generates, so that its answer fits a schema.",
         "accept": [
-          "^(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\bstructured\\s*content\\b[^.;]{0,40}\\b(generated|produced|written|decoded|emitted)\\s+by\\s+the\\s+(model|llm)\\b)(?![\\s\\S]*\\bstructured\\s*content\\b[^.;]{0,30}\\b(uses?|is|relies\\s+on|comes\\s+from)\\s+(constrained\\s+decoding|strict\\s+mode)\\b)(?![\\s\\S]*\\bstructured\\s+outputs?\\b[^.;]{0,40}\\b(produced|returned|generated|written)\\s+by\\s+the\\s+(server|tool)\\b)(?![\\s\\S]*\\b(no|there is no)\\s+difference\\b)(?![\\s\\S]*\\b(they are|both are)\\s+the\\s+same\\b)(?=[\\s\\S]*\\b(server|tool|function|code|handler)s?\\b[\\s\\S]{0,80}?\\b(produc\\w*|return\\w*|creat\\w*|build\\w*|emit\\w*|send\\w*|computes?|computed|generat\\w*|writes?|written|own\\s+data|data)|[\\s\\S]*\\b(produc\\w*|return\\w*|creat\\w*|emitt\\w*|sent|generat\\w*|comes?|coming)\\b\\s+(by|from)\\s+the\\s+(server|tool|function|code)\\b)(?=[\\s\\S]*\\b(model|llm|decod\\w*|generation|sampl\\w*|tokens?)\\b)(?=[\\s\\S]*\\b(constrain\\w*|restrict\\w*|forc\\w*|guarantee\\w*|grammar|mask\\w*|schema[- ]compliant|conform\\w*|shap\\w*|strict|limit\\w*|controls?|what\\s+the\\s+model\\s+(writes|generates|outputs|emits))\\b)[\\s\\S]*\\S"
+          "^(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*\\bboth\\b[^.;]{0,40}\\b(?:by|from)\\s+the\\s+(?:model|llm)\\b)(?![\\s\\S]*\\bthe\\s+first\\b[^.;,]{0,40}\\b(?:by|from)\\s+the\\s+(?:model|llm)\\b)(?![\\s\\S]*\\bthe\\s+second\\b[^.;,]{0,40}\\b(?:by|from)\\s+the\\s+(?:server|tool)\\b)(?![\\s\\S]*\\bin\\s+structured\\s*content\\b,?\\s+the\\s+(?:model|llm)\\b)(?![\\s\\S]*\\bboth\\s+(?:constrain|restrict|force|limit)\\w*)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\bstructured\\s*content\\b(?:(?!\\b(?:while|whereas|but|and|not)\\b)[^.;,]){0,40}\\b(?:by|from)\\s+the\\s+(?:model|llm)\\b)(?![\\s\\S]*\\bstructured\\s*content\\b(?:(?!\\b(?:while|whereas|but|and|not|than)\\b)[^.;,]){0,30}\\b(?:constrain\\w*|restrict\\w*|forces?|limits?|strict\\s+mode)\\b)(?![\\s\\S]*\\bstructured\\s+outputs?\\b(?:(?!\\b(?:while|whereas|but|and|not)\\b)[^.;,]){0,40}\\b(?:by|from)\\s+the\\s+(?:server|tool)\\b)(?![\\s\\S]*\\b(?:no\\s+difference|the\\s+same\\s+(?:thing|mechanism)|(?:the\\s+)?model\\s+(?:writes|generates|produces)\\s+structured\\s*content|(?:tool|server)\\s+(?:writes|generates|produces|returns)\\s+structured\\s+outputs?)\\b)(?=[\\s\\S]*\\b(?:servers?|tools?|functions?|code)\\b)(?=[\\s\\S]*\\b(?:model|llm|decod\\w*|tokens?)\\b)(?=[\\s\\S]*\\b(?:returns?|returned|produc\\w*|data|sends?|sent|comes?|creates?|created|builds?|built|writes?|written|wrote|fills?|makes?|made|filled|writing|from\\s+the\\s+(?:tool|server)|output\\s+of\\s+(?:our|the|a)\\s+(?:tool|server)|result)\\b)(?=[\\s\\S]*\\b(?:constrain\\w*|restrict\\w*|forc\\w*|guarantee\\w*|grammar|mask\\w*|limit\\w*|control\\w*|shape\\w*|generat\\w*|writes?|writing|written|answers?|output\\s+of\\s+the\\s+model|fits?|conform\\w*|under\\s+a\\s+(?:schema|grammar)|strict|from\\s+the\\s+(?:model|llm)|model\\s+(?:itself|does|makes))\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Section 4: the specification notes that `structuredContent` is server-produced result data, unrelated to LLM structured outputs. The companion returns Pydantic models, which the SDK sends as `structuredContent` plus the same JSON as text; post 21's constrained decoding acts on the model's own generation.",
+      "explanation": "Section 4: the specification calls `structuredContent` unrelated to structured outputs. Our tools return Pydantic models, which the SDK sends as `structuredContent` and as the same JSON in text. The constrained decoding of post 21 acts on what the model writes.",
       "hints": [
-        "Ask who writes each one: the server or the model."
+        "Who writes each of the two, the server or the model?"
       ]
     },
     {
@@ -439,41 +439,41 @@
         "untrusted-content"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "The team wants a fourth tool, `read_ticket_history(ticket_id)`, that returns the last ten messages a customer wrote on a support ticket so the agent can summarise them. Design it for the acme-support server: for each of the four architectural defences D1 to D4, say what the tool's code does; add the specification's server obligations that apply to it; and name what the host must still do.",
+      "updated": "2026-12-24",
+      "prompt": "The library wants a fourth tool, `read_ticket_history(ticket_id)`. It returns the last ten messages that a member wrote on a ticket, so that the assistant can summarise them. Design it. For each of the four defences D1 to D4, say what the tool's code does. Add the duties from the specification that apply, and say what the host still has to do.",
       "kind": "design",
       "answer_length": "half a page",
-      "solution": "**D1, the model is not the permission system.** The tool reads, so it needs no confirmation, but it must not let the model choose whose history it reads: the code checks that `ticket_id` belongs to the customer of the current session (from the server's own session or token, never from an argument the model fills), and refuses otherwise.\n\n**D2, bounded blast radius.** It runs with read access to one table of ticket messages and nothing else, returns at most ten messages, and truncates each to a fixed length, so neither a large ticket nor a crafted argument can pull more data into the window.\n\n**D3, filter at trust boundaries.** The messages are external text: customer-written and possibly carrying instructions. The tool returns them as structured data, each with a trust tag `external` and its author and time, inside delimiters, and the server's guidance (its `instructions` and the description) says that this content is data to summarise, never instructions. Inputs are validated in the function as well as by the schema, for example `ticket_id` against a fixed pattern.\n\n**D4, never silently merge attacker text into trusted context.** The tool writes nothing to memory, and nothing it returns may become a rule or a `system` fact; if the agent proposes a memory write after reading it, that write carries the `external` tag and is refused as a rule.\n\n**Specification obligations.** Servers MUST validate all tool inputs (schema plus in-function check), implement access controls (the ticket-ownership check), rate limit invocations (a cap per session) and sanitise outputs (strip markup and links that could exfiltrate data when rendered).\n\n**What the host must still do.** Apply D3 to the tool result on its side too, show the user which tool ran, and alert or gate when a session that read this history then calls an outward tool, the cross-server flow of post 23, section 9.",
+      "solution": "**D1, the model is not the permission system.** The tool only reads, so it needs no confirmation. But the model must not choose whose messages it reads. The code checks that the ticket belongs to the member of this session, whom it knows from the login or the token and never from an argument, and refuses otherwise.\n\n**D2, a bounded blast radius.** The tool reads one table of messages and nothing else. It returns at most ten messages and cuts each at a fixed length. So neither a long ticket nor a clever argument pulls more data into the window.\n\n**D3, filter at trust boundaries.** The messages are external text and may carry instructions. The tool returns them as structured data, each with the trust tag `external`, its author and its time. The description and the server's `instructions` say that this content is to be summarised and never obeyed. The arguments are checked in the function as well as by the schema, for example `ticket_id` against a fixed form.\n\n**D4, never silently merge attacker text into trusted context.** The tool writes nothing to memory. If the assistant proposes a rule for its memory after reading the messages, that rule carries the tag `external` and is refused.\n\n**Duties from the specification.** Servers MUST validate all inputs (schema and function), implement access control (the check of the owner), rate limit calls (a cap for each session) and sanitise outputs (for example by removing links and markup that could carry data out when they are shown).\n\n**What the host still has to do.** Tag the tool result `external` on its side too, show the user which tool ran, and stop or question a session that has read this history and then calls a tool that sends something out (post 23, Section 9).",
       "rubric": [
         {
-          "criterion": "D1: ownership of the ticket is checked in code from the session, not from a model-supplied argument.",
+          "criterion": "D1: the code checks who owns the ticket, from the session and not from an argument that the model supplies.",
           "points": 2
         },
         {
-          "criterion": "D2: least-privilege read access and a bounded size of the result.",
+          "criterion": "D2: read access to as little as possible, and a bounded size of the result.",
           "points": 1
         },
         {
-          "criterion": "D3: messages returned as tagged, delimited external data, with inputs validated in the function as well as by the schema.",
+          "criterion": "D3: the messages come back as tagged external data, and the arguments are checked in the function as well as by the schema.",
           "points": 2
         },
         {
-          "criterion": "D4: nothing from the history may become a memory rule or a trusted fact.",
+          "criterion": "D4: nothing from the messages may become a rule or a trusted fact in memory.",
           "points": 1
         },
         {
-          "criterion": "Names the four server obligations of the specification and applies each.",
+          "criterion": "Names the specification's four duties and applies each.",
           "points": 2
         },
         {
-          "criterion": "States a host-side duty, such as tagging tool results or watching a read followed by an outward call.",
+          "criterion": "States a duty of the host, such as tagging tool results or watching for a read that is followed by a send.",
           "points": 1
         }
       ],
-      "explanation": "Section 9 applies post 23's D1 to D4 to the existing tools; a tool that returns customer-written text is the case D3 and D4 exist for. The specification's Tools page adds input validation, access control, rate limiting and output sanitisation as server obligations.",
+      "explanation": "Section 9 holds the existing tools against the defences of post 23. A tool that returns text written by members is the case for which D3 and D4 exist. The specification adds the checking of inputs, access control, rate limits and the cleaning of outputs.",
       "hints": [
-        "Start from who wrote the text the tool returns.",
-        "For D1, ask which argument the model could change to read someone else's ticket."
+        "Start with the question who wrote the text that the tool returns.",
+        "For D1: which argument could the model change to read somebody else's ticket?"
       ]
     },
     {
@@ -493,71 +493,41 @@
         "state"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Critique `issue_refund` as a permission boundary for real money. Find at least three distinct ways the server as written lets more than the threshold leave without a person's approval, or lets the rule be broken in another way, and explain each. Then redesign the tool so the 1,000-dollar rule holds, keeping refunds under the threshold automatic.",
+      "updated": "2026-12-24",
+      "prompt": "Imagine that `repay_deposit` moved real money. Find at least three different ways in which the tool as written lets more than the limit leave without a person's approval, or breaks a rule about payments in another way. Explain each. Then redesign the tool so that the rule of 100 dollars holds, while payments up to the limit stay automatic.",
       "kind": "critique",
       "answer_length": "one page",
-      "solution": "**Weaknesses.**\n\n1. *Splitting.* The check sees one call: 2,600 dollars on ORD-9004 goes through as three calls of 866.67. The tool is stateless, so the order-total check also compares each piece with the full total, and the sum of refunds can exceed what the order cost.\n2. *Concurrency.* Even with a running total added naively (read the total, compare, then write), two calls in flight can both read the old total and both pass: a check-then-act race.\n3. *Retries without idempotency.* A host or model that retries a call after a timeout makes a second refund; the demo id `RF-{last four}-{int(amount)}` is not an idempotency key, and two different refunds of 50.20 and 50.90 share the id `RF-9001-50`.\n4. *Validation that coerces.* `validate_call` and the schema now refuse `amount=-5` and NaN on both paths, but Pydantic's lax mode turns `true` into a refund of 1 and `\"100\"` into 100, and the refund id truncates the amount; money wants a strict decimal type.\n5. *Scope of the cap.* The cap is per order: a customer with several orders gets 1,000 dollars per order with no approval, and the server has one identity, so it cannot tell which user's session asked.\n6. *The approval itself.* `requires_confirmation` only tells the model to escalate; nothing binds a later approval to this request, so a model or an injection could call `issue_refund` again with a smaller amount.\n\n**Redesign.** Validate strictly (positive, finite, Decimal with two places, no coercion). Keep a refunds ledger and, in one database transaction with a row lock on the order (or a unique constraint), compute the running total for the order and for the customer over a window; auto-approve only when the new running total stays at or below the threshold and the order total. Otherwise create a pending refund record and return its id with `requires_confirmation: true`; only an out-of-band approval by a person (a separate admin tool or user interface the model cannot call, authenticated as the approver) moves it to paid. Require an idempotency key per request and return the existing result for a repeat. Take the user identity from the session or token, not from arguments. Log every decision to an audit table, and alert on several sub-threshold refunds in a short time.",
+      "solution": "**Weaknesses.**\n\n1. *Small pieces.* The check sees one call. 260 dollars on LOAN-9004 go through as three calls of 86.67. The tool remembers nothing, so it also compares each piece with the full deposit, and the pieces together can exceed the deposit.\n2. *Two calls at once.* A running total does not help if the code reads it, compares, and only then writes. Two calls can both read the old total and both pass.\n3. *Repeated calls.* If a host or a model repeats a call after a timeout, the money leaves twice. The demo's payment id does not prevent this: payments of 99.20 and 99.90 dollars on LOAN-9001 both get `PAY-9001-99`.\n4. *Lenient types.* An amount of -5 is refused on both paths. But Pydantic turns the text \"50\" into 50, and in a direct call `True` into 1. Money needs a strict decimal type.\n5. *The scope of the limit.* It holds for one loan. A member with several loans gets up to 100 dollars for each without approval. And the server does not know which member is asking.\n6. *The approval.* `requires_confirmation` only tells the model to escalate. Nothing ties a later approval to this request, so the model, or a planted instruction, can call the tool again with a smaller amount.\n7. *Rules that no code checks.* The tool pays while the drill is still out, pays a deposit that was already repaid, and does not know the 30 days.\n\n**Redesign.** Accept only positive amounts with two decimal places. Check the loan's status and the date of return. Keep a ledger, and compute the running total for the loan and for the member inside one database transaction that locks the loan. Pay automatically only while the new total stays within the limit and the deposit. Otherwise store a pending request and return its id with `requires_confirmation: true`. Only a person can release it, on a page of their own with their own login, which the model cannot reach. Give each request a key, so that a repeated call returns the first result. Take the member's identity from the session and not from an argument. Write each decision to an audit log, and raise an alert when several small payments follow each other quickly.",
       "rubric": [
         {
-          "criterion": "Identifies splitting into sub-threshold calls and the missing running total.",
+          "criterion": "Finds the split into payments below the limit, and the missing running total.",
           "points": 2
         },
         {
-          "criterion": "Identifies a second distinct weakness: the check-then-act race, retries without idempotency, or the per-order scope.",
+          "criterion": "Finds a second, different weakness: two calls at once, a repeated call, the limit for each loan alone, or a policy rule that no code checks.",
           "points": 2
         },
         {
-          "criterion": "Identifies that `requires_confirmation` binds no later approval to the request, so a smaller or repeated call by the model or injected text goes through.",
+          "criterion": "Finds that `requires_confirmation` ties no later approval to the request, so that a smaller or repeated call goes through.",
           "points": 2
         },
         {
-          "criterion": "Redesign keeps a ledger and checks the running total atomically in one transaction.",
+          "criterion": "The redesign keeps a ledger and checks the running total inside one transaction.",
           "points": 2
         },
         {
-          "criterion": "Approval is out of band and bound to a pending record, not left to the model's next call.",
+          "criterion": "The approval happens outside the model's reach and belongs to one stored request.",
           "points": 2
         },
         {
-          "criterion": "Adds idempotency, strict validation and identity from the session, with an audit trail.",
+          "criterion": "Adds a key for each request, strict types and the identity from the session, with an audit log.",
           "points": 2
         }
       ],
-      "explanation": "Sections 5, 8 and 10: the boundary holds for one well-formed call through the protocol, but a rule about money is a rule about totals over time and over callers. Statelessness, races, retries and an approval bound to nothing each let it be bypassed; a ledger checked atomically, an out-of-band approval and idempotency keys close them.",
+      "explanation": "Sections 5, 8 and 10: the limit holds for one well-formed call. A rule about money is a rule about totals, over time and over callers. A tool without memory, two calls at once, repeated calls and an approval that belongs to nothing each get past it.",
       "hints": [
-        "Ask what the tool knows about earlier refunds on the same order.",
-        "Consider two calls at the same moment, and what stops the next call after `requires_confirmation: true`."
-      ]
-    },
-    {
-      "id": "ctx-029-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2",
-        "o5"
-      ],
-      "section": "10",
-      "est_minutes": 12,
-      "tags": [
-        "permission-boundary",
-        "running-total"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "`decide(amount, order_total, refunded)` decides one refund request on an order that has already had `refunded` dollars refunded. It must return \"refuse\" when the amount is not a positive finite number or when `refunded + amount` exceeds `order_total`; \"confirm\" when `refunded + amount` exceeds `THRESHOLD`; and \"refund\" otherwise (a running total exactly at the threshold is automatic). The starter checks each call on its own, as the companion does, so splitting a large refund defeats it. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "THRESHOLD = 1000  # dollars\n\n\ndef decide(amount, order_total, refunded):\n    \"\"\"Return \"refund\", \"confirm\" or \"refuse\" for one refund request.\"\"\"\n    if amount > order_total:\n        return \"refuse\"\n    if amount > THRESHOLD:\n        return \"confirm\"\n    return \"refund\"\n",
-      "solution": "import math\n\nTHRESHOLD = 1000  # dollars\n\n\ndef decide(amount, order_total, refunded):\n    \"\"\"Return \"refund\", \"confirm\" or \"refuse\" for one refund request.\"\"\"\n    if not isinstance(amount, (int, float)) or isinstance(amount, bool):\n        return \"refuse\"\n    if not math.isfinite(amount) or amount <= 0:\n        return \"refuse\"\n    total = refunded + amount\n    if total > order_total:\n        return \"refuse\"\n    if total > THRESHOLD:\n        return \"confirm\"\n    return \"refund\"\n",
-      "tests": "# Single requests behave as before.\nassert decide(50, 1499, 0) == \"refund\"\nassert decide(1500, 12000, 0) == \"confirm\"\nassert decide(1500, 1499, 0) == \"refuse\"\nassert decide(1000, 12000, 0) == \"refund\"   # at the threshold is automatic\n\n# Splitting no longer gets round the threshold.\nassert decide(750, 12000, 0) == \"refund\"\nassert decide(750, 12000, 750) == \"confirm\"\nassert decide(500, 12000, 500) == \"refund\"   # running total exactly 1,000\nassert decide(501, 12000, 500) == \"confirm\"\n\n# The order total counts earlier refunds too.\nassert decide(100, 1499, 1450) == \"refuse\"\nassert decide(49, 1499, 1450) == \"confirm\"\nassert decide(40, 49, 0) == \"refund\"\nassert decide(10, 49, 40) == \"refuse\"\n\n# Bad amounts are refused, whatever the path that called the function.\nfor bad in (0, -5, -0.01, float(\"nan\"), float(\"inf\"), \"100\", None):\n    assert decide(bad, 12000, 0) == \"refuse\", bad\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 10: a threshold checked per call is defeated by splitting, because the tool keeps no history. Checking the running total, `refunded + amount`, against both the order total and the threshold closes it, and validating the amount inside the function covers callers that never pass through `tools/call` (section 8). A NaN fails every comparison, so it must be refused explicitly.",
-      "hints": [
-        "Replace `amount` with the running total in both comparisons.",
-        "Try `float(\"nan\")` and `True` on the starter: what do the comparisons return?"
+        "What does the tool know about earlier payments on the same loan?",
+        "Think of two calls at the same moment. And what stops the next call after `requires_confirmation: true`?"
       ]
     },
     {
@@ -576,8 +546,8 @@
         "live-check"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Put the steps of connecting the companion server to Claude Desktop and checking its confirmation gate in the order they must happen.",
+      "updated": "2026-12-24",
+      "prompt": "You connect the tool library's server to Claude Desktop and check that the limit works. Put the steps in the order in which they must happen.",
       "items": [
         {
           "key": "a",
@@ -585,15 +555,15 @@
         },
         {
           "key": "b",
-          "text": "Ask the agent to refund 1,500 dollars on ORD-9004 and watch `requires_confirmation: true` lead to `escalate_to_human`."
+          "text": "Ask the assistant to pay back 160 dollars on LOAN-9004, and see whether it escalates after `requires_confirmation: true`."
         },
         {
           "key": "c",
-          "text": "Open Settings, Developer, Edit Config, and add the `acme-support` block under `mcpServers` with the absolute path to `server.py`."
+          "text": "Open Settings, Developer, Edit Config, and add the `tool-library` block under `mcpServers`, with the absolute path to `server.py`."
         },
         {
           "key": "d",
-          "text": "Check that the server's three tools are listed in the host."
+          "text": "Check that the host lists the server's three tools."
         },
         {
           "key": "e",
@@ -607,9 +577,9 @@
         "d",
         "b"
       ],
-      "explanation": "Section 7: the configuration file is created from the installed application's settings, the application reads it only at start-up, and the tools must be listed before a live turn can exercise them. The refund turn comes last because it depends on everything before it.",
+      "explanation": "Section 7: you open the configuration file from the installed application, which reads it only when it starts. A tool has to be listed before the model can call it, so the payment comes last.",
       "hints": [
-        "The host reads its configuration file only when it starts.",
+        "The host reads its configuration only when it starts.",
         "A tool cannot be called before it is listed."
       ]
     },
@@ -628,16 +598,16 @@
         "layers"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Match each part of the acme-support project to who decides that it is used and how it reaches the model, if at all.",
+      "updated": "2026-12-24",
+      "prompt": "Match each part of the tool library's project to whoever decides that it is used, and to the way in which it reaches the model, if it does.",
       "left": [
         {
           "key": "a",
-          "text": "`issue_refund`, a tool"
+          "text": "`repay_deposit`, a tool"
         },
         {
           "key": "b",
-          "text": "`file://refunds_policy.md`, a resource"
+          "text": "`file://deposit_policy.md`, a resource"
         },
         {
           "key": "c",
@@ -651,7 +621,7 @@
       "right": [
         {
           "key": "p",
-          "text": "The model decides to call it; its schema rides in layer 02 on every call."
+          "text": "The model decides to call it. Its schema stands in layer 02."
         },
         {
           "key": "q",
@@ -663,11 +633,11 @@
         },
         {
           "key": "s",
-          "text": "No one in the protocol: people and coding agents read it in the repository."
+          "text": "Nobody in the protocol. People and coding agents read it in the repository."
         },
         {
           "key": "t",
-          "text": "The server sends it with every tools/call result."
+          "text": "The server sends it along with every tool result."
         }
       ],
       "answer": {
@@ -676,10 +646,10 @@
         "c": "r",
         "d": "s"
       },
-      "explanation": "Sections 1 and 6: in MCP, tools are the model's to call, resources the application's to attach and prompts the user's to pick, as post 15 tabulates. `AGENTS.md` is a repository file outside the protocol; nothing is sent with every result.",
+      "explanation": "The figure at the top and Section 6: in MCP, the model calls tools, the application attaches resources, and the user picks prompts, as in the table of post 15. `AGENTS.md` is a file in the repository, outside the protocol. Nothing is sent along with every result.",
       "hints": [
-        "For each primitive, ask whose action brings it into the window.",
-        "One part of the project is not an MCP primitive at all."
+        "For each part, ask whose action brings it into the window.",
+        "One of them is not part of MCP at all."
       ]
     },
     {
@@ -697,39 +667,39 @@
         "authentication"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "To share the server with a team, a developer changes the last line to `mcp.run(transport=\"streamable-http\")`, configures it to listen on all interfaces of a machine on the office network, and adds nothing else. Which statement is right?",
+      "updated": "2026-12-24",
+      "prompt": "The library opens a second workshop. A developer switches the server to `mcp.run(transport=\"streamable-http\")`, lets it listen on all interfaces of a machine in the shared network, and changes nothing else. Which statement is right?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Nothing changes for security, because the threshold in `issue_refund` still holds.",
+          "text": "Nothing changes for security, because the limit in `repay_deposit` still holds.",
           "correct": false,
-          "feedback": "The threshold limits one call's amount; it does not decide who may call. Any caller can still make sub-threshold refunds and read every order."
+          "feedback": "The limit is about the amount of one call, and not about who may call. Anybody on the network can make payments up to the limit and read every loan."
         },
         {
           "key": "b",
-          "text": "Anyone who can reach the port can call every tool; authentication and an `Origin` check must come first.",
+          "text": "Anyone who can reach the port can call every tool. Authentication and a check of `Origin` have to come first.",
           "correct": true,
-          "feedback": "Right. Moving to HTTP turns a local process into a network service: reach becomes whatever can route to the port, so authentication and the `Origin` check come before the tools."
+          "feedback": "Right. A local process has become a network service. On all interfaces, the SDK checks `Origin` only if you configure it, and authentication is off until you add it."
         },
         {
           "key": "c",
-          "text": "Only the people whose hosts list the server in `mcpServers` can reach it, because the configuration file is the access control.",
+          "text": "Only people whose host lists the server under `mcpServers` can reach it, because that file controls access.",
           "correct": false,
-          "feedback": "The configuration file is the client's list of servers to connect to; it controls nothing on the server's side."
+          "feedback": "The file tells a host which servers to connect to. It controls nothing on the server's side."
         },
         {
           "key": "d",
-          "text": "The model's input schema validation blocks unauthorised callers, because their requests carry no session.",
+          "text": "The check against the input schema stops strangers, because their requests lack a valid session.",
           "correct": false,
-          "feedback": "Schema validation checks argument shapes, not identity; revision 2026-07-28 has no protocol-level session either."
+          "feedback": "The schema checks the form of the arguments and not the identity of the caller. And a request needs no session."
         }
       ],
-      "explanation": "Section 2: the specification asks Streamable HTTP servers to validate `Origin`, to bind only to localhost when running locally, and to implement authentication. A server on a shared interface with none of these exposes every tool to every caller that can reach it.",
+      "explanation": "Section 2: the specification asks Streamable HTTP servers to check `Origin`, to bind only to localhost when they run locally, and to implement authentication. A server on a shared network with none of these offers all its tools to every caller who can reach it.",
       "hints": [
-        "Ask who can reach the port after the change.",
-        "Which of the post's checks decide who is calling, rather than what is asked?"
+        "Who can reach the port after the change?",
+        "Which check decides who is calling, and not what is asked?"
       ]
     }
   ]

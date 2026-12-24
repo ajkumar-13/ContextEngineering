@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-transport-choice-title" aria-describedby="ctx-01-transport-choice-desc">
-<title id="ctx-01-transport-choice-title">stdio reaches one user; HTTP reaches the network</title>
-<desc id="ctx-01-transport-choice-desc">Two panels. Left, stdio: a host launches the server as a subprocess. Requests go from host to server on standard input and responses come back on standard output, one JSON-RPC message per line; the server's standard error goes to a log file the host keeps. The server runs with the user's permissions. Right, Streamable HTTP: client A, client B and any process that can reach the port send HTTP POST requests to the endpoint /mcp. Each passes an Origin check and authentication before it reaches one long-lived server process, which the Python SDK binds to 127.0.0.1 port 8000 by default.</desc>
+<title id="ctx-01-transport-choice-title">stdio serves one host; HTTP serves whoever gets there</title>
+<desc id="ctx-01-transport-choice-desc">Two panels. Left, stdio: a host launches the server as a subprocess. Requests go from host to server on standard input and responses come back on standard output, one JSON-RPC message per line; the server's standard error goes to a log file the host keeps. The server runs with the user's permissions. Right, Streamable HTTP: client A, client B and any process that can reach the port send HTTP POST requests to the endpoint /mcp. Each has to pass an Origin check and authentication, which you must put there, before it reaches one long-lived server process, which the Python SDK binds to 127.0.0.1 port 8000 by default.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -133,7 +133,7 @@
 <marker id="ctx-01-transport-choice-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="614">stdio reaches one user; HTTP reaches the network</text>
+<text x="40" y="48" class="t-title" data-w="673">stdio serves one host; HTTP serves whoever gets there</text>
 <text x="40" y="76" class="t-subtitle" data-w="475">MCP's two standard transports, specification revision 2026-07-28.</text>
 <text x="40" y="128" class="t-head" data-w="42">stdio</text>
 <rect x="40" y="152" width="152" height="176" rx="8" class="f-surface" data-fit="skip"/>
@@ -187,7 +187,7 @@
 <text x="800" y="308" class="t-label" data-w="65">port 8000</text>
 <text x="800" y="332" class="t-code" data-w="35">/mcp</text>
 <path d="M752,252 L781,252" class="flow" marker-end="url(#ctx-01-transport-choice-arrow)"/>
-<text x="496" y="400" class="t-note" data-w="350">Every request is a POST to /mcp. The bind shown is</text>
-<text x="496" y="420" class="t-note" data-w="353">the SDK's default; reach is whatever can route there.</text>
-<text x="40" y="504" class="t-note" data-w="630">Moving from stdio to HTTP turns a local process into a network service; the checks come first.</text>
+<text x="496" y="400" class="t-note" data-w="313">Address, port and path are the SDK's defaults.</text>
+<text x="496" y="420" class="t-note" data-w="271">Authentication is not: you have to add it.</text>
+<text x="40" y="504" class="t-note" data-w="650">Moving from stdio to HTTP turns a local process into a network service, so the checks come first.</text>
 </svg>

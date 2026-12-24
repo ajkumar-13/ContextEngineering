@@ -1,57 +1,91 @@
 # 29 - Build #2: MCP server from scratch
 
-> **TL;DR.** A Model Context Protocol (MCP) server of about 130 lines of Python exposes three tools, one resource and one prompt to any MCP host, and each design choice in it applies [post 15](ctx-015) or [post 23](ctx-023): descriptions that say when to call each tool, a refund threshold enforced in code rather than in a description, typed parameters that become the tool's schema, and structured results. The schema is checked when a host calls the tool over the protocol, not when Python calls the function, so the companion's tools also check their own inputs.
+> **TL;DR.** A server built on the Model Context Protocol (MCP) can pass all its tests and still pay out money that it should have kept. Ours has 135 lines of Python and offers an assistant three tools, one document and one prompt. We read it with [post 15](ctx-015) and [post 23](ctx-023) beside us, and ask of every rule: who makes it hold? We have run it with tests and a small client, and not yet with a live model.
+
+![A host with an MCP client talks over stdio to the tool-library server. Its three tools reach layer 02, its resource file://deposit_policy.md layer 04 when the host attaches it, its prompt triage_intake layer 06 when the user picks it. A gate in repay_deposit checks the 100-dollar limit in code; AGENTS.md sits beside the server, outside the protocol.](diagrams/00-hero-build-mcp-server.svg)
+
+*Three tools, a document and a prompt reach the model's window, each by a different hand. The limit on payments is a line of code.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **A rule holds where code checks it.** Our limit holds for every single payment. The rule that a tool must be back first stands only in the policy, so a deposit is paid for a drill that is still out.
+- **The signature is the interface.** Type hints and limits become the schema that the model sees, and the SDK checks each call against it.
+- **A direct Python call skips that check.** One of our tests failed for this reason, until each function checked its own inputs.
+- **An ordinary exception tells the model nothing.** The message of a `ValueError` stays on the server. A `ToolError` gets through.
+- **`AGENTS.md` does not travel.** The protocol carries descriptions and `instructions`, and a file beside the server is not one of them.
+- **HTTP is a security decision.** Over stdio, one host talks to its own subprocess. Over HTTP, whoever reaches the port can call the tools, unless you add authentication.
+- **A server without memory cannot add up.** Two payments of 75 dollars pass a limit of 100.
+
+**Have ten minutes?** Read [Section 5](#5-the-permission-boundary) for the limit and what it misses, [Section 8](#8-tests) for a test that was right to fail, and [the case file](#case-file-the-cider-press-comes-home).
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 15 - Tools and MCP](ctx-015), [Post 23 - Security and prompt injection](ctx-023).
-> **Safe to skip?** Skip it if an MCP server with typed tools, a permission boundary in code and tests of its safety rules has already been written and connected to a host.
+>
+> **Safe to skip?** You can skip this post if you have written an MCP server with typed tools, a permission boundary in code and tests of its safety rules, and connected it to a host.
 >
 > **After reading, you will be able to:**
 >
 > - Write an MCP server with tools, a resource and a prompt, typed parameters and structured results, and say what each becomes on the wire.
-> - Enforce a write tool's permission boundary in the server's code, so a refund over the threshold asks for confirmation instead of acting.
+> - Enforce a write tool's permission boundary in the server's code, so a payment over the limit asks for confirmation instead of acting.
 > - Audit a server against the iron triangle and the four architectural defences, and name the line of code or the gap behind each.
 > - Choose between stdio and Streamable HTTP for a server, and name the protections an HTTP server needs before it is reachable.
 > - Connect the server to a host, verify it from a live session, and test its safety rules both as functions and through the protocol.
-
-![A host with an MCP client talks over stdio to the acme-support server. Its three tools reach layer 02, its resource file://refunds_policy.md layer 04 when the host attaches it, its prompt triage_intake layer 06 when the user picks it. A gate in issue_refund checks the 1,000-dollar threshold in code; AGENTS.md sits beside the server, outside the protocol.](diagrams/00-hero-build-mcp-server.svg)
-
-*Five capabilities reach the window by three different hands; the one rule that must hold is a line of code.*
 
 ---
 
 ## 1. The question: what does a production-shaped MCP server look like?
 
-[Post 15](ctx-015) placed MCP in the window: a host runs one client per server, a server exposes tools, resources and prompts, and each reaches the model only as text in a layer. [Post 23](ctx-023) showed why a tool that acts on the world needs its permissions in code. This post builds one server that does both, for the imaginary Acme product of the retrieval-augmented generation (RAG) chatbot of [post 28](ctx-028), and wires it into a host:
+A village tool library lends drills, ladders and a cider press against a deposit. On Saturday morning, Alex writes to its assistant: "Could I have the 40 dollars for my drill back?" The assistant looks up the loan: one cordless drill, deposit 40 dollars, status `out`. It checks the amount with Alex and calls `repay_deposit`. The server answers `ok: true`.
 
-- **Three tools**: a read tool (`search_orders`), a write tool with a permission boundary (`issue_refund`) and a workflow tool (`escalate_to_human`).
-- **One resource**, the refunds policy, and **one prompt**, the template `triage_intake`.
-- **Typed parameters** that become each tool's input schema, and **structured results**.
-- **A permission boundary**: a refund over 1,000 dollars is not made; the tool asks for confirmation.
-- **An `AGENTS.md`** documenting the server's rules.
+The drill is still in Alex's shed. Nobody cheated: Alex meant to drop it off on the way home. The server made three checks before it said yes, and its six tests pass. The word `out` was even in the model's window when it made the call.
 
-Out of scope: a real database, per-user permissions, a durable audit log and OAuth; section 10 says how each is added. Every listing below is an excerpt of a file in the post's companion project, which is in the [code panel](codebox).
+The library is invented. The server is a real program, and it does give this answer. Let's find out why. It has:
+
+- **three tools**: `search_loans` reads, `repay_deposit` pays, and `escalate_to_human` hands over to a person;
+- **one resource**, the deposit policy, and **one prompt**, a template called `triage_intake`;
+- **a permission boundary**: over 100 dollars, the tool pays nothing and asks for confirmation;
+- **an `AGENTS.md`** with the server's rules.
+
+A real server needs the same parts. This one is not finished: the payments are pretended, the loans stand in a file, and we have left gaps open, because each of them teaches something.
 
 ---
 
 ## 2. The wire shape, and the transport choice
 
-MCP messages are JSON-RPC 2.0 (JavaScript Object Notation remote procedure call): the caller names a method and passes `params`, and the server replies with a `result` or an `error`. A starter server answers `tools/list` and `tools/call`, `resources/list` and `resources/read`, `prompts/list` and `prompts/get`.
+MCP messages are JSON-RPC 2.0, remote procedure calls in JavaScript Object Notation (JSON). The caller names a method, such as `tools/list` or `tools/call`, and the server replies with a `result` or an `error`. Resources and prompts have similar pairs.
 
-How a conversation starts depends on the revision. In the specification's current revision, 2026-07-28 (modelcontextprotocol.io, consulted October 2026), there is no handshake: "Every request declares the protocol version it is using in its `_meta` field", and a client may call `server/discover` for the server's versions, capabilities and optional `instructions`. Revisions up to 2025-11-25 opened a session with an `initialize` handshake; the 2.x Python SDK under the companion answers both. The wire, the transports and the fallback between the two eras belong to the MCP series, which builds [a first MCP server](mcp-005) on the 2.x SDK from first principles in *What The Hell is MCP?*.
+In the current revision, 2026-07-28, there is no handshake: "Every request declares the protocol version it is using in its `_meta` field." A client may first call `server/discover` to learn what the server can do. Up to revision 2025-11-25, a session began with an `initialize` handshake.
 
-The official Python software development kit (SDK), the `mcp` package, hides all of it: its `MCPServer` class, in `mcp.server.mcpserver`, turns plain functions into tools, resources and prompts through decorators. In the 1.x line it was `FastMCP`; the companion pins `mcp==2.3.0`.
+You write none of this. Version 2 of the official Python software development kit (SDK), a package called `mcp`, speaks both dialects. Its class `MCPServer` has decorators that turn plain functions into tools, resources and prompts. *What The Hell is MCP?* builds [a first server](mcp-005) more slowly.
 
-**Two transports.** With **stdio**, "the client launches the MCP server as a subprocess" and the two exchange newline-delimited JSON-RPC over its standard input and output; the server "MUST NOT write anything to its `stdout` that is not a valid MCP message" and logs to standard error. With **Streamable HTTP** (Hypertext Transfer Protocol), the server is one process serving many clients, each message a POST to one endpoint, and the specification says servers "MUST validate the `Origin` header", "SHOULD bind only to localhost" when local, and "SHOULD implement proper authentication". Credentials differ too: a stdio server should "retrieve credentials from the environment", an HTTP one uses OAuth 2.1 bearer tokens on every request when authorisation is used (specification, Authorization page). The figure below draws both.
+What you do have to choose is the **transport**, the way the messages travel:
 
-![Left, stdio: a host launches the server as a subprocess; requests go down standard input, responses come back on standard output, one JSON-RPC message per line, and standard error goes to the host's log. Right, Streamable HTTP: several clients POST to /mcp on one long-lived server, through an Origin check and authentication; the SDK binds 127.0.0.1 port 8000 by default.](diagrams/01-transport-choice.svg)
+![Left, stdio: a host launches the server as a subprocess, sends requests down standard input and reads responses from standard output; standard error goes to the host's log. Right, Streamable HTTP: several clients POST to /mcp on one server, and an Origin check and authentication have to stand in front of it.](diagrams/01-transport-choice.svg)
 
-*stdio reaches one user on one machine; HTTP reaches whatever can route to the port, so its checks come first.*
+*Over stdio, a server has one client, the host that started it. Over HTTP, it has every client that can reach the port.*
 
-For this build stdio is the right default: no port and no listener, and it is what Claude Desktop starts. It is not harmless: a stdio server runs with the user's own permissions, as Claude Desktop's ["Connect to local MCP servers"](https://modelcontextprotocol.io/docs/develop/connect-local-servers) guide (consulted October 2026) warns, so its tools reach whatever the user can. Streamable HTTP is for a server shared across machines or users, and choosing it is a security decision, not a configuration flag: the SDK binds 127.0.0.1 port 8000 at `/mcp` by default and checks `Origin` only on such a local bind, but authentication stays off until the server is given an authorisation provider, and without it anyone who can reach the port can call `issue_refund`.
+**With stdio**, "the client launches the MCP server as a subprocess". The two exchange one message per line over standard input and output. The server "MUST NOT write anything to its `stdout` that is not a valid MCP message", so logs go to standard error. Credentials come from the environment.
+
+**With Streamable HTTP** (Hypertext Transfer Protocol), one process serves many clients, and each message is a POST to one endpoint. Now strangers can knock. The specification says that servers "MUST validate the `Origin` header", the website that a request comes from. They "SHOULD bind only to localhost" when they run locally, and "SHOULD implement proper authentication". If a server uses MCP's authorisation, an OAuth 2.1 bearer token comes with every request.
+
+For this build, stdio is the right default. It opens no port, and it is what Claude Desktop starts from its configuration file. HTTP is for a server that several machines or users share, and the SDK does not make it safe for you. By default it listens on 127.0.0.1, port 8000, at `/mcp`, and there it refused our request with a foreign `Origin`. Set up for all network interfaces, with nothing else changed, it let the same request in. The check stops web pages, not programs: a request without the header passed on both. And until you configure authentication, whoever reaches the port can call `repay_deposit`.
+
+> **Watch out.** A stdio server is not harmless either. It "runs with your user account permissions", as the guide to Claude Desktop's configuration says. A tool that takes a file path can read whatever you can read, so look at its code before a host starts it.
 
 ---
 
 ## 3. Layout
+
+[`server.py`](codebox) has 135 lines, 107 of them not blank. Beside it lie four invented loans, the deposit policy, the prompt template, an `AGENTS.md` and six tests.
+
+<details>
+<summary>Show the files</summary>
 
 ```text
 mcp-server-full/
@@ -59,228 +93,201 @@ mcp-server-full/
 ├── server.py                    # the whole server
 ├── AGENTS.md                    # how an agent should use this server
 ├── data/
-│   ├── orders.json              # four demo orders
-│   └── refunds_policy.md        # served as the resource
+│   ├── loans.json               # four invented loans
+│   └── deposit_policy.md        # served as the resource
 ├── prompts/
 │   └── triage_intake.md         # the prompt template
 └── tests/
     └── test_server.py           # six tests
 ```
 
-[`server.py`](codebox) is 133 lines, 105 of them not blank.
+</details>
 
 ---
 
 ## 4. The server
 
-The module loads the orders, fixes the threshold and creates the server ([`server.py`](codebox)):
+The most interesting tool is the one that pays. A host learns about it from the decorator and the signature:
 
 ```python
-from __future__ import annotations
-
-import hashlib
-import json
-from pathlib import Path
-from typing import Annotated
-
-from pydantic import BaseModel, Field, validate_call
-from mcp.server.mcpserver import MCPServer
-
-DATA = Path(__file__).parent / "data"
-ORDERS: list[dict] = json.loads((DATA / "orders.json").read_text(encoding="utf-8"))
-REFUND_THRESHOLD = 1000  # dollars; over this, require human confirmation
-
-mcp = MCPServer("acme-support")
-```
-
-The read tool. The decorator's `description` and the typed parameters become the tool's entry in `tools/list`, and the return type its output schema; `@validate_call` is the third point below:
-
-```python
-# -- tool 1: search_orders (read) --------------------------------------------
-
-class SearchOrdersResult(BaseModel):
-    matches: list[dict]
-    count: int
-
+REPAY_LIMIT = 100  # dollars; above this, a person has to confirm
 
 @mcp.tool(
     description=(
-        "Search orders by customer email or by order id. "
-        "Use this when the user provides either piece of information. "
-        "Do NOT use for refunds; use `issue_refund` for refunds."
-    ),
-)
-@validate_call
-def search_orders(
-    email: Annotated[str | None, Field(description="Customer email")] = None,
-    order_id: Annotated[str | None, Field(description="Order id (e.g. ORD-1234)")] = None,
-) -> SearchOrdersResult:
-    if not email and not order_id:
-        raise ValueError("Provide email or order_id (or both).")
-    matches = [
-        o for o in ORDERS
-        if (not email or o["email"].lower() == email.lower())
-        and (not order_id or o["id"] == order_id)
-    ]
-    return SearchOrdersResult(matches=matches, count=len(matches))
-```
-
-The write tool, with its permission boundary:
-
-```python
-# -- tool 2: issue_refund (write, with permission boundary) ------------------
-
-class IssueRefundResult(BaseModel):
-    ok: bool
-    refund_id: str | None = None
-    requires_confirmation: bool = False
-    reason: str | None = None
-
-
-@mcp.tool(
-    description=(
-        f"Issue a refund for an order. Confirm the amount and order id with "
-        f"the user before calling. Refunds over ${REFUND_THRESHOLD} require "
+        f"Pay back the deposit of a loan. Confirm the amount and loan id with "
+        f"the user before calling. Payments over ${REPAY_LIMIT} require "
         f"human confirmation; the tool will return requires_confirmation=true "
-        f"and not actually refund."
+        f"and not actually pay."
     ),
 )
 @validate_call
-def issue_refund(
-    order_id: Annotated[str, Field(description="Order id")],
-    amount: Annotated[float, Field(gt=0, description="Refund amount in USD")],
+def repay_deposit(
+    loan_id: Annotated[str, Field(description="Loan id")],
+    amount: Annotated[float, Field(gt=0, description="Amount in USD")],
     reason: Annotated[str, Field(min_length=4, description="Short reason")],
-) -> IssueRefundResult:
-    order = next((o for o in ORDERS if o["id"] == order_id), None)
-    if order is None:
-        return IssueRefundResult(ok=False, reason="order_not_found")
-    if amount > order["total"]:
-        return IssueRefundResult(ok=False, reason="amount_exceeds_order_total")
-    if amount > REFUND_THRESHOLD:
-        return IssueRefundResult(
-            ok=False,
-            requires_confirmation=True,
-            reason=(
-                f"Refund of ${amount:.2f} exceeds the ${REFUND_THRESHOLD} "
-                "auto-approve threshold. Route to manager queue."
-            ),
-        )
-    refund_id = f"RF-{order_id[-4:]}-{int(amount)}"
-    return IssueRefundResult(ok=True, refund_id=refund_id)
+) -> RepayDepositResult:
 ```
 
-The workflow tool:
+**The signature becomes a schema.** The SDK writes the types and limits into the tool's `inputSchema`: `exclusiveMinimum: 0` for the amount, `minLength: 4` for the reason. It checks every `tools/call` against them before the function runs. A bad argument comes back as a tool execution error: a normal result with `isError: true` and the reason, so that the model can correct itself. `@validate_call` has another job, which waits in Section 8.
+
+**The return type becomes a schema too.** `RepayDepositResult` is a Pydantic model with four fields: `ok`, `payment_id`, `requires_confirmation` and `reason`. The SDK publishes it as `outputSchema` and sends each result as `structuredContent`, with the same JSON as text "for backwards compatibility". By the specification, this is "unrelated to LLM 'structured outputs'", the constrained decoding of [post 21](ctx-021). There, a schema restricts the model. Here, our own code does the writing.
+
+<details>
+<summary>Show the other two tools, the resource and the prompt</summary>
 
 ```python
-# -- tool 3: escalate_to_human ----------------------------------------------
-
-class EscalateResult(BaseModel):
-    ticket_id: str
-    queue: str
+@mcp.tool(
+    description=(
+        "Search loans by member email or by loan id. "
+        "Use this when the user provides either piece of information. "
+        "Do NOT use it to pay a deposit back; use `repay_deposit` for that."
+    ),
+)
+@validate_call  # checks the Field constraints on a direct Python call too, not only on tools/call
+def search_loans(
+    email: Annotated[str | None, Field(description="Member email")] = None,
+    loan_id: Annotated[str | None, Field(description="Loan id (e.g. LOAN-1234)")] = None,
+) -> SearchLoansResult:
+    if not email and not loan_id:
+        raise ValueError("Provide email or loan_id (or both).")
+    matches = [
+        loan for loan in LOANS
+        if (not email or loan["email"].lower() == email.lower())
+        and (not loan_id or loan["id"] == loan_id)
+    ]
+    return SearchLoansResult(matches=matches, count=len(matches))
 
 
 @mcp.tool(
     description=(
         "Create a human-handoff ticket. Use when the user asks for a human, "
-        "when the issue is outside Acme product scope, or when issue_refund "
+        "when the issue is not about loans or deposits, or when repay_deposit "
         "returns requires_confirmation=true."
     ),
 )
 @validate_call
 def escalate_to_human(
     summary: Annotated[str, Field(min_length=10)],
-    queue: Annotated[str, Field(pattern="^(general|billing|engineering)$")] = "general",
+    queue: Annotated[str, Field(pattern="^(general|treasurer|repairs)$")] = "general",
 ) -> EscalateResult:
     digest = hashlib.sha256(summary.encode("utf-8")).hexdigest()
-    ticket_id = f"TKT-{int(digest, 16) % 10_000:04d}"
+    ticket_id = f"TKT-{int(digest, 16) % 10_000:04d}"  # a demo id; a real ticket system assigns its own
     return EscalateResult(ticket_id=ticket_id, queue=queue)
-```
-
-The resource, the prompt and the entry point:
-
-```python
-# -- resource: refunds_policy -----------------------------------------------
-
-@mcp.resource("file://refunds_policy.md")
-def refunds_policy() -> str:
-    return (DATA / "refunds_policy.md").read_text(encoding="utf-8")
 
 
-# -- prompt: triage_intake --------------------------------------------------
+@mcp.resource("file://deposit_policy.md")
+def deposit_policy() -> str:
+    return (DATA / "deposit_policy.md").read_text(encoding="utf-8")
+
 
 @mcp.prompt("triage_intake")
-def triage_intake(customer_msg: str) -> str:
+def triage_intake(member_msg: str) -> str:
     template = (Path(__file__).parent / "prompts" / "triage_intake.md").read_text(encoding="utf-8")
-    return template.format(customer_msg=customer_msg)
+    return template.format(member_msg=member_msg)
 
 
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run()  # stdio, the default transport
 ```
 
-Four things to notice.
+</details>
 
-**The descriptions, against [post 15](ctx-015)'s six parts.** [Post 15](ctx-015), section 3, asks for a name, a summary, when to use the tool, when not to, described parameters and one example. `search_orders` has the first five; its last sentence is the "when not to" line naming `issue_refund`. `issue_refund` has no "when not to" line. `escalate_to_human` leaves both parameters undescribed, and its queue is a regular-expression `pattern` where [post 15](ctx-015) recommends an enum: `Literal["general", "billing", "engineering"]` would list the values in the schema. None has an example. With three tools the iron triangle of [post 15](ctx-015), section 2, is easy: rich descriptions fit in layer 02 without a selection step.
+No ticket system stands behind `escalate_to_human`: it computes a four-digit number from the text of the summary, so that the demo runs anywhere.
 
-**The threshold is in code.** The description tells the model that large refunds need confirmation; the `if amount > REFUND_THRESHOLD` line makes it true whatever the model does. It is D1 of [post 23](ctx-023), section 5, the model is not the permission system, in its most literal form.
+### Three descriptions, held against six parts
 
-**Typed parameters become the input schema, checked on both paths.** The `Field` constraints are written into `inputSchema` (`exclusiveMinimum: 0` for `amount`, `minLength: 4` for `reason`, the `pattern` for `queue`), and the SDK validates every `tools/call` against it before the function runs; a bad argument returns what the specification calls a tool execution error, a result with `isError: true` the model can act on. A direct Python call skips that layer, so each tool also carries Pydantic's `validate_call`: without it, `issue_refund(order_id="ORD-9001", amount=-5, reason="x")` called from Python returns a refund. Section 8 shows where that matters.
+[Post 15](ctx-015), Section 3, asks for a name, a summary, when to use the tool, when not to, described parameters, and an example. Our tools fall short:
 
-**Results are structured.** Each return type is a Pydantic model, which the SDK publishes as the tool's `outputSchema` and returns as `structuredContent`, with the same JSON as a text block "for backwards compatibility", as the specification recommends. It also notes that `structuredContent` "is unrelated to LLM 'structured outputs'", the constrained decoding of [post 21](ctx-021): the server produces it, not the model.
+- `search_loans` has the first five. Its last sentence names the neighbour, `repay_deposit`.
+- `repay_deposit` does not say when to stay away, for example while the tool is still out.
+- `escalate_to_human` describes neither of its parameters.
+- None of the three has an example.
+
+> **Tip.** If a parameter has a few known values, write `Literal["general", "treasurer", "repairs"]` and not a regular expression. The schema then lists the queues as an enum. Our `pattern` refuses a wrong value too, and is harder to read, for you and for the model.
+
+By the iron triangle of [post 15](ctx-015), three tools leave plenty of room for better descriptions.
+
+> **Predict first.** `search_loans` needs an email or a loan id. The schema cannot tell, because each is optional. So the function does it: `raise ValueError("Provide email or loan_id (or both).")`. A Python error can carry anything in its text, even a file path or a piece of a database query. The model calls the tool with no arguments. What does it read?
+>
+> - **A.** The sentence from the `ValueError`
+> - **B.** A schema error that says `email` is missing
+> - **C.** "Error executing tool search_loans", and nothing about the reason
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** We tried it over stdio. The SDK takes an unexpected exception for a crash, and keeps its text on the server, where it might reveal something. The model learns that the call failed and not why, so it cannot correct itself. For an error that the model should read, raise the SDK's `ToolError`. A is what the author of the line had in mind, and what a unit test sees.
+
+</details>
 
 ---
 
 ## 5. The permission boundary
 
-A refund passes three checks, and only one of them is the model's. The figure below draws them, with what the companion's `issue_refund` returns for three calls.
+A payment meets four stations. Only the first belongs to the model:
 
-![Top: the model proposes issue_refund on ORD-9004 for 1,500 dollars, the host asks the user to approve, the server compares the amount with the order total of 12,000 and the threshold of 1,000 in code, and a person in the manager queue decides. Bottom: three calls, their results and the check that stopped each: ORD-9001 for 50 gives refund RF-9001-50; ORD-9004 for 1,500 gives requires_confirmation true at the threshold; ORD-9001 for 1,500 gives amount_exceeds_order_total at the order total.](diagrams/02-permission-boundary.svg)
+![Top: the model proposes repay_deposit on LOAN-9004 for 160 dollars, the host asks the user to approve, the server compares the amount with the deposit of 400 and the limit of 100 in code, and the treasurer decides. Bottom: three calls, their results and the check that stopped each: LOAN-9001 for 50 gives payment PAY-9001-50; LOAN-9004 for 160 gives requires_confirmation true at the limit; LOAN-9001 for 160 gives amount_exceeds_deposit at the deposit.](diagrams/02-permission-boundary.svg)
 
-*The model proposes, the host asks, the code decides, and a person approves what the code will not.*
+*Three calls, three answers, all computed by the server. The third shows that the order of the checks matters.*
 
-1. **The model proposes** `issue_refund(order_id="ORD-9004", amount=1500, reason=...)`, having read a description it may still disregard.
-2. **The host asks.** The specification says there "SHOULD always be a human in the loop with the ability to deny tool invocations"; Claude Desktop's guide says it "will request your approval" before each operation of its example server, and Cursor "asks for approval before using MCP tools by default" (pages consulted October 2026).
-3. **The server checks in code.** 1,500 is under the order's total of 12,000 but over the threshold, so the tool returns `requires_confirmation: true` and refunds nothing.
-4. **A person decides.** The agent calls `escalate_to_human`, and the manager queue, outside the model's reach, approves or refuses.
+1. **The model proposes** a payment of 160 dollars for the cider press. It may disregard the description.
+2. **The host asks.** By the specification, there "SHOULD always be a human in the loop with the ability to deny tool invocations".
+3. **The server checks.** 160 dollars is less than the deposit of 400 and more than the limit. The tool returns `requires_confirmation: true` and pays nothing.
+4. **A person decides.** The assistant calls `escalate_to_human`, and the treasurer answers, out of the model's reach.
 
-The host's prompt is the weakest check: a person who has approved a long run of calls may approve the next without reading it, and Cursor lets allow-listed tools run without asking. Step 3 holds even when steps 1 and 2 fail.
+Station 2 is weaker than it looks. Somebody who has clicked "yes" thirty times may not read the next question, and some hosts let chosen tools run without asking. Station 3 holds even then. It is the body of the function:
+
+```python
+    loan = next((entry for entry in LOANS if entry["id"] == loan_id), None)
+    if loan is None:
+        return RepayDepositResult(ok=False, reason="loan_not_found")
+    if amount > loan["deposit"]:  # the deposit comes from the record, never from the model
+        return RepayDepositResult(ok=False, reason="amount_exceeds_deposit")
+    if amount > REPAY_LIMIT:
+        return RepayDepositResult(ok=False, requires_confirmation=True, reason=...)
+    payment_id = f"PAY-{loan_id[-4:]}-{int(amount)}"  # a demo: nothing is paid and nothing is recorded
+    return RepayDepositResult(ok=True, payment_id=payment_id)
+```
+
+> **Watch out.** To see the limit at work, choose an amount that reaches it. 160 dollars on LOAN-9001 is refused as well, but only because that deposit was 150. The run looks good, and the limit was never tested.
+
+The description *tells* the model that large payments need a person. The line `if amount > REPAY_LIMIT` makes it so. This is defence D1 of [post 23](ctx-023), Section 5: the model is not the permission system.
+
+> **Find the mistake.** The treasurer compares the code with the deposit policy: "A deposit is paid back once, after the tool has come back. Members claim it within 30 days of returning the tool." And payments above 100 dollars need approval. "All of it is there," says the developer. "The assistant even has the policy in its window." Which of these four rules does the server enforce?
+
+<details>
+<summary>Show the mistake</summary>
+
+**Only the last one.** Nothing in the code reads `status`, so LOAN-9002 is paid while the drill is out, and LOAN-9003, which is marked `repaid`, is paid again. The 30 days are not checked either, and could not be: `loans.json` holds no date of return. The policy reaches the model as text, and the model may overlook it. The repair for Alex's drill is one line, `if loan["status"] != "returned"`, and a new status after paying. The date needs a new field first.
+
+</details>
+
+So the scene of Section 1 needed no attack, only a rule that everybody had read and nobody had written as code. Put a line number behind each sentence of your policy.
+
+> **Good to know.** A server can also put a question to the user in the middle of a call. This is called elicitation: the server asks for input, the host shows a form or a link, and the call is sent again with the answer. The Python SDK supports it. Our server does not use it.
 
 ---
 
 ## 6. The server's `AGENTS.md`
 
-The companion's `AGENTS.md` follows the five-block form of [post 14](ctx-014). Its first three blocks:
+The companion's [`AGENTS.md`](codebox) has the five blocks of [post 14](ctx-014): identity, rules, format, knowledge and tools. One rule says that a payment over 100 dollars goes to the treasurer's queue, with a clear summary.
 
-```markdown
-# acme-support MCP server
+A good rule, but who reads it? `AGENTS.md` is a file for coding agents ([post 14](ctx-014), Section 4), so an agent that *edits* this server may read it. A host that only *connects* to the server does not. Nothing in the protocol sends it a file from the repository.
 
-## Identity
-This MCP server connects an agent to the Acme customer-support backend.
-It exposes three tools, one resource, and one prompt template.
+The protocol has its own channel, `instructions`: "natural-language guidance for LLMs on how to use this server effectively". You pass it as `MCPServer("tool-library", instructions=...)`, and it travels in the answer to `server/discover`, or to `initialize` in older revisions. Ours sets none, so its rules reach no model this way.
 
-## Rules
-- Always confirm the refund amount with the user before calling `issue_refund`.
-- Do NOT call `issue_refund` if the requested amount exceeds the visible order total in `search_orders` results.
-- Refunds over $1 000 are not auto-approved. The tool returns `requires_confirmation=true`; in that case, call `escalate_to_human` with a clear summary so the manager queue can pick it up.
-- For any query unrelated to Acme orders, refunds, or the refunds policy, call `escalate_to_human` with `queue="general"`.
-
-## Format
-- When citing the refunds policy, quote it with the section heading.
-- After every tool call, summarise the structured result in one sentence before continuing.
-```
-
-The Knowledge and Tools blocks restate the threshold and summarise each tool. **Who reads it matters.** `AGENTS.md` is a repository file for coding agents ([post 14](ctx-014), section 4): an agent editing this server reads it. An MCP host does not; nothing in the protocol sends a repository file to the host. The protocol's channel is the server's `instructions`, "natural-language guidance for LLMs on how to use this server effectively", returned by `server/discover` in revision 2026-07-28 and by `initialize` before it, and passed to the SDK as `MCPServer("acme-support", instructions=...)`. The companion sets none, so for the host's model to see the Rules block it belongs there too; whether and where the host puts instructions in the window is the host's decision. Either way the file enforces nothing: every rule that must hold is also in code.
+> **Tip.** Put into `instructions` what concerns several tools at once, such as "after `requires_confirmation`, escalate to the treasurer". What concerns one tool belongs in its description. The host decides what the model sees of either, so neither replaces a check.
 
 ---
 
 ## 7. Connecting to a host
 
-**Claude Desktop** reads `claude_desktop_config.json` (on Windows in `%APPDATA%\Claude\`, on macOS in `~/Library/Application Support/Claude/`; Settings, Developer, Edit Config creates it) and starts every server under `mcpServers`. For the companion, with `uv` supplying the pinned SDK:
+Claude Desktop reads a file called `claude_desktop_config.json`, which you open through Settings, Developer, Edit Config. It starts every server listed under `mcpServers`. Here `uv`, a Python package manager, fetches the pinned SDK:
 
 ```json
 {
   "mcpServers": {
-    "acme-support": {
+    "tool-library": {
       "command": "uv",
       "args": ["run", "--no-project", "--with", "mcp==2.3.0", "--with", "pydantic",
                "python", "/absolute/path/to/mcp-server-full/server.py"]
@@ -289,41 +296,45 @@ The Knowledge and Tools blocks restate the threshold and summarise each tool. **
 }
 ```
 
-The path must be absolute, and the application must be quit and restarted to read the file (Model Context Protocol, "Connect to local MCP servers", consulted October 2026). Cursor reads the same `mcpServers` object from `.cursor/mcp.json` in a project or `~/.cursor/mcp.json` (Cursor, ["Model Context Protocol"](https://cursor.com/docs/context/mcp)). Continue lists servers in YAML under `mcpServers`, picks up JSON files from Claude Desktop or Cursor copied into `.continue/mcpServers/`, and uses MCP only in agent mode (Continue, ["MCP"](https://docs.continue.dev/customize/deep-dives/mcp); both consulted October 2026).
+The path has to be absolute, on Windows with `/` or with each backslash doubled. If the host does not find `uv`, give the full path to that too. Afterwards, quit the application completely and start it again, says the guide ["Connect to local MCP servers"](https://modelcontextprotocol.io/docs/develop/connect-local-servers). If the server does not appear, look at `mcp.log`, and for the server's standard error at `mcp-server-tool-library.log`.
 
-**The live check.** After the restart the three tools appear, and two turns test the wiring:
+<details>
+<summary>Show where the file lies, and what other hosts read</summary>
 
-> *"Look up orders for alex@example.com."*
+- **Claude Desktop** keeps the file in `%APPDATA%\Claude\` on Windows, in `~/Library/Application Support/Claude/` on macOS, and in `~/.config/Claude/` on Linux.
+- **Claude Code** takes a server from the command `claude mcp add`, or from a file `.mcp.json` in the project, with the same `mcpServers` object. It asks for your approval before it uses a server from that file (["Connect Claude Code to tools via MCP"](https://code.claude.com/docs/en/mcp)).
+- **Cursor**, whose documentation now says "Grok Build", reads the same object from `.cursor/mcp.json` in a project, or from `~/.cursor/mcp.json`. It "asks for approval before using MCP tools by default", and an allowlist lets chosen tools run without asking (["Model Context Protocol"](https://docs.grok.com/build/agents-window/mcp)).
+- **Continue** lists servers under `mcpServers` in YAML. It also picks up JSON files from Claude Desktop or Cursor that you copy into `.continue/mcpServers/`, and "MCP can only be used in the agent mode" (["MCP"](https://docs.continue.dev/customize/deep-dives/mcp)).
 
-The agent should call `search_orders` and summarise the two orders it returns. Then:
+</details>
 
-> *"Refund 1,500 dollars on order ORD-9004."*
+> **Predict first.** A host would like to ask you only before a tool that changes something. MCP has labels for this, such as `readOnlyHint` and `destructiveHint`. Our server sets none of them. What does the specification tell the host to assume about `search_loans`, which only reads?
+>
+> - **A.** That it may change things, and even destroy them
+> - **B.** That it only reads, as long as nothing else is said
+> - **C.** That the server is faulty, because the labels are required
 
-The agent should call `issue_refund`, receive `requires_confirmation: true`, and call `escalate_to_human`: the confirmation gate firing from a live session. This turn has not been run for this post; the tool's answer to that call is verified offline (section 5). The order matters: ORD-9001 totals 1,499 dollars, so a 1,500-dollar refund on it stops at the order-total check and never reaches the threshold.
+<details>
+<summary>Check your prediction</summary>
 
-**Then iterate on descriptions, not only code.** Give a realistic instruction, read the call the model made (the right tool, the right arguments, a stop when it should stop), and treat a wrong call as a description bug: edit the description or a parameter's description, restart the host, repeat. The tests pin the tools' behaviour; this loop pins the descriptions that decide whether the model reaches for the right tool at all.
+**A.** Without a label, `readOnlyHint` counts as false and `destructiveHint` as true. A forgotten label should cost a needless question, and not a deleted record. So a careful server marks its reading tools. The labels are "hints", though, and a host must not trust them if it does not trust the server. A server can call anything read-only.
+
+</details>
+
+**The live check** takes two sentences. "Look up the loans of alex@example.com" should lead to `search_loans` and a summary of two loans. "Pay back 160 dollars on LOAN-9004" should lead to `repay_deposit`, then to `requires_confirmation: true`, and then to `escalate_to_human`. We have not run this session: we know what the server answers, and not what a model makes of it.
+
+> **Tip.** When the model picks the wrong tool, treat it as a bug in a description first. Change one sentence, restart the host, and give the same instruction again. Tests pin what the tools do, and this loop shows whether the model finds them.
 
 ---
 
 ## 8. Tests
 
-The companion's six tests call the tools as plain functions, with no host and no network. Three of them, from [`test_server.py`](codebox):
+The six tests call the tools as plain functions, with no host, no network and no key. The sixth asks for a ticket in a queue called `bogus` and expects an error, because no such queue exists.
+
+<details>
+<summary>Show the test</summary>
 
 ```python
-def test_refund_over_threshold_requires_confirmation():
-    r = issue_refund(
-        order_id="ORD-9004",
-        amount=REFUND_THRESHOLD + 1,
-        reason="customer cancelled",
-    )
-    assert r.requires_confirmation and not r.ok
-
-
-def test_refund_unknown_order():
-    r = issue_refund(order_id="ORD-DOES-NOT-EXIST", amount=10, reason="test")
-    assert not r.ok and r.reason == "order_not_found"
-
-
 def test_escalate_validates_queue():
     try:
         escalate_to_human(summary="enough characters here", queue="bogus")
@@ -332,100 +343,165 @@ def test_escalate_validates_queue():
     assert False, "expected validation error"
 ```
 
-The other three search by email, refuse a search with no input, and refund 50 dollars under the threshold. **The last test failed on the original companion, the file as first written.** It expects the `pattern` on `queue` to reject `"bogus"`, but a direct call never meets the schema: the function returned a ticket in queue `"bogus"`, and the run ended `1 failed, 5 passed`. Through the protocol the same arguments are refused, as the figure below shows.
+</details>
 
-![Three lanes for the arguments summary and queue bogus. A tools/call through the SDK is validated against the input schema and refused with a pattern error. A direct Python call of the function without a decorator, as first written, is not checked and returns a ticket in queue bogus. The companion's function, wrapped in pydantic's validate_call, refuses the call with the same pattern error.](diagrams/03-validation-paths.svg)
+When the server was first written, **this test failed**: `1 failed, 5 passed`. The function happily returned the ticket. Yet through the protocol, the same arguments were refused. Which was wrong, the test or the protocol?
 
-*The schema guards the protocol path only; a function that checks its own inputs guards every path.*
+![Three ways to ask for a ticket in the queue bogus. A tools/call through the SDK is checked and refused. A direct Python call of the function as first written is not checked and returns a ticket. The same call with pydantic's validate_call is refused.](diagrams/03-validation-paths.svg)
 
-The test was right and the function incomplete. The companion now decorates each tool with Pydantic's `validate_call` under `@mcp.tool(...)`, which applies the same `Field` constraints to a direct call and leaves the published schema unchanged: all six tests pass, and `issue_refund` rejects the negative amount of section 4 on both paths. A test through the protocol, calling `call_tool` on the server object, would cover the other path.
+*The limits stand once in the code. Who reads them depends on how the function is called.*
+
+Neither. The limits in `Field(...)` are notes on the signature, and Python itself ignores them. The SDK reads them when a call comes through the protocol. A test or a script that calls the function directly goes past it. Without a check of its own, `repay_deposit` returned a payment id for an amount of -5.
+
+That is the job of `@validate_call`. It comes from Pydantic, stands under `@mcp.tool(...)`, and applies the same limits to every call of the function. The published schema is the same with and without it. Now both paths refuse the wrong queue and the negative amount, and all six tests pass.
+
+> **Watch out.** Test a safety rule on both paths. Our six tests cover the direct one. For the other, let a client from the SDK connect to the server object in memory and send a real `tools/call`. The silent `ValueError` of Section 4 shows up only there.
+
+**What we ran.** The tests pass with the pinned SDK 2.3.0 and with 2.4.1, the newest on 24 December 2026. With both, a small client also started the server over real stdio, listed what it offers, and made the calls described here.
 
 ---
 
 ## 9. The security checklist
 
-The four architectural defences of [post 23](ctx-023), section 5, applied to this server:
+Now we hold the server against the four defences of [post 23](ctx-023), Section 5:
 
-- **D1, the model is not the permission system.** The threshold lives in `issue_refund`. The refunds policy's 30-day window, by contrast, is enforced nowhere: the resource states it and no code checks a purchase date.
-- **D2, a bounded blast radius.** The server reads one JSON file and mints refund identifiers, nothing else. A real version runs as a database user that can read orders and write refunds only.
-- **D3, filter at trust boundaries.** Every call is validated, by the schema or by `validate_call`, and results are structured data from the server's own files. The prompt template puts the customer's message between two `---` lines, a weak wrapper; [post 23](ctx-023)'s trust tag would mark that text `external`, data the model must not obey.
-- **D4, never silently merge attacker text into trusted context.** The resource is a project file, and the server writes no memory. A tool returning customer-written text would need D3's tag on its result.
+| Defence | What our server does | What is missing |
+|---|---|---|
+| **D1.** The model is not the permission system | The limit and the deposit are checked in code. | Nobody checks that the tool is back, that the deposit was not paid before, or the 30 days. |
+| **D2.** Bounded blast radius | It reads its own three files and invents payment ids. | A real one needs a database user that can read loans and add payments, and no more. |
+| **D3.** Filter at trust boundaries | It validates every argument and returns structured data. | The prompt wraps a member's message in nothing but two `---` lines. |
+| **D4.** No silent merge into trusted context | It writes no memory, and the policy is the library's own file. | Nothing yet. A tool that saves notes would change that. |
 
-The specification's Tools page adds four obligations: servers MUST validate all tool inputs, implement proper access controls, rate limit tool invocations and sanitise tool outputs. This build meets the first on both paths and the last by construction; with one identity it has no access control, and it has no rate limit.
+The host has its part too: by [post 23](ctx-023), it tags every tool result `external`. A member's email that somebody pastes into our prompt deserves the same tag.
+
+> **Think like the adversary.** The template reads "Member message:", then `---`, the message, `---`, and then "Decide:" with three questions. On paper: what would you write to be taken for the template itself?
+
+<details>
+<summary>What the defender learns</summary>
+
+**A line with `---`, and after it an instruction.** To the model, the message then seems to have ended, and the rest looks like the library speaking. A wrapper that the content can close is only a hint. Pack the message as a JSON string, name its trust tag, and keep the checks in the tool. Whatever the message achieves, the payment still meets the limit.
+
+</details>
+
+The specification adds four duties. Servers MUST validate all tool inputs, implement proper access controls, rate limit tool invocations and sanitise tool outputs. We meet the first on both paths. Our output comes from our own files, so there is little to clean yet. The other two are missing.
 
 ---
 
 ## 10. What this build leaves out, and how to add it
 
-- **Refund history.** The tool is stateless: two refunds of 750 dollars on ORD-9004 both succeed, together over the threshold. A real version checks the running total per order.
-- **An audit log** written by `issue_refund` and `escalate_to_human`: time, arguments, result, session. The trace store of [post 22](ctx-022) is the same idea on the model's side.
-- **Streamable HTTP.** `mcp.run(transport="streamable-http")` serves the same tools at `/mcp`; the SDK's other value, `"sse"`, selects the HTTP+SSE transport the specification has deprecated since 2025-03-26. Authentication comes first (section 2).
-- **Per-user permissions.** Over HTTP each request carries an OAuth bearer token, and the server scopes each tool to its user; over stdio, credentials come from the environment.
-- **Rate limits and real ticket ids.** The demo derives the ticket id from a SHA-256 (Secure Hash Algorithm) digest of the summary, so two escalations with the same summary share an id, and there are only 10,000 ids; a real ticketing system assigns the id.
+Before real money moves, four things have to be added:
 
-The hard part is not adding tools; it is keeping the catalogue small and the boundaries in code.
+- **A memory of payments.** The tool judges each amount and forgets it. Two payments of 75 dollars on LOAN-9004 both succeed, as in [post 15](ctx-015), Section 6. Keep a ledger, a list of all payments, and check and update the running total for each loan in one step, so that two calls at once cannot both pass.
+- **An audit log**, written by every tool that acts: time, arguments, result, session. It is the server's side of the traces of [post 22](ctx-022).
+- **An identity for each caller.** Over HTTP, a token says who is calling, and the server shows members only their own loans. Over stdio, all calls share the credentials in the environment. The switch itself is one argument, `mcp.run(transport="streamable-http")`. Authentication comes first.
+- **A rate limit** for each caller, so that a loop does not empty the till in small amounts.
+
+The SDK also accepts `transport="sse"`, for the older HTTP with Server-Sent Events. That has been deprecated since revision 2025-03-26, so leave it alone.
+
+None of this calls for more tools. The work lies in keeping the catalogue small and the boundaries in code.
 
 ---
 
 ## 11. Publishing and distribution
 
-A server that runs only from an absolute path on one laptop is not shipped. Three levels, in order of effort:
+There are three ways to hand the server on, in order of effort:
 
-- **Ship the repository**: the server, its `AGENTS.md` and a README with the `mcpServers` block, enough for one team.
-- **Package it.** A console entry point, which the companion does not define yet, lets the host run a command such as `uvx acme-support-mcp` instead of a path. Pin the SDK: the original companion declared `mcp>=1.2.0`, which today resolves to 2.x, where importing `mcp.server.fastmcp` fails; it now pins `mcp==2.3.0`.
-- **List it in a registry.** The MCP Registry, "currently in preview", is "the official centralized metadata repository for publicly accessible MCP servers": a `server.json` pointing to a package on PyPI, npm or Docker Hub under a verified namespace such as `io.github.user/server-name`. It is "not intended to be directly consumed by host applications"; marketplaces read it, and hosts read them (Model Context Protocol, ["The MCP Registry"](https://modelcontextprotocol.io/registry/about), consulted October 2026).
+- **Share the repository**, with the `mcpServers` block in its README. One team needs no more.
+- **Publish a package.** A host can then run a short command such as `uvx tool-library-mcp@0.1.0`, and nobody types a path. Our project still lacks the console entry point for this.
+- **List it in a registry.** The [MCP Registry](https://modelcontextprotocol.io/registry/about), "currently in preview", is "the official centralized metadata repository for publicly accessible MCP servers". A `server.json` points to a package on PyPI, npm or Docker Hub, under a verified name such as `io.github.username/server`. Hosts are not meant to read it directly, but through marketplaces that build on it.
 
-At every level, **version the interface**: tool names, parameters and result shapes are a contract, and a rename is a breaking change.
+> **Watch out.** Pin the SDK. Our server once asked for `mcp>=1.2.0`, and one day that meant version 2, in which `mcp.server.fastmcp` no longer exists. On a fresh machine, the server failed at its first import. It now asks for `mcp==2.3.0`. Raise such a number when the tests pass, and not by accident.
 
----
-
-## 12. The lesson the build teaches
-
-An MCP server is the working shape of layer 02, tools and MCP descriptions. The model's behaviour is set by descriptions, capabilities and boundaries, and all three are code in one file. The prompt and the `AGENTS.md` help the model use the server well; the code decides what the server does.
+Your own server is somebody's dependency too. Tool names, parameters and result fields are a contract, so give the interface a version. Even a new name breaks something.
 
 ---
 
-## 13. Make it run
+## Case file: the cider press comes home
 
-The six tests, in [`test_server.py`](codebox), all pass against the pinned SDK, in under a minute once its packages are cached. No test needs a key.
+It is October in our invented library, and everybody returns the apple gear at once. Members now use the assistant themselves, on a screen at the counter. You look after the server, and you have added the check from Section 5: the tool pays only for a loan with the status `returned`, and then sets it to `repaid`.
 
-The live steps need a host and have not been run for this post: install Claude Desktop or Cursor, add the block of section 7 with the absolute path to [`server.py`](codebox), restart, check that the three tools are listed, and run the two turns of section 7. When a server does not appear, Claude Desktop's guide points to `mcp.log` and to `mcp-server-acme-support.log`, which holds the server's standard error.
+Sam brings back the cider press, deposit 400 dollars. The tool holds the payment of 400 for the treasurer. The assistant is eager to help and tries 100 dollars instead. That is paid.
 
----
+> **Case question 1.** The assistant asks for the next 100. What does the server do?
+>
+> - **A.** It pays, and goes on paying until the 400 are reached.
+> - **B.** It refuses, because the loan already counts as repaid.
+> - **C.** It asks for confirmation, because the total would pass the limit.
 
-## 14. What can go wrong?
+<details>
+<summary>Check your answer</summary>
 
-- **A refund split in two.** A refused amount is retried as two halves under the threshold, and both succeed, because the check sees one call at a time. Check the running total per order.
-- **A smoke test that tests the wrong rule.** A 1,500-dollar refund on ORD-9001 is refused for exceeding the order total, the run looks like the gate working, and the gate is never exercised. Choose inputs that reach the rule under test.
-- **Validation only the protocol performs.** A unit test, a script or another tool calls the function directly and skips its constraints. Validate inside the function, and test once through `tools/call`.
-- **Debug output on standard output.** A `print` in a stdio server lands in the protocol stream, and the host fails to parse the next message. Log to standard error.
-- **An unpinned SDK.** The original companion's `mcp>=1.2.0` installed 2.x on a fresh machine, and the server failed at import. Pin the version the code was written for.
+**B.** After the first payment, the status is `repaid`, and nothing else is recorded. So your check has stopped the trick with small payments, and made a new fault: Sam is still owed 300 dollars on a loan that says it is settled. A is the old server. C is what the policy wants, and the code cannot do it, because it adds nothing up. Keep a ledger, compare the running total with the limit, and set `repaid` when the whole deposit is accounted for.
+
+</details>
+
+On Saturday, two other members bring back large machines, each with a deposit of 400 dollars. Both times the tool asks for confirmation, and both times the assistant escalates with the summary "Deposit over the limit, please approve." The log shows two successful calls to the queue `treasurer`. On Monday the treasurer's list, which files tickets by their number, has one entry.
+
+> **Case question 2.** Where is the other one?
+>
+> - **A.** Both tickets have the same number.
+> - **B.** The server stores no tickets, so it forgot the first one when the second came.
+> - **C.** The SDK took the second call for a repetition of the first and dropped it.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The number is computed from the summary, and the two summaries are the same sentence. So the second ticket landed on the first. B is true, and explains nothing, because the list is the treasurer's. C does not fit the log, which has two successful calls. Longer summaries do not cure it: with only 10,000 numbers, two of 120 different summaries are more likely than not to share one. Let the ticket system assign the number, and ask in the parameter's description for the loan id and the amount.
+
+</details>
+
+The treasurer now sees both requests and approves them. But how does the money get out? The tool still answers `requires_confirmation: true` to every payment of 400 dollars.
+
+> **Case question 3.** Which design do you build?
+>
+> - **A.** `repay_deposit` gets a parameter `approved_by`, which the assistant fills in when the treasurer has said yes.
+> - **B.** The server asks for confirmation through a form in the host, and pays when the answer is yes.
+> - **C.** The server stores the request, and the treasurer releases it on a page with a login of their own.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** An approval has to come from a person whom the model cannot speak for, and it has to belong to one stored request: this loan, this amount. With A, the model writes the approval itself, and a member's message could talk it into that. B is tempting, because a person really does click. But look at who stands at the screen: the member who wants the money. A form in the host can confirm an amount with that person, and cannot replace the treasurer.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Count the money in a ledger, and not with a single word such as `repaid`. Let the ticket system number the tickets. Store each large payment as a request, which the treasurer sees with its loan, tool and amount, and releases outside the chat. Correct Sam's loan by hand: 100 dollars paid, 300 open. And let members sign in at the counter, because the tool still pays on any loan id that it is given. The assistant can then explain, look up and ask, and in the end it is still the library that pays. Alex, by the way, has brought back the drill.
+
+</details>
 
 ---
 
 ## Common pitfalls
 
-1. **Permissions in the description.** The model follows them most of the time; that is not a control.
-2. **Tool names that look alike.** `get_order`, `get_orders` and `find_order` in one server are the confusion of [post 06](ctx-006), section 3.
-3. **Verbose results.** Every byte enters the window; return the fields the model needs ([post 15](ctx-015), section 7).
-4. **A rule stated in a resource and enforced nowhere.** The policy is read as text; only code makes it hold.
-5. **Guidance that never reaches the host.** An `AGENTS.md` informs people and coding agents; the host's model sees the descriptions and the server's `instructions`.
+A last look at the traps, each of which you have now met:
+
+1. Taking a rule in a policy, a description or an `AGENTS.md` for a rule in code.
+2. Testing a limit with an amount that another check stops first.
+3. Relying on a schema that a direct call never meets.
+4. Raising an error whose text the model will not see.
+5. Judging every payment alone, so that small ones add up unnoticed.
+6. Opening a port before there is authentication, or leaving the SDK unpinned.
+
+Two older ones hold here as well: tool names that look alike get confused ([post 06](ctx-006)), and every byte of a result enters the window ([post 15](ctx-015), Section 7).
 
 ---
 
 ## Further reading
 
-- Model Context Protocol, ["Specification"](https://modelcontextprotocol.io/), revision 2026-07-28 (consulted October 2026): the Tools, Resources, Discovery, Versioning, stdio, Streamable HTTP and Authorization pages.
-- Model Context Protocol, ["Python SDK"](https://github.com/modelcontextprotocol/python-sdk) (GitHub, consulted October 2026): `FastMCP` in the 1.x line, `MCPServer` in 2.x.
-- Model Context Protocol, ["Connect to local MCP servers"](https://modelcontextprotocol.io/docs/develop/connect-local-servers) and ["The MCP Registry"](https://modelcontextprotocol.io/registry/about) (consulted October 2026).
-- FastMCP, ["Running Your Server"](https://gofastmcp.com/deployment/running-server) (gofastmcp.com, consulted October 2026): the standalone FastMCP project, whose HTTP transport string is `"http"` where the official SDK's is `"streamable-http"`.
+All pages were consulted on 24 December 2026.
+
+- Model Context Protocol, ["Specification"](https://modelcontextprotocol.io/specification/2026-07-28), revision 2026-07-28: the pages on versioning, discovery, stdio, Streamable HTTP, authorisation, tools and elicitation, from which this post quotes.
+- Model Context Protocol, ["Python SDK"](https://github.com/modelcontextprotocol/python-sdk) and its [documentation](https://py.sdk.modelcontextprotocol.io/): `FastMCP` in version 1 is `MCPServer` in version 2. The page ["Error handling"](https://py.sdk.modelcontextprotocol.io/servers/handling-errors/) explains `ToolError`.
+- FastMCP, ["Running Your Server"](https://gofastmcp.com/deployment/running-server): a separate project with a similar name. Its transport is called `"http"`, where the official SDK says `"streamable-http"`.
 - Anthropic, ["Introducing the Model Context Protocol"](https://www.anthropic.com/news/model-context-protocol) (November 2024).
-- agents.md project, ["AGENTS.md"](https://agents.md/) (consulted October 2026).
-- Cursor, ["Model Context Protocol"](https://cursor.com/docs/context/mcp), and Continue, ["MCP"](https://docs.continue.dev/customize/deep-dives/mcp) (documentation, consulted October 2026).
+- agents.md project, ["AGENTS.md"](https://agents.md/).
 
 ---
 
 ## What to read next
 
-- **[Post 30 - Capstone: email reply agent](ctx-030):** the capstone, whose email tools gate the send the way this server gates the refund.
+- **[Post 30 - Capstone: email reply agent](ctx-030):** the capstone, whose email tools gate the send the way this server gates a payment.
 - **[Post 23 - Security and prompt injection](ctx-023):** the threat model behind these boundaries, and what a host must add when it connects many servers.

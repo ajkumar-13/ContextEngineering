@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-00-hero-build-mcp-server-title" aria-describedby="ctx-00-hero-build-mcp-server-desc">
-<title id="ctx-00-hero-build-mcp-server-title">One server, five capabilities, one rule in code</title>
-<desc id="ctx-00-hero-build-mcp-server-desc">Left, a host application holds the model's window as six layer bands, 01 System prompt to 06 User instruction, and an MCP client. The client starts the acme-support server over stdio. The server, server.py of 133 lines, exposes three tools, search_orders (read), issue_refund (write) and escalate_to_human (workflow), whose schemas reach 02 Tools and MCP descriptions; the resource file://refunds_policy.md, which reaches 04 Retrieved chunks when the host attaches it; and the prompt triage_intake, which reaches 06 User instruction when the user picks it. Inside issue_refund a gate checks amount against REFUND_THRESHOLD, 1,000 dollars, in code. AGENTS.md sits below the server: read by people and coding agents, not sent by the protocol.</desc>
+<title id="ctx-00-hero-build-mcp-server-title">Five things reach the model; one limit is code</title>
+<desc id="ctx-00-hero-build-mcp-server-desc">Left, a host application holds the model's window as six layer bands, 01 System prompt to 06 User instruction, and an MCP client. The client starts the tool-library server over stdio. The server, server.py of 135 lines, exposes three tools, search_loans (read), repay_deposit (write) and escalate_to_human (workflow), whose schemas reach 02 Tools and MCP descriptions; the resource file://deposit_policy.md, which reaches 04 Retrieved chunks when the host attaches it; and the prompt triage_intake, which reaches 06 User instruction when the user picks it. Inside repay_deposit a gate checks amount against REPAY_LIMIT, 100 dollars, in code. AGENTS.md sits below the server: read by people and coding agents, not sent by the protocol.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -151,12 +151,12 @@
 <marker id="ctx-00-hero-build-mcp-server-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="f-purple"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="546">One server, five capabilities, one rule in code</text>
-<text x="40" y="76" class="t-subtitle" data-w="570">The companion acme-support over stdio; every name is read from its server.py.</text>
+<text x="40" y="48" class="t-title" data-w="554">Five things reach the model; one limit is code</text>
+<text x="40" y="76" class="t-subtitle" data-w="515">The tool-library server over stdio. Every name is read from its server.py.</text>
 <rect x="40" y="112" width="400" height="520" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="112" width="400" height="520" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="144" class="t-head" data-w="134">Host application</text>
-<text x="56" y="168" class="t-note" data-w="230">Claude Desktop, Cursor, Continue</text>
+<text x="56" y="168" class="t-note" data-w="301">for example Claude Desktop or Claude Code</text>
 <text x="56" y="204" class="t-label" data-w="137">The model's window</text>
 <rect x="56" y="216" width="216" height="40" rx="4" class="f-blue-soft" data-fit="skip"/>
 <rect x="56" y="216" width="216" height="40" rx="4" class="w1 nofill s-blue-line" data-fit="skip"/>
@@ -187,20 +187,20 @@
 <path d="M344,476 L275,476" class="s-purple w15 nofill" marker-end="url(#ctx-00-hero-build-mcp-server-arrow-purple)"/>
 <text x="336" y="468" text-anchor="end" class="t-note" data-w="49">prompt</text>
 <text x="56" y="560" class="t-note" data-w="217">starts server.py as a subprocess</text>
-<text x="56" y="584" class="t-note" data-w="212">asks the user before a tool runs</text>
+<text x="56" y="584" class="t-note" data-w="195">should ask before a tool runs</text>
 <rect x="520" y="112" width="400" height="408" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="520" y="112" width="400" height="408" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="536" y="144" class="t-head" data-w="177">Server: acme-support</text>
-<text x="536" y="168" class="t-note" data-w="130">server.py, 133 lines</text>
+<text x="536" y="144" class="t-head" data-w="154">Server: tool-library</text>
+<text x="536" y="168" class="t-note" data-w="130">server.py, 135 lines</text>
 <rect x="536" y="184" width="368" height="40" rx="4" class="f-blue-soft" data-fit="skip"/>
 <rect x="536" y="184" width="368" height="40" rx="4" class="w1 nofill s-blue-line" data-fit="skip"/>
 <text x="548" y="208" class="t-note" data-w="26">tool</text>
-<text x="632" y="208" class="t-code" data-w="112">search_orders</text>
+<text x="632" y="208" class="t-code" data-w="103">search_loans</text>
 <text x="892" y="208" text-anchor="end" class="t-note" data-w="31">read</text>
 <rect x="536" y="232" width="368" height="40" rx="4" class="f-blue-soft" data-fit="skip"/>
 <rect x="536" y="232" width="368" height="40" rx="4" class="w1 nofill s-blue-line" data-fit="skip"/>
 <text x="548" y="256" class="t-note" data-w="26">tool</text>
-<text x="632" y="256" class="t-code" data-w="103">issue_refund</text>
+<text x="632" y="256" class="t-code" data-w="112">repay_deposit</text>
 <text x="892" y="256" text-anchor="end" class="t-note" data-w="33">write</text>
 <rect x="536" y="360" width="368" height="40" rx="4" class="f-blue-soft" data-fit="skip"/>
 <rect x="536" y="360" width="368" height="40" rx="4" class="w1 nofill s-blue-line" data-fit="skip"/>
@@ -210,15 +210,15 @@
 <rect x="536" y="408" width="368" height="40" rx="4" class="f-orange-soft" data-fit="skip"/>
 <rect x="536" y="408" width="368" height="40" rx="4" class="w1 nofill s-orange-line" data-fit="skip"/>
 <text x="548" y="432" class="t-note" data-w="59">resource</text>
-<text x="632" y="432" class="t-code" data-w="205">file://refunds_policy.md</text>
+<text x="632" y="432" class="t-code" data-w="205">file://deposit_policy.md</text>
 <rect x="536" y="456" width="368" height="40" rx="4" class="f-purple-soft" data-fit="skip"/>
 <rect x="536" y="456" width="368" height="40" rx="4" class="w1 nofill s-purple-line" data-fit="skip"/>
 <text x="548" y="480" class="t-note" data-w="49">prompt</text>
 <text x="632" y="480" class="t-code" data-w="112">triage_intake</text>
 <rect x="616" y="280" width="288" height="64" rx="4" class="f-surface" data-fit="skip"/>
 <rect x="616" y="280" width="288" height="64" rx="4" class="emph s-ink" data-fit="skip"/>
-<text x="628" y="304" class="t-code" data-w="248">if amount &gt; REFUND_THRESHOLD:</text>
-<text x="628" y="328" class="t-label" data-w="270">threshold 1,000 dollars, checked in code</text>
+<text x="628" y="304" class="t-code" data-w="205">if amount &gt; REPAY_LIMIT:</text>
+<text x="628" y="328" class="t-label" data-w="223">limit 100 dollars, checked in code</text>
 <text x="536" y="320" class="t-note" data-w="56">the gate</text>
 <path d="M424,300 L517,300" class="flow" marker-end="url(#ctx-00-hero-build-mcp-server-arrow)"/>
 <text x="472" y="288" text-anchor="middle" class="t-note" data-w="34">stdio</text>

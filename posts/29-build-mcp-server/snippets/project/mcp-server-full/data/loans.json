@@ -1,0 +1,6 @@
+[
+  {"id": "LOAN-9001", "email": "alex@example.com", "deposit": 150.00, "status": "returned", "tools": ["extension-ladder"]},
+  {"id": "LOAN-9002", "email": "alex@example.com", "deposit": 40.00, "status": "out", "tools": ["cordless-drill"]},
+  {"id": "LOAN-9003", "email": "anika@example.com", "deposit": 25.00, "status": "repaid", "tools": ["hedge-trimmer"]},
+  {"id": "LOAN-9004", "email": "sam@example.com", "deposit": 400.00, "status": "returned", "tools": ["cider-press"]}
+]

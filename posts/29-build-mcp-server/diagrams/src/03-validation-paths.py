@@ -1,7 +1,7 @@
 """Post 29, section 8: the same arguments on three call paths, and which path checks the schema.
 
-Run from the series root (the companion needs the MCP SDK, which the series environment does not install):
-    uv run --no-project --with "mcp==2.3.0" --with pydantic python posts/29-build-mcp-server/diagrams/src/03-validation-paths.py
+Run from the series root (without the MCP SDK, the script starts itself again in an environment that has it):
+    uv run python posts/29-build-mcp-server/diagrams/src/03-validation-paths.py
 Writes posts/29-build-mcp-server/diagrams/03-validation-paths.svg.
 All three outcomes are computed here with the companion's escalate_to_human and the arguments of its test
 test_escalate_validates_queue: lane 1 calls the tool through the server object's call_tool (the SDK's tools/call
@@ -15,6 +15,13 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+try:
+    import mcp  # noqa: F401
+except ImportError:  # the series environment has no MCP SDK: run this file again in a throwaway one
+    import subprocess
+    sys.exit(subprocess.run(["uv", "run", "--quiet", "--no-project", "--with", "mcp==2.3.0", "--with", "pydantic",
+                             "python", "-X", "utf8", "-B", __file__]).returncode)
+
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
@@ -51,20 +58,20 @@ try:
 except ValidationError as e:
     lane3 = str(e)
 assert PATTERN in lane3, lane3
-for phrase in ("the function returned a ticket in queue `\"bogus\"`", "the SDK validates every `tools/call` against it",
-               "Pydantic's `validate_call` under `@mcp.tool(...)`", "returns what the specification calls a tool "
-               "execution error, a result with `isError: true`", "and the run ended `1 failed, 5 passed`", "The companion now decorates each tool"):
+for phrase in ("The function happily returned the ticket", "It checks every `tools/call` against them",
+               "It comes from Pydantic, stands under `@mcp.tool(...)`", "a normal result with `isError: true`",
+               "`1 failed, 5 passed`", "Now both paths refuse the wrong queue"):
     assert phrase in BODY, phrase
 
 desc = ("Three lanes for the arguments of the companion's test: summary \"enough characters here\" and queue "
         "\"bogus\". Lane 1, tools/call through the MCP SDK: the arguments are validated against the tool's input "
         "schema and refused with a string-pattern error, which a host receives as isError true. Lane 2, a direct "
-        "Python call of escalate_to_human without a decorator, as first written: nothing checks the arguments, "
+        "Python call of escalate_to_human without validate_call, as first written: nothing checks the arguments, "
         "and it returns a ticket in queue bogus; this lane is marked as the failure. Lane 3, a direct call of the "
         "companion's function as it is, wrapped in pydantic's validate_call: refused with the same string-pattern "
         "error.")
-fig = Figure("03-validation-paths", "The schema guards one path of three", desc,
-             subtitle='The arguments of test_escalate_validates_queue: queue "bogus"; all three outcomes computed.',
+fig = Figure("03-validation-paths", "The schema alone guards only the way through the protocol", desc,
+             subtitle='The same arguments, with the queue "bogus", on three ways into the tool.',
              data_w=True)
 
 fig.text(40, 128, "Call path", "head")
@@ -72,7 +79,7 @@ fig.text(352, 128, "What checks the arguments", "head")
 fig.text(656, 128, "Outcome", "head")
 LANES = [
     ("tools/call", "from a host", "the SDK, against", "the tool's inputSchema", "refused", "isError: true", None),
-    ("escalate_to_human()", "undecorated, as first written", "nothing:", "a plain Python call", "accepted",
+    ("escalate_to_human()", "without @validate_call, at first", "nothing:", "a plain Python call", "accepted",
      'queue: "bogus"', "error"),
     ("escalate_to_human()", "with @validate_call, as now", "Pydantic, with the", "same Field constraints",
      "refused",
@@ -96,5 +103,5 @@ for i, (code, note, c1, c2, verdict, out, role) in enumerate(LANES):
     fig.text(o.x + 16, y + 56, out, "code")
     fig.chain([p, c, o])
 
-fig.caption("The test of a safety rule passes only when the function itself checks its inputs.")
+fig.caption("With its own check, the function refuses a bad argument however it is called.")
 fig.write()

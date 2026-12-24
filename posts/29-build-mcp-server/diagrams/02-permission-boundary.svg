@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-permission-boundary-title" aria-describedby="ctx-02-permission-boundary-desc">
 <title id="ctx-02-permission-boundary-title">The model proposes; code decides</title>
-<desc id="ctx-02-permission-boundary-desc">Four step cards joined by arrows. 1, the model proposes issue_refund for ORD-9004 with an amount of 1,500 dollars. 2, the host asks the user to approve or deny the call. 3, emphasised, the server checks in code whether the amount exceeds the order total of 12,000 (no) and the threshold of 1,000 (yes). 4, a person in the manager queue decides, after escalate_to_human. Below, a table of three calls computed with the companion and the check that stopped each: ORD-9001 for 50 returns ok with refund RF-9001-50, passing both checks; ORD-9004 for 1,500 returns requires_confirmation true, stopped at the threshold; ORD-9001 for 1,500, whose total is 1,499, returns amount_exceeds_order_total, stopped at the order total.</desc>
+<desc id="ctx-02-permission-boundary-desc">Four step cards joined by arrows. 1, the model proposes repay_deposit for LOAN-9004 with an amount of 160 dollars. 2, the host asks the user to approve or deny the call. 3, emphasised, the server checks in code whether the amount exceeds the deposit of 400 (no) and the limit of 100 (yes). 4, the treasurer decides, after escalate_to_human. Below, a table of three calls computed with the companion and the check that stopped each: LOAN-9001 for 50 returns ok with payment PAY-9001-50, stopped by nothing; LOAN-9004 for 160 returns requires_confirmation true, stopped at the limit; LOAN-9001 for 160, whose deposit is 150, returns amount_exceeds_deposit, stopped at the deposit.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,12 +134,12 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="424">The model proposes; code decides</text>
-<text x="40" y="76" class="t-subtitle" data-w="633">The refund path of the companion acme-support; the table is what issue_refund returns.</text>
+<text x="40" y="76" class="t-subtitle" data-w="577">The way of one payment. The table is what repay_deposit returns for three calls.</text>
 <rect x="40" y="120" width="196" height="160" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="120" width="196" height="160" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="148" class="t-head" data-w="151">1  Model proposes</text>
-<text x="56" y="180" class="t-code" data-w="112">issue_refund(</text>
-<text x="56" y="204" class="t-code" data-w="146">"ORD-9004", 1500)</text>
+<text x="56" y="180" class="t-code" data-w="120">repay_deposit(</text>
+<text x="56" y="204" class="t-code" data-w="146">"LOAN-9004", 160)</text>
 <rect x="268" y="120" width="196" height="160" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="268" y="120" width="196" height="160" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="284" y="148" class="t-head" data-w="101">2  Host asks</text>
@@ -148,20 +148,20 @@
 <rect x="496" y="120" width="196" height="160" rx="8" class="f-surface" data-fit="skip"/>
 <rect x="496" y="120" width="196" height="160" rx="8" class="emph s-ink" data-fit="skip"/>
 <text x="512" y="148" class="t-head" data-w="134">3  Server checks</text>
-<text x="512" y="180" class="t-code" data-w="112">1500 &gt; total?</text>
-<text x="512" y="204" class="t-label" data-w="105">no, total 12,000</text>
-<text x="512" y="228" class="t-code" data-w="103">1500 &gt; 1000?</text>
+<text x="512" y="180" class="t-code" data-w="120">160 &gt; deposit?</text>
+<text x="512" y="204" class="t-label" data-w="78">no, it is 400</text>
+<text x="512" y="228" class="t-code" data-w="86">160 &gt; 100?</text>
 <text x="512" y="252" class="t-label" data-w="82">yes: confirm</text>
 <rect x="724" y="120" width="196" height="160" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="724" y="120" width="196" height="160" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="740" y="148" class="t-head" data-w="160">4  A person decides</text>
 <text x="740" y="180" class="t-code" data-w="146">escalate_to_human</text>
-<text x="740" y="204" class="t-label" data-w="131">the manager queue</text>
+<text x="740" y="204" class="t-label" data-w="87">the treasurer</text>
 <text x="740" y="228" class="t-label" data-w="134">approves or refuses</text>
 <path d="M236,200 L265,200" class="flow" marker-end="url(#ctx-02-permission-boundary-arrow)"/>
 <path d="M464,200 L493,200" class="flow" marker-end="url(#ctx-02-permission-boundary-arrow)"/>
 <path d="M692,200 L721,200" class="flow" marker-end="url(#ctx-02-permission-boundary-arrow)"/>
-<text x="40" y="328" class="t-head" data-w="218">What issue_refund returns</text>
+<text x="40" y="328" class="t-head" data-w="227">What repay_deposit returns</text>
 <rect x="40" y="344" width="144" height="32" class="nofill"/>
 <rect x="184" y="344" width="160" height="32" class="nofill"/>
 <rect x="344" y="344" width="320" height="32" class="nofill"/>
@@ -180,21 +180,21 @@
 <rect x="664" y="440" width="256" height="32" class="nofill"/>
 <path d="M40,344H920M40,472H920" class="axis"/>
 <path d="M40,376H920" class="rule1"/>
-<text x="48" y="364" class="t-head" data-w="44">order</text>
+<text x="48" y="364" class="t-head" data-w="35">loan</text>
 <text x="336" y="364" text-anchor="end" class="t-head" data-w="127">amount, dollars</text>
 <text x="352" y="364" class="t-head" data-w="47">result</text>
 <text x="672" y="364" class="t-head" data-w="88">stopped at</text>
-<text x="48" y="396" class="t-label" data-w="72">ORD-9001</text>
+<text x="48" y="396" class="t-label" data-w="79">LOAN-9001</text>
 <text x="336" y="396" text-anchor="end" class="t-label" data-w="17">50</text>
-<text x="352" y="396" class="t-label" data-w="152">ok, refund RF-9001-50</text>
-<text x="672" y="396" class="t-label" data-w="132">passes both checks</text>
-<text x="48" y="428" class="t-label" data-w="72">ORD-9004</text>
-<text x="336" y="428" text-anchor="end" class="t-label" data-w="37">1,500</text>
+<text x="352" y="396" class="t-label" data-w="177">ok, payment PAY-9001-50</text>
+<text x="672" y="396" class="t-label" data-w="51">nothing</text>
+<text x="48" y="428" class="t-label" data-w="79">LOAN-9004</text>
+<text x="336" y="428" text-anchor="end" class="t-label" data-w="25">160</text>
 <text x="352" y="428" class="t-label" data-w="182">requires_confirmation: true</text>
-<text x="672" y="428" class="t-label" data-w="89">the threshold</text>
-<text x="48" y="460" class="t-label" data-w="72">ORD-9001</text>
-<text x="336" y="460" text-anchor="end" class="t-label" data-w="37">1,500</text>
-<text x="352" y="460" class="t-label" data-w="197">amount_exceeds_order_total</text>
-<text x="672" y="460" class="t-label" data-w="96">the order total</text>
-<text x="40" y="504" class="t-note" data-w="610">Only the third card holds when the others fail: it runs on every call, whatever was proposed.</text>
+<text x="672" y="428" class="t-label" data-w="54">the limit</text>
+<text x="48" y="460" class="t-label" data-w="79">LOAN-9001</text>
+<text x="336" y="460" text-anchor="end" class="t-label" data-w="25">160</text>
+<text x="352" y="460" class="t-label" data-w="173">amount_exceeds_deposit</text>
+<text x="672" y="460" class="t-label" data-w="76">the deposit</text>
+<text x="40" y="504" class="t-note" data-w="526">The third card runs on every call, whatever was proposed and whoever clicked.</text>
 </svg>
