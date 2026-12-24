@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-guarantee-ladder-title" aria-describedby="ctx-01-guarantee-ladder-desc">
 <title id="ctx-01-guarantee-ladder-title">Four rungs, and what each leaves to the application</title>
-<desc id="ctx-01-guarantee-ladder-desc">A table of four rungs of output guarantee, strongest at the top. Strict schema, asked with strict: true (or output_config.format): guarantees the shape and leaves meaning, refusals, cut-offs and dropped keywords. Schema, not strict, a schema followed on a best-effort basis: guarantees nothing hard and leaves shape and meaning. JSON mode, response_format type json_object: guarantees valid JSON and leaves shape and meaning. Prompt instruction, reply in JSON: guarantees nothing and leaves syntax, shape and meaning.</desc>
+<desc id="ctx-01-guarantee-ladder-desc">A table of four rungs of output guarantee, strongest at the top. Strict schema, asked with strict: true (or output_config.format): guarantees the shape if the reply finishes, and leaves meaning, early stops and documented exceptions. Schema, not strict, a schema followed on a best-effort basis: guarantees nothing hard and leaves shape and meaning. JSON mode, response_format type json_object: guarantees valid JSON and leaves shape and meaning. Prompt instruction, reply in JSON: guarantees nothing and leaves syntax, shape and meaning.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -130,50 +130,50 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="629">Four rungs, and what each leaves to the application</text>
-<text x="40" y="76" class="t-subtitle" data-w="701">Strongest at the top; as OpenAI's and Anthropic's structured-output pages state it, October 2026.</text>
-<rect x="40" y="136" width="200" height="64" class="nofill"/>
-<rect x="240" y="136" width="232" height="64" class="nofill"/>
-<rect x="472" y="136" width="136" height="64" class="nofill"/>
-<rect x="608" y="136" width="312" height="64" class="nofill"/>
-<rect x="40" y="200" width="200" height="64" class="nofill"/>
-<rect x="240" y="200" width="232" height="64" class="nofill"/>
-<rect x="472" y="200" width="136" height="64" class="nofill"/>
-<rect x="608" y="200" width="312" height="64" class="nofill"/>
-<rect x="40" y="264" width="200" height="64" class="nofill"/>
-<rect x="240" y="264" width="232" height="64" class="nofill"/>
-<rect x="472" y="264" width="136" height="64" class="nofill"/>
-<rect x="608" y="264" width="312" height="64" class="nofill"/>
-<rect x="40" y="328" width="200" height="64" class="nofill"/>
-<rect x="240" y="328" width="232" height="64" class="nofill"/>
-<rect x="472" y="328" width="136" height="64" class="nofill"/>
-<rect x="608" y="328" width="312" height="64" class="nofill"/>
-<rect x="40" y="392" width="200" height="64" class="nofill"/>
-<rect x="240" y="392" width="232" height="64" class="nofill"/>
-<rect x="472" y="392" width="136" height="64" class="nofill"/>
-<rect x="608" y="392" width="312" height="64" class="nofill"/>
+<text x="40" y="76" class="t-subtitle" data-w="717">Strongest at the top; as OpenAI's and Anthropic's structured-output pages state it, December 2026.</text>
+<rect x="40" y="136" width="184" height="64" class="nofill"/>
+<rect x="224" y="136" width="232" height="64" class="nofill"/>
+<rect x="456" y="136" width="208" height="64" class="nofill"/>
+<rect x="664" y="136" width="256" height="64" class="nofill"/>
+<rect x="40" y="200" width="184" height="64" class="nofill"/>
+<rect x="224" y="200" width="232" height="64" class="nofill"/>
+<rect x="456" y="200" width="208" height="64" class="nofill"/>
+<rect x="664" y="200" width="256" height="64" class="nofill"/>
+<rect x="40" y="264" width="184" height="64" class="nofill"/>
+<rect x="224" y="264" width="232" height="64" class="nofill"/>
+<rect x="456" y="264" width="208" height="64" class="nofill"/>
+<rect x="664" y="264" width="256" height="64" class="nofill"/>
+<rect x="40" y="328" width="184" height="64" class="nofill"/>
+<rect x="224" y="328" width="232" height="64" class="nofill"/>
+<rect x="456" y="328" width="208" height="64" class="nofill"/>
+<rect x="664" y="328" width="256" height="64" class="nofill"/>
+<rect x="40" y="392" width="184" height="64" class="nofill"/>
+<rect x="224" y="392" width="232" height="64" class="nofill"/>
+<rect x="456" y="392" width="208" height="64" class="nofill"/>
+<rect x="664" y="392" width="256" height="64" class="nofill"/>
 <path d="M40,136H920M40,456H920" class="axis"/>
 <path d="M40,200H920" class="rule1"/>
 <text x="48" y="172" class="t-head" data-w="44">Rung</text>
-<text x="248" y="172" class="t-head" data-w="91">Asked with</text>
-<text x="480" y="172" class="t-head" data-w="94">Guarantees</text>
-<text x="616" y="172" class="t-head" data-w="205">Leaves to the application</text>
+<text x="232" y="172" class="t-head" data-w="91">Asked with</text>
+<text x="464" y="172" class="t-head" data-w="94">Guarantees</text>
+<text x="672" y="172" class="t-head" data-w="205">Leaves to the application</text>
 <text x="48" y="236" class="t-label" data-w="92">Strict schema</text>
-<text x="480" y="236" class="t-label" data-w="67">the shape</text>
-<text x="616" y="236" class="t-label" data-w="311">meaning, refusals, cut-offs, dropped keywords</text>
+<text x="464" y="236" class="t-label" data-w="151">the shape, if it finishes</text>
+<text x="672" y="236" class="t-label" data-w="221">meaning, early stops, exceptions</text>
 <text x="48" y="300" class="t-label" data-w="122">Schema, not strict</text>
-<text x="248" y="300" class="t-label" data-w="142">a schema, best effort</text>
-<text x="480" y="300" class="t-label" data-w="86">nothing hard</text>
-<text x="616" y="300" class="t-label" data-w="132">shape and meaning</text>
+<text x="232" y="300" class="t-label" data-w="142">a schema, best effort</text>
+<text x="464" y="300" class="t-label" data-w="86">nothing hard</text>
+<text x="672" y="300" class="t-label" data-w="132">shape and meaning</text>
 <text x="48" y="364" class="t-label" data-w="82">JSON mode</text>
-<text x="480" y="364" class="t-label" data-w="75">valid JSON</text>
-<text x="616" y="364" class="t-label" data-w="132">shape and meaning</text>
+<text x="464" y="364" class="t-label" data-w="75">valid JSON</text>
+<text x="672" y="364" class="t-label" data-w="132">shape and meaning</text>
 <text x="48" y="428" class="t-label" data-w="125">Prompt instruction</text>
-<text x="248" y="428" class="t-label" data-w="114">“Reply in JSON.”</text>
-<text x="480" y="428" class="t-label" data-w="51">nothing</text>
-<text x="616" y="428" class="t-label" data-w="184">syntax, shape and meaning</text>
-<text x="248" y="236" class="t-code" data-w="103">strict: true</text>
-<text x="248" y="364" class="t-code" data-w="197">{"type": "json_object"}</text>
-<text x="360" y="236" class="t-note" data-w="14">or</text>
-<text x="248" y="256" class="t-code" data-w="171">output_config.format</text>
+<text x="232" y="428" class="t-label" data-w="114">“Reply in JSON.”</text>
+<text x="464" y="428" class="t-label" data-w="51">nothing</text>
+<text x="672" y="428" class="t-label" data-w="184">syntax, shape and meaning</text>
+<text x="232" y="236" class="t-code" data-w="103">strict: true</text>
+<text x="232" y="364" class="t-code" data-w="197">{"type": "json_object"}</text>
+<text x="344" y="236" class="t-note" data-w="14">or</text>
+<text x="232" y="256" class="t-code" data-w="171">output_config.format</text>
 <text x="40" y="504" class="t-note" data-w="494">Each rung removes a class of failure; none of them removes the validator.</text>
 </svg>

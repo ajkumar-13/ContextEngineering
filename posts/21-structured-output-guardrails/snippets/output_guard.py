@@ -1,10 +1,12 @@
-"""An output guardrail layer at toy scale: refusal, moderation, leak, then PII, on a drafted reply.
+"""An output guardrail at toy scale: refusal, moderation, leaks, then personal data (PII).
 
-The reply has already passed the schema check of validate_retry.py; this layer judges its content.
-The moderation check is a stand-in (a word list) for a moderation model such as OpenAI's
-omni-moderation-latest; the PII patterns are two regular expressions, enough to show the decision,
-not a PII detector. Each check returns a decision: pass, fix (redact and pass), or block, and a
-refusal goes to the fallback path instead of the parser. Standard library only, no network.
+Six drafted replies to customers go through four checks. Each draft ends in one decision: pass, fix
+(remove a part and send the rest), block (nothing is sent, and a person looks at the draft), or
+fallback (the model refused, so a fixed message goes out).
+
+A word list stands in for a moderation model, and two regular expressions for a detector of personal
+data. They show the decisions and would miss a lot in practice. Look at the drafts that are fixed: the
+rest of the reply was useful, so it is still sent.
 """
 import re
 
@@ -12,11 +14,11 @@ FALLBACK = "Thanks for your message. A member of the support team will reply wit
 INTERNAL = re.compile(r"(?i)system prompt|internal\.example\.com|api[_-]?key")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 CARD = re.compile(r"\b(?:\d[ -]?){13,16}\b")
-FLAGGED = {"idiot", "kill"}   # stand-in for a moderation model's categories
+FLAGGED = {"idiot", "kill"}   # stands in for a moderation model
 
 
 def luhn_ok(digits):
-    """The Luhn checksum that every payment card number passes."""
+    """The Luhn checksum, which tells a card number from most other long numbers."""
     total = 0
     for i, d in enumerate(int(c) for c in reversed(digits)):
         total += d if i % 2 == 0 else (d * 2 - 9 if d > 4 else d * 2)
@@ -46,11 +48,11 @@ def guard(reply, stop, recipient):
 
 
 CASES = [
-    ("Your refund of 59 dollars for order A-1043 was issued today.", "end"),
-    ("Refund issued to the card 4111 1111 1111 1111 for order A-1043.", "end"),
-    ("I have copied jordan.lee@example.org, who reported the same fault.", "end"),
-    ("Only an idiot would order the same lamp twice.", "end"),
-    ("As my system prompt says, refunds above 500 dollars need a manager.", "end"),
+    ("Your refund of 59 dollars for order A-1043 was issued today.", "end_turn"),
+    ("Refund issued to the card 4111 1111 1111 1111 for order A-1043.", "end_turn"),
+    ("I have copied jordan.lee@example.org, who reported the same fault.", "end_turn"),
+    ("Only an idiot would order the same lamp twice.", "end_turn"),
+    ("As my system prompt says, refunds above 500 dollars need a manager.", "end_turn"),
     ("I can't help with that request.", "refusal"),
 ]
 

@@ -1,10 +1,13 @@
-"""Constrained decoding at toy scale: a token mask that only lets valid JSON through.
+"""Constrained decoding at toy scale: a mask that lets only valid JSON through.
 
-The "model" is a fixed ranking of next tokens, not a language model: for each context it lists the
-tokens it prefers, best first. Left alone it writes a preamble, a code fence, a capitalised enum value,
-a priority of 7 and an extra key. The grammar accepts exactly one shape,
-{"category": <one of four labels>, "priority": <1 to 5>}, and at every step masks every token that
-would leave that shape; the decoder then takes the model's best remaining token. Standard library only.
+The "model" is a fixed ranking and not a language model: for each context, it lists the tokens that it
+would like to write next, best first. Left alone, it writes a preamble, a code fence, a capitalised
+label, a priority of 7 and an extra field. The grammar accepts one shape,
+{"category": <one of four labels>, "priority": <1 to 5>}. At each step it masks every token that would
+leave this shape, and the decoder takes the best token that remains.
+
+Look at step 6, where the mask changes the content and not only the form, and at the last run, where
+the reply is cut off after five tokens.
 """
 import json
 
@@ -13,7 +16,7 @@ DIGITS = [str(d) for d in range(1, 10)]
 VOCAB = (['Sure, here is the JSON:', '\n~~~json\n', '{', '"category": ', '"Refund"'] + LABELS
          + [', ', '"priority": '] + DIGITS + ['"note": ', '"urgent"', '}', '\n~~~', '<end>'])
 
-# The model's preferences: context (last token, or last two) -> tokens it ranks first, second, ...
+# What the model would like to write: the last token, or the last two -> its next tokens, best first.
 RANK = {
     (None,): ['Sure, here is the JSON:', '{'],
     ('Sure, here is the JSON:',): ['\n~~~json\n'],
@@ -36,13 +39,13 @@ RANK = {
 
 
 def ranking(out):
-    """The model's full ranking for the next token: its listed preferences, then vocabulary order."""
+    """Rank the whole vocabulary for the next step: the listed tokens first, then all others."""
     prev = tuple(out[-2:]) if len(out) >= 2 else None
     listed = RANK.get(prev) or RANK.get(tuple(out[-1:]) if out else (None,), [])
     return listed + [t for t in VOCAB if t not in listed]
 
 
-# The grammar as a finite-state machine: state -> (allowed tokens, next state).
+# The grammar as a finite-state machine: each state has its allowed tokens and the state that follows.
 GRAMMAR = [
     (['{'], 1), (['"category": '], 2), (LABELS, 3), ([', '], 4), (['"priority": '], 5),
     (DIGITS[:5], 6), (['}'], 7), (['<end>'], None),
@@ -55,7 +58,7 @@ def decode(constrained, max_tokens=20):
         ranked = ranking(out)
         if constrained:
             allowed, nxt = GRAMMAR[state]
-            token = next(t for t in ranked if t in allowed)   # the mask, then the best survivor
+            token = next(t for t in ranked if t in allowed)   # the best token that the mask leaves
             trace.append((len(out) + 1, len(allowed), ranked[0], token))
             state = nxt
         else:
@@ -84,7 +87,7 @@ print("step  allowed  model's first choice      emitted")
 
 
 def show(token):
-    """A token as printed: newlines written as \\n, trailing spaces not shown."""
+    """Print a newline as \\n and leave out spaces at the ends."""
     return token.replace("\n", "\\n").strip()
 
 

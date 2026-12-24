@@ -130,7 +130,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="486">Is the answer the payload, or an action?</text>
-<text x="40" y="76" class="t-subtitle" data-w="653">Fields and settings as OpenAI's and Anthropic's pages give them, consulted October 2026.</text>
+<text x="40" y="76" class="t-subtitle" data-w="594">Fields and settings as OpenAI's and Anthropic's pages give them, December 2026.</text>
 <rect x="40" y="120" width="424" height="344" rx="8" class="card"/>
 <text x="56" y="152" class="t-head" data-w="227">Structured response format</text>
 <text x="56" y="184" class="t-label" data-w="258">The answer is the payload: one shape,</text>
@@ -189,5 +189,5 @@
 <text x="656" y="376" class="t-code" data-w="35">tool</text>
 <text x="520" y="416" class="t-code" data-w="35">none</text>
 <text x="656" y="416" class="t-code" data-w="35">none</text>
-<text x="40" y="504" class="t-note" data-w="379">A menu, and the option to call nothing, is the whole test.</text>
+<text x="40" y="504" class="t-note" data-w="450">Claude Opus 5.6 and Sonnet 5.6 answer any and tool with an error.</text>
 </svg>

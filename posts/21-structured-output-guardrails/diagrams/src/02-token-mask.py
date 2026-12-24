@@ -70,5 +70,5 @@ fig.text(X, YB + 32, "max_tokens = 5", "label")
 fig.text(X + 152, YB + 32, cut, "code")
 fig.text(X + 560, YB + 32, "json.loads fails", "label", color="error")
 
-fig.caption("Every finished output parses; the mask cannot say whether 5 is the right priority.")
+fig.caption("Every finished output parses. The mask cannot say whether 5 is the right priority.")
 fig.write()

@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-021",
+  "questions": [
+    {
+      "id": "ctx-021-q07",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "5",
+      "est_minutes": 12,
+      "tags": [
+        "retry-loop",
+        "refusals"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`parse_with_retry` calls the model again when a reply fails validation, but it never tells the model what was wrong. It also treats a refusal and a reply cut off at `max_tokens` like a parse error, and retries them. Fix the function so that it does what its docstring says.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "class Refused(Exception):\n    \"\"\"The model declined.\"\"\"\n\n\nclass CutOff(Exception):\n    \"\"\"The reply hit max_tokens.\"\"\"\n\n\nclass Exhausted(Exception):\n    \"\"\"Every attempt failed validation.\"\"\"\n\n\ndef parse_with_retry(call, messages, check, max_attempts=3):\n    \"\"\"Call the model until check(reply) returns no errors.\n\n    call(messages) returns (reply, stop) where stop is \"end_turn\", \"refusal\" or \"max_tokens\".\n    check(reply) returns (record, errors), errors being a list of strings.\n    Return (record, attempt). A refusal raises Refused and a cut-off reply raises CutOff at once;\n    a failed reply goes back to the model with its errors; after max_attempts, raise Exhausted.\n    The caller's messages list is not modified.\n    \"\"\"\n    messages = list(messages)\n    for attempt in range(1, max_attempts + 1):\n        reply, stop = call(messages)\n        record, errors = check(reply)\n        if not errors:\n            return record, attempt\n    raise Exhausted(errors)\n",
+      "solution": "class Refused(Exception):\n    \"\"\"The model declined.\"\"\"\n\n\nclass CutOff(Exception):\n    \"\"\"The reply hit max_tokens.\"\"\"\n\n\nclass Exhausted(Exception):\n    \"\"\"Every attempt failed validation.\"\"\"\n\n\ndef parse_with_retry(call, messages, check, max_attempts=3):\n    \"\"\"Call the model until check(reply) returns no errors.\n\n    call(messages) returns (reply, stop) where stop is \"end_turn\", \"refusal\" or \"max_tokens\".\n    check(reply) returns (record, errors), errors being a list of strings.\n    Return (record, attempt). A refusal raises Refused and a cut-off reply raises CutOff at once;\n    a failed reply goes back to the model with its errors; after max_attempts, raise Exhausted.\n    The caller's messages list is not modified.\n    \"\"\"\n    messages = list(messages)\n    for attempt in range(1, max_attempts + 1):\n        reply, stop = call(messages)\n        if stop == \"refusal\":\n            raise Refused(reply)\n        if stop == \"max_tokens\":\n            raise CutOff(reply)\n        record, errors = check(reply)\n        if not errors:\n            return record, attempt\n        messages += [\n            {\"role\": \"assistant\", \"content\": reply},\n            {\"role\": \"user\", \"content\": \"That reply did not validate: \"\n             + \"; \".join(errors) + \". Return the corrected JSON object only.\"},\n        ]\n    raise Exhausted(errors)\n",
+      "tests": "import json\n\n\ndef check(reply):\n    try:\n        record = json.loads(reply)\n    except json.JSONDecodeError as e:\n        return None, [\"not valid JSON: \" + e.msg]\n    if not isinstance(record, dict) or \"label\" not in record:\n        return None, [\"missing required field 'label'\"]\n    return record, []\n\n\nclass Stub:\n    \"\"\"Replies from a script; a reply after feedback is the fixed one only if the feedback names the error.\"\"\"\n    def __init__(self, first, fixed='{\"label\": \"refund\"}', stop=\"end_turn\", repairs=True):\n        self.first, self.fixed, self.stop, self.repairs = first, fixed, stop, repairs\n        self.seen = []\n\n    def __call__(self, messages):\n        self.seen.append([dict(m) for m in messages])\n        last = messages[-1][\"content\"]\n        if self.repairs and len(messages) > 1 and \"missing required field 'label'\" in last:\n            return self.fixed, \"end_turn\"\n        return self.first, self.stop\n\n\nask = [{\"role\": \"user\", \"content\": \"Classify the ticket.\"}]\n\n# a reply that validates first time: one call, attempt 1\ns = Stub('{\"label\": \"shipping\"}')\nassert parse_with_retry(s, ask, check) == ({\"label\": \"shipping\"}, 1)\nassert len(s.seen) == 1\n\n# a fixable reply: the second call carries the failed reply and its error, then validates\ns = Stub('{\"tag\": \"refund\"}')\nrecord, attempt = parse_with_retry(s, ask, check)\nassert (record, attempt) == ({\"label\": \"refund\"}, 2), (record, attempt)\nsecond = s.seen[1]\nassert len(second) == 3, second\nassert second[1] == {\"role\": \"assistant\", \"content\": '{\"tag\": \"refund\"}'}, second[1]\nassert second[2][\"role\"] == \"user\" and \"missing required field 'label'\" in second[2][\"content\"]\nassert ask == [{\"role\": \"user\", \"content\": \"Classify the ticket.\"}], \"the caller's list was modified\"\n\n# a refusal and a cut-off reply leave at once, after one call\ns = Stub(\"I can't help with that.\", stop=\"refusal\")\ntry:\n    parse_with_retry(s, ask, check)\n    raise AssertionError(\"a refusal must raise Refused\")\nexcept Refused:\n    pass\nassert len(s.seen) == 1, len(s.seen)\ns = Stub('{\"label\": \"ref', stop=\"max_tokens\")\ntry:\n    parse_with_retry(s, ask, check)\n    raise AssertionError(\"a cut-off reply must raise CutOff\")\nexcept CutOff:\n    pass\nassert len(s.seen) == 1, len(s.seen)\n\n# a fault that never gets fixed: exactly max_attempts calls, then Exhausted\nfor cap in (3, 2):\n    s = Stub('{\"tag\": \"refund\"}', repairs=False)\n    try:\n        parse_with_retry(s, ask, check, max_attempts=cap)\n        raise AssertionError(\"an unfixable reply must raise Exhausted\")\n    except Exhausted:\n        pass\n    assert len(s.seen) == cap, (cap, len(s.seen))\n\n# a cut-off or a refusal whose text happens to parse still leaves at once\nfor stop, exc in ((\"max_tokens\", CutOff), (\"refusal\", Refused)):\n    s = Stub('{\"label\": \"refund\"}', stop=stop)\n    try:\n        parse_with_retry(s, ask, check)\n        raise AssertionError(\"the stop reason is checked before the reply is parsed\")\n    except exc:\n        pass\n    assert len(s.seen) == 1, len(s.seen)\nprint(\"ok\")\n",
+      "expected_output": "ok\n",
+      "explanation": "Section 5: the validation error is the repair instruction, so the failed reply and its errors join the messages before the next call. A refusal is a decision for the guardrails, and a cut-off reply needs a larger limit, so both leave the loop at once. At the cap, the loop raises an exception that a dashboard can count.",
+      "hints": [
+        "What does the second call receive? Is it any different from the first?",
+        "Look at `stop` before you parse. Then append the failed reply as an assistant message, and the errors as a user message.",
+        "Copy the caller's list once, and make at most `max_attempts` calls."
+      ]
+    }
+  ]
+}

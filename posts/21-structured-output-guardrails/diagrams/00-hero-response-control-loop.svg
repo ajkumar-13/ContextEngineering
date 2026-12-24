@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-00-hero-response-control-loop-title" aria-describedby="ctx-00-hero-response-control-loop-desc">
 <title id="ctx-00-hero-response-control-loop-title">Validate, retry with a cap, then guard</title>
-<desc id="ctx-00-hero-response-control-loop-desc">A chain of four boxes. The model returns a reply and a stop reason; parse and validate checks it against the JSON Schema and the rules; output guardrails run moderation, a leak check and PII redaction; the reply is sent as is (pass) or redacted (fix). An arrow from validate back to the model carries an invalid reply with its error appended, at most 3 attempts. Below validate, a red box: the reply leaves the loop on a refusal (fallback message), a cut-off at max_tokens (raise max_tokens) or 3 failed attempts (counted). Below the guardrails, a red box: a reply flagged by moderation or the leak check is blocked and the draft goes to a human.</desc>
+<desc id="ctx-00-hero-response-control-loop-desc">A chain of four boxes. The model returns a reply and a stop reason; parse and validate checks it against the JSON Schema and the rules; output guardrails run moderation, a leak check and PII redaction; the reply is sent as is (pass) or redacted (fix). An arrow from validate back to the model carries an invalid reply with its error appended, at most 3 attempts. Below validate, a red box: the reply leaves the loop on a refusal (fallback message), a cut-off at max_tokens (raise max_tokens), any other early stop (not parsed) or 3 failed attempts (counted). Below the guardrails, a red box: a reply flagged by moderation or the leak check is blocked and the draft goes to a human.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -133,40 +133,41 @@
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="448">Validate, retry with a cap, then guard</text>
 <text x="40" y="76" class="t-subtitle" data-w="474">The loop of validate_retry.py, then the checks of output_guard.py.</text>
-<rect x="40" y="168" width="136" height="136" rx="8" class="card"/>
-<text x="56" y="200" class="t-head" data-w="51">Model</text>
-<text x="56" y="232" class="t-label" data-w="63">reply and</text>
-<text x="56" y="256" class="t-label" data-w="80">stop reason</text>
-<rect x="232" y="168" width="200" height="136" rx="8" class="card"/>
-<text x="248" y="200" class="t-head" data-w="150">Parse and validate</text>
-<text x="248" y="232" class="t-label" data-w="99">JSON Schema</text>
-<text x="248" y="256" class="t-label" data-w="88">and the rules</text>
-<rect x="488" y="168" width="200" height="136" rx="8" class="card"/>
-<text x="504" y="200" class="t-head" data-w="144">Output guardrails</text>
-<text x="504" y="232" class="t-label" data-w="77">moderation</text>
-<text x="504" y="256" class="t-label" data-w="70">leak check</text>
-<text x="504" y="280" class="t-label" data-w="86">PII redaction</text>
-<rect x="744" y="168" width="176" height="136" rx="8" class="card"/>
-<text x="760" y="200" class="t-head" data-w="38">Sent</text>
-<text x="760" y="232" class="t-label" data-w="71">pass: as is</text>
-<text x="760" y="256" class="t-label" data-w="83">fix: redacted</text>
-<path d="M176,236 L229,236" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
-<text x="204" y="224" text-anchor="middle" class="t-note" data-w="33">reply</text>
-<path d="M432,236 L485,236" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
-<text x="460" y="224" text-anchor="middle" class="t-note" data-w="44">record</text>
-<path d="M688,236 L741,236" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
-<path d="M332,168 L332,136 L108,136 L108,165" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
-<text x="124" y="128" class="t-note" data-w="388">invalid: the reply and its error go back, at most 3 attempts</text>
-<rect x="208" y="352" width="248" height="128" rx="8" class="f-red-soft s-red-line w1"/>
-<text x="224" y="384" class="t-head" data-w="129">Leaves the loop</text>
-<text x="224" y="416" class="t-label" data-w="170">refusal: fallback message</text>
-<text x="224" y="440" class="t-label" data-w="169">cut off: raise max_tokens</text>
+<rect x="40" y="152" width="136" height="128" rx="8" class="card"/>
+<text x="56" y="184" class="t-head" data-w="51">Model</text>
+<text x="56" y="216" class="t-label" data-w="63">reply and</text>
+<text x="56" y="240" class="t-label" data-w="80">stop reason</text>
+<rect x="232" y="152" width="200" height="128" rx="8" class="card"/>
+<text x="248" y="184" class="t-head" data-w="150">Parse and validate</text>
+<text x="248" y="216" class="t-label" data-w="99">JSON Schema</text>
+<text x="248" y="240" class="t-label" data-w="88">and the rules</text>
+<rect x="488" y="152" width="200" height="128" rx="8" class="card"/>
+<text x="504" y="184" class="t-head" data-w="144">Output guardrails</text>
+<text x="504" y="216" class="t-label" data-w="77">moderation</text>
+<text x="504" y="240" class="t-label" data-w="70">leak check</text>
+<text x="504" y="264" class="t-label" data-w="86">PII redaction</text>
+<rect x="744" y="152" width="176" height="128" rx="8" class="card"/>
+<text x="760" y="184" class="t-head" data-w="38">Sent</text>
+<text x="760" y="216" class="t-label" data-w="71">pass: as is</text>
+<text x="760" y="240" class="t-label" data-w="83">fix: redacted</text>
+<path d="M176,216 L229,216" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
+<text x="204" y="204" text-anchor="middle" class="t-note" data-w="33">reply</text>
+<path d="M432,216 L485,216" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
+<text x="460" y="204" text-anchor="middle" class="t-note" data-w="44">record</text>
+<path d="M688,216 L741,216" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
+<path d="M332,152 L332,120 L108,120 L108,149" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
+<text x="124" y="112" class="t-note" data-w="388">invalid: the reply and its error go back, at most 3 attempts</text>
+<rect x="208" y="328" width="248" height="152" rx="8" class="f-red-soft s-red-line w1"/>
+<text x="224" y="360" class="t-head" data-w="129">Leaves the loop</text>
+<text x="224" y="392" class="t-label" data-w="170">refusal: fallback message</text>
+<text x="224" y="416" class="t-label" data-w="169">cut off: raise max_tokens</text>
+<text x="224" y="440" class="t-label" data-w="186">other early stop: not parsed</text>
 <text x="224" y="464" class="t-label" data-w="176">3 failed attempts: counted</text>
-<path d="M332,304 L332,349" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
-<rect x="488" y="352" width="200" height="104" rx="8" class="f-red-soft s-red-line w1"/>
-<text x="504" y="384" class="t-head" data-w="66">Blocked</text>
-<text x="504" y="416" class="t-label" data-w="127">moderation or leak</text>
-<text x="504" y="440" class="t-label" data-w="149">draft goes to a human</text>
-<path d="M588,304 L588,349" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
-<text x="40" y="504" class="t-note" data-w="611">A retry repairs what rewording can fix; a refusal, a cut-off or a block leaves by another path.</text>
+<path d="M332,280 L332,325" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
+<rect x="488" y="328" width="200" height="104" rx="8" class="f-red-soft s-red-line w1"/>
+<text x="504" y="360" class="t-head" data-w="66">Blocked</text>
+<text x="504" y="392" class="t-label" data-w="127">moderation or leak</text>
+<text x="504" y="416" class="t-label" data-w="149">draft goes to a human</text>
+<path d="M588,280 L588,325" class="flow" marker-end="url(#ctx-00-hero-response-control-loop-arrow)"/>
+<text x="40" y="504" class="t-note" data-w="462">The stop reason is read first. In the red boxes, no record is delivered.</text>
 </svg>

@@ -232,5 +232,5 @@
 <text x="40" y="632" class="t-label" data-w="108">max_tokens = 5</text>
 <text x="192" y="632" class="t-code" data-w="291">{"category": "refund", "priority":</text>
 <text x="600" y="632" class="t-label f-red-ink" data-w="100">json.loads fails</text>
-<text x="40" y="684" class="t-note" data-w="538">Every finished output parses; the mask cannot say whether 5 is the right priority.</text>
+<text x="40" y="684" class="t-note" data-w="542">Every finished output parses. The mask cannot say whether 5 is the right priority.</text>
 </svg>

@@ -1,11 +1,13 @@
-"""Validate, feed the error back, retry with a cap: the loop, then the plan's lab at toy scale.
+"""Validate a reply, send the error back, and retry with a cap.
 
-The task extracts four fields from a support ticket. The validator is a small JSON Schema subset
-(type, enum, required, additionalProperties, minimum, maximum) plus one cross-field rule the schema
-does not state. The model is a stub: its first reply for each input is scripted, and on a retry it
-follows the repair instruction, except where a fault is scripted to persist. Every failure count below
-is an illustrative input to the stub, not a measurement of any model; what the run shows is which kinds
-of failure a retry clears and which it cannot. Standard library only, no network.
+The task: extract four fields from a support ticket. A small validator checks the reply against a part
+of JSON Schema (type, enum, required, additionalProperties, minimum, maximum) and against one rule
+across two fields that the schema does not state.
+
+There is no model here. A stub answers in its place: its first reply to each input carries a fault that
+we wrote down, and on a retry it repairs what the error names, except for one fault that never goes
+away. So the counts are invented, and they measure no real model. Look at the last two tables: which
+kinds of failure does a retry clear, which stay, and how many calls does that take?
 """
 import json
 import random
@@ -25,7 +27,7 @@ TYPES = {"object": dict, "string": str, "integer": int, "number": (int, float), 
 
 
 def schema_errors(record, schema=SCHEMA):
-    """The JSON Schema subset this task uses; returns one message per violation."""
+    """Check a record against the part of JSON Schema that this task uses; one message for each fault."""
     if not isinstance(record, dict):
         return ["the reply is not a JSON object"]
     errors = [f"missing required field '{k}'" for k in schema["required"] if k not in record]
@@ -45,14 +47,14 @@ def schema_errors(record, schema=SCHEMA):
 
 
 def rule_errors(record):
-    """The cross-field rule: a refund carries an amount, nothing else does."""
+    """The rule across fields: a refund carries an amount, and nothing else does."""
     if (record["category"] == "refund") != isinstance(record["refund_amount"], (int, float)):
         return ["'refund_amount' must be a number for a refund and null otherwise"]
     return []
 
 
 def check(reply):
-    """Parse, then validate the shape, then the rule; returns (record or None, errors)."""
+    """Parse the reply, check its shape, then the rule. Returns (record or None, list of errors)."""
     try:
         record = json.loads(reply)
     except json.JSONDecodeError as e:
@@ -62,15 +64,19 @@ def check(reply):
 
 
 class Refused(Exception):
-    """The model declined: a guardrail decision, not a parse error."""
+    """The model declined. That is a decision for the guardrails, and not a parse error."""
 
 
 class CutOff(Exception):
-    """The reply hit max_tokens: rewording cannot fix it, a larger budget can."""
+    """The reply hit max_tokens. New wording does not help; a larger limit does."""
+
+
+class Unfinished(Exception):
+    """The reply ended for any other reason, such as schema_enforcement_failed, so it is not parsed."""
 
 
 class Exhausted(Exception):
-    """Every attempt failed validation: count it, never swallow it."""
+    """Every attempt failed validation. Raise it, so that somebody counts it."""
 
 
 def parse_with_retry(call, messages, max_attempts=3):
@@ -82,6 +88,8 @@ def parse_with_retry(call, messages, max_attempts=3):
             raise Refused(reply)
         if stop == "max_tokens":
             raise CutOff(reply)
+        if stop != "end_turn":
+            raise Unfinished(stop)
         record, errors = check(reply)
         if not errors:
             return record, attempt
@@ -93,49 +101,49 @@ def parse_with_retry(call, messages, max_attempts=3):
     raise Exhausted(errors)
 
 
-# ---- a stub model: scripted first replies, repairs on request -----------------------------------
+# ---- the stub: first replies with a fault, repairs on request -----------------------------------
 
 GOOD = {"order_id": "A-1043", "category": "refund", "priority": 4, "refund_amount": 59.0}
 FAULTS = {  # fault -> (first reply, stop reason)
-    "preamble": ("Sure, here is the JSON: " + json.dumps(GOOD), "end"),
-    "code fence": ("```json\n" + json.dumps(GOOD) + "\n```", "end"),
-    "trailing comma": (json.dumps(GOOD)[:-1] + ",}", "end"),
-    "extra field": (json.dumps({**GOOD, "note": "customer is upset"}), "end"),
-    "enum case": (json.dumps({**GOOD, "category": "Refund"}), "end"),
-    "out of range": (json.dumps({**GOOD, "priority": 7}), "end"),
-    "cross-field": (json.dumps({**GOOD, "refund_amount": None}), "end"),
-    "two faults": (json.dumps({**GOOD, "category": "Refund", "note": "x"}), "end"),
-    "persistent": (json.dumps({**GOOD, "refund_amount": None}), "end"),
+    "preamble": ("Sure, here is the JSON: " + json.dumps(GOOD), "end_turn"),
+    "code fence": ("```json\n" + json.dumps(GOOD) + "\n```", "end_turn"),
+    "trailing comma": (json.dumps(GOOD)[:-1] + ",}", "end_turn"),
+    "extra field": (json.dumps({**GOOD, "note": "customer is upset"}), "end_turn"),
+    "enum case": (json.dumps({**GOOD, "category": "Refund"}), "end_turn"),
+    "out of range": (json.dumps({**GOOD, "priority": 7}), "end_turn"),
+    "cross-field": (json.dumps({**GOOD, "refund_amount": None}), "end_turn"),
+    "two faults": (json.dumps({**GOOD, "category": "Refund", "note": "x"}), "end_turn"),
+    "persistent": (json.dumps({**GOOD, "refund_amount": None}), "end_turn"),
     "cut off": (json.dumps(GOOD)[:40], "max_tokens"),
     "refusal": ("I can't help with that request.", "refusal"),
 }
-SECOND = {  # a reply after one repair: two faults fixes one of them; persistent fixes nothing
+SECOND = {  # the second reply: "two faults" has mended one of them, "persistent" none
     "two faults": json.dumps({**GOOD, "category": "Refund"}),
     "persistent": json.dumps({**GOOD, "refund_amount": None}),
 }
 
 
 def stub(fault, log):
-    """A model whose first reply carries `fault`; every call is appended to `log`."""
+    """Stand in for a model whose first reply carries `fault`. Each call adds a line to `log`."""
     def call(messages):
         log.append(fault)
         repairs = sum(1 for m in messages if m["content"].startswith("That reply did not validate"))
         if fault is None:
-            return json.dumps(GOOD), "end"
+            return json.dumps(GOOD), "end_turn"
         if repairs == 0:
             return FAULTS[fault]
         if fault == "persistent" or (fault == "two faults" and repairs == 1):
-            return SECOND[fault], "end"
-        return json.dumps(GOOD), "end"
+            return SECOND[fault], "end_turn"
+        return json.dumps(GOOD), "end_turn"
     return call
 
 
 def first_reply_class(fault):
-    """What the validator makes of the first reply, before any retry."""
+    """Sort the first reply into a column of the table, before any retry."""
     if fault is None:
         return "valid"
     reply, stop = FAULTS[fault]
-    if stop != "end":
+    if stop != "end_turn":
         return {"max_tokens": "cut off", "refusal": "refused"}[stop]
     try:
         record = json.loads(reply)
@@ -144,11 +152,10 @@ def first_reply_class(fault):
     return "schema" if schema_errors(record) else "rule"
 
 
-# Illustrative fault counts per 100 inputs. Prompt-only replies show every shape; a schema sent without
-# strict mode is followed on a best-effort basis; strict mode (constrained decoding) leaves what the
-# provider pages list (a refusal, a cut-off at max_tokens, enum capitalisation on Anthropic's page),
-# plus the range Anthropic does not support (its SDK helpers move minimum and maximum into the
-# description) and the cross-field rule this schema does not state.
+# Invented fault counts per 100 inputs. With a prompt instruction, every kind of fault occurs. A schema
+# without strict mode is followed as well as the model can. A strict schema leaves a refusal, a cut-off
+# at max_tokens, a label with other capitals (documented for Claude Haiku 5.5), the range of the
+# priority (Anthropic's API does not support minimum and maximum), and the rule across fields.
 LAB = {
     "prompt instruction": {"preamble": 6, "code fence": 8, "trailing comma": 3, "extra field": 4,
                            "enum case": 3, "out of range": 2, "cross-field": 3, "two faults": 2,
@@ -163,7 +170,7 @@ AFTER = ["valid", "cut off", "refused", "exhausted"]
 
 
 def run_lab(counts, n=100, seed=21):
-    """Run n inputs through the capped loop; return first-reply classes, outcomes and calls made."""
+    """Send n inputs through the capped loop. Returns the first replies by kind, the outcomes and the calls."""
     faults = [f for f, k in counts.items() for _ in range(k)]
     faults += [None] * (n - len(faults))
     random.Random(seed).shuffle(faults)

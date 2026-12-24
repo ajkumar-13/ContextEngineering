@@ -3,7 +3,7 @@
 Run from anywhere:  uv run python posts/21-structured-output-guardrails/diagrams/src/03-payload-or-action.py
 Writes posts/21-structured-output-guardrails/diagrams/03-payload-or-action.svg.
 Field names and tool_choice settings are section 4's, as it cites OpenAI's "Structured Outputs" and "Function
-calling" guides and Anthropic's "Define tools" page (consulted October 2026); each is asserted against the body.
+calling" guides and Anthropic's "Define tools" page (consulted 23 December 2026); each is asserted against the body.
 Two neutral cards side by side, as ctx_fig_design.md Section 4 asks for a comparison; names in the code face.
 """
 import sys
@@ -22,7 +22,7 @@ SETTINGS = [("auto", "auto", "may call none"), ("required", "any", "must call on
 assert ("`response_format` in OpenAI's Chat Completions, `text.format` in its Responses API and "
         "`output_config.format` in Anthropic's Messages API") in BODY
 assert all(f"`{s}`" in BODY for s in ("auto", "required", "none", "any", "tool"))
-assert "a forced function" in BODY and "`tool` (one named tool)" in BODY
+assert "a named function or `tool` demands that one" in BODY
 
 desc = ("Two cards. Left, structured response format: the answer is the payload, one shape every time, such as a "
         "label, an extraction, a form or a grade; the field is response_format in Chat Completions, text.format in "
@@ -30,7 +30,7 @@ desc = ("Two cards. Left, structured response format: the answer is the payload,
         "chooses an action among several, or none. OpenAI auto and Anthropic auto: may call none; required and any: "
         "must call one; a named function and tool: must call that one; none and none: calls nothing.")
 fig = Figure("03-payload-or-action", "Is the answer the payload, or an action?", desc,
-             subtitle="Fields and settings as OpenAI's and Anthropic's pages give them, consulted October 2026.",
+             subtitle="Fields and settings as OpenAI's and Anthropic's pages give them, December 2026.",
              data_w=True)
 
 Y, H, CW = 120, 344, 424
@@ -52,5 +52,5 @@ for i, (o, a, _) in enumerate(SETTINGS, start=1):
         fig.text(R + 16 + 8, TY + i * RH + 24, o, "code")
     fig.text(R + 16 + 136 + 8, TY + i * RH + 24, a, "code")
 
-fig.caption("A menu, and the option to call nothing, is the whole test.")
+fig.caption("Claude Opus 5.6 and Sonnet 5.6 answer any and tool with an error.")
 fig.write()

@@ -1,8 +1,31 @@
 # 21 - Structured output and guardrails
 
-> **TL;DR.** Everything before this post shapes the model's input; structured output and guardrails control its response. A ladder of mechanisms, from a prompt instruction up to constrained decoding, makes output typed JavaScript Object Notation (JSON), and each rung leaves something to the application. A capped validate-and-retry loop recovers the failures a rewording can fix, and an output guardrail layer of schema, moderation, personally identifiable information (PII) and refusal checks enforces the rules on every live response, where evaluation only measures them offline.
+> **TL;DR.** Your code wants a record, and a large language model (LLM) writes text. In this post we climb a ladder of ways to turn one into the other, look inside the strictest of them, and build a loop that repairs what still fails. Then we put checks between the finished record and the world, because a reply can pass every test of form and still be one that nobody should send.
+
+![The response control loop: an invalid reply goes back to the model with its validation error, at most 3 attempts; a refusal, a cut-off reply or any other early stop leaves the loop; a valid record passes moderation, leak and PII checks and is sent, redacted or blocked.](diagrams/00-hero-response-control-loop.svg)
+
+*The parser decides whether the reply is a record. The guardrails, on the right, decide whether that record may leave. PII is personally identifiable information, such as a name or a card number.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **Four mechanisms, four promises.** A prompt instruction promises nothing, JSON mode promises valid JSON, a schema alone is best effort, and a strict schema fixes the shape.
+- **A strict schema can hide a mistake.** In our toy decoder the model wants priority 7, only 1 to 5 are allowed, and the reply says 5. It parses, and it may be wrong.
+- **Give the model a way to say "not there".** A required field that cannot be `null` invites an invented value.
+- **Read the stop reason first.** A refusal or a cut-off reply is not a parse error, and asking again for "corrected JSON" does not help.
+- **The retry loop levels the results, and strictness lowers the bill.** In our scripted example every mechanism ends at 97 of 100. The weakest needs 135 calls and the strictest 108.
+- **Evaluation measures, a guardrail enforces.** A score from last week does not stop a bad reply today.
+
+**Have ten minutes?** Read [Section 3](#3-constrained-decoding-step-by-step) for the mask, [Section 5](#5-the-failures-that-remain-and-the-retry-loop) for the loop, and [the case file](#case-file-the-day-before-valentines) for three decisions.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 15 - Tools and MCP](ctx-015), [Post 20 - Evaluation](ctx-020).
+>
 > **Safe to skip?** Skip it if every model output already passes a strict schema and a validator before code consumes it, retries are capped and counted, and the checks that run after the parser are chosen.
 >
 > **After reading, you will be able to:**
@@ -13,53 +36,102 @@
 > - Wire a validate-and-retry loop that feeds each validation error back, caps the attempts, and routes refusals and cut-off replies elsewhere.
 > - Assemble an output guardrail layer of schema, moderation, PII and refusal checks, and place it against offline evaluation and security.
 
-![The response control loop: an invalid reply goes back to the model with its validation error, at most 3 attempts; a refusal or a cut-off reply leaves the loop; a valid record passes moderation, leak and PII checks and is sent, redacted or blocked.](diagrams/00-hero-response-control-loop.svg)
-
-*The parser decides whether the reply is a record; the guardrails decide whether that record may leave.*
-
 ---
 
 ## 1. The question: what happens when a fluent answer will not parse?
 
-The six layers of context ([post 02](ctx-002)) decide what the model sees. A system in production is judged on what the model returns, and the code after the model rarely wants prose; it wants a record: a label a router branches on, an extraction a database stores, the arguments a function will execute. When the model returns a paragraph where an object was expected, an object with a trailing comma, or a correct object behind "Sure, here is the JSON:", the code downstream does not degrade gracefully. It throws.
+On Monday morning a florist's order desk stands still. Customers write their orders as they like, a model turns each one into a record, and a program sends the address to the van and the card text to a printer. Today a reply begins with "Sure, here is the JSON:", and the program, which expected a brace, throws an error. By noon the developer has switched on the provider's strict mode, which holds each reply to a schema.
 
-No input layer prevents this: a well-assembled prompt to a capable model still fails when nothing constrains the shape of the response. An unparseable response is not a quality problem to fix with better wording; it is a control problem to fix with a mechanism.
+For four days nothing crashes. On Friday white lilies arrive at a funeral with a printed card, "Happy birthday!" The order had named no occasion and no card.
 
-[Post 15](ctx-015), section 8, gave the primer: a tool call and a structured answer are the same machinery, a JSON object that conforms to a schema, parsed to act in one case and to store in the other. This post asks which mechanisms make output typed and valid, which loop recovers from the failures that remain, and where a runtime guardrail layer sits relative to offline evaluation. The figure at the top of the post is the answer in one picture.
+> **Predict first.** Each order is a call of its own. In the schema, `card_text` is a required string. What most likely happened?
+>
+> - **A.** The model remembered the card of an earlier order.
+> - **B.** The schema demanded a text, so the model supplied one.
+> - **C.** The JSON was damaged on its way to the printer.
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** The field had to be there, and it had to be a string. An empty string would have passed too, but nobody had said that it means "no card". Anthropic's documentation warns of this: unless a required property allows `null`, "Claude might make up a value". A is out, because a model keeps nothing from one call to the next. With C, the program would have thrown again.
+
+</details>
+
+The crash on Monday was the cheaper failure, because everybody noticed it.
+
+The six layers of context ([post 02](ctx-002)) decide what the model sees. The code after the model needs something else: a label to branch on, an extraction to store, or the arguments of a function, usually as JavaScript Object Notation (JSON). Better wording makes a broken record rarer. To rule it out, we need a mechanism.
+
+[Post 15](ctx-015), Section 8, gave the primer. Here we ask what each mechanism fixes, and what to do about the rest.
 
 ---
 
 ## 2. The ladder of guarantees
 
-![Four rungs, weakest at the bottom: a prompt instruction guarantees nothing; JSON mode guarantees valid JSON; a schema without strict mode is best effort; a strict schema guarantees the shape, apart from documented exceptions, and leaves the meaning.](diagrams/01-guarantee-ladder.svg)
+![Four rungs, weakest at the bottom: a prompt instruction guarantees nothing; JSON mode guarantees valid JSON; a schema without strict mode is best effort; a strict schema guarantees the shape of a finished reply, apart from documented exceptions, and leaves the meaning.](diagrams/01-guarantee-ladder.svg)
 
-*Each rung removes a class of failure; none of them removes the validator.*
+*Each rung removes a class of failure. None of them removes the validator.*
 
-Output mechanisms form a ladder from asking politely to valid by construction. The figure above lists the four rungs and what each leaves to the application.
+All documentation in this post was consulted on 23 December 2026.
 
-**A prompt instruction.** "Reply in JSON" in the system prompt or the user turn. Nothing enforces it, so every failure shape of section 5 can occur.
+**A prompt instruction.** You write "Reply in JSON" into the prompt. Nothing enforces it.
 
-**JSON mode.** OpenAI's `response_format: {"type": "json_object"}` makes the reply valid JSON, and its ["Structured Outputs"](https://developers.openai.com/api/docs/guides/structured-outputs) guide (consulted October 2026) states the limit: "While both ensure valid JSON is produced, only Structured Outputs ensure schema adherence." The string "JSON" must also appear somewhere in the context, or the application programming interface (API) returns an error.
+**JSON mode.** With OpenAI's `response_format: {"type": "json_object"}`, a finished reply is valid JSON. The ["Structured Outputs"](https://developers.openai.com/api/docs/guides/structured-outputs) guide states the limit: "While both ensure valid JSON is produced, only Structured Outputs ensure schema adherence." The word "JSON" also has to appear in the context, or the application programming interface (API) returns an error.
 
-**A schema without strict mode.** A JSON Schema sent as a tool's parameters or a response format names the fields, their types, the `required` keys and the `enum` values. By default it is guidance. OpenAI's ["Function calling"](https://developers.openai.com/api/docs/guides/function-calling) guide (consulted October 2026) says `strict: true` makes calls "reliably adhere to the function schema, instead of being best effort"; Chat Completions stays non-strict by default, while the Responses API normalises a schema into strict mode when it can. A tool's arguments are therefore guaranteed to match its schema only on the next rung.
+> **Watch out.** With JSON mode, `json.loads` succeeds and the field you need can still be missing. The `KeyError` then appears far away from the model call. Check the fields where the reply arrives.
 
-**A strict schema, enforced by constrained decoding.** With `strict: true` on a tool, a `json_schema` response format with `strict: true` (OpenAI), or `output_config.format` (Anthropic), the provider compiles the schema into a grammar and samples only tokens it allows. OpenAI's launch post (["Introducing Structured Outputs in the API"](https://openai.com/index/introducing-structured-outputs-in-the-api/), August 2024) calls this constrained decoding over a context-free grammar, and Anthropic's ["Structured outputs"](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) page (consulted October 2026) says these features "guarantee schema-compliant responses through constrained decoding", with the exceptions section 3 lists. Outlines, an open-source library, applies the same mechanism to open-weight models whose decoder the application runs itself (Willard and Louf, ["Efficient Guided Generation for Large Language Models"](https://arxiv.org/abs/2307.09702), 2023).
+**A schema without strict mode.** A JSON Schema names the fields, their types, the `required` keys and the allowed values (`enum`). Sent as a tool's parameters or a response format, it is guidance by default. With `strict: true`, says OpenAI's ["Function calling"](https://developers.openai.com/api/docs/guides/function-calling) guide, calls "reliably adhere to the function schema, instead of being best effort". Chat Completions stays non-strict unless you ask. The Responses API tries to bring your schema into strict mode.
 
-Strict mode has conditions. Both providers require `additionalProperties: false` on every object, and OpenAI requires every field in `required` (an optional field becomes a union with `null`). Each supports a subset of JSON Schema: OpenAI's guide lists `allOf`, `not`, `if`, `then` and `else` among the unsupported keywords and caps a schema at 5,000 object properties and 10 levels of nesting; Anthropic's page lists recursive schemas, numerical constraints (`minimum`, `maximum`, `multipleOf`) and string-length constraints. An unsupported keyword is rejected with an error, so on Anthropic a rule such as "priority from 1 to 5" moves into a validator.
+**A strict schema.** On a tool, you ask for it with `strict: true` (both providers). On the answer, it is a `json_schema` response format with `strict: true` (OpenAI) or `output_config.format` (Anthropic). The provider compiles the schema into a **grammar**, a description of all texts that fit it, and holds the reply to that. Anthropic's page on [strict tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) attaches a condition: strict tool use "guarantees type-safe parameters when the stop reason is `tool_use`", so not after every ending.
 
-**Pydantic and Instructor wrap any rung.** Pydantic declares the schema as a Python class, emits it with `model_json_schema()`, and checks a reply with `model_validate_json`, which raises a `ValidationError` naming each bad field; both providers' Python software development kits (SDKs) accept such a model (`client.responses.parse` in OpenAI's guide, `client.messages.parse` in Anthropic's). Instructor adds the loop of section 5: its `max_retries` setting re-asks the model after a failed validation (Instructor documentation, ["Retrying"](https://python.useinstructor.com/concepts/retrying/), consulted October 2026).
+### What strict mode asks of your schema
+
+Both providers want `additionalProperties: false` on every object. OpenAI also wants every field in `required`, and an optional one becomes a union with `null`. Each supports only a part of JSON Schema:
+
+| | OpenAI | Anthropic |
+|---|---|---|
+| Examples of what is rejected | `allOf`, `not`, `if`, `then`, `else` | recursive schemas, `oneOf`, `not`, `minimum`, `maximum`, `multipleOf` |
+| Size | 5,000 object properties per schema or definition, 10 levels of nesting | an internal limit on the compiled schema |
+
+> **Find the mistake.** The florist's developer sends Anthropic a schema with `"minimum": 1` for the number of stems and `"maxLength": 120` for the card, the most that the printer can take. The API rejects `minimum`. The developer deletes it, and the request goes through. "The schema is accepted now, so the rest of it is enforced."
+
+<details>
+<summary>Show the mistake</summary>
+
+**Accepted is not enforced.** The [schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules) say that the API accepts `minLength` and `maxLength` and does not enforce them. A card of 300 characters is a valid reply. Both limits belong in your own validator. Most of Anthropic's helper libraries take both out of the schema and write them into the field's description, as a hint. Some then check the reply themselves.
+
+</details>
+
+**Libraries wrap any rung.** With Pydantic you declare the schema as a Python class. `model_json_schema()` emits it, and `model_validate_json` checks a reply and raises a `ValidationError` that names each bad field. Both providers' software development kits (SDKs) accept such a class, in `client.responses.parse` and `client.messages.parse`. Instructor adds the loop of Section 5: with [`max_retries=2`](https://python.useinstructor.com/concepts/retrying/) it asks at most three times.
 
 ---
 
 ## 3. Constrained decoding, step by step
 
+How can a provider promise a shape at all? OpenAI's launch post (["Introducing Structured Outputs in the API"](https://openai.com/index/introducing-structured-outputs-in-the-api/), August 2024) describes the technique, **constrained decoding**, over a context-free grammar, a kind that can describe shapes nested to any depth. Anthropic also compiles schemas into grammars, but the pages we read do not say what happens at each token.
+
+At each step, a language model scores every token of its vocabulary. A constrained decoder follows the grammar as well, and sets the probability of every token that would break it to zero. This is the **mask**. The reply cannot end without its closing brace, because the grammar has no path to the end without one. An integer field cannot receive a letter.
+
+[`constrained_decoding.py`](codebox) runs this at toy scale. Its "model" is a fixed ranking of next tokens. Left alone, it writes a preamble, a code fence, a capitalised label, a priority of 7 and an extra field. The grammar accepts one shape, `{"category": <one of four labels>, "priority": <1 to 5>}`.
+
+> **Predict first.** At the priority, the model ranks 7 first, then 5, then 4. What does the constrained decoder write?
+>
+> - **A.** Nothing: it stops with an error, because the model's choice is not allowed.
+> - **B.** 1, the first value that the grammar allows
+> - **C.** 5
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** The mask removes 7, and the decoder takes the best token that is left. It raises no alarm, and the finished reply shows no trace of the 7. An error would have told you that the model and the schema disagree.
+
+</details>
+
 ![Eight steps of a toy constrained decoder: at five of them the grammar masks the model's first choice (a preamble, Refund, 7, the comma before an extra field, a code fence), and the output parses as category refund, priority 5.](diagrams/02-token-mask.svg)
 
-*The mask makes the reply parse; it chose priority 5 because 7 was masked, not because the ticket said 5.*
+*Each red row is a step at which the model wanted something else.*
 
-The top rung's mechanism explains both its guarantee and its gaps. At each step a language model scores every token in its vocabulary. A constrained decoder holds the schema as a finite-state machine and, before sampling, sets to zero the probability of every token that would leave the grammar. A closing brace cannot be omitted, because the machine has no path to the end without it; an integer field cannot receive a letter, because letters are masked at that position. Willard and Louf (2023) describe generation as transitions between the states of such a machine, with an index over the vocabulary that makes each mask cheap.
-
-[`constrained_decoding.py`](codebox) runs the mechanism at toy scale. Its "model" is a fixed ranking of next tokens, not a language model: left alone, it writes a preamble, a code fence, a capitalised label, a priority of 7 and an extra field. The grammar accepts exactly `{"category": <one of four labels>, "priority": <1 to 5>}`. The script prints:
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 unconstrained, the model's first choice at every step:
@@ -85,41 +157,58 @@ constrained, but max_tokens = 5:
   json.loads fails: Expecting value: line 1 column 36 (char 35)
 ```
 
-The figure above draws the eight steps. Three lessons follow.
+</details>
 
-**Syntax is guaranteed; meaning is not.** The constrained reply parses, but at step 6 the model wanted 7, the mask allowed only 1 to 5, and the decoder took the best survivor, 5. The reply is valid and may be wrong: the risk moves from syntactic to semantic validity, which stays the application's job.
+**A finished reply has the right syntax, and perhaps the wrong meaning.** The mask repaired four faults of form and, at step 6, may have covered up a real one. The risk has moved from the form of the reply to its content, where no parser finds it. That is how a birthday card reaches a funeral.
 
-**A cut-off reply is still broken.** The mask controls which token comes next, not how many the model may spend; with `max_tokens` at 5 the decoder stops mid-object. Anthropic's page lists this case (`stop_reason: "max_tokens"`, output possibly incomplete); OpenAI reports an incomplete response. The output reserve of [post 04](ctx-004) has to hold the whole object.
+**A cut-off reply is still broken.** The mask decides which token comes next, and not how many the model may spend. With `max_tokens` at 5, the toy stops in the middle of the object.
 
-**The provider's guarantee has documented holes.** Anthropic's page names three: a refusal (`stop_reason: "refusal"`, where "the refusal message takes precedence over schema constraints"), a cut-off at `max_tokens`, and the capitalisation of string `enum` and `const` values, which it does not guarantee. OpenAI returns a refusal in a separate `refusal` field. With the keywords each provider drops (section 2) and the rules no schema expresses, the validator of section 5 stays on every rung.
+> **Watch out.** On Claude Opus 5.6 and Sonnet 5.6, adaptive thinking is always on, and it counts towards `max_tokens`. So a reply can be cut off before its first brace. Anthropic's advice is to leave room for "about twice the output you expect, including thinking". The output reserve of [post 04](ctx-004) has to hold both.
 
-Two costs remain. The first request with a new schema waits while the grammar compiles (Anthropic caches compiled grammars for 24 hours from last use). And on Anthropic's API, changing `output_config.format` invalidates the prompt cache for the conversation, so the schema is chosen once per workflow, like the stable prefix of [post 05](ctx-005).
+**The guarantee has documented holes.** Anthropic's [troubleshooting page](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting) says to parse a JSON reply only if its `stop_reason` is `end_turn`. It names these exceptions:
+
+- `refusal`: "the refusal message takes precedence over schema constraints". OpenAI puts a refusal into a `refusal` field of its own.
+- `max_tokens`: the output can be short, empty or incomplete. OpenAI's Responses API reports the status `incomplete`.
+- `schema_enforcement_failed`: in rare cases, the output of Opus 5.6 or Sonnet 5.6 does not match the schema.
+- On [Claude Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models), an `enum` value can come back with different capitals, and nothing tells you.
+
+**Strictness has two costs.** A new schema has to be compiled first, so its first request takes longer. Claude Haiku 5.5 keeps the compiled grammar for 24 hours after its last use. Opus 5.6 and Sonnet 5.6 compile again after any change, even to a description, and sometimes without one. The second cost is the cache.
+
+> **Watch out.** On Anthropic's API, a changed `output_config.format` invalidates the prompt cache ([post 05](ctx-005)) for that conversation. Build a new schema on every turn, and the input bill rises although the prompt is the same.
+
+Outlines, an open-source library, does the same for models that you run yourself. Its paper (Willard and Louf, ["Efficient Guided Generation for Large Language Models"](https://arxiv.org/abs/2307.09702), 2023) describes generation as moves between the states of a finite-state machine, with an index over the vocabulary that keeps each mask cheap.
 
 ---
 
 ## 4. A structured response or a tool call: is the answer the payload?
 
+A tool call can carry a strict schema too. What decides is whether the model returns data or chooses an action.
+
 ![Two cards: a structured response format, where the answer is the payload in one shape every time, beside tools steered by tool_choice, where the model chooses an action among several or none.](diagrams/03-payload-or-action.svg)
 
-*A menu, and the option to call nothing, is the whole test.*
+*If the model needs a menu, or the option to call nothing, use tools.*
 
-Both mechanisms produce a schema-conforming object; what differs is whether the model's job is to return data or to choose an action. The figure above sets them side by side.
+**A structured response format** fits when there is one shape to return, every time: a label, an extraction, a filled form, a grade. The answer is the payload. The field is `response_format` in OpenAI's Chat Completions, `text.format` in its Responses API and `output_config.format` in Anthropic's Messages API.
 
-**A structured response format** fits when there is exactly one shape to return, every time: a label, an extraction, a filled form, a grade. The answer is the payload. The field is `response_format` in OpenAI's Chat Completions, `text.format` in its Responses API and `output_config.format` in Anthropic's Messages API, as [post 15](ctx-015) lists them. OpenAI's guide draws the same line: function calling when the model connects to "tools, functions, data, etc." in the system, a structured format when it responds to the user.
+**Tools, steered by `tool_choice`,** fit when the model decides whether to act, and how. If the desk's assistant may change an order, cancel it, or only answer a question, it needs a menu. OpenAI's guide draws the same line: function calling is for connecting the model to "tools, functions, data, etc." in your system.
 
-**Tools, steered by `tool_choice`,** fit when the model decides whether to act and which action to take, among several or none. OpenAI's "Function calling" guide lists `auto` (the default: "Call zero, one, or multiple functions"), `required` ("Call one or more functions"), a forced function, an allowed-tools subset and `none`; Anthropic's ["Define tools"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) page (consulted October 2026) lists `auto`, `any`, `tool` (one named tool) and `none`.
+With `auto`, the default, the model may call no tool, one or several. `required` (OpenAI) or `any` (Anthropic) demands a call, a named function or `tool` demands that one, and `none` forbids calls. OpenAI also takes a list of allowed tools.
 
-One always-required shape means a response format; a menu of optional capabilities means tools. Forcing a single answer through a dummy tool works, but muddies the trace ([post 22](ctx-022)): the span reads as though the model called something when it only answered. Anthropic's page adds caveats to forcing a tool (`any` or a named `tool`): forced tool use fails with manual extended thinking, some newer models reject it altogether (the page points to strict tools or structured outputs instead), and changing `tool_choice` invalidates the cached message blocks.
+> **Watch out.** Older code often forces a single answer through a dummy tool. That muddies the trace ([post 22](ctx-022)), because the model seems to have called something when it only answered. After a change to Claude Opus 5.6 or Sonnet 5.6, it stops working: `any` and `tool` return a 400 error there (["Define tools"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)). Use a response format, or `auto` with strict tools, and check that a call came.
+
+Claude Haiku 5.5 still accepts a forced call. A changed `tool_choice` invalidates the cached messages, and tools and system prompt stay cached.
 
 ---
 
 ## 5. The failures that remain, and the retry loop
 
-The rung decides which failures can still occur. Below a strict schema the classic shapes recur: a preamble before the object, a Markdown code fence around it, a trailing comma, single quotes, an unescaped newline in a string, an extra or missing field, a label in the wrong case. On every rung a reply can be cut off at `max_tokens`, can be a refusal, and can break a rule the schema does not express: a range the provider stripped, or a cross-field invariant such as "a refund carries an amount, nothing else does".
+Below the strict rung, you meet the classics: a preamble, a Markdown code fence, a trailing comma, single quotes, an unescaped newline in a string, a missing or extra field, a label in the wrong case. On every rung, a reply can be cut off or refused. And it can break a rule that the schema does not enforce: a range, or a rule across fields, such as "a refund carries an amount, and nothing else does".
 
-**Make the schema strict where the provider allows it.** With `additionalProperties: false` an invented key is an error caught at once; with every field in `required` a missing one is too; with an `enum` wherever the value space is closed, a free string becomes a choice.
+**Make the schema strict where you can.** `additionalProperties: false` rules out invented keys, `required` missing ones, and an `enum` turns a free string into a choice.
 
-**Then validate, feed the error back, and retry with a cap.** This is the left half of the figure at the top of the post. On failure, the validation error itself goes back to the model as a follow-up message: it names the field that was wrong and why, so the error is the repair instruction. [`validate_retry.py`](codebox) holds a small validator (a subset of JSON Schema plus the cross-field rule) and the loop:
+> **Tip.** If the input may lack a value, let the field be `null`, and say in its description what `null` means. Then the model can answer "no card". Claude Haiku 5.5 allows at most 16 such fields.
+
+**Then validate, send the error back, and retry with a cap.** The error names the field and the reason, so it is the repair instruction. [`validate_retry.py`](codebox) has a small validator, `check`, and this loop:
 
 ```python
 def parse_with_retry(call, messages, max_attempts=3):
@@ -131,6 +220,8 @@ def parse_with_retry(call, messages, max_attempts=3):
             raise Refused(reply)
         if stop == "max_tokens":
             raise CutOff(reply)
+        if stop != "end_turn":
+            raise Unfinished(stop)
         record, errors = check(reply)
         if not errors:
             return record, attempt
@@ -142,9 +233,35 @@ def parse_with_retry(call, messages, max_attempts=3):
     raise Exhausted(errors)
 ```
 
-Three choices matter. A refusal leaves the loop at once: it is a guardrail decision (section 6), not a parse error. A reply cut off at `max_tokens` leaves too, because a retry at the same budget is cut off again; the fix is a larger output reserve. And after three attempts (a common ceiling, illustrative) the loop raises, so an exhausted retry is counted as an error kind on the dashboard of [post 22](ctx-022) rather than swallowed.
+The stop reason comes before the parser. A refusal is a decision for Section 6. A cut-off reply needs a larger `max_tokens`. After `schema_enforcement_failed`, Anthropic says to discard the reply, keep it out of the history, and send the request again. If that fails too, a person should look: the input may lack something that the schema demands. And after three attempts (illustrative) the loop raises, so that the dashboard of [post 22](ctx-022) counts it.
 
-The snippet also runs one extraction task three ways over a hundred inputs, before and after the capped loop, against a stub model: each first reply carries a scripted fault, and on a retry the stub follows the repair instruction, except for one fault scripted to persist. The fault counts are illustrative inputs, not measurements of any model. [`validate_retry.py`](codebox) prints:
+> **Watch out.** Without the check for a refusal, "I can't help with that" fails `json.loads`, the loop asks for corrected JSON, and the dashboard counts a schema error. Without the check for a cut-off, you pay for three calls that end at the same limit.
+
+What does the loop buy? The script sends 100 inputs through three rungs. A stub stands in for the model, with faults that we chose by hand, so this measures no real model. On a retry, it repairs what the error names. On each rung, one input is refused, one is cut off, and one repeats its mistake however often it is told.
+
+> **Predict first.** With the prompt instruction, 66 first replies are valid. With the strict schema, 91 are. After the loop, how many more valid records does the strict rung deliver?
+>
+> - **A.** About 25, the same lead as before
+> - **B.** None
+> - **C.** About eight, because the loop repairs most of the rest
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** Both end at 97. The loop repairs every fault that the model can mend when it is told, and on both rungs the same three kinds of input fail. The lead has moved from the results to the bill: the weaker rung needs more calls to get there.
+
+</details>
+
+| Of 100 inputs | Valid at first | Valid after the loop | Calls |
+|---|---|---|---|
+| Prompt instruction | 66 | 97 | 135 |
+| Schema, not strict | 86 | 97 | 114 |
+| Strict schema | 91 | 97 | 108 |
+
+Each retry is a full call, longer than the last by the failed reply and the error.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 one input whose first reply has two faults, capped at 3 attempts:
@@ -163,20 +280,40 @@ schema, not strict            97         1         1         1       114
 strict (constrained)          97         1         1         1       108
 ```
 
-Read the columns, not the totals, which are scripted. The strict rung empties the "not JSON" column; its three schema failures are faults its grammar lets through (a capitalised label, two priorities outside a range the provider dropped), and its four rule failures are the invariant this schema does not state. The loop clears every fault a rewording can repair, on every rung; it never clears the cut-off reply or the refusal, and the persistent fault exhausts its attempts and is counted. What the rung changes is the bill: 135 calls for the prompt instruction against 108 for the strict schema, each retry a full call carrying the failed reply and the error.
+Even the strict rung starts with seven faults that the grammar lets through: a capitalised label, two priorities outside a range that Anthropic's API does not support, and four broken rules across fields.
+
+</details>
 
 ---
 
 ## 6. Output guardrails as a defence layer
 
-Schema validation is the first guardrail, not the only one. A **guardrail** is a check placed around a model call that can pass, fix, block or re-ask; on the output side it sits between the parsed reply and whatever consumes it, the right half of the figure at the top of the post. Four jobs recur.
+The record is valid now. May it leave? A **guardrail** is a check around a model call that can pass, fix, block or re-ask. On the output side there are four jobs:
 
-- **Schema enforcement.** Sections 2 to 5: the floor, not the ceiling.
-- **Content moderation.** The response, not only the input, is screened with a moderation classifier. OpenAI's "Moderation" guide (consulted October 2026) offers `omni-moderation-latest`, free to use, with thirteen categories from harassment to violence.
-- **PII and leak filtering.** PII (names, email addresses, payment details) that should not leave is redacted, and system-internal details the model repeated (a line of the system prompt, an internal hostname) are caught.
-- **Refusal handling.** A refusal, or a reply a guardrail blocks, needs a defined behaviour: a canned message, a hand-off to a human, or a narrower re-ask. The online evaluation of [post 20](ctx-020) tracks the refusal rate, where a sudden jump can mean a prompt or rule change is over-firing.
+- **Schema enforcement.** Sections 2 to 5: the floor, and not the ceiling.
+- **Content moderation.** A classifier screens the response, and not only the input. OpenAI's ["Moderation"](https://developers.openai.com/api/docs/guides/moderation) guide offers `omni-moderation-latest`, free to use, with thirteen categories from harassment to violence.
+- **PII and leak filtering.** Personal data that should not leave is redacted. Internal details, such as a line of the system prompt or an internal hostname, are caught.
+- **Refusal handling.** A refused or blocked reply needs a planned next step: a fixed message, a person, a narrower question, or another model, because the same one [usually declines again](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback).
 
-[`output_guard.py`](codebox) runs the other three on six drafted support replies, refusal first, then moderation, the leak check and PII. Its moderation check is a word list standing in for a moderation model, and its PII check is two regular expressions (email addresses, and card numbers that pass the Luhn checksum): enough to show the decisions, not a PII detector. It prints:
+[`output_guard.py`](codebox) runs the last three on drafted support replies: refusal first, then moderation, leaks and PII. A word list stands in for the moderation model. Two regular expressions look for PII: one redacts every email address except the recipient's, the other every card number that passes the Luhn checksum. It is a demonstration and not a PII detector.
+
+> **Predict first.** A customer reports a broken lamp. The draft says: "Please send a photo to photos@example.com." That is the shop's own address. What does the customer get?
+>
+> - **A.** The reply, with the address removed
+> - **B.** The reply as drafted, because the address belongs to the shop
+> - **C.** Nothing, because the draft is blocked
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** We tried it: "Please send a photo to [email removed]." The rule knows one good address, the recipient's. A guardrail also fails by firing when it should not, and then it damages a good reply. List your own public addresses, and test it with replies that must pass.
+
+</details>
+
+Of its six drafts, the script sends one unchanged, redacts two, blocks two, and answers the refused one with a fixed message.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 decision  reason
@@ -194,17 +331,30 @@ fallback  the model refused
           sent: Thanks for your message. A member of the support team will reply within one working day.
 ```
 
-Choosing each check's action on failure is the design work: redact and pass when the rest of the reply is useful, block when no part should leave, fall back when there is nothing to parse. Frameworks package the same choice. Guardrails AI gives each validator an `on_fail` action, among them `reask`, `fix`, `filter`, `refrain`, `noop` and `exception` (Guardrails AI documentation, ["Validator on-fail actions"](https://www.guardrailsai.com/docs/concepts/validator_on_fail_actions), consulted October 2026); NVIDIA NeMo Guardrails defines input, retrieval, dialog, execution and output rails in its Colang language (NeMo Guardrails documentation, consulted October 2026).
+</details>
 
-A guardrail can act before generation (the input layers' job), during it (constrained decoding), or after it (the checks above), which is the last line before an output becomes an action or a stored record. The capstone, [post 30](ctx-030), puts one such check, a send gate, in front of `send_email`, and runs it even after the human has approved the draft.
+**Choose the action on failure for each check.** Redact and send if the rest is useful. Block if no part should leave. Fall back if there is nothing to parse. Guardrails AI gives each validator an `on_fail` action, among them `reask`, `fix`, `filter`, `refrain`, `noop` and `exception` ([list](https://guardrails-ai.github.io/guardrails-ai/autoapi/guardrails_ai/types/on_fail/index.html)). NVIDIA NeMo Guardrails has input, retrieval, dialogue, execution and output [rails](https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/rail-types), and its own language, Colang, for conversation flows.
+
+> **Tip.** Count each decision by check. The online evaluation of [post 20](ctx-020) watches the refusal rate, and a sudden jump can mean that a new prompt or rule fires too often.
+
+Guardrails can also act before generation (on the input) and during it (constrained decoding). Afterwards is the last chance before an output becomes an action or a stored record. In [post 30](ctx-030), such a check, a send gate, stands in front of `send_email`, even after a person has approved the draft.
 
 ---
 
 ## 7. Where guardrails sit: measure against enforce
 
-**Evaluation measures; guardrails enforce.** Evaluation ([post 20](ctx-020)) runs offline, on a golden set, in continuous integration (CI), and produces a number, such as a schema-validity rate, that says whether the system is good enough to ship. It does nothing at runtime. A guardrail runs on every live response and produces a decision: pass this one, block that one. Evaluation catches a regression before it ships; a guardrail catches the bad response that slips through anyway. They share fixtures: the schema that scores the golden set offline gates real traffic online.
+**Evaluation measures, and guardrails enforce.** Offline evaluation ([post 20](ctx-020)) runs on a golden set, in continuous integration (CI). It produces a number, such as the share of valid records, that says whether a version is good enough to ship. A guardrail runs on every live response and produces a decision about that one. They share fixtures: the schema that scores the golden set also gates the traffic.
 
-**Security is the adversarial case.** Guardrails and security ([post 23](ctx-023), prompt injection and its defences) overlap at the output boundary, but the threat models differ. Output guardrails mostly catch the model's accidental failures: a malformed object, an inadvertent PII leak. Security assumes an adversary trying to make the model leak data or take a forbidden action, often through instructions hidden in retrieved or tool-returned content. In [post 23](ctx-023)'s account, validating model output before it reaches a shell, a query or a browser is part of filtering at trust boundaries: an output guardrail is a layer within security, not a substitute for it. A recipient allow-list on an outbound action is both; a moderation pass on a paragraph is a guardrail that is only incidentally a security control.
+> **Find the mistake.** The florist's evaluation finds 99 of 100 golden orders valid. The developer writes: "We are at 99 percent, so the check at runtime can go."
+
+<details>
+<summary>Show the mistake</summary>
+
+**The number describes the golden set, and it stops nothing.** Even if live orders behave the same, one in a hundred goes wrong, which makes nine on a day with 900 orders. The evaluation says that this rate is acceptable to ship. Only the check at runtime can say which nine they are.
+
+</details>
+
+**Security is the adversarial case.** Output guardrails mostly catch accidents: a malformed object, a leaked address. Security ([post 23](ctx-023)) assumes somebody who wants the model to leak data or take a forbidden action, often through instructions hidden in retrieved text or tool results. There, validating output before it reaches a shell, a query or a browser is part of filtering at trust boundaries. So an output guardrail is one layer of security, and no substitute for it. A list of allowed recipients for outgoing email serves both; a moderation pass is a security control only incidentally.
 
 Evaluation is the test suite, guardrails are the runtime assertions, and security is the threat model.
 
@@ -212,43 +362,92 @@ Evaluation is the test suite, guardrails are the runtime assertions, and securit
 
 ## 8. Make it run
 
-The three snippets, in the [code panel](codebox), are [`constrained_decoding.py`](codebox), [`validate_retry.py`](codebox) and [`output_guard.py`](codebox). They use the standard library only and make no network call.
-
-A measurement would send the same extraction task a hundred times on each rung with a key, through `check` and `parse_with_retry`, and count the same columns.
+All three scripts use only the standard library and call no model. For a real measurement, send one extraction task a hundred times on each rung, through `check` and `parse_with_retry`, and count the same columns.
 
 ---
 
-## 9. What can go wrong?
+## Case file: the day before Valentine's
 
-- **A parser that assumes the fields.** `json.loads` succeeds on JSON mode output, the key is missing, and a `KeyError` appears far from the model call.
-- **A strict schema trusted with the meaning.** The reply parses, so it is stored, and a refund with no amount reaches the database.
-- **An unsupported keyword.** A `minimum` the provider does not support returns an error, or an SDK helper moves it into the description, and the range is enforced nowhere unless the validator checks it.
-- **Retrying a cut-off reply.** The loop re-sends at the same `max_tokens` and spends three calls to report the same failure.
-- **A refusal counted as a parse error.** "I can't help with that" fails `json.loads`, the loop asks for corrected JSON, and the dashboard counts a schema error instead of a refusal.
-- **A schema changed per turn.** A new `output_config.format` or `tool_choice` on each turn invalidates Anthropic's cache, and the input bill rises with no change in the prompt.
+Back to the florist, who is invented, like the orders. The desk expects 900 orders for 14 February. It runs on Claude Sonnet 5.6, with a strict schema and the loop of Section 5, and `card_text` may now be `null`.
+
+An order says: "Red roses for Mia, the yellow house on Station Road." The model returns `"house_number": null`, and the van needs a number.
+
+> **Case question 1.** What does the code do?
+>
+> - **A.** It sends back "house_number is missing", and tries up to three times.
+> - **B.** It makes `house_number` a required string without `null`, so that every record is complete.
+> - **C.** It takes the order out of the loop, and somebody asks the customer.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** A retry can repair what the model got wrong, and here it got nothing wrong: the number is not in the order. Under A, the model can say `null` again, or it can give in and invent a number, which the validator accepts. B is the birthday card once more, on a van.
+
+</details>
+
+The field `flower` is an `enum` of everything that the shop sells, plus `other`. At eleven the red roses are sold out, and the next customer wants a dozen.
+
+> **Case question 2.** How do you keep a wrong bouquet off the van?
+>
+> - **A.** Take "red rose" off the `enum`, so that the model cannot choose it.
+> - **B.** Leave the `enum` alone, and compare each record with the stock in code.
+> - **C.** Write "in stock only" into the field's description.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The record then says what the customer wants, and the code knows what is left. Under A, the model has no way to write "red rose". It may pick another flower, and nobody learns that the roses were gone. A also changes the schema, so it is compiled again. C is a hint, and the model does not know the stock.
+
+</details>
+
+One customer writes: "On the card, please: Sleep well, old friend." The record says "Rest in peace, dear friend."
+
+> **Case question 3.** The card has to carry the customer's own words. Which check do you put before the printer?
+>
+> - **A.** A moderation model that reads every card
+> - **B.** Code that looks for the card text, word for word, in the customer's message
+> - **C.** A stricter schema, with a `pattern` for the card text
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The input holds the truth, so the output can be compared with it. This check would have stopped the birthday card too. It also stops a card in which the model has corrected a typing error, and then a person decides. Moderation finds nothing wrong with kind words. A `pattern` describes the form of a text, and not where it came from.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Let every field that a customer may leave out be `null`. If an order cannot go out without the value, send it to a person and not back to the model. Keep the schema the same all day, and check stock, lengths and card texts in code. Count what each check stops. On the evening of the 14th, that list will tell you more than the number of replies that parsed.
+
+</details>
 
 ---
 
 ## Common pitfalls
 
-1. **Parsing without validating.** JSON mode guarantees syntax at best; validate every reply against a schema and the rules the schema cannot state.
-2. **A lenient schema.** Without `additionalProperties: false` and `required`, the model adds or drops fields and still passes.
-3. **A retry with no ceiling.** An uncapped or silent loop hides a regression; cap the attempts and count exhaustions.
-4. **Guardrails only on the input, or only offline.** An input filter and an evaluation score leave the live reply unchecked; only a runtime output guardrail enforces.
+A last look at the traps, each of which you have now met:
+
+1. Parsing without validating, and taking a valid record for a true one.
+2. Leaving the model no way to say that a value is missing.
+3. Believing that every keyword the API accepts is enforced.
+4. Parsing before reading the stop reason, or retrying at the limit that cut the reply off.
+5. Retrying without a cap, or without counting the failures, which hides a regression.
+6. Checking only the input, or only offline, and leaving the live reply unchecked.
 
 ---
 
 ## Further reading
 
-- OpenAI, *["Structured Outputs"](https://developers.openai.com/api/docs/guides/structured-outputs)*, *["Function calling"](https://developers.openai.com/api/docs/guides/function-calling)* and *["Moderation"](https://developers.openai.com/api/docs/guides/moderation)* documentation (consulted October 2026): JSON mode, strict mode and its schema subset, `tool_choice`, the moderation model.
-- Anthropic, *["Structured outputs"](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)* and *["Define tools"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)* documentation (consulted October 2026): `output_config.format`, strict tool use, the documented exceptions, `tool_choice`.
-- Willard, B. T. and Louf, R., *["Efficient Guided Generation for Large Language Models"](https://arxiv.org/abs/2307.09702)* (2023), and the [Outlines documentation](https://dottxt-ai.github.io/outlines/): constrained decoding as a finite-state machine.
-- [Pydantic](https://docs.pydantic.dev/) and [Instructor](https://python.useinstructor.com/) documentation: schemas as Python classes, validation, and retries.
-- [Guardrails AI](https://www.guardrailsai.com/docs/concepts/validator_on_fail_actions) and [NVIDIA NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/) documentation (consulted October 2026): on-fail actions, and rails at five points of a conversation.
+- OpenAI, ["Structured Outputs"](https://developers.openai.com/api/docs/guides/structured-outputs), ["Function calling"](https://developers.openai.com/api/docs/guides/function-calling) and ["Moderation"](https://developers.openai.com/api/docs/guides/moderation).
+- Anthropic, ["Structured outputs"](https://platform.claude.com/docs/en/build-with-claude/structured-outputs), with its pages on schema rules, troubleshooting and [Claude 5.5 and earlier](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models), and ["Handling stop reasons"](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons).
+- Willard, B. T. and Louf, R., ["Efficient Guided Generation for Large Language Models"](https://arxiv.org/abs/2307.09702) (2023), and the [Outlines documentation](https://dottxt-ai.github.io/outlines/).
+- [Pydantic](https://docs.pydantic.dev/) and [Instructor](https://python.useinstructor.com/): schemas as Python classes, validation and retries.
+- [NVIDIA NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/): rails at five points of a conversation.
 
 ---
 
 ## What to read next
 
-- **[Post 22 - Observability, tracing, and cost](ctx-022):** how schema-validation errors, exhausted retries and refusals show up in the trace and on the dashboard.
+- **[Post 22 - Observability, tracing, and cost](ctx-022):** how schema errors, exhausted retries and refusals show up in the trace and on the dashboard.
 - **[Post 23 - Security and prompt injection](ctx-023):** the adversarial case, where output filtering is one of the defences at a trust boundary.

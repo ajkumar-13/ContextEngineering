@@ -3,7 +3,7 @@
 Run from anywhere:  uv run python posts/21-structured-output-guardrails/diagrams/src/01-guarantee-ladder.py
 Writes posts/21-structured-output-guardrails/diagrams/01-guarantee-ladder.svg.
 The rungs and what each guarantees are section 2's, as it cites them: OpenAI's "Structured Outputs" and
-"Function calling" guides and Anthropic's "Structured outputs" page, consulted October 2026. The phrases drawn
+"Function calling" guides and Anthropic's "Structured outputs" pages, consulted 23 December 2026. The phrases drawn
 are asserted against the body. A table, as ctx_fig_design.md Section 4 asks for a comparison; no colour carries
 meaning (no rung is a layer), and request fields are drawn in the code face.
 """
@@ -18,29 +18,29 @@ POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in ("**A prompt instruction.**", "**JSON mode.**", '`response_format: {"type": "json_object"}`',
                "**A schema without strict mode.**", "instead of being best effort",
-               "**A strict schema, enforced by constrained decoding.**", "`output_config.format`",
+               "**A strict schema.**", "`output_config.format`",
                "`strict: true`", "only Structured Outputs ensure schema adherence"):
     assert phrase in BODY, phrase
 
 # rung, request (code face or None), request in prose (or None), guarantees, leaves to the application
 ROWS = [
-    ("Strict schema", "strict: true", None, "the shape", "meaning, refusals, cut-offs, dropped keywords"),
+    ("Strict schema", "strict: true", None, "the shape, if it finishes", "meaning, early stops, exceptions"),
     ("Schema, not strict", None, "a schema, best effort", "nothing hard", "shape and meaning"),
     ("JSON mode", '{"type": "json_object"}', None, "valid JSON", "shape and meaning"),
     ("Prompt instruction", None, "\u201cReply in JSON.\u201d", "nothing", "syntax, shape and meaning"),
 ]
 
 desc = ("A table of four rungs of output guarantee, strongest at the top. Strict schema, asked with strict: true "
-        "(or output_config.format): guarantees the shape and leaves meaning, refusals, cut-offs and dropped "
-        "keywords. Schema, not strict, a schema followed on a best-effort basis: guarantees nothing hard and leaves "
+        "(or output_config.format): guarantees the shape if the reply finishes, and leaves meaning, early stops "
+        "and documented exceptions. Schema, not strict, a schema followed on a best-effort basis: guarantees nothing hard and leaves "
         "shape and meaning. JSON mode, response_format type json_object: guarantees valid JSON and leaves shape "
         "and meaning. Prompt instruction, reply in JSON: guarantees nothing and leaves syntax, shape and meaning.")
 fig = Figure("01-guarantee-ladder", "Four rungs, and what each leaves to the application", desc,
-             subtitle="Strongest at the top; as OpenAI's and Anthropic's structured-output pages state it, October 2026.",
+             subtitle="Strongest at the top; as OpenAI's and Anthropic's structured-output pages state it, December 2026.",
              data_w=True)
 
 X, Y, RH = 40, 136, 64
-W = [200, 232, 136, 312]
+W = [184, 232, 208, 256]
 assert X + sum(W) == 920
 rows = [["Rung", "Asked with", "Guarantees", "Leaves to the application"]]
 rows += [[r, prose or "", g, left] for r, code, prose, g, left in ROWS]
