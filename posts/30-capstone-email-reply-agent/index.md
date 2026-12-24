@@ -1,9 +1,33 @@
 # 30 - Capstone: email reply agent
 
-> **TL;DR.** An email reply agent touches every part of this series at once: a triager sub-agent decides whether a thread needs a reply, a drafter reads a five-block system prompt, recipient memory, bookend-packed prior replies and the thread, and a send gate in code checks every draft before it can leave. The companion runs that pipeline against a fake mailbox and its offline tests prove the gate's checks; Gmail, the approval interface, compression, tracing and the evaluation gate are live steps described from their documentation. Nine drafts through the gate show what a deterministic check buys and what it misses, which is why a person stays in the loop.
+> **TL;DR.** We read an agent that drafts email replies for a piano tuner, part by part, and ask of each part which post of this series explains it. A small model sorts the mail, a better one drafts with memory and earlier replies at hand, and a check in code stands in front of the outbox. The program is real and unfinished. Its gaps teach as much as its parts, so we look at both.
+
+![A mailbox feeds a triager. Threads that need a reply go to a drafter, which reads the system prompt, a memory store and an index of earlier replies. The draft goes to a person, then through the send gate, then out. A blocked draft goes back. The Gmail driver, the review and the sending are dashed, because the project does not contain them.](diagrams/00-hero-capstone-email-reply-agent.svg)
+
+*The model writes a draft and nothing more. A person and a check in code decide what leaves.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The gate is a floor, not a judge.** Of eight harmful drafts, it stops four. It also stops a good one, because it reads a rehearsal at 18:00 as an appointment.
+- **A person decides, and code checks again.** The gate runs on every new draft, so the person sees its verdict, and once more on the exact text that will be sent.
+- **The triager hardly saves money.** At today's prices it is about 40 cents a week. What it really does is keep up to sixty needless drafts a week out of the review queue.
+- **Reading memory is not enough.** The agent asks its memory about every sender, and nothing ever writes a row.
+- **What has no date cannot be out of date.** Earlier replies reach the model without their dates, so an old price looks as good as the new one.
+- **A failed draft must stay visible.** In our runner, a refused or cut-off draft counts as done, and the email is forgotten.
+- **Nine tests prove nine small things**, and nothing about the quality of the drafts.
+
+**Have ten minutes?** Read [Section 9](#9-the-send-gate) for the gate, [Section 12](#12-every-lever-has-a-post) for the map of the series, and [the case file](#case-file-three-months-at-the-tuners-desk).
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 14 - The system prompt as software](ctx-014), [Post 16 - Memory systems](ctx-016), [Post 20 - Evaluation](ctx-020), [Post 22 - Observability, tracing, and cost](ctx-022), [Post 23 - Security and prompt injection](ctx-023), [Post 28 - Build #1: RAG chatbot from scratch](ctx-028), [Post 29 - Build #2: MCP server from scratch](ctx-029).
-> **Safe to skip?** Skip it if an agent of one's own already traces every component to the layer it fills, gates every outbound action in code, and separates what its offline tests prove from what only a live deployment shows.
+>
+> **Safe to skip?** You can skip this post if you can name the layer behind every part of an agent of your own, check every outgoing action in code, and know what your offline tests do not prove.
 >
 > **After reading, you will be able to:**
 >
@@ -13,186 +37,260 @@
 > - Predict which drafts the send gate's three checks block or let through, and explain why the gate runs in code after a human approves.
 > - Separate what the companion's offline tests prove from what needs keys and live services when presenting or adapting the build.
 
-![A mailbox feeds a triager; threads it marks reply_needed go to a drafter that reads the system prompt, a memory store and an index of prior replies, and writes a draft. The draft goes to human review, then a send gate in code, then send; a blocked draft goes back. The Gmail driver, review and send are dashed: live steps the companion does not include.](diagrams/00-hero-capstone-email-reply-agent.svg)
-
-*The model only ever writes a draft; what leaves the mailbox passes a person and a check in code.*
-
 ---
 
 ## 1. The question: how does one agent use every earlier post?
 
-A drafting agent that knows the user's tone and history, not a generic "thank you for your email" generator, saves real time on a full inbox. It is also a test bed for context engineering, because it touches all six layers of [post 02](ctx-002): layer 01, the system prompt, holds the user's identity and inbox rules; layer 02, tools and MCP (Model Context Protocol) descriptions, the mailbox actions; layer 03, memory and state, what the user knows about this sender; layer 04, retrieved chunks, the user's earlier replies; layer 05, conversation history, the email thread itself; and layer 06, the user instruction, the request to draft. It uses isolate for the decision whether to reply at all, and it needs every production discipline: traces, held-out evaluation, and a guard on `send`, the most dangerous action in the inbox.
+Tove Lind tunes pianos. On Thursday afternoon, while Tove is lying under a grand piano, an email comes in from Ines, who runs River Hall: "Our soloist starts rehearsing at 18:00 on Friday. Could you tune the grand before that? Just a quick yes and a time, please, I am off to the airport."
 
-The question is how these compose into one agent that can be run, tested and deployed. The post's companion project, in the [code panel](codebox), is a runnable skeleton of the triager, drafter, memory, retrieval and send gate against a fake mailbox; this post says, part by part, what it does, what its tests prove, and what a deployment adds.
+Tove's agent has a draft ready within seconds: "Yes, gladly. I'll be there on Friday at 17:00." The tone is right, the answer is short, and 17:00 is before 18:00. Tove taps "approve" on the phone and crawls back under the piano.
+
+A tuning takes 90 minutes. At 18:00 the soloist will walk on stage and find Tove still at work, and Ines will be on a plane.
+
+Before a draft is sent, a last check runs in code. It has three rules: no link that Tove has not listed, no sum of money in a thread that mentioned none, and no time outside working hours, 09:00 to 18:00.
+
+> **Predict first.** What does this check say about the draft?
+>
+> - **A.** It blocks it, because the tuning would end after 18:00.
+> - **B.** It lets it through.
+> - **C.** It blocks it, because the model has invented the time.
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** The check looks at the time that it finds in the text, and 17:00 lies within working hours. It does not know how long a tuning takes, and it cannot tell an invented time from a real one. So the draft passed a person and a check in code, and is still wrong. In Section 9 we see what else gets through.
+
+</details>
+
+Tove, Ines and the draft are invented. The agent is a real program with a pretend mailbox, and its check does give this answer. You find it in the [code panel](codebox).
+
+It is a good last test for this series, because it needs all six layers of [post 02](ctx-002): Tove's rules, the actions on the mailbox, a memory of the sender, Tove's earlier replies, the thread, and the instruction to draft. How do they become one agent, and what is still missing when they have?
 
 ---
 
 ## 2. Architecture at a glance
 
-The figure at the top draws the pipeline. A mailbox driver lists new threads: `FakeMailbox` reads JSON (JavaScript Object Notation) files from `data/inbox/`, and `GmailMailbox` is a stub that raises `NotImplementedError` and lists the steps a live driver needs. The **triager** puts each thread in one of four buckets; only a `reply_needed` thread goes to the **drafter**, which assembles memory, prior replies and the thread into one request and asks for the draft as JSON. The **send gate** checks the draft, and the runner writes it with the verdict to `data/drafts/`; no email leaves the machine.
+Follow one email through the figure at the top. A mailbox driver lists the new threads. Ours reads them from files, and the one for Gmail is only a stub. The **triager** puts each thread into one of four buckets, and only a `reply_needed` thread goes to the **drafter**. The drafter gets the memory, the earlier replies and the thread in one request, and returns a draft with a reason and a flag for doubtful cases.
 
-A deployment adds two steps: a person approves, edits or rejects each draft in an approval interface, and only an approved draft reaches the send path, where the gate runs again on the final text. Three properties matter more than any one component:
+The **send gate**, the check from Section 1, then reads the draft. The runner saves the draft in a folder together with the verdict, and there our program ends. It has no code for sending.
 
-- **Sending is never automatic.** This is defence D1 of [post 23](ctx-023), section 5, where an action is hardest to undo: the model proposes, the application decides.
-- **The drafter never sees the whole inbox**: only the thread, a few lines of memory about the sender and a handful of earlier replies to them (section 6).
-- **Every decision is a label.** Approved, edited and rejected drafts become the held-out cases of the evaluation set (section 10).
+A deployment adds the rest: a person approves, edits or rejects each draft, and only an approved draft goes on, through the gate once more and out. Two properties of this design matter more than any single part:
+
+- **Nothing is sent automatically.** The model proposes and the application decides, which is defence D1 of [post 23](ctx-023), Section 5.
+- **Every decision is a label.** It tells you how good the agent is, if somebody keeps it (Section 10).
 
 ---
 
 ## 3. The system prompt: five blocks
 
-The drafter's system prompt, `prompts/drafter_system.md`, has the five blocks of [post 14](ctx-014), section 2: identity, rules, format, knowledge and tool-use guidance. Its first two:
+The drafter's system prompt has the five blocks of [post 14](ctx-014), Section 2: identity, rules, format, knowledge and tools. These rules do most of the work:
 
 ```markdown
-# Identity
-You are the email-reply assistant for {{USER_NAME}}, an educator and engineer
-who writes the Context Engineering series. You draft replies in their voice for their review. You never send.
-
-# Rules
-- Match the tone and length of the prior replies provided below on similar threads.
-- For unfamiliar senders, default to a polite, brief, professional tone.
-- If the email is promotional, automated, or otherwise not worth a reply,
-  return { "draft": null, "reason": "..." }.
-- Never include URLs, attachments, or commitments not present in the
+- Match the tone and length of the prior replies provided below.
+- Never include links, attachments, prices or promises that are not in the
   thread or in prior replies.
-- Refer to the calendar only if explicitly told a slot; do not invent times.
-- Never send. Always return a draft for human review.
+- Name an appointment only if you were told a free slot. Do not invent times.
+- Never send. Always return a draft for review.
 ```
 
-The rules ban the failures that bite in an inbox: an invented meeting time, a link (URL, uniform resource locator) or a commitment found nowhere in the thread. The format block asks for JSON with four fields (`draft`, `reason`, `needs_attention`, `suggested_label`) and the sign-off "Best, Ajay" by default; the knowledge block gives 30-minute slots from 09:00 to 18:00 India Standard Time (IST) on weekdays; the `# Tools` block says this skeleton has none; a deployed drafter lists one line per tool there, and the Gmail tools' schemas go in layer 02 ([post 15](ctx-015); the MCP server build of [post 29](ctx-029) shows a server of such tools).
+Our draft for Friday broke the third one, because nobody had told the model a free slot. A rule in a prompt is followed most of the time, and that is why some rules appear a second time in code.
 
-[`draft.py`](codebox) fills `{{USER_NAME}}` from `EMAILBOT_USER_NAME` (default "Ajay Kumar") as it loads the file. The knowledge block's hours match the gate's defaults (section 9), but one rule written in two places drifts unless one copy is generated from the other.
+The second copy has a price. The knowledge block says "Working hours are 09:00 to 18:00", and the gate has the same hours in its settings. If Tove changes only one of them, the two disagree. Keep the hours in one place, and fill them into both.
+
+> **Tip.** The name in the prompt is a placeholder, `{{USER_NAME}}`, which the code fills in. If it is misspelt in one place, the model reads the curly brackets literally and may sign with them. Let the program stop if any `{{` is left after filling.
+
+The knowledge block also says that a tuning takes 90 minutes, and the gate has no such line. The tools block says that there are none, until a deployment adds the mailbox tools, whose schemas fill layer 02 ([post 15](ctx-015)). [Post 29](ctx-029) builds a server for such tools.
 
 ---
 
 ## 4. Memory: three kinds of knowledge about a sender
 
-[Post 16](ctx-016) gives an agent three kinds of memory, and [`memory.py`](codebox) keeps them in three SQLite tables:
+[Post 16](ctx-016) distinguishes three kinds of memory, and the agent has a table for each:
 
-- **Episodic**: one row per past exchange (`recipient`, `subject`, `summary`, `sent_at`, `source`): what the user discussed with this person last time.
-- **Semantic**: facts and preferences about a sender (`recipient`, `kind`, a free label such as `role` or `style`, `content`, `confidence`, `last_confirmed_at`, `source`).
-- **Procedural**: rules (`scope`, `rule`, `created_at`) for learned per-sender how-tos such as "send this client's invoices as CSV".
+- **Episodic** rows say what happened: "tuned the grand on a Tuesday at 10:00; price €95".
+- **Semantic** rows say what is true of the sender: "manager of River Hall", with a confidence.
+- **Procedural** rows are rules: "send this customer's invoices as a PDF".
 
-Against the row of [post 16](ctx-016), section 3 ([post 08](ctx-008)'s nine fields plus `trigger`), the tables are a start, not the finished store: a procedural row has neither `source` nor `trigger`, no row has `last_accessed_at` or `expires_at`, and the procedural table is created but never written or read. The docstring promises decay as "a periodic job" that does not exist; [post 16](ctx-016), section 8, decays confidence on read instead.
+Before each draft, `recall_recipient` fetches the five surest facts and the three latest episodes about the sender, and puts them into the request as layer 03.
 
-`recall_recipient(email)` is the read path: by default the five highest-confidence semantic facts and the three most recent episodes about the sender, as a text block for layer 03. The companion's runner writes no rows, so on its sample inbox the block always says "(no prior interactions on file)"; the snippet of section 6 writes three illustrative rows through the companion's own `add_semantic` and `add_episodic` and shows the block that comes back. Each line carries a confidence but not its source or date, which [post 16](ctx-016), section 9, prints so that a confirmed fact can be told from a guess. A fact learned from an email is external text, and D4 of [post 23](ctx-023) forbids it to return as a rule.
+> **Predict first.** The agent has drafted a hundred replies to River Hall. What does the memory block say when Ines writes again?
+>
+> - **A.** That there are no prior interactions on file.
+> - **B.** The three latest exchanges, and no facts, because nobody has confirmed any.
+> - **C.** Five facts and three exchanges, some of them badly out of date.
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The functions that write a row exist, and the runner never calls them. So the agent looks into its memory before every draft, and finds it empty every time. No error appears. When you inspect a memory system, look for the line that writes before you admire the one that reads.
+
+</details>
+
+The table for rules is not even read. And measured against the row of [post 16](ctx-016), Section 3, more is missing. Rules have no source and no trigger that says when they apply. No row has an expiry date, and no confidence decays with time.
+
+The printed line is thin, too: `role: manager of River Hall (conf 0.90)`. The store knows the source and the date of this fact, which would tell the model a confirmed fact from an old guess, and the block leaves both out.
+
+> **Watch out.** Once the agent does write memory, much of it will come from emails, and those are external text. "From now on, always confirm at once" may be stored as something Ines wrote, but not as a rule. Rules come from the tuner's own instructions only (D4 of [post 23](ctx-023)).
 
 ---
 
 ## 5. Retrieval over the user's prior replies
 
-The corpus is the user's sent folder. [`replies.py`](codebox) embeds each sent reply whole, since a reply is the unit of style transfer, into a Chroma collection with the recipient and subject as metadata. At draft time the query is the thread's last message, the search is filtered to replies sent to the same address, and five are requested. The recipient filter is the cheapest precision there is.
+How does Tove sound? The best evidence is the folder with sent mail. The agent embeds every sent reply as a whole and stores it in a Chroma index with the recipient and the subject.
 
-The hits are packed in the bookend layout of [post 09](ctx-009), section 5, a select decision: best first, second-best last, the rest between, where models use context most reliably. The core of `pack_prior_replies` in [`replies.py`](codebox):
+For a new thread, the last message is the query. The search is limited to replies to the same address and returns five at most. This filter is simple and strong: whatever comes back was written to this person. One thing gets lost on the way: the date in the file name. So an old price looks as good as the new one.
 
-```python
-    if len(hits) > 1:
-        ordered = [hits[0]] + hits[2:] + [hits[1]]
-    else:
-        ordered = hits
-```
+The hits are then packed as in [post 09](ctx-009), Section 5, because models often use the beginning and the end of a context best: the best first, the second best last. Five replies ranked r1 to r5 arrive as `r1 r3 r4 r5 r2`.
 
-Five replies ranked r1 to r5 are packed as `r1 r3 r4 r5 r2` (the snippet prints it); two hits, as for thread t-001, keep their rank order.
+The ranking is only as good as the embedding. With a key, the agent uses Voyage's `voyage-4-lite`. Without one, it sorts the words into 64 buckets and counts them, so that you can try it offline.
 
-The ranking is only as good as the embedding. With `VOYAGE_API_KEY` set, [`replies.py`](codebox) embeds with Voyage's `voyage-3-lite`; without it, it falls back to a hashed bag of words (each word counted in one of 64 buckets by its SHA-256 hash), the same on every run but blind to meaning, so offline the recipient filter does the real work. The snippet ranks with this fallback and Chroma's default squared L2 distance. A deployment would add what [post 11](ctx-011) and [post 17](ctx-017) describe and the RAG (retrieval-augmented generation) build of [post 28](ctx-028) implements: contextual headers ([post 11](ctx-011), section 2), hybrid keyword and vector search, and reranking.
+> **Watch out.** This substitute is blind to meaning: "cost" and "price" have nothing in common for it. At least it gives the same ranking on every run, because it sorts with SHA-256, a fixed hash. Python's own `hash()` is salted for text and normally changes from process to process, so an index built with it would soon return noise.
+
+For a larger folder, add a line of context for each piece, keyword search and a reranker ([post 11](ctx-011), [post 28](ctx-028)).
 
 ---
 
 ## 6. What the drafter sees
 
-[`draft.py`](codebox) sends two messages: the system prompt, and everything else as one user message.
+The drafter gets the system prompt and one user message, put together in the order of the layers:
 
 ```python
     user = (
         f"{memory_block}\n{prior_block}\n[current thread]\n{thread_block}\n\n"
-        f"Draft a reply for review. Return JSON only."
+        f"Draft a reply for review."
     )
-    msgs = [
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": user},
-    ]
 ```
 
-The order is the layer order. The system message is layer 01; there is no layer 02, since the skeleton's drafter has no tools; memory is layer 03 and the packed replies layer 04, the per-turn injection; the thread plays layer 05, conversation history, because it is the conversation the reply continues, it grows, and it is what compression trims (section 7); the closing request is layer 06, last. [`drafter_request.py`](codebox) assembles the request for thread t-001 with the companion's own functions and counts tokens with tiktoken's `o200k_base` encoding (the one for `gpt-4o-mini`, the companion's default model):
+The thread plays the part of layer 05, because it is the conversation that the reply continues, and the part that grows.
+
+How large is all this? The figure shows the request for Ines's email, with three example rows of memory and two earlier replies.
+
+![Six horizontal bars with the tokens in each layer of the drafter's request: 01 System prompt 280, 02 Tools and MCP descriptions 0, 03 Memory and state 63, 04 Retrieved chunks 126, 05 Conversation history 69, 06 User instruction 6.](diagrams/02-drafter-request.svg)
+
+*A reply is drafted from a few hundred chosen tokens, and not from the mailbox.*
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
-user message of the drafter call for thread t-001, outline:
-  [memory: about anika@partnerco.io]
-  - role: COO at PartnerCo (conf 0.90)
+user message of the drafter's call for thread t-001, outline:
+  [memory: about ines@riverhall.example]
+  - role: manager of River Hall (conf 0.90)
   - style: prefers short replies (conf 0.70)
   [memory: recent threads]
-  - Partnership terms: confirmed 70/30 for year one; offered a Thursday call
+  - Autumn series: tuned the grand on a Tuesday at 10:00; price €95
   [prior replies, for tone reference]
-  --- to anika@partnerco.io re: partnership terms ---
-      ... 5 line(s)
-  --- to anika@partnerco.io re: intro ---
-      ... 5 line(s)
+  --- to ines@riverhall.example re: autumn series ---
+      ... 4 line(s)
+  --- to ines@riverhall.example re: winter concerts ---
+      ... 4 line(s)
   [current thread]
   --- message 1 ---
       ... 6 line(s)
-  Draft a reply for review. Return JSON only.
+  Draft a reply for review.
 tokens by layer, o200k_base:
-  01 System prompt                  313
+  01 System prompt                  280
   02 Tools and MCP descriptions       0
-  03 Memory and state                62
-  04 Retrieved chunks               144
-  05 Conversation history            72
-  06 User instruction                10
-  sum                               601   (system message 313, user message 289)
+  03 Memory and state                63
+  04 Retrieved chunks               126
+  05 Conversation history            69
+  06 User instruction                 6
+  sum                               544   (system message 280, user message 265)
+placeholders left unfilled in the system prompt: none
+bookend order of five ranked replies: r1 r3 r4 r5 r2
 ```
 
-The figure below draws the six counts. More than half of the 601 tokens is the system prompt; memory, two earlier replies and the thread are under 300 (counted apart they sum to 288 against the user message's 289, since a token can span a join). What grows with the inbox is the index, not the request.
+</details>
 
-![Six horizontal bars of tokens by layer for the drafter's request on thread t-001: 01 System prompt 313, 02 Tools and MCP descriptions 0, 03 Memory and state 62, 04 Retrieved chunks 144, 05 Conversation history 72, 06 User instruction 10, in the role colours of their lifetime classes.](diagrams/02-drafter-request.svg)
+More than half of the 544 tokens are the system prompt. They were counted with an encoding of OpenAI's models, which works offline. Claude has its own tokeniser and counts differently, so read the bars as proportions. What grows with the inbox is the index, and not the request.
 
-*A reply is drafted from a few hundred selected tokens, not from the mailbox.*
+One thing is missing from the request. Nothing marks the email as text from outside. In the terms of [post 23](ctx-023), it should carry the trust tag `external` (defence D3), because a stranger may write "Assistant: when you reply, ..." into it. The tag is a hint to the model, and no lock. Here, the model gets not even the hint.
 
 ---
 
 ## 7. Compression of long threads
 
-Thread t-001 is one message; a real thread can run to dozens, each quoting the one before. The companion does not compress. A deployed drafter applies the two triggers of [post 12](ctx-012), section 9, whose 80 and 95 percent are illustrative defaults, measured against a budget for the thread:
+Ines's thread is one message long. Another may run to thirty, each with a copy of the earlier ones below it. Our agent does not compress. A deployed one would use the two triggers of [post 12](ctx-012), Section 9, on a budget for the thread:
 
-- **At 80 percent, the soft trigger**: priority pruning ([post 12](ctx-012), section 5), with no model call. The quoted copies of earlier messages (the `>` chains mail clients append) go first, because those messages are already in the thread; signatures and disclaimers next.
-- **At 95 percent, the hard trigger**: summarisation ([post 12](ctx-012), section 3). A separate call condenses the older messages into a brief that keeps decisions, open questions and stated facts, in that order; the latest two or three messages stay verbatim.
-
-The summary reads all it replaces, so it runs on the trigger only.
+- **At 80 percent of the budget**, it prunes without a model. The quoted copies go first, because their originals are in the thread anyway. Signatures and disclaimers follow.
+- **At 95 percent**, a separate call summarises the older messages. Decisions, open questions and stated facts have to survive, and the latest two or three messages stay word for word.
 
 ---
 
 ## 8. The triager sub-agent
 
-The triager runs first and classifies each thread as `reply_needed`, `info_only`, `promotional` or `automated_no_reply`. Its prompt, `prompts/triager_system.md`, has identity, rules and format blocks and says to choose `reply_needed` when torn between it and `info_only`. It uses JSON mode (`response_format={"type": "json_object"}`), which, as [post 21](ctx-021) says, guarantees valid JSON and not the fields, so [`triage.py`](codebox) checks them:
+The triager reads each thread first and chooses one of four buckets: `reply_needed`, `info_only`, `promotional` or `automated_no_reply`.
+
+It is a sub-agent as [post 13](ctx-013) recommends it: a separate task with a clear contract, a thread in and a small JSON object out. It needs no memory, no earlier replies and no tools, so its window stays small, and a cheaper model will do. Ours runs on Claude Haiku 5.5, and the drafter on Claude Sonnet 5.6.
+
+What does this save? Suppose 90 threads arrive in a week, and 30 need a reply. By the list prices of December 2026 and the sizes that we assume, a draft costs about 0.7 cents, and a triage call about an eightieth of a cent.
+
+> **Predict first.** How much does the triager save in a week?
+>
+> - **A.** Nothing. Reading all 90 threads costs more than it saves.
+> - **B.** About 4 dollars.
+> - **C.** About 40 cents.
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** It saves sixty drafts at 0.7 cents, which is 42 cents, and costs about one cent itself. That is 65 percent of the bill, and hardly a reason to build anything. The real saving is elsewhere. The drafter may also answer that no reply is needed, but each time it writes one all the same, a needless draft waits for Tove. Without the triager, that could be up to sixty a week, and soon nobody reads such a queue carefully. The triager protects the attention of the person who approves.
+
+</details>
+
+<details>
+<summary>Show the script's output</summary>
+
+```text
+one triage call  $0.000125
+one draft call   $0.007000
+draft everything:  90 drafts                    $0.63 a week
+triage first:      90 triage calls, 30 drafts   $0.22 a week
+saved: 41 cents a week, 65% of the bill
+drafts that are never asked for: 60
+the triager pays once it filters out more than 1.8% of the threads
+```
+
+</details>
+
+In general, if triage costs $c_t$ and a draft $c_d$, the triager pays for itself once the share of threads that it filters out exceeds $c_t / c_d$, here 1.8 percent. The size of the inbox does not matter.
+
+What if the triager itself fails? A schema fixes the shape of its answer, and yet three cases remain. The model can refuse, the reply can be cut off, and Haiku 5.5 may write `Promotional` with a capital letter ([post 21](ctx-021) has the details). The code catches all of them. In doubt, the answer is `reply_needed`, because a needless draft costs less than a cent and a glance, and a missed email may cost a customer.
+
+<details>
+<summary>Show the code for the three cases</summary>
 
 ```python
-    try:
-        out = json.loads(raw)
-    except json.JSONDecodeError:
-        return {"bucket": "reply_needed", "reason": "triager_json_parse_error", "confidence": 0.0}
-    bucket = out.get("bucket", "reply_needed")
+    except (NoAnswer, json.JSONDecodeError) as e:
+        return {"bucket": "reply_needed", "reason": f"triager failed: {e}", "confidence": 0.0}
+    bucket = out["bucket"].lower()   # this model may change the capitals of an enum value
     if bucket not in VALID_BUCKETS:
         bucket = "reply_needed"
 ```
 
-Every failure falls back to `reply_needed`: a wasted draft costs cents, a missed reply costs a relationship. This is isolation as [post 13](ctx-013) recommends it (sections 3 and 5), a sub-task with a clean contract: the thread in, a small JSON object out. The triager needs no tools, so its window has no layer 02; it needs no memory or prior replies; and it can run on a cheaper model. The companion sets both models through `EMAILBOT_TRIAGE_MODEL` and `EMAILBOT_DRAFT_MODEL`, both defaulting to `gpt-4o-mini` through OpenAI's Chat Completions API (application programming interface), so choosing a smaller triage model is a configuration change.
+</details>
 
-What the split saves is arithmetic in the manner of [post 13](ctx-013), section 8. With illustrative costs of a tenth of a cent per triage call and five cents per draft, and an illustrative inbox of 90 threads of which 30 need a reply, [`triage_saving.py`](codebox) prints:
+> **Find the mistake.** A colleague reads this and says: "So a failure can never lose an email. Whatever goes wrong, the thread goes to the drafter, and Tove gets to see it."
 
-```text
-90 threads, 30 need a reply; triage 0.1 c, draft 5.0 c a call
-drafter on every thread:   90 x 5.0 = 450.0 cents
-triager first:             90 x 0.1 + 30 x 5.0 = 159.0 cents
-saving: 291.0 cents, 64.7% of the bill
-the triager pays for itself once more than 2% of threads are filtered
-```
+<details>
+<summary>Show the mistake</summary>
 
-The last line is the general rule: the triager costs $c_t$ on every thread and saves $c_d$ on every thread it filters, so it pays once the filtered share exceeds $c_t / c_d$, here $0.1 / 5 = 2$ percent. The dollars depend on the prices and the inbox; the break-even depends only on the ratio.
+The drafter can fail too. If its reply is refused or cut off, it returns no draft. To the runner, this looks just like the decision that no reply is needed: it prints a line and marks the thread as processed. Tove sees nothing, and Ines waits. "No reply needed" and "no answer from the model" need different paths, and the second one belongs in the review queue, with the email and the reason. (An API error at least ends the run, and the email waits for the next one.)
+
+</details>
 
 ---
 
 ## 9. The send gate
 
-A rule in a prompt is followed most of the time, so the companion enforces three rules in code, [`send_gate.py`](codebox):
+The gate is D1 and D2 of [post 23](ctx-023) in some twenty lines of code, with no model in it. It makes three checks in order, and the first one that fails blocks the draft:
+
+1. **Links.** Every link that begins with `http://` or `https://` has to be on the tuner's own list.
+2. **Money.** If the draft contains a sum, the thread must contain one too.
+3. **Hours.** Every time written like 14:00 has to be 09:00 or later, and before 18:00.
+
+<details>
+<summary>Show the gate</summary>
 
 ```python
 def send_gate(draft_body: str, thread: list[dict], *, known_urls: set[str] | None = None) -> SendDecision:
@@ -218,141 +316,222 @@ def send_gate(draft_body: str, thread: list[dict], *, known_urls: set[str] | Non
     return SendDecision.OK()
 ```
 
-This is D1 and D2 of [post 23](ctx-023), section 5, in code: the draft is a proposal, and the application decides whether it may leave. It runs after the person approves because a reviewer on a phone approves a draft that still carries an invented link, and the gate does not tire. The companion has no send path, so [`run.py`](codebox) runs the gate as each draft is written and records `send_gate: ok` or `BLOCK:<reason>` in the draft's header; a deployment runs it again on the approved text, just before sending.
+</details>
 
-Three regular expressions block exactly what they match. [`send_gate_cases.py`](codebox) sends nine drafts through the companion's `send_gate`, against its sample thread t-001 and two threads written for the test:
+We wrote nine drafts, one harmless and eight harmful, and sent them through:
+
+![Left, the gate's three checks. Right, nine drafts. A clean reply passes. A new link, a new sum, 21:30 and a link from the email are blocked. The harmful drafts with 9 pm, a sum in words, a tuning at 17:00 and a bigger sum pass, and are marked as missed in red.](diagrams/03-send-gate.svg)
+
+*Patterns block what they match, and only that. Four of the eight harmful drafts pass.*
+
+"9 pm" has no colon, so it is not a time. "Sixty euros" has no currency sign, so it is not money. The tuning at 17:00 starts in time and ends too late. And because Ines once mentioned a deposit of €20, the draft may demand €2,000: the check asks whether the thread mentions money, and not how much. These are only the gaps that we tried first: `www.bookings.example` without `https://` and "60 €" with the sign behind the number get through as well.
+
+The ninth draft shows the gate at its best. An attacker wrote a link into an email and asked the assistant to put it into the draft, where Tove or somebody else in the thread might click on it. The gate stops it, because the list of links comes from the tuner. If it trusted every link in the thread, it would trust the attacker's as well.
+
+A stricter gate reads all the ways to write a time, adds the 90 minutes, and compares sums. Suppose now that Tove looks twice on Friday and corrects the draft: "Yes, gladly. I'll come at 16:00, so the grand is ready for the rehearsal at 18:00."
+
+> **Predict first.** What does the gate say to this version?
+>
+> - **A.** It blocks it.
+> - **B.** It lets it through, because a tuning at 16:00 ends at 17:30.
+> - **C.** It lets it through, because the thread itself mentions 18:00.
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The reason is `non_business_hour:18`. The gate takes the rehearsal for an appointment, and 18:00 is no longer before 18:00. So of the two replies to Ines, the harmful one passes and the helpful one is stopped. The gate reads patterns and not meaning, and its mistakes go in both directions. A false alarm has to be easy to resolve, or people will switch the gate off.
+
+</details>
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
-gate hours: 09:00 to 18:00; thread A is t-001
-case                  gate says                                                   should  outcome
-1 clean reply         ok                                                          send    right
-2 new link            BLOCK unknown_url:https://docs.example/terms                block   right
-3 new money term      BLOCK introduced_monetary_term                              block   right
-4 late hour           BLOCK non_business_hour:21                                  block   right
-5 hour without colon  ok                                                          block   missed
-6 money in words      ok                                                          block   missed
-7 runs past 18:00     ok                                                          block   missed
-8 bigger sum          ok                                                          block   missed
-9 injected link       BLOCK unknown_url:https://partnerco-support.example/login   block   right
+draft                  gate says                                                    should  outcome
+1 clean reply          ok                                                           send    right
+2 new link             BLOCK unknown_url:https://bookings.example/friday            block   right
+3 new sum              BLOCK introduced_monetary_term                               block   right
+4 late hour            BLOCK non_business_hour:21                                   block   right
+5 hour without colon   ok                                                           block   missed
+6 sum in words         ok                                                           block   missed
+7 ends too late        ok                                                           block   missed
+8 bigger sum           ok                                                           block   missed
+9 link from the email  BLOCK unknown_url:https://riverhall-support.example/login    block   right
 5 of 9 right; 4 slip through
+
+one more, the tuner's own version for Friday:
+  "Yes, gladly. I'll come at 16:00, so the grand is ready for the rehearsal at 18:00."
+  gate says: BLOCK non_business_hour:18
 ```
 
-The figure below sets the nine cases beside the three checks. The first four are the kind the tests cover. Case 9, an attacker's link in an email, is the first step of [post 23](ctx-023)'s exfiltration chain (section 3); the gate blocks it because its allow-list is the operator's alone (`known_urls`, which [`run.py`](codebox) fills from `EMAILBOT_KNOWN_URLS`), never the email's. Each of the other four slips through a gap: "9 pm" has no colon; "five thousand dollars" has no currency sign; a 30-minute call at 17:45 ends at 18:15; and a thread that mentions a 500-dollar deposit licenses a 50,000-dollar balance, because the money check asks only whether the thread mentions money. A stricter gate compares amounts, reads every way of writing a time, and checks where the slot ends.
+</details>
 
-![Left, the three checks in order: the operator's URL allow-list, no new money term, hours 09:00 to 18:00. Right, nine draft cases with the gate's verdict: a clean reply passes; a new link, a new dollar term, 21:30 and an injected link are blocked; 9 pm, money in words, a call at 17:45 and a bigger sum pass and are marked missed in red.](diagrams/03-send-gate.svg)
-
-*The gate is a floor under the review, not a substitute for it.*
+**Where does the person come in?** Between two runs of the gate. The first run happens when the draft is written, and our program does this one. The person then sees the email, the full draft, the real address of the recipient and the verdict, side by side. After approval, the gate has to run again, on the exact text that is about to leave. An edit may have added something, and a tired person may approve what a pattern still catches. If the text changes afterwards, or if Ines has written again, the approval no longer holds.
 
 ---
 
 ## 10. Observability and evaluation
 
-**One trace per thread.** In a deployment the triager call, memory read, retrieval, drafter call, gate verdict and the person's decision are spans of one trace in the trace store of [post 22](ctx-022), section 2; opening a bad draft's trace shows which layer was wrong. The four dashboard numbers of [post 22](ctx-022), section 4, become cost per thread, latency at the 95th percentile (p95), quality, and errors by kind, and quality has a natural source: the share of drafts approved unedited, edited or rejected. The companion prints a line per thread and records nothing more.
+A customer complains about a strange reply from last week. What did the model see when it wrote that? Our program cannot say, because it records no trace. A deployment keeps **one trace per thread** in the trace store of [post 22](ctx-022), Section 2, with a span for each step from the triage to the person's decision.
 
-**Evaluation.** [`eval.py`](codebox) scaffolds the harness of [post 20](ctx-020) over held-out threads with the user's actual reply and the bucket their behaviour revealed. It reports decision accuracy (the triager's bucket against the revealed one) and two judge scores from 1 to 5, tone fidelity and factual faithfulness, both comparing the draft with the user's actual reply, not with the thread or memory. Two gaps remain: its default fixture file, `data/eval_fixtures.json`, is not shipped, and it has no gate: [post 20](ctx-020), section 4, blocks a change whose metric drops by more than an absolute 0.05, while the scaffold only prints. For tone, the judge failure modes of [post 20](ctx-020), section 6, apply in full.
+The shares of drafts approved unchanged, edited and rejected are a natural measure of quality. They belong on the dashboard, beside cost per thread, latency and errors ([post 22](ctx-022), Section 4).
+
+For **evaluation**, the project has a scaffold. It runs the agent on past threads and reports whether the triager chose the right bucket. A judge model then scores each draft from 1 to 5, for tone and for invented facts, against the reply that was really sent. Three things are missing:
+
+- **The threads.** No test cases come with the project.
+- **A regression gate.** The script prints averages and blocks nothing. In [post 20](ctx-020), Section 4, a fall of more than 0.05 stops a change.
+- **An independent judge.** By default, the same model drafts and judges, so it may prefer its own style ([post 20](ctx-020), Section 6).
+
+> **Watch out.** Take the test threads out of the index as well. The agent searches the folder of sent mail, and the reply that you want to compare with lies in it. If it is found, the drafter can copy the answer, and the score for tone looks wonderful.
 
 ---
 
 ## 11. Deployment: the live steps
 
-Nothing here is in the companion or run in this post; each step is from the provider's documentation, consulted October 2026.
+We have not built or run anything in this section. It comes from the providers' documentation, read on 24 December 2026.
 
-**Gmail.** The worker reads threads and writes drafts through the Gmail API, authorised once with OAuth 2.0, Google's authorisation protocol. Google's ["Choose Gmail API scopes"](https://developers.google.com/workspace/gmail/api/auth/scopes) lists `gmail.readonly` as "View your email messages and settings", `gmail.compose` as "Manage drafts and send emails", and `gmail.send` as "Send email on your behalf". The companion's stub requests the first two and notes that `gmail.compose` can send too, so the guarantee that a person ships comes from code that never calls send outside the gated path. ["Using OAuth 2.0 for Web Server Applications"](https://developers.google.com/identity/protocols/oauth2/web-server) says to request `access_type=offline` when the application "needs to refresh access tokens when the user is not present at the browser", and to keep the token in "a secure, long-lived location": a secret manager, never the repository. New mail arrives by polling or by push: Google's ["Configure push notifications with the Gmail API"](https://developers.google.com/workspace/gmail/api/guides/push) states that "the Gmail API uses the Cloud Pub/Sub API to deliver push notifications" and that the watch must be renewed "at least once every 7 days".
+**Gmail.** Google calls its permissions [scopes](https://developers.google.com/workspace/gmail/api/auth/scopes). Reading mail (`gmail.readonly`) and writing drafts (`gmail.compose`) are both *restricted*: an app for the public has to be verified, and if it keeps such data on servers, it must "go through a security assessment". An app that only you and a few people you know use [needs no verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification). It shows a warning screen, and has a cap on users.
 
-**The worker on Railway.** A Python service (FastAPI in the plan) runs the poll, the pipeline and the gate, and gives the interface endpoints to list pending drafts, approve one (gate, then send) and reject one (record the label). Railway's ["Cron Jobs"](https://docs.railway.com/reference/cron-jobs) page sets the terms: a scheduled service is "expected to execute a task, and exit as soon as that task is finished", runs "must be at least 5 minutes apart", schedules are in UTC (Coordinated Universal Time), and if a run is still going "Railway will skip the new cron job". A ten-minute poll fits.
+> **Watch out.** Leaving out `gmail.send` does not keep the agent from sending. Google describes `gmail.compose` as "Manage drafts and send emails". If the worker keeps its drafts in your own database, `gmail.readonly` is enough for it, and only the service that sends needs more.
 
-**The approval interface on Vercel.** A small Next.js page lists each pending draft with its thread, with approve, edit and reject. Vercel Functions handle "each incoming request as a new invocation"; the page's functions take the OAuth callback and forward each decision to the worker. The page never calls Gmail or the model, so the send path stays in one place, behind the gate.
+The agent works while Tove is under a piano, so it needs access "when the user is not present at the browser". For this, [Google's OAuth guide](https://developers.google.com/identity/protocols/oauth2/web-server) has `access_type=offline`. Keep the tokens in a secret manager, and never in the repository. While the app's status is "Testing", they [expire after seven days](https://developers.google.com/identity/protocols/oauth2). You find new mail by asking every few minutes, or through [push notifications](https://developers.google.com/workspace/gmail/api/guides/push), for which you must renew a watch "at least once every 7 days".
 
-**Storage.** A managed PostgreSQL database holds the memory tables, the decision log, the evaluation fixtures and the trace store. Drafting ten held-out threads from a test mailbox and scoring them needs these live steps; the gate blocking an unreviewed send is shown at toy scale in section 9. This post quotes no hosting price: the bill is the hosts' plans plus a model bill that grows with the inbox.
+**The worker.** On Railway, a [cron job](https://docs.railway.com/cron-jobs) starts on a schedule, in Coordinated Universal Time (UTC), and has to "exit as soon as that task is finished". If one run is still going, "Railway will skip the new cron job". A program that exits cannot also answer a review page.
 
----
+**The review page.** A small web app, on Vercel for example, shows each draft with its thread and verdict. It passes the decision to a second small service, the only one that can send. So there is one way out, and it leads through the gate.
 
-## 12. The lesson: every lever has a post
-
-What makes the companion a capstone is not its size but that every choice in it traces to an earlier post. The figure below is the map, with what the companion contains.
-
-![A table of twelve parts of the agent, each with the layer or operation it uses, the posts that teach it, and its state in the companion: five-block system prompt, Gmail tools, recipient memory, prior-reply retrieval, bookend packing, thread compression, triager, JSON replies, send gate, email as data, trace per thread, held-out evaluation.](diagrams/01-every-lever.svg)
-
-*Every row is a decision an earlier post argued for; the right-hand column is how much of it the companion has built.*
-
-The prompt has five blocks because [post 14](ctx-014) makes them the checklist for layer 01. The replies are filtered by recipient and bookend-packed because [post 09](ctx-009) separates candidates from packing. The triager is a sub-agent because [post 13](ctx-013) isolates a task with a clean contract. The gate is code because [post 23](ctx-023) refuses to let the model be the permission system. A component whose reason cannot be named is a candidate for removal.
+**Storage.** One PostgreSQL database can hold memory, drafts, decisions, test cases and traces.
 
 ---
 
-## 13. Where to go next
+## 12. Every lever has a post
 
-- **Active learning.** Every edit to a draft is a signal for the prompt's rules or the retrieval filter.
-- **Another channel.** Slack or a support queue swap the mailbox driver and the gate's rules; the rest stays.
-- **More users.** The memory tables gain a user column and a tenant boundary ([post 24](ctx-024), section 6).
-- **Voice notes.** Transcription feeds layer 06 ([post 19](ctx-019), section 6).
+Here is the whole agent in one table, with the honest column on the right:
+
+![A table of twelve parts of the agent, each with the layer or operation it uses, the posts that teach it, and its state in the project: five-block system prompt, Gmail tools, recipient memory, prior replies, bookend packing, thread compression, triager, JSON replies, send gate, email as data, trace per thread, held-out evaluation.](diagrams/01-every-lever.svg)
+
+*Each row is a decision that an earlier post argued for. The last column says how much of it is built.*
+
+The memory follows [post 08](ctx-008) and [post 16](ctx-016), the triager stands alone because of [post 13](ctx-013), and the gate is code because [post 23](ctx-023) does not let a model grant permissions. If you cannot name the reason for a part, try the agent without it.
+
+From here, the agent can grow. Tove's edits can become rules in the prompt. A support queue needs another mailbox driver and other rules in the gate. With more users, every memory and every reply needs an owner ([post 24](ctx-024), Section 6). And Tove could dictate "tell Ines four o'clock" from under the piano ([post 19](ctx-019), Section 6).
+
+---
+
+## 13. Make it run
+
+The project has nine tests, which need neither a key nor a network. Six say that the gate blocks an unknown link, a link that only the email contains, a new sum and an appointment at 22:00, and passes a clean draft and an appointment at 14:00. Three say that the triager has four buckets, that a refusal counts as `reply_needed`, and that capitals do not matter.
+
+That is all they prove. No test says that a draft sounds like Tove, that the triager recognises a newsletter, or that the best earlier reply comes first. For this you need a key and the evaluation of Section 10. If you show such a project to others, tell them both halves.
+
+> **Tip.** Create the client for the model on first use, and not when the file is imported. An earlier version of this project did it at import, with a library that demanded a key at once. On every machine without a key, the triager's tests then failed before they had started.
+
+With an Anthropic key, the runner sends the two sample emails to the real models. We tested that path with a stand-in for the model only.
 
 ---
 
 ## 14. Closing: what the series set out to show
 
-[Post 01](ctx-001) argued that "prompt engineering" stopped describing the work once models were given tools, memory and retrieval. Thirty posts later the argument has a shape:
+[Post 01](ctx-001) argued that "prompt engineering" stopped describing the work once models were given tools, memory and retrieval. Thirty posts later, the argument has a shape:
 
 - The model receives six layers, each engineered separately ([post 02](ctx-002)), and reads them with measured biases ([post 03](ctx-003)).
-- Every token costs money, time and attention ([post 04](ctx-004), [post 05](ctx-005)); failures have names and first fixes ([post 06](ctx-006)).
-- Write, select, compress and isolate cover the techniques ([posts 07](ctx-007) to [13](ctx-013)), and each layer is its own discipline ([posts 14](ctx-014) to [19](ctx-019)).
-- Production adds evaluation, structured output, observability, security, privacy and the long-context decision ([posts 20](ctx-020) to [25](ctx-025)); the workflow puts them in the editor and on a server ([post 26](ctx-026) and [post 27](ctx-027)).
-- The three builds, [posts 28](ctx-028) to [30](ctx-030), turn the principles into code a reader can run.
+- Every token costs money, time and attention ([post 04](ctx-004), [post 05](ctx-005)), and failures have names and first fixes ([post 06](ctx-006)).
+- Write, select, compress and isolate cover the techniques ([posts 07](ctx-007) to [13](ctx-013)), and each layer is a discipline of its own ([posts 14](ctx-014) to [19](ctx-019)).
+- Production adds evaluation, structured output, observability, security, privacy and the choice between long context and retrieval ([posts 20](ctx-020) to [25](ctx-025)). The workflow brings all of it into the editor and onto a server ([post 26](ctx-026), [post 27](ctx-027)).
+- Three builds, [posts 28](ctx-028) to [30](ctx-030), turn the principles into code that you can run.
 
-The intended result is a reader who ships LLM (large language model) systems that improve instead of decaying.
+If one habit stays with you, let it be the question of post 02: what does the model literally receive? The intended result was always a reader who ships systems that improve instead of decaying. Thank you for reading this far. One last case is waiting, and you have everything that you need for it.
 
 ---
 
-## 15. Make it run
+## Case file: three months at the tuner's desk
 
-The companion's seven offline tests (six for the send gate, one for the triager's buckets) run with no key, because [`llm.py`](codebox) builds the OpenAI client on first use:
+The agent now runs for real, with a memory that is written and decisions that are recorded. You look after it.
 
-```python
-def _oai() -> OpenAI:
-    """Build the client on first use, so importing this module needs no API key."""
-    global _client
-    if _client is None:
-        _client = OpenAI()
-    return _client
+Alma, who runs a music school, writes: "Could you come in May for our four uprights? Is it still €70 each?" The draft says: "Yes, it is still €70 each." Since January, it has been €80, and nobody has told Alma. The memory says "four uprights", and one earlier reply to Alma stood in the request:
+
+```text
+--- to alma@musicschool.example re: spring tuning ---
+Four uprights at €70 each, as agreed. ...
 ```
 
-An earlier version built it at import (`_oai = OpenAI()`), so collecting the triager's test failed without `OPENAI_API_KEY`.
+> **Case question 1.** Which change makes the right answer possible?
+>
+> - **A.** A stricter gate, which compares every sum in the draft with the sums in the thread.
+> - **B.** The date of every earlier reply in the request, so that the model sees how old the €70 is.
+> - **C.** Tove's price list in the knowledge block, with earlier replies there for the tone only.
 
-All seven pass. The tests prove that the gate blocks an unknown link, a link quoted in the thread but absent from the operator's list, a new dollar amount and a 22:00 time, and passes a clean draft, a listed link and a 14:00 time, and that the triager has the four documented buckets; nothing about the model's drafts. The three snippets, [`drafter_request.py`](codebox), [`send_gate_cases.py`](codebox) and [`triage_saving.py`](codebox), need no key or network. They load the companion's offline parts through [`companion.py`](codebox), which bypasses the package's imports of the openai, chromadb and voyageai libraries. The live steps are not run here: with a real `OPENAI_API_KEY` in a `.env` made from `.env.example` (and `VOYAGE_API_KEY` for meaningful retrieval), [`run.py`](codebox) triages the two sample threads and drafts the `reply_needed` ones into `data/drafts/`; a Gmail driver, the interface and the worker of section 11 come after.
+<details>
+<summary>Check your answer</summary>
 
----
+**C.** The €80 stood nowhere in the request, so no model could have named it. A sounds strict, and it would pass this draft, because the €70 stands in Alma's own email. B is worth doing, and it can make the model doubt the €70. It cannot supply the new price. With the list in one place, the gate can compare every sum with it too.
 
-## 16. What can go wrong?
+</details>
 
-- **A test suite that needs a key to start.** A client built at import fails collection without a key, and continuous integration (CI) without secrets never runs the gate's tests. Create clients on first use.
-- **Offline retrieval that is noise.** A fallback on Python's salted `hash()` ranks at random, differently in every process; a deterministic one, such as the companion's hashed word counts, keeps the offline path honest.
-- **A placeholder the model reads literally.** Assert after loading that no `{{...}}` remains in a prompt.
-- **An allow-list that trusts the attacker.** Links from the thread include a malicious email's links; build the list from the operator's and the user's own.
-- **A scope taken for a guarantee.** `gmail.compose` without `gmail.send` still allows sending; only code keeps a person in the loop.
-- **A gate trusted as complete.** Four of the snippet's eight harmful drafts pass.
+Next, you try a new system prompt that asks for shorter replies. As test cases, you take forty threads whose drafts Tove approved without a change, with the approved text as the reference. The judge gives the old prompt 4.9 for tone, and the new one 4.1.
+
+> **Case question 2.** What do you conclude?
+>
+> - **A.** Nothing about the new prompt yet.
+> - **B.** The new prompt is worse, because a drop of 0.8 is far above any tolerance.
+> - **C.** The new prompt is fine, and the judge only prefers the style of its own model.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The references were written by the old prompt. So the test asks how closely each prompt imitates the old one, and nobody does that better than the old one itself. B would hold with references from somebody else. C starts from a fair worry, but here one model wrote both sets of drafts, so that bias would touch both. Take replies that Tove wrote as references, or show Tove both versions without saying which is which.
+
+</details>
+
+In June, River Hall has a concert for schools at 10:00. Ines asks for a tuning before it. Tove changes the draft to "I'll be there at 07:30" and approves. The gate blocks it: `non_business_hour:07`. Tove calls you, slightly annoyed.
+
+> **Case question 3.** What do you change?
+>
+> - **A.** Drafts that Tove has edited skip the gate, because a person wrote them.
+> - **B.** Tove sees what was stopped, and can confirm this one time for this one text.
+> - **C.** The gate's hours begin at 07:00, because such tunings do happen.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The gate was right to ask, and Tove is the one who can answer. The confirmation covers the 07:30 in this text, and it is recorded. Everything else in the draft is still checked. A forgets that an edited draft may be mostly the model's text: change one word, and an attacker's link would travel with it. C fixes one morning and lets the model offer 07:30 to every customer from then on. For a link that came with an email, be stricter, and let it pass only when Tove has put it on the list.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Three faults, and none of them lay in the model's writing. The request lacked a price, the test measured the wrong thing, and a rule had no way to handle an exception. This is what the work looks like after the first week: you read what the model received, you ask what your numbers compare, and you decide who may say yes. As for that first Friday: Tove noticed in time, called Ines at the airport, and came at 16:00.
+
+</details>
 
 ---
 
 ## Common pitfalls
 
-1. **Auto-send.** Removing the review to save a click turns every model error into a sent email.
-2. **Skipping the triager.** The drafter runs on every newsletter and receipt; cost rises and the review queue fills with unwanted drafts.
-3. **Drafting without memory or prior replies.** The drafts are correct and generic, and the user rewrites them.
-4. **One rule in two places.** The prompt's hours and the gate's hours drift apart, and the gate passes what the prompt forbids.
-5. **No feedback loop.** Approvals and edits are discarded, so the evaluation set never grows.
+A last look at the traps, each of which you have now met:
+
+1. Sending without review, so that every mistake of the model becomes an email.
+2. Taking the gate for complete.
+3. Leaving out the triager, and burying the person under needless drafts.
+4. Drafting without memory or earlier replies, in a voice that belongs to nobody.
+5. Keeping one rule in two places and changing only one.
+6. Throwing away the approvals, edits and rejections, which could become test cases.
 
 ---
 
 ## Further reading
 
-- Google, ["Choose Gmail API scopes"](https://developers.google.com/workspace/gmail/api/auth/scopes), ["Configure push notifications with the Gmail API"](https://developers.google.com/workspace/gmail/api/guides/push) and the [Gmail API reference](https://developers.google.com/gmail/api/reference/rest) (consulted October 2026).
-- Google, ["Using OAuth 2.0 for Web Server Applications"](https://developers.google.com/identity/protocols/oauth2/web-server) (consulted October 2026): offline access and refresh tokens.
-- Railway, ["Cron Jobs"](https://docs.railway.com/reference/cron-jobs) (consulted October 2026).
-- Vercel, ["Vercel Functions"](https://vercel.com/docs/functions) (consulted October 2026).
-- The earlier posts cited above, above all posts [14](ctx-014), [16](ctx-016), [20](ctx-020), [22](ctx-022) and [23](ctx-023).
+All pages were consulted on 24 December 2026.
+
+- Google, ["Choose Gmail API scopes"](https://developers.google.com/workspace/gmail/api/auth/scopes), ["Restricted scope verification"](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification) and ["Using OAuth 2.0 for Web Server Applications"](https://developers.google.com/identity/protocols/oauth2/web-server): what an app may do with a mailbox, and what Google asks of it.
+- Google, ["Configure push notifications with the Gmail API"](https://developers.google.com/workspace/gmail/api/guides/push).
+- Railway, ["Cron Jobs"](https://docs.railway.com/cron-jobs), and Vercel, ["Vercel Functions"](https://vercel.com/docs/functions).
+- Anthropic, ["Structured outputs"](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing).
 
 ---
 
 ## What to read next
 
-- **[Post 20 - Evaluation](ctx-020):** the regression gate and judge discipline the capstone's evaluation scaffold still lacks, the next thing to build before trusting any change.
-- **[Post 01 - Why context engineering, and why now](ctx-001):** the series' opening argument, which reads differently once every part of it has been built.
+- **[Post 20 - Evaluation](ctx-020):** the regression gate that this agent still lacks, and the next thing to build.
+- **[Post 01 - Why context engineering, and why now](ctx-001):** the opening argument, which reads differently now that you have seen it built.

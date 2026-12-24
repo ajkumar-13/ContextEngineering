@@ -1,11 +1,10 @@
 """Post 30, figure 1 (section 12): every part of the email reply agent, the lever it uses, the post that
-teaches it, and how much of it the companion has built.
+teaches it, and how much of it the project has built.
 
 Run from the series root:  uv run python posts/30-capstone-email-reply-agent/diagrams/src/01-every-lever.py
 Writes posts/30-capstone-email-reply-agent/diagrams/01-every-lever.svg.
-No numbers are drawn except post numbers. Every post named in a row is one index.md links for that part (the
-link is asserted), every post exists in posts/, and every "in the companion" cell is checked against the
-companion's files below. Layer cells take the role colour of their lifetime class (ctx_fig_design.md Section 0);
+No numbers are drawn except post numbers. Every post named in a row is linked in index.md (asserted), and every cell
+of the last column is checked against the files of the project below. Layer cells take the role colour of their lifetime class (ctx_fig_design.md Section 0);
 operations and disciplines are ink.
 """
 import re
@@ -23,25 +22,25 @@ C = POST / "snippets" / "project" / "email-reply-agent"
 SRC = C / "src" / "emailbot"
 read = lambda p: p.read_text(encoding="utf-8")  # noqa: E731
 
-# part, (lever, role or None), posts, in the companion, check of that cell
+# part, (lever, role or None), posts, in the project, check of that cell
 ROWS = [
     ("Five-block system prompt", ("01 System prompt", "stable"), [14], "yes",
      "{{USER_NAME}}" in read(C / "prompts" / "drafter_system.md") and '.replace("{{USER_NAME}}"' in read(SRC / "draft.py")),
-    ("Gmail tools", ("02 Tools and MCP descriptions", "stable"), [15], "stub",
+    ("Gmail tools", ("02 Tools and MCP descriptions", "stable"), [15, 29], "stub",
      "raise NotImplementedError" in read(SRC / "mailbox" / "gmail.py")),
-    ("Recipient memory", ("03 Memory and state", "turn"), [8, 16], "yes; rules unread",
-     "CREATE TABLE IF NOT EXISTS procedural" in read(SRC / "memory.py") and "FROM procedural" not in read(SRC / "memory.py")),
-    ("Prior replies", ("04 Retrieved chunks", "turn"), [9, 11], "yes; word hashes offline",
-     "hashlib.sha256(w.encode())" in read(SRC / "replies.py")),
+    ("Recipient memory", ("03 Memory and state", "turn"), [8, 16], "yes, but never written",
+     "def recall_recipient(" in read(SRC / "memory.py") and not any(w in read(SRC / "run.py") for w in ("add_semantic", "add_episodic"))),
+    ("Prior replies", ("04 Retrieved chunks", "turn"), [9, 11], "yes, without dates",
+     'metadatas=[{"recipient": d["recipient"], "subject": d["subject"]} for d in new]' in read(SRC / "replies.py")),
     ("Bookend packing", ("select", None), [9], "yes",
      "ordered = [hits[0]] + hits[2:] + [hits[1]]" in read(SRC / "replies.py")),
     ("Thread compression", ("05 Conversation history", "history"), [12], "no",
      not any(w in read(SRC / "draft.py") for w in ("summar", "compress"))),
     ("Triager", ("isolate", None), [13], "yes",
-     "VALID_BUCKETS" in read(SRC / "triage.py") and "max_tokens=200" in read(SRC / "triage.py")),
-    ("JSON replies", ("structured output", None), [21], "JSON mode",
-     '{"type": "json_object"}' in read(SRC / "draft.py")),
-    ("Send gate", ("defences D1, D2", None), [23], "yes; three checks",
+     "VALID_BUCKETS" in read(SRC / "triage.py") and "schema=SCHEMA" in read(SRC / "triage.py")),
+    ("JSON replies", ("structured output", None), [21], "yes, by schema",
+     '"type": "json_schema"' in read(SRC / "llm.py")),
+    ("Send gate", ("defences D1, D2", None), [23], "yes, three checks",
      "def send_gate(" in read(SRC / "send_gate.py")),
     ("Email as data", ("trust tag, D3", None), [23], "no",
      "external" not in read(SRC / "draft.py")),
@@ -56,21 +55,20 @@ for part, _, posts, _, ok in ROWS:
     for n in posts:
         assert f"(ctx-{n:03d})" in BODY, (part, n)
 
-desc = ("A table of twelve parts of the agent with the lever each uses, the posts that teach it and its state in "
-        "the companion. Five-block system prompt: 01 System prompt, post 14, yes. Gmail tools: 02 Tools and MCP descriptions, post 15, a stub. Recipient memory: 03 Memory and "
-        "state, posts 08 and 16, yes but the rules table is never read. Prior replies: 04 Retrieved chunks, posts "
-        "09 and 11, yes, with a hashed bag of words standing in for embeddings offline. Bookend packing: select, post 09, yes. Thread compression: "
-        "05 Conversation history, post 12, no. Triager: isolate, post 13, yes. JSON replies: structured output, "
-        "post 21, JSON mode. Send gate: defences D1 and D2, post 23, yes with three checks. Email as data: trust "
-        "tag and D3, post 23, no. Trace per thread: observability, post 22, no. Held-out evaluation: post 20, a "
-        "scaffold.")
+desc = ("A table of twelve parts of the agent with the lever that each uses, the posts that teach it and its state in the "
+        "project. Five-block system prompt: 01 System prompt, post 14, yes. Gmail tools: 02 Tools and MCP descriptions, "
+        "posts 15 and 29, a stub. Recipient memory: 03 Memory and state, posts 08 and 16, yes, but never written. Prior replies: 04 "
+        "Retrieved chunks, posts 09 and 11, yes, without dates. Bookend packing: select, post 09, yes. Thread "
+        "compression: 05 Conversation history, post 12, no. Triager: isolate, post 13, yes. JSON replies: structured "
+        "output, post 21, yes, by schema. Send gate: defences D1 and D2, post 23, yes, three checks. Email as data: trust "
+        "tag and D3, post 23, no. Trace per thread: observability, post 22, no. Held-out evaluation: post 20, a scaffold.")
 fig = Figure("01-every-lever", "Every part of the agent traces to an earlier post", desc,
-             subtitle="Each row: what the part uses, where the series teaches it, and what the companion has built.",
+             subtitle="Each row: what the part uses, where the series teaches it, and how much the project has built.",
              height=720, data_w=True)
-table = [["Part of the agent", "Lever", "Posts", "In the companion"]]
+table = [["Part of the agent", "Lever", "Posts", "In the project"]]
 for part, (lever, role), posts, state, _ in ROWS:
     table.append([part, rich(span(lever, color=role)) if role else lever,
                   ", ".join(f"{n:02d}" for n in posts), state])
 fig.table(40, 112, table, [232, 280, 104, 264], row_h=40, col_align=["start", "start", "start", "start"])
-fig.caption("A part whose reason cannot be named is the first candidate for removal.")
+fig.caption("If you cannot name the reason for a part, try the agent without it.")
 fig.write()

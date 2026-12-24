@@ -1,6 +1,7 @@
-"""Three-table memory store: episodic, semantic, procedural.
+"""Three memory tables: episodic, semantic, procedural.
 
-Each row carries provenance and a timestamp; decay is a periodic job.
+This is a start. The runner writes no rows yet, no confidence decays, and the procedural table is
+neither written nor read.
 """
 from __future__ import annotations
 

@@ -1,19 +1,31 @@
-"""Drafter: assembles memory + RAG + thread, calls the model, returns JSON."""
+"""Drafter: puts memory, prior replies and the thread into one request, and returns a draft for review."""
 from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
 
-from .llm import chat
+from .llm import NoAnswer, chat
 from .memory import recall_recipient
 from .replies import pack_prior_replies, retrieve_prior_replies
 
 SYSTEM = (
     (Path(__file__).resolve().parents[2] / "prompts" / "drafter_system.md")
     .read_text(encoding="utf-8")
-    .replace("{{USER_NAME}}", os.environ.get("EMAILBOT_USER_NAME", "Ajay Kumar"))
+    .replace("{{USER_NAME}}", os.environ.get("EMAILBOT_USER_NAME", "Tove Lind"))
+    .replace("{{SIGN_OFF}}", os.environ.get("EMAILBOT_USER_SIGNOFF", "Best wishes, Tove"))
 )
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "draft": {"type": ["string", "null"]},   # null: this email needs no reply
+        "reason": {"type": "string"},
+        "needs_attention": {"type": "boolean"},
+        "suggested_label": {"type": "string"},
+    },
+    "required": ["draft", "reason", "needs_attention", "suggested_label"],
+    "additionalProperties": False,
+}
 
 
 def _render_thread(thread: list[dict]) -> str:
@@ -32,24 +44,15 @@ def draft(thread: list[dict]) -> dict:
     thread_block = _render_thread(thread)
     user = (
         f"{memory_block}\n{prior_block}\n[current thread]\n{thread_block}\n\n"
-        f"Draft a reply for review. Return JSON only."
-    )
-    msgs = [
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": user},
-    ]
-    raw = chat(
-        msgs,
-        model=os.environ.get("EMAILBOT_DRAFT_MODEL", "gpt-4o-mini"),
-        response_format={"type": "json_object"},
+        f"Draft a reply for review."
     )
     try:
-        out = json.loads(raw)
-    except json.JSONDecodeError:
-        return {"draft": None, "reason": "drafter_json_parse_error", "needs_attention": True, "suggested_label": ""}
-    return {
-        "draft": out.get("draft"),
-        "reason": out.get("reason", ""),
-        "needs_attention": bool(out.get("needs_attention", False)),
-        "suggested_label": out.get("suggested_label", ""),
-    }
+        return chat(
+            SYSTEM,
+            user,
+            model=os.environ.get("EMAILBOT_DRAFT_MODEL", "claude-sonnet-5-6"),
+            schema=SCHEMA,
+            max_tokens=4096,
+        )
+    except (NoAnswer, json.JSONDecodeError) as e:
+        return {"draft": None, "reason": f"drafter failed: {e}", "needs_attention": True, "suggested_label": ""}

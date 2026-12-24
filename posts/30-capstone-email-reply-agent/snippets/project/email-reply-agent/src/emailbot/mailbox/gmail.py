@@ -2,20 +2,20 @@
 
 To implement live:
   1. Enable the Gmail API in a Google Cloud project.
-  2. Create OAuth 2.0 credentials (Desktop app); download client_secret.json.
+  2. Create OAuth 2.0 credentials for a web application, because the worker runs on a server.
   3. Request scopes:
        https://www.googleapis.com/auth/gmail.readonly
        https://www.googleapis.com/auth/gmail.compose
-     (gmail.compose can also send: Google lists it as "Manage drafts and send emails". The
-      human-ships guarantee comes from the worker never calling send outside the gated path.)
-  4. Persist the refresh token securely (Secret Manager / OS keychain).
+     (gmail.compose can also send: Google lists it as "Manage drafts and send emails". If the drafts stay
+      in your own database, the worker needs gmail.readonly only, and the service that sends needs more.)
+  4. Keep the refresh token in a secret manager.
   5. Implement the three methods below using google-api-python-client:
-       - users().messages().list / .get for threads
-       - users().drafts().create for write_draft
+       - users().threads().list / .get for the threads
+       - users().drafts().create for write_draft, or your own database
        - a local ledger for processed thread ids
 
-See https://developers.google.com/gmail/api/quickstart/python for the
-canonical quickstart.
+See https://developers.google.com/workspace/gmail/api/quickstart/python for
+Google's quickstart.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""RAG over the user's prior sent replies. Tone-transfer corpus."""
+"""Search over the replies that the user has sent, as examples of tone."""
 from __future__ import annotations
 
 import hashlib
@@ -19,7 +19,9 @@ def COLL():
     global _coll
     if _coll is None:
         client = chromadb.PersistentClient(path=os.environ.get("EMAILBOT_DATA_DIR", "data") + "/.chroma_replies")
-        _coll = client.get_or_create_collection("replies")
+        # the two embeddings have different sizes, so each one gets a collection of its own
+        name = "replies_voyage" if os.environ.get("VOYAGE_API_KEY") else "replies_words"
+        _coll = client.get_or_create_collection(name)
     return _coll
 
 
@@ -43,7 +45,7 @@ def _embed(texts: list[str]) -> list[list[float]]:
                 vec[int(hashlib.sha256(w.encode()).hexdigest(), 16) % 64] += 1.0
             out.append(vec)
         return out
-    return vo.embed(texts, model=os.environ.get("EMAILBOT_EMBED_MODEL", "voyage-3-lite")).embeddings
+    return vo.embed(texts, model=os.environ.get("EMAILBOT_EMBED_MODEL", "voyage-4-lite")).embeddings
 
 
 def index_sent_folder(folder: Path) -> int:
@@ -51,9 +53,9 @@ def index_sent_folder(folder: Path) -> int:
     docs: list[dict] = []
     for p in sorted(folder.glob("*.txt")):
         body = p.read_text(encoding="utf-8")
-        # filename convention: 2025-09-12__anika@partnerco.io__partnership.txt
+        # file names look like 2026-09-24__ines@riverhall.example__autumn_series.txt; the date is not kept
         parts = p.stem.split("__")
-        recipient = parts[1] if len(parts) > 1 else "unknown"
+        recipient = parts[1].lower() if len(parts) > 1 else "unknown"
         subject = parts[2].replace("_", " ") if len(parts) > 2 else p.stem
         cid = hashlib.sha256(p.name.encode()).hexdigest()[:16]
         docs.append({"id": cid, "text": body, "recipient": recipient, "subject": subject})

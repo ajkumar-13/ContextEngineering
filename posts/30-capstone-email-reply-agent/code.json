@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-030",
+  "questions": [
+    {
+      "id": "ctx-030-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "9",
+      "est_minutes": 15,
+      "tags": [
+        "send-gate",
+        "fix"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "The gate reads only the hour of a time such as 17:00. So an appointment of 90 minutes at 17:00, which ends at 18:30, gets through, and \"9 pm\" is never seen at all. Fix `out_of_hours`. It should return every time in the draft at which a tuning of 90 minutes would not fit inside 09:00 to 18:00. A start from 09:00 to 16:30 fits, both included. Read times like 14:00 and times with am or pm, with or without minutes and in any case. Ignore numbers that are not times, and return the others as \"HH:MM\" in order of appearance.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import re\n\nTIME_RE = re.compile(r\"\\b([01]?\\d|2[0-3]):([0-5]\\d)\\b\")\n\n\ndef out_of_hours(body):\n    \"\"\"Start times in the draft at which a tuning of 90 minutes does not fit inside 09:00 to 18:00, as \"HH:MM\", in order of appearance.\"\"\"\n    bad = []\n    for h, m in TIME_RE.findall(body):\n        if int(h) < 9 or int(h) >= 18:\n            bad.append(f\"{int(h):02d}:{m}\")\n    return bad\n",
+      "solution": "import re\n\nTIME_RE = re.compile(r\"\\b([01]?\\d|2[0-3])(?::([0-5]\\d))?\\s*(am|pm)?\\b\", re.IGNORECASE)\nSTART, LAST = 9 * 60, 16 * 60 + 30   # a tuning that starts at 16:30 ends at 18:00\n\n\ndef out_of_hours(body):\n    \"\"\"Start times in the draft at which a tuning of 90 minutes does not fit inside 09:00 to 18:00, as \"HH:MM\", in order of appearance.\"\"\"\n    bad = []\n    for h, m, ampm in TIME_RE.findall(body):\n        if not m and not ampm:\n            continue  # a bare number such as 85 or 3 is not a time\n        h, m = int(h), int(m or 0)\n        if ampm:\n            if h > 12:\n                continue\n            h = h % 12 + (12 if ampm.lower() == \"pm\" else 0)\n        t = h * 60 + m\n        if t < START or t > LAST:\n            bad.append(f\"{h:02d}:{m:02d}\")\n    return bad\n",
+      "tests": "# Inside working hours, both edges included.\nassert out_of_hours(\"Thursday at 14:00 works.\") == []\nassert out_of_hours(\"09:00 or 16:30 both suit me.\") == []\nassert out_of_hours(\"2:30 pm is fine.\") == []\nassert out_of_hours(\"Noon, 12 pm, works.\") == []\nassert out_of_hours(\"How about 10:15am?\") == []\n\n# Outside, with the minutes and the length of the tuning counted.\nassert out_of_hours(\"How about 08:45?\") == [\"08:45\"]\nassert out_of_hours(\"I'll be there on Friday at 17:00.\") == [\"17:00\"]\nassert out_of_hours(\"Is 16:31 too late?\") == [\"16:31\"]\nassert out_of_hours(\"Could I come at 21:30 instead?\") == [\"21:30\"]\n\n# Times with am or pm and no colon.\nassert out_of_hours(\"Could I come at 9 pm instead?\") == [\"21:00\"]\nassert out_of_hours(\"Call me at 12 am.\") == [\"00:00\"]\nassert out_of_hours(\"7am or 8:00 PM?\") == [\"07:00\", \"20:00\"]\n\n# Numbers that are not times.\nassert out_of_hours(\"Three pianos, 90 minutes each, 85 euros, on 3 May.\") == []\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 9: the gate looks only at the hour in which an appointment starts. Turn each time into minutes since midnight and compare it with the last start that fits, 16:30. For am and pm, 12 am is 00:00 and 12 pm is 12:00. One fault remains: a time that belongs to somebody else, such as the start of a rehearsal, is still taken for an appointment.",
+      "hints": [
+        "Turn each time into minutes since midnight. What is the latest start for 90 minutes?",
+        "Make the minutes and the am or pm optional groups, and skip a bare number that has neither.",
+        "12 pm is noon and 12 am is midnight, so use the hour modulo 12."
+      ]
+    }
+  ]
+}

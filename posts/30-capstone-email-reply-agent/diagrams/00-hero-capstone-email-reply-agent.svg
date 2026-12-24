@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-00-hero-capstone-email-reply-agent-title" aria-describedby="ctx-00-hero-capstone-email-reply-agent-desc">
 <title id="ctx-00-hero-capstone-email-reply-agent-title">The agent drafts; a person and a gate decide what is sent</title>
-<desc id="ctx-00-hero-capstone-email-reply-agent-desc">A pipeline. A mailbox, the fake mailbox on disk in the companion or the Gmail driver as a live step, feeds the triager, which sorts each thread into four buckets with no tools; info_only, promotional and automated threads get no draft. reply_needed threads go to the drafter, which reads three stores: the system prompt file for layer 01, the memory store for layer 03 and the prior replies index for layer 04, and writes a draft. The draft goes to human review, a live step; approved drafts go to the send gate in code and then to send, a live step; a blocked draft goes back to review with its reason. Solid outlines are in the companion, dashed outlines are live steps.</desc>
+<desc id="ctx-00-hero-capstone-email-reply-agent-desc">A pipeline. A mailbox, a pretend one in the project or Gmail as a live step, feeds the triager, which sorts each thread into four buckets and has no tools. Three of the buckets get no draft. Threads marked reply_needed go to the drafter, which reads three stores: the system prompt for layer 01, the memory for layer 03 and the earlier replies for layer 04. It writes a draft, which carries the gate's first verdict. A person reviews it, a live step. An approved draft goes through the send gate in code and is then sent, a live step. A blocked draft goes back to the person. Solid outlines are in the project, dashed outlines are live steps.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -141,11 +141,11 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="698">The agent drafts; a person and a gate decide what is sent</text>
-<text x="40" y="76" class="t-subtitle" data-w="670">Only reply_needed threads reach the drafter, and nothing leaves without review and the gate.</text>
+<text x="40" y="76" class="t-subtitle" data-w="668">Only threads that need a reply reach the drafter, and no draft leaves without review and gate.</text>
 <rect x="40" y="128" width="152" height="88" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="128" width="152" height="88" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="160" class="t-head" data-w="65">Mailbox</text>
-<text x="56" y="184" class="t-label" data-w="85">fake, on disk</text>
+<text x="56" y="184" class="t-label" data-w="104">pretend, in files</text>
 <rect x="40" y="264" width="152" height="88" rx="8" class="f-surface" data-fit="skip"/>
 <rect x="40" y="264" width="152" height="88" rx="8" class="w15 nofill s-rule d-proj" data-fit="skip"/>
 <text x="56" y="296" class="t-head" data-w="100">Gmail driver</text>
@@ -163,7 +163,7 @@
 <rect x="728" y="128" width="192" height="88" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="728" y="128" width="192" height="88" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="744" y="160" class="t-head" data-w="42">Draft</text>
-<text x="744" y="184" class="t-label" data-w="114">JSON, for review</text>
+<text x="744" y="184" class="t-label" data-w="107">with first verdict</text>
 <path d="M192,172 L237,172" class="flow" marker-end="url(#ctx-00-hero-capstone-email-reply-agent-arrow)"/>
 <path d="M192,308 L238.74,206.72" class="flow d-proj" marker-end="url(#ctx-00-hero-capstone-email-reply-agent-arrow)"/>
 <path d="M392,172 L501,172" class="flow" marker-end="url(#ctx-00-hero-capstone-email-reply-agent-arrow)"/>
@@ -182,13 +182,13 @@
 <rect x="400" y="448" width="120" height="8" rx="4" class="f-orange" data-fit="skip"/>
 <text x="408" y="480" class="t-head" data-w="68">Memory</text>
 <text x="408" y="504" class="t-label" data-w="53">layer 03</text>
-<text x="408" y="528" class="t-note" data-w="92">SQLite tables</text>
+<text x="408" y="528" class="t-note" data-w="80">three tables</text>
 <rect x="544" y="440" width="136" height="112" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="544" y="440" width="136" height="112" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <rect x="552" y="448" width="120" height="8" rx="4" class="f-orange" data-fit="skip"/>
 <text x="560" y="480" class="t-head" data-w="61">Replies</text>
 <text x="560" y="504" class="t-label" data-w="53">layer 04</text>
-<text x="560" y="528" class="t-note" data-w="94">Chroma index</text>
+<text x="560" y="528" class="t-note" data-w="85">search index</text>
 <path d="M308,440 L533.86,218.1" class="flow" marker-end="url(#ctx-00-hero-capstone-email-reply-agent-arrow)"/>
 <path d="M460,440 L590.48,218.58" class="flow" marker-end="url(#ctx-00-hero-capstone-email-reply-agent-arrow)"/>
 <path d="M612,440 L647.52,218.96" class="flow" marker-end="url(#ctx-00-hero-capstone-email-reply-agent-arrow)"/>
@@ -212,8 +212,8 @@
 <path d="M824,536 L824,589" class="flow d-proj" marker-end="url(#ctx-00-hero-capstone-email-reply-agent-arrow)"/>
 <text x="836" y="568" class="t-note" data-w="48">passes</text>
 <rect x="40" y="596" width="16" height="16" class="s-border w15 nofill"/>
-<text x="72" y="608" class="t-label" data-w="116">in the companion</text>
-<rect x="216" y="596" width="16" height="16" class="s-rule w15 nofill d-lead"/>
-<text x="248" y="608" class="t-label" data-w="56">live step</text>
-<text x="40" y="684" class="t-note" data-w="597">The model only writes drafts; review and the gate sit between every draft and the outbox.</text>
+<text x="72" y="608" class="t-label" data-w="88">in the project</text>
+<rect x="192" y="596" width="16" height="16" class="s-rule w15 nofill d-lead"/>
+<text x="224" y="608" class="t-label" data-w="56">live step</text>
+<text x="40" y="684" class="t-note" data-w="636">The model only writes drafts. A person and the gate stand between every draft and the outbox.</text>
 </svg>

@@ -1,8 +1,9 @@
-"""Send gate: deterministic checks that run after the human approves.
+"""Send gate: three checks in plain code, with no model.
 
-Three checks: URL allow-list, no new monetary terms, business-hour times only.
-The allow-list is the operator's (EMAILBOT_KNOWN_URLS or the known_urls argument); links
-in the inbound thread are external content and never make a link safe to send (post 23).
+Only known links, no new money, no time outside working hours. The runner calls the gate on every new draft.
+A deployment calls it again on the text that the person has approved, just before sending.
+The list of known links is the operator's (EMAILBOT_KNOWN_URLS or the known_urls argument). A link in an
+incoming email is external text, and quoting it does not make it safe.
 """
 from __future__ import annotations
 

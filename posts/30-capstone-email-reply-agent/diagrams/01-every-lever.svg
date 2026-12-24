@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-01-every-lever-title" aria-describedby="ctx-01-every-lever-desc">
 <title id="ctx-01-every-lever-title">Every part of the agent traces to an earlier post</title>
-<desc id="ctx-01-every-lever-desc">A table of twelve parts of the agent with the lever each uses, the posts that teach it and its state in the companion. Five-block system prompt: 01 System prompt, post 14, yes. Gmail tools: 02 Tools and MCP descriptions, post 15, a stub. Recipient memory: 03 Memory and state, posts 08 and 16, yes but the rules table is never read. Prior replies: 04 Retrieved chunks, posts 09 and 11, yes, with a hashed bag of words standing in for embeddings offline. Bookend packing: select, post 09, yes. Thread compression: 05 Conversation history, post 12, no. Triager: isolate, post 13, yes. JSON replies: structured output, post 21, JSON mode. Send gate: defences D1 and D2, post 23, yes with three checks. Email as data: trust tag and D3, post 23, no. Trace per thread: observability, post 22, no. Held-out evaluation: post 20, a scaffold.</desc>
+<desc id="ctx-01-every-lever-desc">A table of twelve parts of the agent with the lever that each uses, the posts that teach it and its state in the project. Five-block system prompt: 01 System prompt, post 14, yes. Gmail tools: 02 Tools and MCP descriptions, posts 15 and 29, a stub. Recipient memory: 03 Memory and state, posts 08 and 16, yes, but never written. Prior replies: 04 Retrieved chunks, posts 09 and 11, yes, without dates. Bookend packing: select, post 09, yes. Thread compression: 05 Conversation history, post 12, no. Triager: isolate, post 13, yes. JSON replies: structured output, post 21, yes, by schema. Send gate: defences D1 and D2, post 23, yes, three checks. Email as data: trust tag and D3, post 23, no. Trace per thread: observability, post 22, no. Held-out evaluation: post 20, a scaffold.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -133,7 +133,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="577">Every part of the agent traces to an earlier post</text>
-<text x="40" y="76" class="t-subtitle" data-w="665">Each row: what the part uses, where the series teaches it, and what the companion has built.</text>
+<text x="40" y="76" class="t-subtitle" data-w="674">Each row: what the part uses, where the series teaches it, and how much the project has built.</text>
 <rect x="40" y="112" width="232" height="40" class="nofill"/>
 <rect x="272" y="112" width="280" height="40" class="nofill"/>
 <rect x="552" y="112" width="104" height="40" class="nofill"/>
@@ -191,23 +191,23 @@
 <text x="48" y="136" class="t-head" data-w="137">Part of the agent</text>
 <text x="280" y="136" class="t-head" data-w="45">Lever</text>
 <text x="560" y="136" class="t-head" data-w="47">Posts</text>
-<text x="664" y="136" class="t-head" data-w="142">In the companion</text>
+<text x="664" y="136" class="t-head" data-w="109">In the project</text>
 <text x="48" y="176" class="t-label" data-w="175">Five-block system prompt</text>
 <text x="280" y="176" class="t-label" data-w="124"><tspan class="f-blue-ink">01 System prompt</tspan></text>
 <text x="560" y="176" class="t-label" data-w="17">14</text>
 <text x="664" y="176" class="t-label" data-w="23">yes</text>
 <text x="48" y="216" class="t-label" data-w="77">Gmail tools</text>
 <text x="280" y="216" class="t-label" data-w="211"><tspan class="f-blue-ink">02 Tools and MCP descriptions</tspan></text>
-<text x="560" y="216" class="t-label" data-w="17">15</text>
+<text x="560" y="216" class="t-label" data-w="41">15, 29</text>
 <text x="664" y="216" class="t-label" data-w="30">stub</text>
 <text x="48" y="256" class="t-label" data-w="123">Recipient memory</text>
 <text x="280" y="256" class="t-label" data-w="143"><tspan class="f-orange-ink">03 Memory and state</tspan></text>
 <text x="560" y="256" class="t-label" data-w="41">08, 16</text>
-<text x="664" y="256" class="t-label" data-w="115">yes; rules unread</text>
+<text x="664" y="256" class="t-label" data-w="145">yes, but never written</text>
 <text x="48" y="296" class="t-label" data-w="81">Prior replies</text>
 <text x="280" y="296" class="t-label" data-w="137"><tspan class="f-orange-ink">04 Retrieved chunks</tspan></text>
 <text x="560" y="296" class="t-label" data-w="41">09, 11</text>
-<text x="664" y="296" class="t-label" data-w="162">yes; word hashes offline</text>
+<text x="664" y="296" class="t-label" data-w="122">yes, without dates</text>
 <text x="48" y="336" class="t-label" data-w="116">Bookend packing</text>
 <text x="280" y="336" class="t-label" data-w="40">select</text>
 <text x="560" y="336" class="t-label" data-w="17">09</text>
@@ -223,11 +223,11 @@
 <text x="48" y="456" class="t-label" data-w="89">JSON replies</text>
 <text x="280" y="456" class="t-label" data-w="117">structured output</text>
 <text x="560" y="456" class="t-label" data-w="17">21</text>
-<text x="664" y="456" class="t-label" data-w="82">JSON mode</text>
+<text x="664" y="456" class="t-label" data-w="104">yes, by schema</text>
 <text x="48" y="496" class="t-label" data-w="70">Send gate</text>
 <text x="280" y="496" class="t-label" data-w="111">defences D1, D2</text>
 <text x="560" y="496" class="t-label" data-w="17">23</text>
-<text x="664" y="496" class="t-label" data-w="116">yes; three checks</text>
+<text x="664" y="496" class="t-label" data-w="116">yes, three checks</text>
 <text x="48" y="536" class="t-label" data-w="92">Email as data</text>
 <text x="280" y="536" class="t-label" data-w="84">trust tag, D3</text>
 <text x="560" y="536" class="t-label" data-w="17">23</text>
@@ -240,5 +240,5 @@
 <text x="280" y="616" class="t-label" data-w="70">evaluation</text>
 <text x="560" y="616" class="t-label" data-w="17">20</text>
 <text x="664" y="616" class="t-label" data-w="53">scaffold</text>
-<text x="40" y="684" class="t-note" data-w="484">A part whose reason cannot be named is the first candidate for removal.</text>
+<text x="40" y="684" class="t-note" data-w="434">If you cannot name the reason for a part, try the agent without it.</text>
 </svg>

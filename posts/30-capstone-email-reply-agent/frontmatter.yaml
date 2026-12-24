@@ -1,13 +1,13 @@
 id: ctx-030
 slug: 30-capstone-email-reply-agent
 title: "30 - Capstone: email reply agent"
-summary: "A triager, a drafter fed by memory and prior replies, and a send gate in code compose every earlier post into one email reply agent; offline tests prove the gate, and the deployment is a set of live steps."
+summary: "An email agent that puts the whole series to work: a triager, a drafter with memory and earlier replies, and a send gate in code, with what its nine tests prove, what the gate misses, and what a deployment still needs."
 date: 2026-05-20
-updated: 2026-10-13
+updated: 2026-12-24
 status: complete
 part: "Part V - Workflow and builds"
 level: advanced
-reading_time: 21
+reading_time: 19
 tags: [context-engineering, capstone, email-agent, send-gate, memory, rag, evaluation, security]
 hero: diagrams/00-hero-capstone-email-reply-agent.svg
 prerequisites: [ctx-014, ctx-016, ctx-020, ctx-022, ctx-023, ctx-028, ctx-029]

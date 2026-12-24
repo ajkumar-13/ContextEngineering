@@ -41,7 +41,7 @@ uv run --with pytest python -m pytest -q -p no:cacheprovider posts/15-tools-and-
 uv run --with pytest python -m pytest -q -p no:cacheprovider posts/20-evaluation/snippets/project/eval-ragas/tests                # 6 tests
 uv run --with pytest --with rank-bm25 --with python-dotenv --with anthropic --with cohere --with voyageai --with chromadb python -m pytest -q -p no:cacheprovider posts/28-build-rag-chatbot/snippets/project/rag-chatbot/tests   # 5 tests
 uv run --with pytest --with "mcp==2.3.0" --with pydantic python -m pytest -q -p no:cacheprovider posts/29-build-mcp-server/snippets/project/mcp-server-full/tests   # 6 tests
-uv run --with pytest --with pydantic --with python-dotenv --with openai python -m pytest -q -p no:cacheprovider -c posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/pyproject.toml posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/tests   # 7 tests
+uv run --with pytest --with python-dotenv --with anthropic python -m pytest -q -p no:cacheprovider -c posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/pyproject.toml posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/tests   # 9 tests
 ```
 
 ### Post 11 and post 20: the online extras
@@ -83,7 +83,7 @@ uv run python server.py        # speaks MCP over stdio; post 29, section 7, has 
 
 ### Post 30: the email reply agent, live
 
-Needs `OPENAI_API_KEY`, and `VOYAGE_API_KEY` for meaningful retrieval. Drafts are written to `data/drafts/`; no email is sent.
+Needs `ANTHROPIC_API_KEY`, and `VOYAGE_API_KEY` for meaningful retrieval. Drafts are written to `data/drafts/`; no email is sent.
 
 ```bash
 cd posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent

@@ -1,12 +1,11 @@
-"""Post 30: load the offline parts of the companion without its runtime dependencies.
+"""Loads the offline parts of the email agent without the libraries that the whole agent needs.
 
-Not run on its own: drafter_request.py and send_gate_cases.py import it. The companion's package
-`emailbot` imports python-dotenv on import, and its modules `llm`, `replies` and `draft` import the
-openai, chromadb and voyageai packages at module level, so importing them needs those packages installed.
-The parts this post runs offline are standard library: `send_gate.py` and `memory.py` are loaded whole
-from their files, and the functions `_render_thread` (draft.py), `pack_prior_replies` and `_embed`
-(replies.py) are compiled from their exact source text, so the post runs the companion's own code and
-not a copy of it.
+The two scripts that show the drafter's request and the send gate import this file; it does nothing by
+itself. The package `emailbot` needs python-dotenv, and its modules llm, replies and draft need the
+anthropic, chromadb and voyageai libraries as soon as they are imported. The parts used here need only the
+standard library: send_gate.py and memory.py are loaded whole, and three functions, _render_thread from
+draft.py and pack_prior_replies and _embed from replies.py, are compiled from their exact source text.
+So the scripts run the agent's own code, not a copy of it.
 """
 import ast
 import importlib.util
@@ -18,7 +17,7 @@ SRC = COMPANION / "src" / "emailbot"
 
 
 def load_module(name: str):
-    """Load one stdlib-only module of the companion from its file, bypassing the package __init__."""
+    """Load one stdlib-only module of the agent from its file, bypassing the package __init__."""
     spec = importlib.util.spec_from_file_location(f"emailbot_{name}", SRC / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod   # dataclasses look the module up while the class is built
@@ -27,7 +26,7 @@ def load_module(name: str):
 
 
 def load_function(file: str, name: str, env: dict | None = None):
-    """Compile one top-level function of a companion file from its source text, with the globals in env."""
+    """Compile one top-level function of one of the agent's files from its source text, with the globals in env."""
     path = SRC / file
     text = path.read_text(encoding="utf-8")
     node = next(n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == name)
@@ -41,4 +40,4 @@ def source(file: str) -> str:
 
 
 if __name__ == "__main__":
-    print("helper module: run drafter_request.py or send_gate_cases.py")
+    print("a helper for the other scripts; it prints nothing else")

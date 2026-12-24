@@ -1,13 +1,12 @@
 [project]
 name = "email-reply-agent"
 version = "0.1.0"
-description = "Companion code for post 30, the email reply agent capstone."
+description = "An agent that drafts email replies, with a person and a send gate before anything leaves."
 requires-python = ">=3.11"
 dependencies = [
-    "openai>=1.40",
+    "anthropic>=1.0",
     "voyageai>=0.2.3",
     "chromadb>=0.5.5",
-    "pydantic>=2.7",
     "python-dotenv>=1.0",
 ]
 

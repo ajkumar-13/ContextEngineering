@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-drafter-request-title" aria-describedby="ctx-02-drafter-request-desc">
-<title id="ctx-02-drafter-request-title">The drafter reads 601 tokens, not the mailbox</title>
-<desc id="ctx-02-drafter-request-desc">Six horizontal bars, one per layer, of the tokens in the drafter's request for thread t-001 as the companion assembles it, counted with tiktoken o200k_base: 01 System prompt 313, 02 Tools and MCP descriptions 0 because the skeleton's drafter has no tools, 03 Memory and state 62, 04 Retrieved chunks 144, 05 Conversation history 72, 06 User instruction 10; 601 in all. A bracket marks 01 as the system message of 313 tokens and 03 to 06 as one user message of 289 tokens.</desc>
+<title id="ctx-02-drafter-request-title">The drafter reads 544 tokens, not the mailbox</title>
+<desc id="ctx-02-drafter-request-desc">Six horizontal bars, one for each layer, with the tokens of the drafter's request for Ines's email, counted with tiktoken's o200k_base: 01 System prompt 280, 02 Tools and MCP descriptions 0 because this drafter has no tools, 03 Memory and state 63, 04 Retrieved chunks 126, 05 Conversation history 69, 06 User instruction 6; 544 in all. A bracket marks 01 as the system message of 280 tokens, and 03 to 06 as one user message of 265 tokens.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -135,8 +135,8 @@
 <clipPath id="ctx-02-drafter-request-clip-1"><rect x="280" y="112" width="384" height="296"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="555">The drafter reads 601 tokens, not the mailbox</text>
-<text x="40" y="76" class="t-subtitle" data-w="723">Thread t-001 as the companion assembles it; tokens counted by the post's snippet with o200k_base.</text>
+<text x="40" y="48" class="t-title" data-w="555">The drafter reads 544 tokens, not the mailbox</text>
+<text x="40" y="76" class="t-subtitle" data-w="648">The request for Ines's email. Counted with an OpenAI encoding; Claude counts differently.</text>
 <g data-grid="skip">
 <path d="M280,112V408M400,112V408M520,112V408M640,112V408" class="gridline"/>
 <text x="280" y="428" text-anchor="middle" class="t-tick" data-w="8">0</text>
@@ -144,12 +144,12 @@
 <text x="520" y="428" text-anchor="middle" class="t-tick" data-w="23">200</text>
 <text x="640" y="428" text-anchor="middle" class="t-tick" data-w="23">300</text>
 <g clip-path="url(#ctx-02-drafter-request-clip-1)">
-<rect x="280" y="124.67" width="375.6" height="24" class="f-blue s-surface w1" data-fit="skip"/>
-<rect x="655.6" y="124.67" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
-<rect x="655.6" y="124.67" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
-<rect x="655.6" y="124.67" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
-<rect x="655.6" y="124.67" width="0" height="24" class="f-green s-surface w1" data-fit="skip"/>
-<rect x="655.6" y="124.67" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
+<rect x="280" y="124.67" width="336" height="24" class="f-blue s-surface w1" data-fit="skip"/>
+<rect x="616" y="124.67" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
+<rect x="616" y="124.67" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
+<rect x="616" y="124.67" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
+<rect x="616" y="124.67" width="0" height="24" class="f-green s-surface w1" data-fit="skip"/>
+<rect x="616" y="124.67" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
 <rect x="280" y="174" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="174" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="174" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
@@ -158,50 +158,50 @@
 <rect x="280" y="174" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
 <rect x="280" y="223.33" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="223.33" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
-<rect x="280" y="223.33" width="74.4" height="24" class="f-orange s-surface w1" data-fit="skip"/>
-<rect x="354.4" y="223.33" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
-<rect x="354.4" y="223.33" width="0" height="24" class="f-green s-surface w1" data-fit="skip"/>
-<rect x="354.4" y="223.33" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
+<rect x="280" y="223.33" width="75.6" height="24" class="f-orange s-surface w1" data-fit="skip"/>
+<rect x="355.6" y="223.33" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
+<rect x="355.6" y="223.33" width="0" height="24" class="f-green s-surface w1" data-fit="skip"/>
+<rect x="355.6" y="223.33" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
 <rect x="280" y="272.67" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="272.67" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="272.67" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
-<rect x="280" y="272.67" width="172.8" height="24" class="f-orange s-surface w1" data-fit="skip"/>
-<rect x="452.8" y="272.67" width="0" height="24" class="f-green s-surface w1" data-fit="skip"/>
-<rect x="452.8" y="272.67" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
+<rect x="280" y="272.67" width="151.2" height="24" class="f-orange s-surface w1" data-fit="skip"/>
+<rect x="431.2" y="272.67" width="0" height="24" class="f-green s-surface w1" data-fit="skip"/>
+<rect x="431.2" y="272.67" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
 <rect x="280" y="322" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="322" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="322" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
 <rect x="280" y="322" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
-<rect x="280" y="322" width="86.4" height="24" class="f-green s-surface w1" data-fit="skip"/>
-<rect x="366.4" y="322" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
+<rect x="280" y="322" width="82.8" height="24" class="f-green s-surface w1" data-fit="skip"/>
+<rect x="362.8" y="322" width="0" height="24" class="f-purple s-surface w1" data-fit="skip"/>
 <rect x="280" y="371.33" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="371.33" width="0" height="24" class="f-blue s-surface w1" data-fit="skip"/>
 <rect x="280" y="371.33" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
 <rect x="280" y="371.33" width="0" height="24" class="f-orange s-surface w1" data-fit="skip"/>
 <rect x="280" y="371.33" width="0" height="24" class="f-green s-surface w1" data-fit="skip"/>
-<rect x="280" y="371.33" width="12" height="24" class="f-purple s-surface w1" data-fit="skip"/>
+<rect x="280" y="371.33" width="7.2" height="24" class="f-purple s-surface w1" data-fit="skip"/>
 </g>
 <path d="M280,112V408" class="axis"/>
 <text x="40" y="141.67" class="t-label" data-w="124">01 System prompt</text>
-<text x="663.6" y="141.67" class="t-value" data-w="26">313</text>
+<text x="624" y="141.67" class="t-value" data-w="26">280</text>
 <text x="40" y="191" class="t-label" data-w="211">02 Tools and MCP descriptions</text>
 <text x="288" y="191" class="t-value" data-w="9">0</text>
 <text x="40" y="240.33" class="t-label" data-w="143">03 Memory and state</text>
-<text x="362.4" y="240.33" class="t-value" data-w="17">62</text>
+<text x="363.6" y="240.33" class="t-value" data-w="17">63</text>
 <text x="40" y="289.67" class="t-label" data-w="137">04 Retrieved chunks</text>
-<text x="460.8" y="289.67" class="t-value" data-w="26">144</text>
+<text x="439.2" y="289.67" class="t-value" data-w="26">126</text>
 <text x="40" y="339" class="t-label" data-w="159">05 Conversation history</text>
-<text x="374.4" y="339" class="t-value" data-w="17">72</text>
+<text x="370.8" y="339" class="t-value" data-w="17">69</text>
 <text x="40" y="388.33" class="t-label" data-w="127">06 User instruction</text>
-<text x="300" y="388.33" class="t-value" data-w="17">10</text>
+<text x="295.2" y="388.33" class="t-value" data-w="9">6</text>
 </g>
 <text x="472" y="452" text-anchor="middle" class="t-note" data-w="134">tokens, o200k_base</text>
-<text x="320" y="192" class="t-note" data-w="167">(no tools in the skeleton)</text>
+<text x="320" y="192" class="t-note" data-w="170">(this drafter has no tools)</text>
 <path d="M744,124.67 H752 V148.67 H744" class="brace"/>
 <text x="764" y="132" class="t-note" data-w="113">system message</text>
-<text x="764" y="152" class="t-note" data-w="74">313 tokens</text>
+<text x="764" y="152" class="t-note" data-w="74">280 tokens</text>
 <path d="M744,223.33 Q748,223.33 748,231.33 L748,301.33 Q748,309.33 752,309.33 Q748,309.33 748,317.33 L748,387.33 Q748,395.33 744,395.33" class="brace"/>
 <text x="764" y="304" class="t-note" data-w="123">one user message</text>
-<text x="764" y="324" class="t-note" data-w="74">289 tokens</text>
-<text x="40" y="504" class="t-note" data-w="657">More than half of the request is the system prompt; the reply-specific context is under 300 tokens.</text>
+<text x="764" y="324" class="t-note" data-w="74">265 tokens</text>
+<text x="40" y="504" class="t-note" data-w="678">More than half of the request is the system prompt; all that belongs to this email is under 300 tokens.</text>
 </svg>

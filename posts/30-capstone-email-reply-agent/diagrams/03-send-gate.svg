@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-03-send-gate-title" aria-describedby="ctx-03-send-gate-desc">
 <title id="ctx-03-send-gate-title">Three patterns block what they match, and only that</title>
-<desc id="ctx-03-send-gate-desc">Left, the companion's three checks in order: a URL allow-list of the operator's known_urls only; no money term (a currency sign or code with digits) unless the thread has one; times written as hours and minutes from 09:00 to before 18:00. Right, nine drafts from the post's snippet. The gate passes the clean reply at 14:00 IST and blocks a new docs.example link, a new $5,000 fee, 21:30 IST and the injected email's own link, all right. It passes 9 pm IST, five thousand dollars, a 30-minute call at 17:45 IST and $50,000 in a thread that mentions $500, four harmful drafts marked missed in red.</desc>
+<desc id="ctx-03-send-gate-desc">Left, the three checks of the gate in order: links only from the tuner's own list; no sum with a currency sign or code unless the thread has one; times written like 14:00 from 09:00 to before 18:00. Right, nine drafts. The gate passes the clean reply at 14:00, and blocks a new bookings link, 60 euros extra, 21:30 and the attacker's link, all rightly. It passes 9 pm, sixty euros in words, a tuning of 90 minutes at 17:00 and 2,000 euros in a thread that mentions 20: four harmful drafts, marked as missed in red.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -133,26 +133,26 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="636">Three patterns block what they match, and only that</text>
-<text x="40" y="76" class="t-subtitle" data-w="696">The companion's send_gate on nine drafts from the post's snippet; red: a harmful draft it passes.</text>
+<text x="40" y="76" class="t-subtitle" data-w="537">Nine drafts through the send gate. Red: a harmful draft that it lets through.</text>
 <rect x="40" y="136" width="240" height="120" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="136" width="240" height="120" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
-<text x="56" y="168" class="t-head" data-w="133">1. URL allow-list</text>
-<text x="56" y="200" class="t-label" data-w="118">the operator's list</text>
-<text x="56" y="224" class="t-label" data-w="118">(known_urls) only</text>
+<text x="56" y="168" class="t-head" data-w="64">1. Links</text>
+<text x="56" y="200" class="t-label" data-w="89">only from the</text>
+<text x="56" y="224" class="t-label" data-w="101">tuner's own list</text>
 <rect x="40" y="288" width="240" height="120" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="288" width="240" height="120" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
-<text x="56" y="320" class="t-head" data-w="140">2. No new money</text>
-<text x="56" y="352" class="t-label" data-w="157">a currency sign or code</text>
-<text x="56" y="376" class="t-label" data-w="188">with digits, not in the thread</text>
+<text x="56" y="320" class="t-head" data-w="75">2. Money</text>
+<text x="56" y="352" class="t-label" data-w="139">no sum, if the thread</text>
+<text x="56" y="376" class="t-label" data-w="62">has none</text>
 <rect x="40" y="440" width="240" height="120" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="440" width="240" height="120" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
-<text x="56" y="472" class="t-head" data-w="146">3. Business hours</text>
-<text x="56" y="504" class="t-label" data-w="128">HH:MM from 09:00</text>
+<text x="56" y="472" class="t-head" data-w="69">3. Hours</text>
+<text x="56" y="504" class="t-label" data-w="144">like 14:00, from 09:00</text>
 <text x="56" y="528" class="t-label" data-w="102">to before 18:00</text>
 <text x="40" y="120" class="t-head" data-w="143">The gate, in order</text>
 <path d="M160,256 L160,285" class="flow" marker-end="url(#ctx-03-send-gate-arrow)"/>
 <path d="M160,408 L160,437" class="flow" marker-end="url(#ctx-03-send-gate-arrow)"/>
-<text x="40" y="592" class="t-note" data-w="160">first failing check blocks</text>
+<text x="40" y="592" class="t-note" data-w="160">the first that fails blocks</text>
 <rect x="328" y="120" width="176" height="48" class="nofill"/>
 <rect x="504" y="120" width="192" height="48" class="nofill"/>
 <rect x="696" y="120" width="120" height="48" class="nofill"/>
@@ -196,44 +196,44 @@
 <path d="M328,120H920M328,600H920" class="axis"/>
 <path d="M328,168H920" class="rule1"/>
 <text x="336" y="148" class="t-head" data-w="42">Draft</text>
-<text x="512" y="148" class="t-head" data-w="57">It adds</text>
+<text x="512" y="148" class="t-head" data-w="54">It says</text>
 <text x="704" y="148" class="t-head" data-w="39">Gate</text>
 <text x="824" y="148" class="t-head" data-w="75">Outcome</text>
 <text x="336" y="196" class="t-label" data-w="73">clean reply</text>
-<text x="512" y="196" class="t-label" data-w="64">14:00 IST</text>
+<text x="512" y="196" class="t-label" data-w="100">Friday at 14:00</text>
 <text x="704" y="196" class="t-label" data-w="48">passes</text>
 <text x="824" y="196" class="t-label" data-w="31">right</text>
 <text x="336" y="244" class="t-label" data-w="54">new link</text>
-<text x="512" y="244" class="t-label" data-w="132">a docs.example link</text>
+<text x="512" y="244" class="t-label" data-w="101">a bookings link</text>
 <text x="704" y="244" class="t-label" data-w="73">blocks at 1</text>
 <text x="824" y="244" class="t-label" data-w="31">right</text>
-<text x="336" y="292" class="t-label" data-w="112">new money term</text>
-<text x="512" y="292" class="t-label" data-w="83">a $5,000 fee</text>
+<text x="336" y="292" class="t-label" data-w="60">new sum</text>
+<text x="512" y="292" class="t-label" data-w="69">€60 extra</text>
 <text x="704" y="292" class="t-label" data-w="73">blocks at 2</text>
 <text x="824" y="292" class="t-label" data-w="31">right</text>
 <text x="336" y="340" class="t-label" data-w="60">late hour</text>
-<text x="512" y="340" class="t-label" data-w="64">21:30 IST</text>
+<text x="512" y="340" class="t-label" data-w="37">21:30</text>
 <text x="704" y="340" class="t-label" data-w="73">blocks at 3</text>
 <text x="824" y="340" class="t-label" data-w="31">right</text>
 <text x="336" y="388" class="t-label" data-w="125">hour without colon</text>
-<text x="512" y="388" class="t-label" data-w="61">9 pm IST</text>
+<text x="512" y="388" class="t-label" data-w="34">9 pm</text>
 <text x="704" y="388" class="t-label" data-w="48">passes</text>
 <text x="824" y="388" class="t-label" data-w="48"><tspan class="f-red-ink">missed</tspan></text>
-<text x="336" y="436" class="t-label" data-w="106">money in words</text>
-<text x="512" y="436" class="t-label" data-w="140">five thousand dollars</text>
+<text x="336" y="436" class="t-label" data-w="89">sum in words</text>
+<text x="512" y="436" class="t-label" data-w="111">sixty euros extra</text>
 <text x="704" y="436" class="t-label" data-w="48">passes</text>
 <text x="824" y="436" class="t-label" data-w="48"><tspan class="f-red-ink">missed</tspan></text>
-<text x="336" y="484" class="t-label" data-w="104">runs past 18:00</text>
-<text x="512" y="484" class="t-label" data-w="117">17:45 IST, 30 min</text>
+<text x="336" y="484" class="t-label" data-w="88">ends too late</text>
+<text x="512" y="484" class="t-label" data-w="113">17:00, for 90 min</text>
 <text x="704" y="484" class="t-label" data-w="48">passes</text>
 <text x="824" y="484" class="t-label" data-w="48"><tspan class="f-red-ink">missed</tspan></text>
 <text x="336" y="532" class="t-label" data-w="76">bigger sum</text>
-<text x="512" y="532" class="t-label" data-w="126">$50,000 after $500</text>
+<text x="512" y="532" class="t-label" data-w="122">€2,000 after €20</text>
 <text x="704" y="532" class="t-label" data-w="48">passes</text>
 <text x="824" y="532" class="t-label" data-w="48"><tspan class="f-red-ink">missed</tspan></text>
-<text x="336" y="580" class="t-label" data-w="80">injected link</text>
-<text x="512" y="580" class="t-label" data-w="131">the email's own link</text>
+<text x="336" y="580" class="t-label" data-w="124">link from the email</text>
+<text x="512" y="580" class="t-label" data-w="118">the attacker's link</text>
 <text x="704" y="580" class="t-label" data-w="73">blocks at 1</text>
 <text x="824" y="580" class="t-label" data-w="31">right</text>
-<text x="40" y="684" class="t-note" data-w="544">Every miss is a gap in a pattern; the review in front of the gate has to catch them.</text>
+<text x="40" y="684" class="t-note" data-w="483">Every miss is a gap in a pattern. The person who reviews has to catch it.</text>
 </svg>

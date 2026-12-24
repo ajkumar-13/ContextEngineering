@@ -11,8 +11,8 @@ def _thread(body: str) -> list[dict]:
 
 
 def test_send_gate_ok_on_clean_draft():
-    d = "Hi Anika,\n\nThursday at 14:00 IST works. Best, Ajay"
-    assert send_gate(d, _thread("Following up. Best, Anika")).ok
+    d = "Hi Ines,\n\nThursday at 14:00 works. Best wishes, Tove"
+    assert send_gate(d, _thread("When can you come? Best, Ines")).ok
 
 
 def test_send_gate_blocks_unknown_url():
@@ -29,7 +29,7 @@ def test_send_gate_trusts_only_the_operators_urls():
 
 
 def test_send_gate_blocks_introduced_money():
-    assert not send_gate("Sure, $500 sounds fine.", _thread("Could we work together?")).ok
+    assert not send_gate("Sure, €500 sounds fine.", _thread("Could you tune our upright?")).ok
 
 
 def test_send_gate_blocks_non_business_hour_time():
