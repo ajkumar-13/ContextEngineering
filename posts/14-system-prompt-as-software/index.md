@@ -162,7 +162,7 @@ For an agent that works on a repository, the same idea comes as files checked in
 
 - At launch it joins the `CLAUDE.md` files from the highest folder down to the working directory, so the closest is read last. A subdirectory's file is added once Claude reads, writes or edits another file there.
 - The content "is delivered as a user message after the system prompt, not as part of the system prompt itself." It still does the job of layer 01.
-- By default, `AGENTS.md` is read only if there is no `CLAUDE.md` in the working directory or above it. A `CLAUDE.md` can import it with the line `@AGENTS.md`, so that one shared file serves every tool.
+- By default, `AGENTS.md` is read only if there is no `CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. A `CLAUDE.md` can import it with the line `@AGENTS.md`, so that one shared file serves every tool.
 
 > **Predict first.** The bakery's repository has one `CLAUDE.md`, at the root: "Print weights in ounces." The label team adds `labels/AGENTS.md`: "Print weights in grams." Claude Code starts at the root, with default settings, and edits `labels/print.py`. Which rule does it read?
 >
