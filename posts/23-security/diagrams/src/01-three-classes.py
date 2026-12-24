@@ -15,11 +15,11 @@ from figkit import Figure, Box, rich, span  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-for phrase in ("It arrives in layer 06, the user instruction.", "the user is attacking their own session, with their own permissions",
-               "The text enters layer 04, retrieved chunks, or layer 05, conversation history, as a tool result, or layer 02, tools and MCP descriptions",
-               "its reach is everything the agent can reach, including files, tools and other users' data",
-               "Later sessions retrieve it into layer 03, memory and state", "reaches other users when the memory store is shared",
-               "The class every demonstration shows has the smallest reach of the three."):
+for phrase in ("This arrives in layer 06, the user instruction.", "the user attacks their own session, with their own permissions",
+               "It enters layer 04, retrieved chunks, or layer 05, conversation history, as a tool result", "it enters layer 02, tools and MCP descriptions",
+               "it reaches everything that the agent can reach: files, tools and other users' data",
+               "Later sessions load it into layer 03, memory and state", "If users share the store, it reaches them all.",
+               "has the smallest reach, as long as the tools act with the user's own rights"):
     assert phrase in BODY, phrase
 
 LAYER = {2: ("Tools and MCP descriptions", "stable"), 3: ("Memory and state", "turn"), 4: ("Retrieved chunks", "turn"),
@@ -40,7 +40,7 @@ desc = ("Three nested rounded regions, each with the layers its text enters as c
         "party planted in a page, an email or a tool result, entering 02 Tools and MCP descriptions, 04 Retrieved "
         "chunks or 05 Conversation history; it reaches everything the agent can reach. Innermost is direct "
         "injection: text the user types into 06 User instruction; it reaches the user's own session.")
-fig = Figure("01-three-classes", "The class every demo shows has the smallest reach", desc,
+fig = Figure("01-three-classes", "The best-known class has the smallest reach", desc,
              subtitle="Three classes of prompt injection: who writes the text, where it enters, and how far it reaches.",
              data_w=True)
 for box, heading, who, reach, layers, fill, line, width in RINGS:
@@ -57,5 +57,5 @@ for box, heading, who, reach, layers, fill, line, width in RINGS:
         fig.outline(chip, f"{role}-line", radius=4)
         fig.text(chip.x + 12, chip.y + 22, f"{k:02d} {name}", "label")
 
-fig.caption("A user who attacks the session acts with only their own permissions; a third party's text needs no account.")
+fig.caption("The inner region holds while the tools act with the user's own rights. A third party needs no account.")
 fig.write()

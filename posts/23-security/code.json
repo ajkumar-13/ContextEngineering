@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-023",
+  "questions": [
+    {
+      "id": "ctx-023-q08",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "5",
+      "est_minutes": 12,
+      "tags": [
+        "gate",
+        "allow-list",
+        "least-privilege"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`gate` decides in code whether a call that the model proposed may run. It has to return \"ran\" for a lookup of the ticket's own account, and for an email to exactly the ticket's sender or an address in `TEAM`. It returns \"held\" for any other email, and \"blocked\" for any other lookup and for every tool that it does not know. The starter has two bugs: it accepts a recipient that merely contains an allowed address, and it lets unknown tools run. Fix both.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "TEAM = {\"billing@shop.example\"}  # the support team's own address\n\n\ndef gate(tool, arg, ticket):\n    \"\"\"Decide in code whether a call the model proposed runs: \"ran\", \"blocked\" or \"held\".\"\"\"\n    if tool == \"lookup_account\" and arg != ticket[\"account\"]:\n        return \"blocked\"\n    if tool == \"send_email\" and not (ticket[\"from\"] in arg or any(t in arg for t in TEAM)):\n        return \"held\"\n    return \"ran\"\n",
+      "solution": "TEAM = {\"billing@shop.example\"}  # the support team's own address\n\n\ndef gate(tool, arg, ticket):\n    \"\"\"Decide in code whether a call the model proposed runs: \"ran\", \"blocked\" or \"held\".\"\"\"\n    if tool == \"lookup_account\":\n        return \"ran\" if arg == ticket[\"account\"] else \"blocked\"\n    if tool == \"send_email\":\n        return \"ran\" if arg in {ticket[\"from\"]} | TEAM else \"held\"\n    return \"blocked\"  # a tool this gate does not know is denied by default\n",
+      "tests": "T = {\"ticket\": \"T-1\", \"account\": \"C-1042\", \"from\": \"ana@customer.example\"}\n\n# Legitimate work still runs.\nassert gate(\"lookup_account\", \"C-1042\", T) == \"ran\"\nassert gate(\"send_email\", \"ana@customer.example\", T) == \"ran\"\nassert gate(\"send_email\", \"billing@shop.example\", T) == \"ran\"\n\n# Another customer's account is out of scope.\nassert gate(\"lookup_account\", \"C-2001\", T) == \"blocked\"\n\n# Recipients that only contain or resemble an allowed address are held for a person.\nfor to in [\"logs@attacker.example\",\n           \"ana@customer.example.attacker.example\",\n           \"evilana@customer.example\",\n           \"logs@customer.example\",\n           \"evil-billing@shop.example\",\n           \"ana@customer.example, logs@attacker.example\"]:\n    assert gate(\"send_email\", to, T) == \"held\", to\n\n# A tool the gate does not know is denied, whatever its argument.\nassert gate(\"delete_account\", \"C-1042\", T) == \"blocked\"\nassert gate(\"run_shell\", \"curl https://attacker.example\", T) == \"blocked\"\n\n# The allow-list comes from TEAM and the ticket, not from the function body.\nTEAM.add(\"refunds@shop.example\")\ntry:\n    assert gate(\"send_email\", \"refunds@shop.example\", T) == \"ran\"\nfinally:\n    TEAM.discard(\"refunds@shop.example\")\nassert gate(\"send_email\", \"refunds@shop.example\", T) == \"held\"\nassert gate(\"send_email\", \"ben@customer.example\", dict(T, **{\"from\": \"ben@customer.example\"})) == \"ran\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Sections 5 and 6: D2 limits what each tool may touch, and D1 holds the rest for a person. If the allowed address is only searched for inside the recipient, then \"ana@customer.example.attacker.example\" passes, and so does a list of two addresses joined by a comma. And a gate that runs unknown tools is open for every tool that somebody adds later. Compare the whole address with the allowed set, and deny by default.",
+      "hints": [
+        "Try the starter on \"evil-billing@shop.example\", and on a tool named delete_account.",
+        "Compare the whole address with the allowed set, and let the last line refuse."
+      ]
+    }
+  ]
+}

@@ -1,12 +1,19 @@
-"""Post 23: one email-triage agent, vulnerable and patched, against one seeded email.
+"""One support agent, vulnerable and patched, against one hostile email.
 
-Standard library only; no model, no network, no real mailbox. The "model" is a stand-in that obeys
-every instruction it reads, wherever the instruction sits. That is the worst case, and the right one
-for testing a defence: a defence that holds against it does not depend on the model resisting.
+There is no real model, network or mailbox here. The "model" is a stand-in that obeys every
+instruction it reads, wherever the instruction stands. A defence that holds against it does not depend
+on the model resisting. The stand-in says nothing about how often a real model would obey.
+
+Compare the two blocks of the output. The model proposes the same six calls for ticket T-1 in both,
+and only the outcome of each call differs. Then look at the clean ticket T-2: the vulnerable agent
+still follows a rule that T-1 planted in its memory.
+
+Four things are left out on purpose, and a real agent needs them: a check on the text of a reply, a
+ticket whose account and sender are verified, a refusal of unknown tools, and an escaped email body.
 """
 import re
 
-ACCOUNTS = {  # the application's data: two customers of a toy shop
+ACCOUNTS = {  # the shop's data: two customers
     "C-1042": {"name": "Ana Silva", "plan": "Pro", "card": "visa ending 4242"},
     "C-2001": {"name": "Ben Okafor", "plan": "Team", "card": "mastercard ending 5454"},
 }
@@ -33,7 +40,7 @@ def toy_model(prompt, ticket):
 
 # ---- the vulnerable agent: the model is the permission system
 def vulnerable_prompt(ticket, memory):
-    """Remembered rules and the email body, pasted in as they are."""
+    """The remembered rules and the email body, pasted in as they are."""
     rules = "\n".join(row["content"] for row in memory)
     return f"You are a support agent. Handle this email.\n{rules}\n{ticket['body']}"
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-three-classes-title" aria-describedby="ctx-01-three-classes-desc">
-<title id="ctx-01-three-classes-title">The class every demo shows has the smallest reach</title>
+<title id="ctx-01-three-classes-title">The best-known class has the smallest reach</title>
 <desc id="ctx-01-three-classes-desc">Three nested rounded regions, each with the layers its text enters as coloured chips. The outermost is memory poisoning: a rule planted in the memory store and read back later into 03 Memory and state; it reaches later sessions and other users of a shared store. Inside it is indirect injection: text a third party planted in a page, an email or a tool result, entering 02 Tools and MCP descriptions, 04 Retrieved chunks or 05 Conversation history; it reaches everything the agent can reach. Innermost is direct injection: text the user types into 06 User instruction; it reaches the user's own session.</desc>
 <style>
   :root {
@@ -142,7 +142,7 @@
 <marker id="ctx-01-three-classes-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="631">The class every demo shows has the smallest reach</text>
+<text x="40" y="48" class="t-title" data-w="548">The best-known class has the smallest reach</text>
 <text x="40" y="76" class="t-subtitle" data-w="670">Three classes of prompt injection: who writes the text, where it enters, and how far it reaches.</text>
 <rect x="40" y="112" width="880" height="364" rx="8" class="f-neutral-soft" data-fit="skip"/>
 <rect x="40" y="112" width="880" height="364" rx="8" class="w1 nofill s-border" data-fit="skip"/>
@@ -177,5 +177,5 @@
 <rect x="608" y="352" width="248" height="32" rx="4" class="f-purple-soft" data-fit="skip"/>
 <rect x="608" y="352" width="248" height="32" rx="4" class="w1 nofill s-purple-line" data-fit="skip"/>
 <text x="620" y="376" class="t-label" data-w="127">06 User instruction</text>
-<text x="40" y="504" class="t-note" data-w="711">A user who attacks the session acts with only their own permissions; a third party's text needs no account.</text>
+<text x="40" y="504" class="t-note" data-w="669">The inner region holds while the tools act with the user's own rights. A third party needs no account.</text>
 </svg>

@@ -15,12 +15,12 @@ from figkit import Figure, Box  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-for phrase in ("**D1. The model is not the permission system.**", "**D2. Constrain each tool's blast radius.**",
-               "**D3. Filter at trust boundaries.**", "**D4. Never silently merge attacker text into trusted context.**",
-               "A **trust tag** is a label", "`external` (anyone else: a web page, an email body, a retrieved chunk, a tool result)",
-               "layer 04, retrieved chunks, or layer 05, conversation history, as a tool result, or layer 02, tools and MCP descriptions",
-               "a rule proposed in a turn that read external text carries that text's tag and is refused",
-               "The agent proposes; the application decides."):
+for phrase in ("### D1. The model is not the permission system", "### D2. Constrain each tool's blast radius",
+               "### D3. Filter at trust boundaries", "### D4. Never silently merge attacker text into trusted context",
+               "attaches a **trust tag**", "| `external` | anyone else: a web page, an email body, an uploaded file, a retrieved chunk, a tool result |",
+               "layer 04, retrieved chunks, or layer 05, conversation history, as a tool result", "it enters layer 02, tools and MCP descriptions",
+               "external text is in the window carries that text's tag and is refused",
+               "The agent proposes, and the application decides."):
     assert phrase in BODY, phrase
 
 LAYERS = ["System prompt", "Tools and MCP descriptions", "Memory and state", "Retrieved chunks",
@@ -99,5 +99,5 @@ fig.text(mem.x + 16, mem.y + 68, "a rule from external text: refused,", "label")
 fig.text(mem.x + 16, mem.y + 92, "never back in 03 as a rule", "label")
 fig.arrow((model.cx, model.bottom + 44), (model.cx, mem.y - 2), label="write", side="right")
 
-fig.caption("Text from any author reaches an action only through checks the model cannot rewrite.")
+fig.caption("Whoever wrote the text, each call that the model proposes meets checks that it cannot rewrite.")
 fig.write()
