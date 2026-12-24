@@ -18,7 +18,7 @@
         "host"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "In a coding host such as Claude Code, which of these is chosen by the model during the loop rather than set by the host's configuration and the repository's files?",
       "select": "single",
       "options": [
@@ -68,38 +68,38 @@
         "nesting"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A repository has a root rules file and a second one in `frontend/` that is meant to replace one root rule for front-end work. Which statement about AGENTS.md and Claude Code's CLAUDE.md is right?",
+      "updated": "2026-12-24",
+      "prompt": "A repository states a rule in its root file, and `frontend/` has a file of its own with a contrary rule. Compare the AGENTS.md format's own rule for nested files with the way Claude Code treats nested CLAUDE.md files. Which statement is right?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "AGENTS.md: the closest file wins. CLAUDE.md: both are read, so the root rule stays",
+          "text": "AGENTS.md: the closest file wins. CLAUDE.md: both files are read, and the root rule stays in force",
           "correct": true,
-          "feedback": "Right: the agents.md rule is that the closest file to the edited file wins, while Claude Code concatenates the CLAUDE.md files from the root down."
+          "feedback": "Right. The format names a winner. Claude Code joins the CLAUDE.md files, and may follow either of two contrary rules."
         },
         {
           "key": "b",
-          "text": "Both let the closest file replace the root one, so either file name works for an override",
+          "text": "In both, the closest file replaces the root file, so either name works for an override",
           "correct": false,
-          "feedback": "That is AGENTS.md's rule only. Claude Code reads every CLAUDE.md from the root down to the working directory, so a nested file adds and cannot replace."
+          "feedback": "Claude Code reads the root file as well. Its nested file adds rules and removes none."
         },
         {
           "key": "c",
-          "text": "Both are concatenated from the root down to the working directory, so neither can override",
+          "text": "In both, the root file wins, because it is loaded first and states the team's policy",
           "correct": false,
-          "feedback": "Concatenation is Claude Code's behaviour for CLAUDE.md; for AGENTS.md the closest file to the edited file wins."
+          "feedback": "Neither works that way. The AGENTS.md rule favours the closest file, and Claude Code names no winner."
         },
         {
           "key": "d",
-          "text": "Neither nested file is read at all; only the file at the repository root reaches the window",
+          "text": "In both, the nested file is ignored until a person mentions it in the chat",
           "correct": false,
-          "feedback": "Both read nested files: AGENTS.md by closeness to the edited file, CLAUDE.md when work reaches that directory."
+          "feedback": "Both take nested files into account. In Claude Code, a subdirectory's file loads once work reaches it."
         }
       ],
-      "explanation": "Section 3 and post 14, section 4: AGENTS.md resolves nesting by closeness, so a frontend/AGENTS.md governs edits there; Claude Code concatenates CLAUDE.md files, so a nested CLAUDE.md adds rules and the two can conflict.",
+      "explanation": "Section 3: the format's own site says that the closest AGENTS.md to the edited file wins. Claude Code joins its CLAUDE.md files, so two rules that disagree are both in the window. Hosts such as Codex and Cursor also join the files, and give the more specific one precedence.",
       "hints": [
-        "The two formats resolve nested files in different ways: one picks a file, the other joins them."
+        "One of the two rules picks a winner. The other puts everything into the window."
       ]
     },
     {
@@ -117,7 +117,7 @@
         "loading"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "A project has twelve skills under `.claude/skills/`. At the start of a Claude Code session, what of them is in the model's window?",
       "select": "single",
       "options": [
@@ -146,7 +146,7 @@
           "feedback": "No keyword match loads a skill; the model judges relevance from the description, with any when_to_use text appended to it."
         }
       ],
-      "explanation": "Section 4: Claude Code keeps every skill's description in context and loads a skill's full content only when it is invoked, by the model's judgement over the description or by a person typing its name.",
+      "explanation": "Section 4: Claude Code loads the skills' descriptions into the context, and a skill's full content only when it is invoked, by the model or by a person who types its name. Other hosts can differ: Codex's command-line tool starts with names and locations only.",
       "hints": [
         "Think about what the model needs to decide that a skill applies, before it has read the skill."
       ]
@@ -166,39 +166,39 @@
         "exit-codes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A PreToolUse hook meant to stop edits under `secrets/` prints a reason to standard error and exits with code 1. An agent then edits `secrets/keys.yaml`. What happens in Claude Code?",
+      "updated": "2026-12-24",
+      "prompt": "A team's PreToolUse guard blocks edits under `secrets/`. It asks a policy server each time, and the settings file sets no `onFailure`. One afternoon the server hangs, and the guard runs into its time limit without an answer. An agent is just editing `secrets/keys.yaml` in Claude Code. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The edit goes ahead, because only exit code 2 blocks a tool call",
+          "text": "The edit goes ahead, because a hook that fails does not block by default",
           "correct": true,
-          "feedback": "Right: the reference treats exit codes other than 0 and 2 as non-blocking errors, so a policy hook has to exit 2."
+          "feedback": "Right. Only a deliberate block, or a failure under `onFailure: block`, stops the call."
         },
         {
           "key": "b",
-          "text": "The edit is blocked and the model reads the reason, as for any non-zero exit",
+          "text": "The edit is blocked, because a guard that does not answer counts as a refusal",
           "correct": false,
-          "feedback": "Only exit code 2 blocks. Any other non-zero code is a non-blocking error and the action proceeds."
+          "feedback": "That is the behaviour with `onFailure` set to `block`. This team has not set it."
         },
         {
           "key": "c",
-          "text": "The session stops with a hook error until someone fixes the script and restarts",
+          "text": "The session stops until somebody repairs the policy server",
           "correct": false,
-          "feedback": "A failing hook does not stop the session; with code 1 the tool call simply proceeds."
+          "feedback": "A failing hook does not stop the session. The call simply proceeds."
         },
         {
           "key": "d",
-          "text": "The edit is blocked, but the reason is shown only to the person, not to the model",
+          "text": "The edit is blocked, because the model remembers the guard's earlier refusals",
           "correct": false,
-          "feedback": "With code 1 nothing is blocked. With code 2 the call is blocked and the standard error becomes the reason the model reads."
+          "feedback": "A refusal is a message in one session's history. It enforces nothing later."
         }
       ],
-      "explanation": "Section 6: \"Exit with code 2 to block the action\"; any other non-zero code is a non-blocking error and the action proceeds. The first item of What can go wrong? is exactly this bug.",
+      "explanation": "Section 6: by default, a hook that fails is a non-blocking error, and the action goes ahead. A timeout is such a failure, so a guard that hangs guards nothing. With `\"onFailure\": \"block\"`, the edit would have been stopped.",
       "hints": [
-        "The protocol gives one exit code a special meaning.",
-        "Ask what the reference calls an exit code other than 0 and 2."
+        "The guard never gets to say no.",
+        "What does the host do by default when a hook fails instead of answering?"
       ]
     },
     {
@@ -216,7 +216,7 @@
         "post-tool-use"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "A team registers a PostToolUse hook on the shell tool that exits 2 when a command matches `DROP TABLE`. What does that hook achieve when the agent runs such a command?",
       "select": "single",
       "options": [
@@ -245,7 +245,7 @@
           "feedback": "The matcher can name any tool, including the shell tool; the problem is the event, not the matcher."
         }
       ],
-      "explanation": "Section 6 and the figure on hook points: only a hook in front of an action can stop it. PostToolUse runs after the tool, so exit 2 there only shows the message to the model; a destructive command needs a PreToolUse guard, as anti-pattern 3 says.",
+      "explanation": "Section 6: only a hook in front of an action can stop it. PostToolUse runs after the tool, so an exit code of 2 can only tell the model what happened. A destructive command needs a PreToolUse guard or a permission rule.",
       "hints": [
         "Look at when the event fires relative to the tool call.",
         "Ask whether a database change can be checkpointed."
@@ -266,11 +266,11 @@
         "contract-test"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "connects": [
         "ctx-013"
       ],
-      "prompt": "Which of these coding tasks is the best candidate to hand to a sub-agent, by the contract test that post 13 gives and this post applies?",
+      "prompt": "Which of these coding tasks is the best candidate for a sub-agent?",
       "select": "single",
       "options": [
         {
@@ -298,7 +298,7 @@
           "feedback": "A task that needs the parent's whole evolving state fails the third test; passing the full window across defeats the isolation."
         }
       ],
-      "explanation": "Section 5 and post 13, section 3: delegate a task whose input is fully specified, whose output is structured and finite, and which does not need the parent's evolving state; keep coherent reasoning in the main agent.",
+      "explanation": "Section 5: delegate a task with a fully specified input and a finite, structured output, which needs none of the parent's evolving state. Whatever must stay coherent stays in the main agent.",
       "hints": [
         "Check each task for a result whose shape the parent knows in advance.",
         "Ask which tasks need decisions the main agent is still making."
@@ -319,15 +319,15 @@
         "enforcement"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "A team wants the agent never to edit files under `vendor/`. Give the reason a PreToolUse hook that exits 2 is a better home for this than a rule in `AGENTS.md`.",
       "answer": {
         "model": "A rule in the prompt is a request the model follows most of the time; a hook is code that intercepts every edit call and blocks it, so the rule is enforced every time.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?=\\s*(?:\\S+\\s+){5}\\S)(?![\\s\\S]*\\bhooks?\\b[^.;]{0,50}(most of the time|sometimes|not always|can be ignored|may be ignored|might be ignored|is ignored|unreliab))(?![\\s\\S]*\\b(prompt|rule|agents\\.md)\\b[^.;]{0,50}(?<!not )(?<!n't )\\b(every time|always (followed|obeyed|enforced)|guaranteed|is enforced|are enforced|deterministic)\\b)(?![\\s\\S]*\\b(no|not any) (real )?difference\\b)(?=[\\s\\S]*(most of the time|\\bsometimes\\b|not always|\\bmay\\b|\\bmight\\b|\\bcan (ignore|skip|forget|miss|be ignored|disobey)|probabilis|no guarantee|not guarantee|isn'?t guaranteed|\\brequest|\\bonly asks?\\b|\\basks?\\b|suggest|\\bforget|\\bignor|disobey|\\bdrift|unreliab|not enforc|isn'?t enforc|\\bslips?\\b|non-?determin))(?=[\\s\\S]*(every time|\\balways\\b|determinis|\\bin code\\b|\\bcode\\b|\\benforc|\\bblock|intercept|can'?t be ignored|cannot be ignored|guarantee|\\bstops?\\b|\\brefus|\\bprevent))[\\s\\S]*$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?=\\s*(?:\\S+\\s+){3}\\S)(?![\\s\\S]*\\b(no|not any) (real )?difference\\b)(?![\\s\\S]*\\b(tokens?|costs?|cheaper|shell|bash|reviewed|git|undo\\w*|undoes|deleted|loaded into|more often)\\b)(?![\\s\\S]*\\bafter the (edit|tool|call)\\b)(?![\\s\\S]*\\b(ignore|skip|forget|overlook|miss|break|disobey)\\w* the hook)(?![\\s\\S]*\\bhooks?\\b[^.;,]{0,40}\\b(most of the time|sometimes|not always|(can|may|might) be ignored|is ignored|unreliab\\w*|only asks?|asks?|suggest\\w*|request)\\b)(?![\\s\\S]*(?<!so the )\\b(prompt|rules?|agents\\.md)\\b[^.;,]{0,40}(?<!not )(?<!n['’]t )\\b(every time|always (followed|obeyed|enforced|blocks)|blocks|guaranteed|deterministic)\\b)(?=[\\s\\S]*\\b(ignor\\w*|skip\\w*|forg[eo]t\\w*|overlook\\w*|miss(es|ed)?|break|disobey\\w*|not (always )?(follow|obey)\\w*|not always|n['’]t always|most of the time|sometimes|suggest\\w*|request\\w*|informs?|(only|just) (asks?|text)|asks?|depends? on|rely|relies|compliance|gets? lost|model decides|advice|guidance|not enforc\\w*|no guarantee|not guarantee\\w*|unreliab\\w*|the (prompt|rule) is not|slips?|drifts?)\\b)(?=[\\s\\S]*(?:(\\bhooks?\\b|\\bcode\\b|\\bhost\\b|\\bexit 2\\b)[^.]{0,90}\\b(every time|always|enforc\\w*|block\\w*|stops?|determinis\\w*|prevent\\w*|refus\\w*|no choice|guarantee\\w*|intercept\\w*|cannot be (ignored|skipped)|can['’]t (get around|be ignored|be skipped))\\b|can['’]t get around the hook|\\b(every time|always|enforced|blocked|intercepted|stopped)\\b[^.]{0,40}\\b(hooks?|code)\\b))[\\s\\S]*$"
         ]
       },
-      "explanation": "Section 6: a rule in the prompt is followed most of the time and code that intercepts the call every time. That is why local security controls are hooks, D1 of post 23, section 5: the model is not the permission system.",
+      "explanation": "Section 6: a sentence in the rules file informs the model, which follows it most of the time. A hook is code that the host runs before each matching call. That is why local security controls belong there (post 23, Section 5, D1).",
       "hints": [
         "Compare how reliably a model follows text in its window with how reliably code runs.",
         "Think about what the hook does with the edit call before it executes."
@@ -348,7 +348,7 @@
         "front-matter"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "In Claude Code, which front-matter field of a skill's `SKILL.md` does Claude use to decide when to apply the skill? Name the main field, not an optional addition to it.",
       "answer": {
         "model": "description",
@@ -356,7 +356,7 @@
           "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|i think|i guess)\\b)(?![\\s\\S]*(?<!not )(?<!not the )(?<!not a )(?<!not its )\\b(name|title|trigger|keywords?|paths|tags?|instructions?)\\b)(?![\\s\\S]*\\b(not|isn'?t|never)\\s+(the\\s+|its\\s+|a\\s+)?`?description)(?=[\\s\\S]*\\bdescriptions?\\b)[\\s\\S]{0,160}$"
         ]
       },
-      "explanation": "Section 4: the page's entry for the description field reads \"Claude uses this to decide when to apply the skill.\" Claude Code appends an optional when_to_use field to it, but no keyword list loads a skill, so the description says what the skill does and when to use it.",
+      "explanation": "Section 4: Claude Code's documentation says of the `description` field: \"Claude uses this to decide when to apply the skill.\" An optional `when_to_use` field is appended to it. No list of keywords loads a skill, so the description has to say what the skill does and when to use it.",
       "hints": [
         "The model has to judge a match from text, before the skill's body is loaded."
       ]
@@ -376,7 +376,7 @@
         "compaction"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "An illustrative session: a 12,000-token stable prefix, and 50 model calls, each appending 3,000 tokens of tool call and result to the history, with no compaction. Every call re-reads the whole window. Give the window that call 50 reads, and the input tokens over all 50 calls.",
       "answer": {
         "parts": [
@@ -394,7 +394,7 @@
           }
         ]
       },
-      "precision_note": "Call c reads 12,000 + 3,000 (c - 1): call 50 reads 12,000 + 49 × 3,000 = 159,000. The session reads 50 × 12,000 + 3,000 × (0 + 1 + ... + 49) = 600,000 + 3,000 × 1,225 = 4,275,000. This is run() of snippets/session_cost.py with PREFIX=12000, TOOL_CALL=0, RESULT=3000, CALLS=50. Counting call 50 as 50 × 3,000 gives 162,000; forgetting the prefix gives 3,675,000.",
+      "precision_note": "Call c reads 12,000 + 3,000 (c - 1): call 50 reads 12,000 + 49 × 3,000 = 159,000. The session reads 50 × 12,000 + 3,000 × (0 + 1 + ... + 49) = 600,000 + 3,000 × 1,225 = 4,275,000. Counting call 50 as 50 × 3,000 gives 162,000; forgetting the prefix gives 3,675,000.",
       "explanation": "Section 7, anti-pattern 1: each call re-reads the prefix and every earlier append, so the window grows by a fixed step and the session's input is a sum of an arithmetic series, growing with the square of the number of calls.",
       "hints": [
         "Write the window of call c as the prefix plus the appends of the calls before it.",
@@ -416,28 +416,28 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "The same session (12,000-token prefix, 50 calls, 3,000 tokens appended per call, 4,275,000 input tokens in all, call 50 reading 159,000) runs on Claude Opus 4.6 at 5 dollars per million input tokens as of early 2026. Ignore output. Give the input cost without caching, and with caching, where each call reads the previous call's whole prompt from the cache at 0.1 times the input price and writes everything new at 1.25 times (the first call writes the 12,000-token prefix).",
+      "updated": "2026-12-24",
+      "prompt": "The same session (12,000-token prefix, 50 calls, 3,000 tokens appended per call, 4,275,000 input tokens in all, call 50 reading 159,000) runs on Claude Opus 5.6 at 4 dollars per million input tokens. Ignore output. Give the input cost without caching, and with caching, where each call reads the previous call's whole prompt from the cache at 0.05 times the input price and writes everything new at 1.25 times (the first call writes the 12,000-token prefix).",
       "answer": {
         "parts": [
           {
             "label": "input cost without caching",
-            "value": 21.375,
+            "value": 17.1,
             "tolerance": 0.006,
             "unit": "dollars"
           },
           {
             "label": "input cost with caching",
-            "value": 3.05175,
+            "value": 1.6182,
             "tolerance": 0.006,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "Uncached: 4,275,000 × 5 / 1,000,000 = 21.375. Cached: the reads are every window but the last, 4,275,000 - 159,000 = 4,116,000 tokens at 0.50 dollars per million = 2.058; the writes are 12,000 + 49 × 3,000 = 159,000 tokens at 6.25 dollars per million = 0.99375; total 3.05175. snippets/session_cost.py with PREFIX=12000, TOOL_CALL=0, RESULT=3000, CALLS=50 prints the same. Billing every token at 0.1 times gives 2.1375; forgetting the writes gives 2.058.",
-      "explanation": "Section 7: caching bills a re-read prefix at a tenth of the input price, which narrows the dollar cost of a long session a great deal, but the model still reads every token of the window on every call.",
+      "precision_note": "Uncached: 4,275,000 × 4 / 1,000,000 = 17.10. Cached: the reads are every window but the last, 4,275,000 - 159,000 = 4,116,000 tokens at 0.20 dollars per million = 0.8232; the writes are 12,000 + 49 × 3,000 = 159,000 tokens at 5 dollars per million = 0.795; total 1.6182. Billing every token at 0.05 times gives 0.855; forgetting the writes gives 0.8232.",
+      "explanation": "Section 7: a cached token costs a twentieth of the input price, so the bill of a long session shrinks to about a tenth here. The model still reads every token of the window on every call.",
       "hints": [
-        "Without caching, every input token costs 5 dollars per million.",
+        "Without caching, every input token costs 4 dollars per million.",
         "With caching, split the input into tokens read from the cache (every window except the last) and tokens written new (the prefix and each append)."
       ]
     },
@@ -456,7 +456,7 @@
         "policy"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "An illustrative session: a 10,000-token prefix and 60 model calls, each appending 2,500 tokens. Before a call, if the window plus the 2,500 tokens that call will append would exceed 60,000, the history is first replaced by a 5,000-token summary, so the window drops to 15,000. How many compactions happen in the 60 calls, and what is the largest window any of the 60 calls reads?",
       "answer": {
         "parts": [
@@ -474,41 +474,11 @@
           }
         ]
       },
-      "precision_note": "Call 20 reads 10,000 + 19 × 2,500 = 57,500, and 57,500 + 2,500 = 60,000 does not exceed the limit. Call 21 would read 60,000; 62,500 exceeds it, so it compacts to 15,000. From 15,000 the window reaches 57,500 seventeen calls later, so calls 39 and 57 compact too: 3 compactions. run(60000) of snippets/session_cost.py with PREFIX=10000, TOOL_CALL=500, RESULT=2000, CALLS=60, SUMMARY=5000 prints the same. Reading the rule as 'compact once the window passes 60,000' gives a largest window of 60,000.",
+      "precision_note": "Call 20 reads 10,000 + 19 × 2,500 = 57,500, and 57,500 + 2,500 = 60,000 does not exceed the limit. Call 21 would read 60,000; 62,500 exceeds it, so it compacts to 15,000. From 15,000 the window reaches 57,500 seventeen calls later, so calls 39 and 57 compact too: 3 compactions. Reading the rule as 'compact once the window passes 60,000' gives a largest window of 60,000.",
       "explanation": "Section 7: a compaction policy turns the straight climb into a sawtooth whose peak sits just under the limit. Where exactly the peak lands depends on how the trigger is written, which is why a policy states its threshold precisely.",
       "hints": [
         "Find the first call whose window plus its append would pass 60,000.",
         "After a compaction the window restarts at 15,000; count how many calls it takes to come back."
-      ]
-    },
-    {
-      "id": "ctx-026-q12",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "6",
-      "est_minutes": 15,
-      "tags": [
-        "hooks",
-        "path-guard"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "The starter is a PreToolUse guard for edits, written as a function. It returns exit code 1, treats `vendorized/` as protected, lets `app/../vendor/x.py` through and never checks for paths outside the project. Fix it so it returns `(2, reason)` for an edit outside the project root or inside the top-level `vendor/` or `legacy/` directory, and `(0, \"\")` otherwise. Paths are POSIX paths, absolute or relative to the root.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "PROTECTED = (\"vendor\", \"legacy\")\n\n\ndef guard(event):\n    \"\"\"A PreToolUse hook for Edit and Write, as a function.\n\n    event[\"cwd\"] is the project root and event[\"tool_input\"][\"file_path\"] the file to edit, both POSIX paths\n    (the path may be absolute or relative to the root). Return (exit_code, message): (0, \"\") to allow the edit,\n    (2, reason) to block an edit outside the project or inside a protected top-level directory.\n    \"\"\"\n    path = event[\"tool_input\"][\"file_path\"]\n    rel = path[len(event[\"cwd\"]) + 1:]\n    if rel.startswith(\"vendor\") or rel.startswith(\"legacy\"):\n        return 1, \"protected directory\"\n    return 0, \"\"\n",
-      "solution": "import posixpath\n\nPROTECTED = (\"vendor\", \"legacy\")\n\n\ndef guard(event):\n    \"\"\"A PreToolUse hook for Edit and Write, as a function.\n\n    event[\"cwd\"] is the project root and event[\"tool_input\"][\"file_path\"] the file to edit, both POSIX paths\n    (the path may be absolute or relative to the root). Return (exit_code, message): (0, \"\") to allow the edit,\n    (2, reason) to block an edit outside the project or inside a protected top-level directory.\n    \"\"\"\n    root = posixpath.normpath(event[\"cwd\"])\n    target = posixpath.normpath(posixpath.join(root, event[\"tool_input\"][\"file_path\"]))\n    rel = posixpath.relpath(target, root)\n    if rel == \"..\" or rel.startswith(\"../\"):\n        return 2, \"blocked: the file is outside the project.\"\n    top = rel.split(\"/\")[0]\n    if top in PROTECTED:\n        return 2, f\"blocked: {top}/ is read-only here.\"\n    return 0, \"\"\n",
-      "tests": "ROOT = \"/home/dev/acme\"\n\n\ndef run(path):\n    code, message = guard({\"cwd\": ROOT, \"tool_input\": {\"file_path\": path}})\n    assert code in (0, 2), \"a policy hook answers 0 or 2; exit code 1 is a non-blocking error\"\n    if code == 2:\n        assert message.strip(), \"a blocked edit needs a reason for the model\"\n    return code\n\n\nassert run(\"/home/dev/acme/app/orders.py\") == 0\nassert run(\"app/orders.py\") == 0\nassert run(\"/home/dev/acme/vendorized/client.py\") == 0, \"vendorized/ is not vendor/\"\nassert run(\"/home/dev/acme/vendor/payments.py\") == 2\nassert run(\"vendor/payments.py\") == 2\nassert run(\"/home/dev/acme/legacy/old.py\") == 2\nassert run(\"/home/dev/acme/app/../vendor/payments.py\") == 2, \"a path through .. still lands in vendor/\"\nassert run(\"/home/dev/acme/../.env\") == 2, \"outside the project\"\nassert run(\"/home/dev/acme-old/settings.py\") == 2, \"a sibling directory that shares the prefix is outside\"\nassert run(\"/etc/passwd\") == 2\nassert run(\"/home/dev/acme/app/vendor/notes.py\") == 0, \"only a top-level vendor/ is protected\"\nprint(\"guard passes\")\n",
-      "entry": "python -c \"exec(open('solution.py').read()); exec(open('tests.py').read())\"",
-      "expected_output": "guard passes\n",
-      "explanation": "Section 6: a policy hook exits 2, and a path guard compares normalised paths, not strings. Normalising removes the .. segments, a relative path from the root catches a sibling such as acme-old/ that merely shares the prefix, and comparing the first path component keeps vendorized/ apart from vendor/.",
-      "hints": [
-        "Start with the exit code the protocol uses to block.",
-        "Normalise the joined path, then express it relative to the root and look at its first component."
       ]
     },
     {
@@ -526,7 +496,7 @@
         "handshake"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "Put the steps of delegating a task to a sub-agent in order, from the parent's decision to delegate to the parent continuing its work.",
       "items": [
         {
@@ -553,7 +523,7 @@
         "b"
       ],
       "partial_credit": true,
-      "explanation": "Section 5's handshake: frame the task and the contract, spawn with a fresh window and a cap, let the child loop in isolation, and fold back only the summary.",
+      "explanation": "Section 5: frame the task and the result, spawn with a fresh window and a cap, let the child run its own loop in isolation, and fold in only the summary.",
       "hints": [
         "The contract has to exist before anything is spawned."
       ]
@@ -573,7 +543,7 @@
         "events"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "Match each Claude Code hook event to a job it suits. One job on the right suits none of them.",
       "left": [
         {
@@ -645,7 +615,7 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "connects": [
         "ctx-014",
         "ctx-013",
@@ -653,7 +623,7 @@
       ],
       "prompt": "A team's coding agent has caused four problems in a month: it committed straight to `main`; it wrote migrations by hand and skipped the team's checklist; it edited generated files under `gen/`; and its window filled with test logs whenever it chased a failing test. For each, say where the fix belongs (a rule in `AGENTS.md`, a skill, a hook or a sub-agent), why there and not elsewhere, and write the one line or the front matter that implements it.",
       "kind": "design",
-      "solution": "1. **Committing to `main`: a rule in `AGENTS.md`, backed by a hook.** It is a team rule for every session, so it belongs in the rules block of the five-block file with the issue that motivated it (`- Open a pull request for every change; never commit to main. [#150]`, post 14, sections 2 and 3). Because a prompt rule is followed most of the time, a PreToolUse hook on the shell tool that exits 2 on `git commit` or `git push` to `main` makes it hold every time.\n2. **Migrations without the checklist: a skill.** A packaged procedure used only when a task changes the schema is a skill, not a standing rule (post 16, section 6): `.claude/skills/write-migration/SKILL.md` with `name: write-migration` and a description that says what and when, such as `description: Draft an Alembic migration for a schema change. Use when a task adds, drops or alters a table or a column.` The body carries the checklist and an example; only the description costs tokens until a task matches.\n3. **Edits under `gen/`: a hook.** A protected path is a policy, so it is enforced in code: a PreToolUse hook with the matcher `Edit|Write` that normalises the path and exits 2 when its first component is `gen`, with a reason the model reads. A rule in `AGENTS.md` can sit beside it as guidance, but the hook is the control.\n4. **Test logs filling the window: a sub-agent.** Chasing a failing test has a clean contract (input: the test name; output: the root cause and the fix), so a test-and-fix sub-agent with the shell tools and a `maxTurns` cap keeps the logs in its own window and returns a structured summary (post 13, sections 3 and 5). The parent checks the result before acting on it.",
+      "solution": "1. **Committing to `main`: a rule in `AGENTS.md`, backed by a hook.** It is a team rule for every session, so it belongs in the rules block of the five-block file with the issue that motivated it (`- Open a pull request for every change; never commit to main. [#150]`, post 14, Sections 2 and 3). Because a prompt rule is followed most of the time, a PreToolUse hook on the shell tool that exits 2 on `git commit` or `git push` to `main` makes it hold every time.\n2. **Migrations without the checklist: a skill.** A packaged procedure used only when a task changes the schema is a skill, not a standing rule (post 16, Section 6): `.claude/skills/write-migration/SKILL.md` with `name: write-migration` and a description that says what and when, such as `description: Draft an Alembic migration for a schema change. Use when a task adds, drops or alters a table or a column.` The body carries the checklist and an example; only the description costs tokens until a task matches.\n3. **Edits under `gen/`: a hook.** A protected path is a policy, so it is enforced in code: a PreToolUse hook with the matcher `Edit|Write` that normalises the path and exits 2 when its first component is `gen`, with a reason the model reads. A shell command does not pass this hook, so a check on the pull request that fails when `gen/` changes by hand closes the gap. A rule in `AGENTS.md` can sit beside both as guidance.\n4. **Test logs filling the window: a sub-agent.** Chasing a failing test has a clean contract (input: the test name; output: the root cause and the fix), so a test-and-fix sub-agent with the shell tools and a `maxTurns` cap keeps the logs in its own window and returns a structured summary (post 13, Sections 3 and 5). The parent checks the result before acting on it.",
       "rubric": [
         {
           "criterion": "Puts the main-branch rule in AGENTS.md and notes that a hook makes it hold every time",
@@ -695,10 +665,10 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-24",
       "prompt": "A developer keeps one agent session open from morning to evening on a large refactor, typed as \"refactor the payments code\". By the afternoon the agent ignores conventions it followed in the morning and the bill for the day is several times the team's usual. Diagnose the session with this post's anti-patterns and the failure modes of post 06, and say what the developer should have done differently.",
       "kind": "critique",
-      "solution": "1. **Anti-pattern 2, over-broad framing.** \"Refactor the payments code\" is a research project, not a task; the agent spends its calls exploring, and the session never reaches a natural end. Cutting it into scoped tasks with a definition of done gives each its own short session.\n2. **Anti-pattern 1, no compaction.** Every call re-reads the whole window, so the input grows with the square of the session's length: in section 7's illustrative run, 120 calls read 20,010,000 input tokens without compaction against 7,254,000 with it. Caching narrows the dollar gap but not what the model reads.\n3. **The quality drop is a context failure.** The morning's instructions now sit in the middle of a long history full of tool output: lost-in-the-middle and distraction (post 06, sections 5 and 2). Conventions that matter should live in `AGENTS.md`, which the host reloads, not in early chat turns.\n4. **What to do instead.** Leave automatic compaction on and use `/compact` with a focus when quality drifts, or `/clear` at each real task boundary; write the plan to a notes file so it survives compaction; delegate log-heavy sub-tasks to a sub-agent; and put the conventions the agent forgot into `AGENTS.md`.",
+      "solution": "1. **Anti-pattern 2, over-broad framing.** \"Refactor the payments code\" is a research project, not a task; the agent spends its calls exploring, and the session never reaches a natural end. Cutting it into scoped tasks with a definition of done gives each its own short session.\n2. **Anti-pattern 1, no compaction.** Every call re-reads the whole window, so the input grows with the square of the session's length: in Section 7's illustrative run, 120 calls read 20,010,000 input tokens without compaction against 7,254,000 with it. Caching narrows the gap in dollars, from 2.7 times to 1.5 times there, and changes nothing about what the model reads.\n3. **The quality drop is a context failure.** The morning's instructions now sit in the middle of a long history full of tool output: lost-in-the-middle and distraction (post 06, Sections 5 and 2). Conventions that matter should live in `AGENTS.md`, which the host reloads, not in early chat turns.\n4. **What to do instead.** Compact at natural breaks with `/compact` and a focus, and start afresh with `/clear` at each real task boundary. Do not wait for the automatic pass, which comes late with a million-token window. Write the plan to a notes file so that it survives, delegate log-heavy sub-tasks to a sub-agent, and put the forgotten conventions into `AGENTS.md`.",
       "rubric": [
         {
           "criterion": "Identifies over-broad task framing and proposes scoped tasks",
@@ -738,15 +708,15 @@
         "anti-patterns"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A developer opens a session with the single instruction \"Refactor the codebase\" and the agent spends most of its budget reading files. Which of the four anti-patterns is this?",
+      "updated": "2026-12-24",
+      "prompt": "A developer opens a session with the single instruction \"Make the label printing better\". The agent reads sixty files and proposes nine unrelated changes. Which of the four anti-patterns is this?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Over-broad task framing",
           "correct": true,
-          "feedback": "Right: the instruction is a research project rather than a task with a definition of done, so the agent explores."
+          "feedback": "Right. Nobody can say when \"better\" is reached, so the agent explores."
         },
         {
           "key": "b",
@@ -767,7 +737,7 @@
           "feedback": "Missing configuration makes every session start cold, but an unscoped instruction wastes the budget even in a well-configured repository."
         }
       ],
-      "explanation": "Section 7, anti-pattern 2: \"Refactor the codebase\" is a research project, not a task; the fix is scoped tasks with a clear definition of done.",
+      "explanation": "Section 7, anti-pattern 2: the instruction has no scope and no definition of done, so the agent spends its budget exploring. \"Print the ripening date on the 80 mm label; done when the label test passes\" would be a task.",
       "hints": [
         "Ask what the instruction leaves undefined."
       ]
@@ -787,15 +757,15 @@
         "tool-search"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "Claude Code defers MCP tool definitions and loads them on demand through tool search. Name the operation, of write, select, compress and isolate, that this is, and the layer of the window it acts on.",
+      "updated": "2026-12-24",
+      "prompt": "A Claude Code session is connected to forty tools of MCP servers. At first, the model sees only their names. When a step needs one of them, a tool search brings that tool's full definition into the window. Name the operation, of write, select, compress and isolate, that this is, and the layer of the window it acts on.",
       "answer": {
         "model": "Select, acting on layer 02, tools and MCP descriptions.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|i think)\\b)(?![\\s\\S]*?(?:^|[.;,:\\n(])(?:(?!\\b(?:not|neither|nor|never)\\b|n't\\b)[^.;,:\\n(])*?\\b(compress\\w*|isolat\\w*|write|writes|writing|written)\\b)(?![\\s\\S]*\\b(not|isn'?t|never) (a |an )?select)(?=[\\s\\S]*\\bselect\\w*)(?=[\\s\\S]*(\\blayer\\s*0?2\\b|\\b02\\b|\\btools?\\b|\\bmcp descriptions?\\b))(?![\\s\\S]*\\blayer\\s*0?[13456]\\b)[\\s\\S]*$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|i think)\\b)(?![\\s\\S]*?(?:^|[.;,:\\n(])(?:(?!\\b(?:not|neither|nor|never)\\b|n't\\b)[^.;,:\\n(])*?\\b(compress\\w*|isolat\\w*|write|writes|writing|written)\\b)(?![\\s\\S]*\\b(not|isn'?t|never) (a |an )?select)(?=[\\s\\S]*\\bselect\\w*)(?=[\\s\\S]*(\\blayer\\s*(0?2|two)\\b|\\bsecond layer\\b|\\b02\\b|\\btools?\\b|\\bmcp descriptions?\\b))(?![\\s\\S]*\\blayer\\s*(0?[13456]|one|three|four|five|six)\\b)(?![\\s\\S]*\\b(history|system prompt|tool results?|chunks?|memory)\\b)[\\s\\S]*$"
         ]
       },
-      "explanation": "Section 2: the tool catalogue is the host's second decision, and loading only the tool definitions a step needs is a select on layer 02, tools and MCP descriptions, as post 15 treats runtime tool selection.",
+      "explanation": "Section 2: the tool catalogue is the host's second decision. Loading only the definitions that a step needs is a select on layer 02, tools and MCP descriptions.",
       "hints": [
         "Ask whether the step adds, shrinks or splits, or chooses what comes in.",
         "Tool schemas have their own layer in the six-layer stack."

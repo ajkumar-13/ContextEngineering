@@ -1,9 +1,7 @@
 """Post 26 hero: the repository's files and the layer of the window each one feeds.
 
-Run from the series root:  uv run python posts/26-modern-agentic-workflow/diagrams/src/00-hero-modern-agentic-workflow.py
-Writes posts/26-modern-agentic-workflow/diagrams/00-hero-modern-agentic-workflow.svg.
-No numbers are drawn. The file names are Claude Code's, as sections 3 to 6 of index.md cite them (`.mcp.json`
-from "Connect Claude Code to tools via MCP", consulted October 2026); every phrase drawn is asserted against the
+No numbers are drawn. The file names are Claude Code's, as Sections 3 to 6 of index.md cite them (`.mcp.json`
+from "Connect Claude Code to tools via MCP", consulted 24 December 2026); every phrase drawn is asserted against the
 body. Layer names and roles are notation_guide.md's and ctx_fig_design.md section 0's; the sub-agent window and
 the hook are neutral (an operation or a piece of code is never a layer).
 """
@@ -18,9 +16,9 @@ BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="ut
 for phrase in ("selected into layer 01, the system prompt, every session",
                "skill descriptions are loaded into context so Claude knows what's available, but full skill content only loads when invoked",
                "loaded on demand via tool search", "returns only the summary",
-               "The model sees only what the hook chooses to say", "Automatic compaction of layer 05",
+               "The model sees only what the hook chooses to say", "replaces most of layer 05",
                "`.claude/skills/<skill-name>/SKILL.md`", "`.claude/agents/`", "`.claude/settings.json`",
-               "Sub-agents run in windows of their own; hooks run as code outside the window"):
+               "Sub-agents get windows of their own"):
     assert phrase in BODY, phrase
 
 LAYERS = ["01 System prompt", "02 Tools and MCP descriptions", "03 Memory and state",
@@ -48,7 +46,7 @@ for k, (label, role) in enumerate(zip(LAYERS, ROLE)):
     fig.text(SX + 16, b.y + 29, label, "label")
     bands.append(b)
 fig.text(SX + SW - 16, bands[4].y + 29, "compress", "note", anchor="end")
-assert "compress" in BODY
+assert "**Compression.**" in BODY
 
 # the repository's files, left, each with the operation that brings it into the window
 CX, CW = 40, 296

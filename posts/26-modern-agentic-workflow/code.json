@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-026",
+  "questions": [
+    {
+      "id": "ctx-026-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "6",
+      "est_minutes": 15,
+      "tags": [
+        "hooks",
+        "path-guard"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "The starter is a PreToolUse guard for edits, written as a function. Its `event` carries the project root in `project_dir`. It returns exit code 1, treats `vendored/` as protected, lets `app/../vendor/x.py` through and never checks for paths outside the project. Fix it so it returns `(2, reason)` for an edit outside the project root or inside the top-level `vendor/` or `legacy/` directory, and `(0, \"\")` otherwise. Paths are POSIX paths, absolute or relative to the root.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "PROTECTED = (\"vendor\", \"legacy\")\n\n\ndef guard(event):\n    \"\"\"A PreToolUse hook for Edit and Write, as a function.\n\n    event[\"project_dir\"] is the project root and event[\"tool_input\"][\"file_path\"] the file to edit, both POSIX paths\n    (the path may be absolute or relative to the root). Return (exit_code, message): (0, \"\") to allow the edit,\n    (2, reason) to block an edit outside the project or inside a protected top-level directory.\n    \"\"\"\n    path = event[\"tool_input\"][\"file_path\"]\n    rel = path[len(event[\"project_dir\"]) + 1:]\n    if rel.startswith(\"vendor\") or rel.startswith(\"legacy\"):\n        return 1, \"protected directory\"\n    return 0, \"\"\n",
+      "solution": "import posixpath\n\nPROTECTED = (\"vendor\", \"legacy\")\n\n\ndef guard(event):\n    \"\"\"A PreToolUse hook for Edit and Write, as a function.\n\n    event[\"project_dir\"] is the project root and event[\"tool_input\"][\"file_path\"] the file to edit, both POSIX paths\n    (the path may be absolute or relative to the root). Return (exit_code, message): (0, \"\") to allow the edit,\n    (2, reason) to block an edit outside the project or inside a protected top-level directory.\n    \"\"\"\n    root = posixpath.normpath(event[\"project_dir\"])\n    target = posixpath.normpath(posixpath.join(root, event[\"tool_input\"][\"file_path\"]))\n    rel = posixpath.relpath(target, root)\n    if rel == \"..\" or rel.startswith(\"../\"):\n        return 2, \"blocked: the file is outside the project.\"\n    top = rel.split(\"/\")[0]\n    if top in PROTECTED:\n        return 2, f\"blocked: {top}/ is read-only here.\"\n    return 0, \"\"\n",
+      "tests": "ROOT = \"/home/dev/cellar\"\n\n\ndef run(path):\n    code, message = guard({\"project_dir\": ROOT, \"tool_input\": {\"file_path\": path}})\n    assert code in (0, 2), \"a policy hook answers 0 or 2; exit code 1 is a non-blocking error\"\n    if code == 2:\n        assert message.strip(), \"a blocked edit needs a reason for the model\"\n    return code\n\n\nassert run(\"/home/dev/cellar/app/climate.py\") == 0\nassert run(\"app/climate.py\") == 0\nassert run(\"/home/dev/cellar/vendored/client.py\") == 0, \"vendored/ is not vendor/\"\nassert run(\"/home/dev/cellar/vendor/sensor.py\") == 2\nassert run(\"vendor/sensor.py\") == 2\nassert run(\"/home/dev/cellar/legacy/old.py\") == 2\nassert run(\"/home/dev/cellar/app/../vendor/sensor.py\") == 2, \"a path through .. still lands in vendor/\"\nassert run(\"/home/dev/cellar/../.env\") == 2, \"outside the project\"\nassert run(\"/home/dev/cellar-old/settings.py\") == 2, \"a sibling directory that shares the prefix is outside\"\nassert run(\"/etc/passwd\") == 2\nassert run(\"/home/dev/cellar/app/vendor/notes.py\") == 0, \"only a top-level vendor/ is protected\"\nprint(\"guard passes\")\n",
+      "entry": "python -c \"exec(open('solution.py').read()); exec(open('tests.py').read())\"",
+      "expected_output": "guard passes\n",
+      "explanation": "Section 6: a policy hook exits 2, and a path guard compares normalised paths, not strings. Normalising removes the .. segments, a relative path from the root catches a sibling such as cellar-old/ that merely shares the prefix, and comparing the first path component keeps vendored/ apart from vendor/.",
+      "hints": [
+        "Start with the exit code the protocol uses to block.",
+        "Normalise the joined path, then express it relative to the root and look at its first component."
+      ]
+    }
+  ]
+}

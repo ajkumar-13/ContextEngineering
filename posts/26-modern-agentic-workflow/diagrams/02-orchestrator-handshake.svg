@@ -180,5 +180,5 @@
 <text x="352" y="284" class="t-note" data-w="56">the brief</text>
 <text x="472" y="440" class="t-note" data-w="263">None of these calls reaches the parent.</text>
 <text x="804" y="284" text-anchor="end" class="t-note" data-w="88">the summary</text>
-<text x="40" y="504" class="t-note" data-w="455">Review transcripts on a sample: a summary can hide a skipped test.</text>
+<text x="40" y="504" class="t-note" data-w="486">Read whole transcripts on a sample: a summary can hide a skipped test.</text>
 </svg>

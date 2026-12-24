@@ -3,11 +3,11 @@ slug: 26-modern-agentic-workflow
 title: "26 - The modern agentic workflow"
 summary: "Coding agents share one loop, configured by files in the repository: AGENTS.md in five blocks, skills loaded by description, hooks that block in code, sub-agents with turn caps, and compaction to keep a session's cost down."
 date: 2026-05-20
-updated: 2026-10-13
+updated: 2026-12-24
 status: complete
 part: "Part V - Workflow and builds"
 level: intermediate
-reading_time: 17
+reading_time: 16
 tags: [context-engineering, agentic-workflow, coding-agents, agents-md, skills, hooks, sub-agents]
 hero: diagrams/00-hero-modern-agentic-workflow.svg
 prerequisites: [ctx-013, ctx-014]

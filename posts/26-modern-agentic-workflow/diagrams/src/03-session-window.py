@@ -1,7 +1,5 @@
-"""Post 26, section 7: the window at every model call of one session, with and without compaction.
+"""Post 26, Section 7: the window at every model call of one session, with and without compaction.
 
-Run from the series root:  uv run python posts/26-modern-agentic-workflow/diagrams/src/03-session-window.py
-Writes posts/26-modern-agentic-workflow/diagrams/03-session-window.svg.
 Every plotted value is computed by session_cost.py (imported; its run() returns the window at each call),
 from the illustrative sizes the post states. The numbers drawn are asserted against the snippet and the body.
 The run without compaction is red (a wasted budget, ctx_fig_design.md section 0); the compacted run is ink.
@@ -26,7 +24,7 @@ assert plain["peak"] == 315_500 and compact["peak"] == 95_500 and compact["compa
 after = [w for prev, w in zip(compact["windows"], compact["windows"][1:]) if w < prev]
 assert after == [23_000] * 3
 for phrase in ("climb from 18,000 to 315,500", "up to 95,500 and back to 23,000, three times",
-               "dotted 100,000-token limit", "Three compactions keep every call under 100,000 tokens"):
+               "the window would pass 100,000 tokens"):
     assert phrase in BODY, phrase
 
 
@@ -54,7 +52,7 @@ fig.line_chart(
     ref_lines=[dict(y=LIMIT, label="limit", at="left")])
 
 assert (plain["tokens_in"], compact["tokens_in"]) == (20_010_000, 7_254_000)
-assert "20{,}010{,}000" in BODY and "7,254,000" in BODY
+assert "20,010,000" in BODY and "7,254,000" in BODY
 fig.caption(f"Summed over the session: {fmt(plain['tokens_in'])} input tokens without compaction, "
             f"{fmt(compact['tokens_in'])} with it.")
 fig.write()

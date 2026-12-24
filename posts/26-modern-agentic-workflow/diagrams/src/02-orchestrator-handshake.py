@@ -1,8 +1,6 @@
-"""Post 26, section 5: the four-step handshake between a parent agent and a sub-agent.
+"""Post 26, Section 5: the four-step handshake between a parent agent and a sub-agent.
 
-Run from the series root:  uv run python posts/26-modern-agentic-workflow/diagrams/src/02-orchestrator-handshake.py
-Writes posts/26-modern-agentic-workflow/diagrams/02-orchestrator-handshake.svg.
-No numbers are drawn except the step numbers. The four steps, the turn cap and the sample review are section 5
+No numbers are drawn except the step numbers. The four steps, the turn cap and the sample review are Section 5
 of index.md (after Claude Code's "Create custom subagents" and post 13); the phrases are asserted against the
 body. Every box is neutral: an agent is never a layer.
 """
@@ -18,7 +16,7 @@ for phrase in ("The parent (1) frames a scoped task and names the result it expe
                "(2) spawns the sub-agent with a fresh window, only the tools the task needs and a turn cap",
                "the sub-agent (3) runs its own loop of reads, tool calls and retries in isolation",
                "the parent (4) folds only the returned summary into its window",
-               "It never sees the child's intermediate calls", "**Review transcripts on a sample.**",
+               "the sub-agent's own loop, which never reaches the parent", "Read whole transcripts on a sample",
                "A summary can hide a skipped test"):
     assert phrase in BODY, phrase
 
@@ -71,5 +69,5 @@ fig.text(s2.cx + 8, 284, "the brief", "note")
 fig.text(s3.x + 16, s3.y + 96, "None of these calls reaches the parent.", "note")
 fig.text(s4.cx - 8, 284, "the summary", "note", anchor="end")
 
-fig.caption("Review transcripts on a sample: a summary can hide a skipped test.")
+fig.caption("Read whole transcripts on a sample: a summary can hide a skipped test.")
 fig.write()

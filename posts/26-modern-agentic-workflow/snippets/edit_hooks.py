@@ -1,13 +1,17 @@
-"""Two edit hooks in Claude Code's command-hook protocol, and a demo that drives them as the host does (post 26).
+"""Two hooks for a coding agent's edits, and a demo that calls them as Claude Code would (post 26, Section 6).
 
-As a hook, the host runs `python edit_hooks.py guard` before an Edit or Write tool call (PreToolUse) and
-`python edit_hooks.py compile_check` after one (PostToolUse). The host sends the event as JSON on standard
-input; the hook answers with its exit code, and on exit code 2 its standard error is the message the model
-reads (Anthropic, "Hooks reference", Claude Code documentation, consulted October 2026). With no argument, the
-script builds a throwaway project in a temporary directory and runs itself as a hook five times. Standard
-library only; nothing outside the temporary directory is touched.
+`guard` answers before an Edit or Write tool call, `compile_check` after one. The host sends the event as JSON on
+standard input, and the hook answers with its exit code: 0 raises no objection, and 2 sends the message on standard
+error to the model (Anthropic, "Hooks reference", Claude Code documentation, consulted 24 December 2026).
+
+What the output shows: the guard blocks an edit in vendor/ and one outside the project, and it still does so when the
+agent has changed into vendor/ first. The last line is a syntax error that goes back to the model.
+What to look for: the guard only ever sees the calls that the host sends it. A shell command is not among them.
+
+The demo works in a temporary directory and uses the standard library only.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -18,11 +22,12 @@ PROTECTED = ("vendor", "legacy")   # directories the agent may read but never ed
 
 def guard(event):
     """PreToolUse on Edit|Write: block an edit outside the project or inside a protected directory."""
-    root = Path(event["cwd"]).resolve()
+    root = Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()   # not event["cwd"], which follows every cd
     target = (root / event["tool_input"]["file_path"]).resolve()
     if not target.is_relative_to(root):
         return 2, "blocked: the file is outside the project."
-    top = target.relative_to(root).parts[0]
+    parts = target.relative_to(root).parts
+    top = parts[0].casefold() if parts else ""   # Vendor/ and vendor/ can be the same directory
     if top in PROTECTED:
         return 2, f"blocked: {top}/ is read-only here; change the code that calls it."
     return 0, ""
@@ -30,7 +35,7 @@ def guard(event):
 
 def compile_check(event):
     """PostToolUse on Edit|Write: report a Python file that no longer compiles back to the model."""
-    path = Path(event["cwd"]) / event["tool_input"]["file_path"]
+    path = Path(event["tool_input"]["file_path"])   # the host sends absolute paths
     if path.suffix != ".py":
         return 0, ""
     try:
@@ -53,25 +58,27 @@ def hook_main(name):
 
 def demo():
     with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp) / "acme-api"
+        root = Path(tmp) / "cellar"
         for folder in ("app", "vendor"):
             (root / folder).mkdir(parents=True)
-        (root / "app" / "orders.py").write_text("def total(items):\n    return sum(items)\n", encoding="utf-8")
-        (root / "app" / "refunds.py").write_text("def refund(order)\n    return order.total\n", encoding="utf-8")
+        (root / "app" / "climate.py").write_text("def percent(tenths):\n    return tenths / 10\n", encoding="utf-8")
+        (root / "app" / "labels.py").write_text("def label(wheel)\n    return wheel.name\n", encoding="utf-8")
         cases = [
-            ("PreToolUse", "guard", "Edit", "app/orders.py"),
-            ("PreToolUse", "guard", "Edit", "vendor/payments.py"),
-            ("PreToolUse", "guard", "Write", "../.env"),
-            ("PostToolUse", "compile_check", "Edit", "app/orders.py"),
-            ("PostToolUse", "compile_check", "Edit", "app/refunds.py"),
+            ("PreToolUse", "guard", "Edit", "app/climate.py", "."),
+            ("PreToolUse", "guard", "Edit", "vendor/sensor.py", "."),
+            ("PreToolUse", "guard", "Edit", "vendor/sensor.py", "vendor"),   # the agent ran `cd vendor` before
+            ("PreToolUse", "guard", "Write", "../.env", "."),
+            ("PostToolUse", "compile_check", "Edit", "app/climate.py", "."),
+            ("PostToolUse", "compile_check", "Edit", "app/labels.py", "."),
         ]
-        for event_name, hook, tool, path in cases:
-            event = {"hook_event_name": event_name, "cwd": str(root), "tool_name": tool,
-                     "tool_input": {"file_path": str(root / path)}}   # the host sends absolute paths
-            run = subprocess.run([sys.executable, __file__, hook], input=json.dumps(event),
-                                 capture_output=True, text=True, timeout=30)
+        for event_name, hook, tool, path, cwd in cases:
+            event = {"hook_event_name": event_name, "cwd": str(root / cwd), "tool_name": tool,
+                     "tool_input": {"file_path": str(root / path)}}
+            run = subprocess.run([sys.executable, __file__, hook], input=json.dumps(event), capture_output=True,
+                                 text=True, timeout=30, env={**os.environ, "CLAUDE_PROJECT_DIR": str(root)})
             said = run.stderr.strip() or ("allowed" if event_name == "PreToolUse" else "passed")
-            print(f"{event_name:<12} {tool:<6} {path:<19} exit {run.returncode}  {said}")
+            shown = path if cwd == "." else "the same, after cd"
+            print(f"{event_name:<12} {tool:<6} {shown:<19} exit {run.returncode}  {said}")
 
 
 if __name__ == "__main__":

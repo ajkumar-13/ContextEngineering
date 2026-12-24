@@ -1,9 +1,7 @@
-"""Post 26, section 6: where Claude Code's hook events fire on the agent loop, and which of them can block.
+"""Post 26, Section 6: where Claude Code's hook events fire on the agent loop, and which of them can block.
 
-Run from the series root:  uv run python posts/26-modern-agentic-workflow/diagrams/src/01-hook-points.py
-Writes posts/26-modern-agentic-workflow/diagrams/01-hook-points.svg.
 No numbers are drawn except exit codes 0 and 2. Event names and what exit code 2 does at each are from
-Anthropic, "Hooks reference" (Claude Code documentation, consulted October 2026), as section 6 of index.md
+Anthropic, "Hooks reference" (Claude Code documentation, consulted 24 December 2026), as Section 6 of index.md
 states them; the phrases are asserted against the body. Every box is neutral: no layer is drawn. The three events
 that can block carry the emphasis outline.
 """
@@ -15,11 +13,10 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("\"Exit with code 2 to block the action\"", "which before a tool call blocks it and tells the model why",
-               "after a tool call (the tool has already run) is shown to the model", "\"a non-blocking error\"",
-               "**`SessionStart`.** Claude Code adds such a hook's plain-text output \"to Claude's context\"",
-               "`SessionEnd` cannot block, while `PreCompact` exiting 2 blocks compaction",
-               "PreToolUse, UserPromptSubmit and PreCompact can block"):
+for phrase in ("Exit with code 2 to block the action", "Before a tool call, it blocks the call and tells the model why",
+               "After a tool call, it can only tell, because the tool has already run", "\"non-blocking error\"",
+               "**`SessionStart`** adds its plain-text output \"to Claude's context\"", "\"onFailure\": \"block\"",
+               "PreToolUse, UserPromptSubmit and PreCompact can block; PostToolUse, SessionStart and SessionEnd cannot"):
     assert phrase in BODY, phrase
 
 fig = Figure(
@@ -29,7 +26,7 @@ fig = Figure(
     "leaders. Above, emphasised: UserPromptSubmit, which can block the prompt, and PreToolUse, on the tool call, "
     "which can block the call. Below: SessionStart, whose output enters the context; PreCompact, on the model call, "
     "emphasised, which can block compaction; PostToolUse, on the result, which reports to the model after the tool has run; SessionEnd, "
-    "which cannot block. A note says exit code 2 blocks where the event can block and any other non-zero code does not.",
+    "which cannot block. A note says exit code 2 blocks where the event can block and any other non-zero code does not, unless onFailure is set to block.",
     subtitle="Claude Code's hook events on the agent loop, and what an exit code of 2 does at each.",
     height=540, data_w=True)
 
@@ -83,6 +80,6 @@ fig.leader((584, 368), (584, 276))
 tag(720, 368, "SessionEnd", "cannot block")
 fig.leader((856, 368), (856, end.bottom + 2))
 
-fig.text(40, 464, "Exit code 2 blocks where the event can block; any other non-zero code is a non-blocking error.", "note")
+fig.text(40, 464, "Exit code 2 blocks where the event can block. Any other non-zero code does not, unless onFailure says block.", "note")
 fig.caption("A policy hook sits in front of the action and exits 2.")
 fig.write()
