@@ -5,9 +5,9 @@ Writes posts/25-long-context-vs-rag/diagrams/02-cost-per-day.svg.
 
 Where every number comes from: cost_latency.py (rates, sizes, long_call, rag_call, day), imported and
 asserted against the values that script prints and section 7 quotes. The sizes are illustrative, so every
-segment has a dashed outline and the subtitle says so. Prices: Claude Opus 4.6, Anthropic "Pricing" and
-"Prompt caching", as of early 2026 (consulted October 2026, as post 05 quotes them). The axis is broken for
-the uncached bar, whose value is printed.
+segment has a dashed outline and the subtitle says so. Prices: Claude Opus 5.6, Anthropic "Pricing" and
+"Prompt caching" (consulted 24 December 2026, as post 05 quotes them). The axis is broken for the uncached
+bar, whose value is printed.
 """
 import runpy
 import sys
@@ -21,7 +21,7 @@ POST = Path(__file__).resolve().parents[2]
 M = runpy.run_path(str(POST / "snippets" / "cost_latency.py"), run_name="snippet")
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 
-assert (M["IN"], M["OUT"], M["WRITE"], M["READ"]) == (5.00, 25.00, 1.25, 0.10)
+assert (M["IN"], M["OUT"], M["WRITE"], M["READ"]) == (4.00, 20.00, 1.25, 0.05)
 assert (M["CORPUS"], M["QUERIES"], M["WRITES"], M["LONG_SHARE"]) == (200_000, 1_000, 10, 0.10)
 Q, W = M["QUERIES"], M["WRITES"]
 uncached = Q * sum(M["long_call"]("none"))
@@ -34,13 +34,14 @@ prefill_long = (M["CORPUS"] + M["QUESTION"]) * M["PREFILL_MS"] / 1000
 prefill_rag = M["RAG_IN"] * M["PREFILL_MS"] / 1000
 
 # the values the snippet prints and section 7 quotes
-assert [f"{v:.2f}" for v in (uncached, full + cached, full, cached)] == ["1013.00", "124.50", "25.50", "99.00"]
+assert [f"{v:.2f}" for v in (uncached, full + cached, full, cached)] == ["810.40", "60.00", "20.40", "39.60"]
 assert [f"{v:.2f}" for v in (h_full + h_cached + h_rag, h_full, h_cached, h_rag, rag)] == \
-    ["57.45", "13.80", "9.00", "34.65", "38.50"]
-assert (h_full + h_cached + h_rag) / rag < 1.5
+    ["42.54", "11.04", "3.60", "27.90", "31.00"]
+assert f"{(h_full + h_cached + h_rag) / rag:.1f}" == "1.4" and f"{(full + cached) / rag:.1f}" == "1.9"
+assert f"{uncached / rag:.0f}" == "26"
 assert [f"{v:.2f}" for v in (prefill_long, prefill_rag)] == ["80.04", "2.00"]
-for phrase in ("1013.00", "124.50", "57.45", "38.50", "80.04 seconds", "2.00 seconds",
-               "The figure below draws the four days to one scale."):
+for phrase in ("810.40", "60.00 = 20.40 in full + 39.60 from the cache", "42.54 = 11.04 + 3.60 + 27.90 of RAG calls",
+               "RAG: 31.00", "80.04 seconds", "2.00 seconds", "26 times the price of RAG, to 60.00, about twice"):
     assert phrase in BODY, phrase
 
 ROWS = [  # label, [(value, role, segment name)], printed total
@@ -51,20 +52,20 @@ ROWS = [  # label, [(value, role, segment name)], printed total
     ("RAG", [(rag, "turn", "rag")], rag),
 ]
 
-desc = ("Four horizontal bars of dollars per day for 1,000 queries over a 200,000-token corpus on Claude Opus 4.6, "
-        "prices as of early 2026, every size illustrative and every segment dashed. Long context, uncached: "
-        "1,013.00, past a broken axis. Long context, cached, with 10 cache writes a day: 124.50, of which 25.50 is "
-        "paid in full (the writes, the questions and the answers) and 99.00 is read from the cache. Hybrid, 10% "
-        "of queries on long context: 57.45, made of 13.80 in full, 9.00 from the cache and 34.65 of RAG calls. "
-        "RAG alone: 38.50. A note gives the prefill before the first token, uncached, at post 04's illustrative "
+desc = ("Four horizontal bars of dollars per day for 1,000 queries over a 200,000-token corpus on Claude Opus 5.6, "
+        "every size illustrative and every segment dashed. Long context, uncached: "
+        "810.40, past a broken axis. Long context, cached, with 10 cache writes a day: 60.00, of which 20.40 is "
+        "paid in full (the writes, the questions and the answers) and 39.60 is read from the cache. Hybrid, 10% "
+        "of queries on long context: 42.54, made of 11.04 in full, 3.60 from the cache and 27.90 of RAG calls. "
+        "RAG alone: 31.00. A note gives the prefill before the first token, uncached, at post 04's illustrative "
         "rates: 80.04 seconds for the corpus and 2.00 seconds for a RAG call.")
 
-fig = Figure("02-cost-per-day", "Caching cuts the corpus bill; retrieval removes it", desc,
-             subtitle="Dollars per day, 1,000 queries, Claude Opus 4.6 prices as of early 2026. Dashed: "
+fig = Figure("02-cost-per-day", "With a cache, loading costs about twice as much as RAG", desc,
+             subtitle="Dollars per day, 1,000 queries, 200,000 tokens, prices of Claude Opus 5.6. Dashed: "
                       "illustrative sizes.",
              data_w=True)
 
-X0, X1, HI = 240, 800, 140            # plot from 0 to HI dollars
+X0, X1, HI = 240, 800, 70             # plot from 0 to HI dollars
 SCALE = (X1 - X0) / HI
 Y0, STEP, BAR_H = 152, 60, 36
 FORM = {"neutral": ("neutral-soft", "ink"), "stable": ("stable-soft", "stable"), "turn": ("turn-soft", "turn")}
@@ -75,7 +76,7 @@ fig.legend(40, 124, [dict(color="ink", label="paid in full", mark="dashed-outlin
            direction="row")
 
 AXIS_Y = Y0 + 4 * STEP - 8
-for t in range(0, HI + 1, 20):
+for t in range(0, HI + 1, 10):
     x = X0 + t * SCALE
     if t:
         fig.edge((x, Y0 - 8), (x, AXIS_Y), color="grid", width=0.75)
@@ -114,5 +115,5 @@ for k, (label, segs, total) in enumerate(ROWS):
 
 fig.text(40, 468, f"Prefill before the first token, uncached, at post 04's illustrative rates: corpus "
                   f"{prefill_long:.2f} s, RAG call {prefill_rag:.2f} s.", "note")
-fig.caption("The hybrid stays within 1.5 times of RAG while whole-document queries still get the whole document.")
+fig.caption("The hybrid costs 1.4 times as much as RAG, if its long queries need only ten cache writes a day.")
 fig.write()

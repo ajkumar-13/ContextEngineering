@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-00-hero-long-context-vs-rag-title" aria-describedby="ctx-00-hero-long-context-vs-rag-desc">
 <title id="ctx-00-hero-long-context-vs-rag-title">Four questions decide between loading and retrieving</title>
-<desc id="ctx-00-hero-long-context-vs-rag-desc">A decision chain of four question cards stacked down the left, joined by arrows labelled yes. 1, does the corpus fit one window with room to spare for the prompt, history and output; no leads to RAG. 2, is it stable enough to cache, the prefix staying identical between calls; no leads to RAG indexed incrementally. 3, does each query need most of it; a small slice leads to RAG and a mix of query kinds to a per-query router. 4, can the model use it at that length, judged on the application's own evaluation; no leads to RAG over a curated subset. Four yes answers lead to loading the corpus once and caching it. Retrieval exits are drawn in the per-turn colour, the cached load in the stable-prefix colour, the router in ink.</desc>
+<desc id="ctx-00-hero-long-context-vs-rag-desc">A decision chain of four question cards stacked down the left, joined by arrows labelled yes. 1, does the corpus fit one window with room to spare for the prompt, history and output; no leads to RAG. 2, is it stable enough to cache, the prefix staying identical between calls; no leads to RAG indexed incrementally. 3, does each query need most of it; a small slice of a large corpus leads to RAG and a mix of query kinds to a per-query router. 4, can the model use it at that length, judged on the application's own evaluation; no leads to RAG over a curated subset. Four yes answers lead to loading the corpus once and caching it. Retrieval exits are drawn in the per-turn colour, the cached load in the stable-prefix colour, the router in ink.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -138,7 +138,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="655">Four questions decide between loading and retrieving</text>
-<text x="40" y="76" class="t-subtitle" data-w="649">Asked in order. An answer that leaves the spine settles the workload, or that kind of query.</text>
+<text x="40" y="76" class="t-subtitle" data-w="648">Asked in order. An answer that leaves the chain settles the workload, or that kind of query.</text>
 <rect x="40" y="112" width="408" height="96" rx="8" class="card"/>
 <text x="56" y="144" class="t-head" data-w="272">1. Does it fit, with room to spare?</text>
 <text x="56" y="176" class="t-note" data-w="333">corpus, prompt, history and output in one window</text>
@@ -165,7 +165,7 @@
 <path d="M448,376 L557,376" class="flow" marker-end="url(#ctx-00-hero-long-context-vs-rag-arrow)"/>
 <text x="504" y="364" text-anchor="middle" class="t-note" data-w="43">a slice</text>
 <rect x="560" y="352" width="360" height="44" rx="8" class="f-orange-soft s-orange-line w1"/>
-<text x="576" y="384" class="t-head" data-w="136">Small slice: RAG</text>
+<text x="576" y="384" class="t-head" data-w="277">Small slice of a large corpus: RAG</text>
 <path d="M448,424 L557,424" class="flow" marker-end="url(#ctx-00-hero-long-context-vs-rag-arrow)"/>
 <text x="504" y="412" text-anchor="middle" class="t-note" data-w="24">mix</text>
 <rect x="560" y="404" width="360" height="44" rx="8" class="card"/>

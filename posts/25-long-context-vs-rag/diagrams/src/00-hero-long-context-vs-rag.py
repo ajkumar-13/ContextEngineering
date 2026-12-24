@@ -23,7 +23,7 @@ QUESTIONS = [
     ("2. Is it stable enough to cache?", "the prefix stays identical between calls",
      [("no", "RAG, indexed incrementally", "turn")]),
     ("3. Does each query need most of it?", "a global question, not a local slice",
-     [("a slice", "Small slice: RAG", "turn"), ("mix", "A mix: route per query", None)]),
+     [("a slice", "Small slice of a large corpus: RAG", "turn"), ("mix", "A mix: route per query", None)]),
     ("4. Can the model use it at that length?", "on the application's own evaluation",
      [("no", "RAG over a curated subset", "turn")]),
 ]
@@ -33,22 +33,22 @@ for phrase in ("**Question 1. Does the corpus fit in one window, with room to sp
                "**Question 2. Is the corpus stable enough to cache?**",
                "**Question 3. Does each query need most of the corpus, or a small slice?**",
                "**Question 4. Can the model actually use the long context for this task?**",
-               "RAG absorbs change through incremental indexing", "the answer is a router (section 6)",
-               "the answer for one application comes from its own evaluation", "RAG over a curated subset",
-               "The figure at the top of the post is the answer in one picture."):
+               "a new document is chunked and indexed, and nothing else is recomputed", "use a router (Section 6)",
+               "your own evaluation gives the answer", "a curated subset that is short enough to be used well",
+               "in a large corpus RAG answers it faster and cheaper"):
     assert phrase in BODY, phrase
 
 desc = ("A decision chain of four question cards stacked down the left, joined by arrows labelled yes. "
         "1, does the corpus fit one window with room to spare for the prompt, history and output; no leads to "
         "RAG. 2, is it stable enough to cache, the prefix staying identical between calls; no leads to RAG "
-        "indexed incrementally. 3, does each query need most of it; a small slice leads to RAG and a mix of "
+        "indexed incrementally. 3, does each query need most of it; a small slice of a large corpus leads to RAG and a mix of "
         "query kinds to a per-query router. 4, can the model use it at that length, judged on the "
         "application's own evaluation; no leads to RAG over a curated subset. Four yes answers lead to loading "
         "the corpus once and caching it. Retrieval exits are drawn in the per-turn colour, the cached load in "
         "the stable-prefix colour, the router in ink.")
 
 fig = Figure("00-hero-long-context-vs-rag", "Four questions decide between loading and retrieving", desc,
-             subtitle="Asked in order. An answer that leaves the spine settles the workload, or that kind of query.",
+             subtitle="Asked in order. An answer that leaves the chain settles the workload, or that kind of query.",
              height=720, data_w=True)
 
 QX, QW, QH = 40, 408, 96        # question cards

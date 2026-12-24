@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-025",
+  "questions": [
+    {
+      "id": "ctx-025-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o4"
+      ],
+      "section": "2",
+      "est_minutes": 12,
+      "tags": [
+        "four-question-test",
+        "router"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`decide` answers the four questions of the test in order and returns `\"rag\"`, `\"router\"` or `\"long context\"`, by the rules in its docstring. The starter has two mistakes. It forgets the reserve, so a corpus that fills the whole window counts as fitting. And it sends every mostly local workload to the router, where the rules ask for RAG. The rules assume a corpus too large to be cheaper from the cache (Section 7). Repair both, and leave the constants as they are.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "WINDOW = 1_000_000\nRESERVE = 0.30              # share of the window kept for prompt, history and output\nSLICE, WHOLE = 0.10, 0.90   # shares of queries that need most of the corpus\n\n\ndef decide(corpus_tokens, changes_per_day, global_share, usable):\n    \"\"\"Answer the four questions in order; return \"rag\", \"router\" or \"long context\".\n\n    1. The corpus fits if it holds at most WINDOW * (1 - RESERVE) tokens.\n    2. It is stable enough to cache if it changes at most once a day.\n    3. If at most SLICE of the queries are global, \"rag\"; if fewer than WHOLE are, \"router\".\n    4. usable is the verdict of the application's own evaluation at that length.\n    \"\"\"\n    if corpus_tokens > WINDOW:\n        return \"rag\"\n    if changes_per_day > 1:\n        return \"rag\"\n    if global_share < WHOLE:\n        return \"router\"\n    if not usable:\n        return \"rag\"\n    return \"long context\"\n",
+      "solution": "WINDOW = 1_000_000\nRESERVE = 0.30              # share of the window kept for prompt, history and output\nSLICE, WHOLE = 0.10, 0.90   # shares of queries that need most of the corpus\n\n\ndef decide(corpus_tokens, changes_per_day, global_share, usable):\n    \"\"\"Answer the four questions in order; return \"rag\", \"router\" or \"long context\".\n\n    1. The corpus fits if it holds at most WINDOW * (1 - RESERVE) tokens.\n    2. It is stable enough to cache if it changes at most once a day.\n    3. If at most SLICE of the queries are global, \"rag\"; if fewer than WHOLE are, \"router\".\n    4. usable is the verdict of the application's own evaluation at that length.\n    \"\"\"\n    if corpus_tokens > WINDOW * (1 - RESERVE):\n        return \"rag\"\n    if changes_per_day > 1:\n        return \"rag\"\n    if global_share <= SLICE:\n        return \"rag\"\n    if global_share < WHOLE:\n        return \"router\"\n    if not usable:\n        return \"rag\"\n    return \"long context\"\n",
+      "tests": "# Question 1: the reserve counts, and the boundary fits.\nassert decide(800_000, 0, 1.0, True) == \"rag\"\nassert decide(700_000, 0, 1.0, True) == \"long context\"\nassert decide(2_000_000, 0, 0.5, True) == \"rag\"\n\n# Question 2: a corpus that changes all day is not cached.\nassert decide(200_000, 24, 1.0, True) == \"rag\"\nassert decide(200_000, 1, 1.0, True) == \"long context\"\n\n# Question 3: a small slice is RAG, a mix is the router.\nassert decide(200_000, 0, 0.05, True) == \"rag\"\nassert decide(200_000, 0, 0.10, True) == \"rag\"\nassert decide(200_000, 0, 0.11, True) == \"router\"\nassert decide(200_000, 0, 0.5, True) == \"router\"\nassert decide(200_000, 0, 0.90, True) == \"long context\"\n\n# Question 4: the application's own evaluation decides the last step.\nassert decide(200_000, 0, 0.95, False) == \"rag\"\nassert decide(200_000, 0, 0.95, True) == \"long context\"\nassert decide(200_000, 0, 0.5, False) == \"router\"\n\n# The reserve is read from RESERVE, not written into the function.\nsaved = RESERVE\nRESERVE = 0.5\ntry:\n    assert decide(600_000, 0, 1.0, True) == \"rag\"\n    assert decide(500_000, 0, 1.0, True) == \"long context\"\nfinally:\n    RESERVE = saved\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 2: question 1 asks whether the corpus fits with room to spare, so the limit is the window minus the reserve, read from `RESERVE`. Question 3 has three outcomes: a small slice goes to RAG, a mix goes to the router (Section 6), and mostly global queries go on to question 4. The tests check both boundaries, and they change `RESERVE` to catch a limit that is written into the function. A router does not settle question 4: it still has to be asked of the long route.",
+      "hints": [
+        "Trace the starter on a corpus of 800,000 tokens, and on a workload in which 5% of the queries are global.",
+        "Question 3 needs two comparisons, and the one for the small slice comes before the one for the router."
+      ]
+    }
+  ]
+}

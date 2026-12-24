@@ -1,9 +1,33 @@
 # 25 - Long context vs. RAG: a decision framework
 
-> **TL;DR.** Frontier context windows reach 1,000,000 tokens, which makes it tempting to load a whole corpus and drop retrieval-augmented generation (RAG). Four questions, asked in order, decide each workload: does the corpus fit with room to spare, is it stable enough to cache, does each query need most of it, and can the model use it at that length? The benchmarks say that finding one fact in a long input is easy and combining facts across it is not, and the arithmetic says an uncached load costs many times a retrieval call. A workload that holds both whole-corpus and local queries is answered with a router that picks per query.
+> **TL;DR.** A window of a million tokens invites you to paste in everything you have and to forget about retrieval-augmented generation (RAG). We ask four questions that decide whether that is wise, read the benchmarks for what they really measure, and price both designs for one day. Cached tokens have become cheaper, so the line between the two has moved. One kind of question, whose honest answer may be "never", stays with us until the end.
+
+![A chain of four questions: fits with room to spare, stable enough to cache, each query needs most of it, the model can use it at that length. A no leads to RAG. At question 3, a small slice of a large corpus also leads to RAG, and a mix to a per-query router. Four yes answers lead to loading and caching the corpus.](diagrams/00-hero-long-context-vs-rag.svg)
+
+*An answer that leaves the chain settles the workload, or that kind of query.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **A million tokens is less than it sounds.** On the current Claude tokeniser, that is about 555,000 words, or 70 half-hour scripts if you keep 30% of the window free.
+- **Search cannot prove a "never".** RAG shows the model a few passages. A question about everything needs everything, or an honest "none found".
+- **Models find one fact in a long text far better than they combine many.** In a benchmark of 2025, GPT-5 fell from 86% at 8,000 tokens to 46% at 128,000 on questions that can need every line of the text.
+- **Without a cache, loading is out of the question for most workloads.** At our sizes it costs 26 times as much as RAG.
+- **With a cache, the gap is small, and for small corpora it is gone.** A cached token on Claude Opus 5.6 costs a twentieth of a fresh one. At our sizes, loading a corpus of up to about 83,000 tokens is cheaper than retrieving from it.
+- **A cache needs traffic.** A hundred questions spread over the day can cost more than a thousand, because each one finds the cache expired.
+- **Many systems need both,** with a router that picks for each query and a separate test for each route.
+
+**Have ten minutes?** Read [Section 2](#2-the-four-question-test) for the test, [Section 7](#7-cost-and-latency-arithmetic) for the money, and [the case file](#case-file-has-martha-ever) for a question that no search can answer.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 11 - RAG in depth](ctx-011), [Post 17 - Advanced retrieval](ctx-017).
-> **Safe to skip?** Skip it if a workload can already be placed on long context, RAG or a router from its corpus and queries, with the benchmarks read for what they measure and the cost and latency of each option worked out.
+>
+> **Safe to skip?** Yes, if you can place a workload on long context, RAG or a router from its corpus and its queries, and work out the cost and the wait of each.
 >
 > **After reading, you will be able to:**
 >
@@ -12,88 +36,145 @@
 > - Estimate the cost and the time to first token of a long-context load against a retrieval call, with and without a cache hit.
 > - Design a per-query router between long-context loading and RAG, and say what each route is evaluated on.
 
-![Four questions in a chain: fits with room to spare, stable enough to cache, each query needs most of it, the model can use it at that length. A no, or a small slice at question 3, leads to RAG (incrementally indexed after question 2, over a curated subset after question 4), a mix of queries to a per-query router, four yes answers to loading the corpus once and caching it.](diagrams/00-hero-long-context-vs-rag.svg)
-
-*Any answer that leaves the spine sends the workload, or that kind of query, to retrieval; only four yes answers justify loading everything.*
-
 ---
 
 ## 1. The question: does a million-token window replace retrieval?
 
-The windows grew. As [post 04](ctx-004) tabulates them, Claude Haiku 4.5 and Claude Sonnet 4.5 hold 200,000 tokens and Claude Opus 4.6 holds 1,000,000 (Anthropic, ["Context windows"](https://platform.claude.com/docs/en/build-with-claude/context-windows), consulted October 2026), and Google's Gemini ["Long context"](https://ai.google.dev/gemini-api/docs/long-context) page (updated 22 June 2026) says that many Gemini models "come with large context windows of 1 million or more tokens". Models and sizes are as of early 2026 and change. By [post 04](ctx-004)'s rule of three-quarters of a word per token, 1,000,000 tokens are about 750,000 words of English.
+A television serial, which we invented, has run for thirty years. Its writers' room has an assistant over all 1,200 scripts, and it is good at questions such as "In which episode does Martha sell the shop?" One day a writer asks: "Has Martha ever been shown to drive?"
 
-The pitch follows: stop building retrieval pipelines and paste the corpus in. It is right for small corpora. [Post 11](ctx-011), section 8, quotes Anthropic's contextual-retrieval page drawing the line at a knowledge base "smaller than 200,000 tokens (about 500 pages of material)": below it, the whole corpus goes into the prompt and is cached. A vector store built to search one 50-page document is now the harder way to do an easy thing. Many real RAG corpora are bigger, change more often, and are queried a slice at a time; there the boundary has to be drawn precisely.
+"No," says the assistant, and cites five scenes in which somebody else drives her. So the room writes Martha's first driving lesson. The morning after the broadcast, the letters begin. In episode 214, Martha took the bakery van through the snow to fetch the midwife.
 
-This post asks when a million-token window replaces retrieval, when retrieval still wins, and how well models use the room they have. The figure at the top of the post is the answer in one picture.
+The assistant uses RAG ([post 11](ctx-011)): it searched the scripts and put the five best scenes into the prompt. The right one was not among them, and the model took "not in these five" for "never". A search can find a page, but no page says "never".
+
+"Then give it everything," says the producer. The windows have grown, after all: Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5 each hold 1,000,000 tokens (Anthropic, ["Models overview"](https://platform.claude.com/docs/en/models/overview)), and Google writes that many Gemini models "come with large context windows of 1 million or more tokens" (["Long context"](https://aistudio.google.com/docs/long-context)). On the current Claude tokeniser, a million tokens are about 555,000 words ([post 04](ctx-004)).
+
+> **Predict first.** A half-hour script has about 5,550 words. You keep 30% of the window free for everything else (both numbers are illustrative). How many of the 1,200 scripts fit?
+>
+> - **A.** About 900
+> - **B.** About 350
+> - **C.** About 70
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** A script takes about 10,000 tokens, and the window has room for 700,000. That is 70 scripts, less than two years of a serial with 40 episodes a year. All 1,200 make 12 million tokens, twelve full windows. A million sounds like everything, and it is one shelf.
+
+</details>
+
+For a small corpus, the producer is right. Anthropic's contextual-retrieval page of 2024 ([post 11](ctx-011), section 8) advises putting a knowledge base "smaller than 200,000 tokens (about 500 pages of material)" into the prompt whole, and caching it. A vector store for one 50-page document is the harder way to do an easy thing.
+
+Many real corpora are larger, change more often, and are asked about one slice at a time. So where is the line, and how well do models use the room?
 
 ---
 
 ## 2. The four-question test
 
-The questions are asked in order; each can settle the case before the next.
+Ask the four questions in this order, because each can settle the case before the next.
 
-**Question 1. Does the corpus fit in one window, with room to spare for everything else?** A 30-page contract on a 200,000-token model fits: load the document, skip retrieval, cache the prefix. A 200 GB collection of customer documents (an illustrative size) does not, and the question is closed: retrieval it is. Room to spare matters because the window holds the whole call ([post 04](ctx-004)): besides the corpus, layer 01, the system prompt; layer 02, tools and MCP (Model Context Protocol) descriptions; layer 05, conversation history; and the output. As an illustrative rule, a 30% reserve for those leaves 700,000 tokens of corpus in a 1,000,000-token window; the right reserve depends on the prompt and the answers, and section 3 gives the deeper reason not to fill the window.
+**Question 1. Does the corpus fit in one window, with room to spare for everything else?** A 30-page contract does. The serial does not, and neither does a 200 GB collection of customer documents (an illustrative size). Such a corpus needs retrieval, although one part of it may pass the test on its own.
 
-**Question 2. Is the corpus stable enough to cache?** Long context is affordable only with prompt caching, and a cache hit needs a prefix identical up to the cache breakpoint ([post 05](ctx-005), section 4). A corpus that changes daily, or a customer's evolving project state, misses the cache after every change and pays the write premium again; section 7 shows how far that moves the bill. RAG absorbs change through incremental indexing: a new document is chunked and indexed, and nothing else is recomputed. Freshness and provenance pull the same way: a retrieved chunk carries its source and date into layer 04, retrieved chunks.
+Room to spare matters because the window also holds the system prompt (layer 01), the tool descriptions (layer 02), the conversation history (layer 05) and the output ([post 04](ctx-004)). How much to reserve depends on your prompt and your answers.
 
-**Question 3. Does each query need most of the corpus, or a small slice?** Summarising one document needs the whole document; a factoid lookup in a knowledge base needs one paragraph. The first suits long context; the second suits RAG on both cost and latency. A useful exercise is to label a sample of the real query log as global (needs most of the corpus) or local (needs a slice). If global queries are rare, RAG with an occasional whole-document load beats loading everything on every call; if both kinds are common, the answer is a router (section 6).
+**Question 2. Is the corpus stable enough to cache?** Loading is seldom affordable without prompt caching, and a cache hit needs an identical prefix ([post 05](ctx-005), section 4). If the corpus changes all day, as a customer's running project does, each change means another write. With RAG, a new document is chunked and indexed, and nothing else is recomputed. Each chunk also brings its source and date into layer 04, retrieved chunks.
 
-**Question 4. Can the model actually use the long context for this task?** A window is a capacity, not a guarantee of use. Section 3 shows what the benchmarks say in general; the answer for one application comes from its own evaluation ([post 20](ctx-020)): the same ten or so real questions run once with the whole document loaded and once through the [post 11](ctx-011) pipeline, with accuracy, latency and cost recorded for each. A model that finds single facts at that length but fails questions that combine them has answered no for the second kind.
+> **Watch out.** Put the exact time or the question in front of the corpus, and the prefix differs from call to call. Then calls pay 1.25 times the input price to write the corpus, and none reads it. Whatever changes goes behind the corpus.
+
+**Question 3. Does each query need most of the corpus, or a small slice?** A summary needs the whole document: the query is **global** and suits long context. A lookup needs one paragraph: it is **local**, and in a large corpus RAG answers it faster and cheaper.
+
+"Has Martha ever driven?" sounds local and is global. So label a sample of your real query log. If global queries are rare and the corpus is large, use RAG and load a whole document now and then. If both are common, use a router (Section 6).
+
+**Question 4. Can the model actually use the long context for this task?** The window says how much fits, and not how well it is read. Benchmarks give the general picture (Section 3), and your own evaluation gives the answer ([post 20](ctx-020)).
+
+> **Tip.** Take ten or so real questions. Ask each once with the whole document loaded and once through the pipeline of post 11, and note accuracy, latency and cost. The answer can be yes for single facts and no for questions that combine them.
 
 ---
 
 ## 3. What the long-context benchmarks show
 
-Each of five benchmarks adds something to the plain task, and what it adds is what it measures.
+What a benchmark adds to plain reading is what it measures. **Needle in a haystack (NIAH)** adds the least: it hides one sentence in a long document and asks for it back ([post 03](ctx-003), section 8). Scores are splendid. The Gemini 1.5 report (Gemini Team, 2024) states "near-perfect retrieval (>99%) up to at least 10M tokens", and hence the claim that long context just works. But Google's own "Long context" page calls this "the most basic setup, where you have a single needle". With several, "the model does not perform with the same accuracy".
 
-**Needle in a haystack (NIAH).** The test hides one sentence, the needle, in a long document and asks the model to retrieve it; Greg Kamradt's open harness popularised it in 2023 ([post 03](ctx-003), section 8). Model reports have since claimed near-perfect needle recall at great lengths: the Gemini 1.5 report (Gemini Team, 2024) states "near-perfect retrieval (>99%) up to at least 10M tokens". Google's own "Long context" page adds the caveat: the tests "consider the most basic setup, where you have a single needle you are looking for", and with several needles "the model does not perform with the same accuracy". A needle score shows recall of one planted fact; it is the result behind the claim that long context just works.
+> **Good to know.** A needle score belongs to a model *and* a prompt. In December 2023, Anthropic added one sentence to the start of Claude 2.1's answer, and its score rose [from 27% to 98%](https://claude.com/blog/claude-2-1-prompting).
 
-**RULER ([Hsieh et al., NVIDIA, 2024](https://arxiv.org/abs/2404.06654)).** RULER extends the needle test with multiple needles, keys and values, and adds multi-hop tracing and aggregation tasks: 13 tasks in all, run on 17 models at lengths from 4K to 128K tokens. Its abstract reports: "Despite achieving nearly perfect accuracy in the vanilla NIAH test, almost all models exhibit large performance drops as the context length increases." It adds that while all the models claim context sizes of 32K tokens or more, "only half of them can maintain satisfactory performance at the length of 32K". RULER defines a model's effective length as the longest tested length at which its 13-task average stays above 85.6%, the score of Llama 2 7B at 4K; [post 06](ctx-006) draws the claimed window against the effective length for eight of the models. The figure below draws the scores themselves.
+Four benchmarks of 2023 and 2024 ask for more:
 
-![A line chart cited from RULER Table 3: the 13-task average score against context length from 4K to 128K tokens for five models, with the 85.6% threshold drawn and the region below it shaded. Gemini-1.5-Pro, claiming 1M, falls from 96.7 to 94.4 and stays above the threshold. GPT-4, claiming 128K, falls from 96.6 to 81.2, below it after 64K. GradientAI/Llama3 (70B), claiming 1M, falls from 95.1 to 72.1, below it after 16K. Llama3.1 (70B), claiming 128K, falls from 96.5 to 66.6, below it after 64K. Qwen2 (72B), claiming 128K, falls from 96.9 to 53.7, below it after 32K.](diagrams/01-ruler-scores-by-length.svg)
+- **RULER** ([Hsieh et al., NVIDIA, 2024](https://arxiv.org/abs/2404.06654)) adds more needles, keys and values, tracing a value through several steps, and aggregation.
+- **BABILong** ([Kuratov et al., 2024](https://arxiv.org/abs/2406.10149)) scatters the facts of 20 reasoning tasks through long natural text.
+- **LongBench** ([Bai et al., 2023](https://arxiv.org/abs/2308.14508)) collects 21 datasets, from questions about documents to code completion.
+- **MRCR** (Multi-Round Co-reference Resolution, in [Vodrahalli et al., Google DeepMind, 2024](https://arxiv.org/abs/2409.12640)) asks for one answer from a long conversation, such as "the first poem about penguins", among very similar ones.
 
-*Every model starts above 95%; what separates them is how soon the line crosses the threshold, and four of the five cross it inside the window they claim.*
+On RULER, BABILong and MRCR, most models got worse long before their window was full.
 
-**BABILong (Kuratov et al., NeurIPS 2024).** BABILong scatters the facts of 20 reasoning tasks (fact chaining, induction, deduction, counting, lists and sets) through long natural text. Its authors report that "popular LLMs effectively utilize only 10-20% of the context and their performance declines sharply with increased reasoning complexity" (LLM: large language model). It also warns about the other side: the RAG methods it tested "achieve a modest 60% accuracy on single-fact question answering, independent of context length". Retrieval does not degrade with length, but it is not a free win either.
+<details>
+<summary>Show what each paper reports</summary>
 
-**LongBench (Bai et al., ACL 2024).** LongBench is 21 datasets in six task categories (question answering over one or several documents, summarisation, few-shot learning, synthetic tasks and code completion) in English and Chinese. Of its findings across eight models, one bears directly on this post: "context compression technique such as retrieval brings improvement for model with weak ability on long contexts, but the performance still lags behind models that have strong long context understanding capability". Retrieval narrows the gap for a weak long-context model without closing it.
+- **RULER** has 13 tasks in all, run on 17 models at lengths from 4K to 128K tokens. "Despite achieving nearly perfect accuracy in the vanilla NIAH test, almost all models exhibit large performance drops as the context length increases." All models claimed 32K tokens or more, and "only half of them can maintain satisfactory performance at the length of 32K".
+- **BABILong** (NeurIPS 2024) tests fact chaining, induction, deduction, counting, and lists and sets. Its authors report that "popular LLMs effectively utilize only 10-20% of the context and their performance declines sharply with increased reasoning complexity" (LLM: large language model). RAG was no free win: it achieved "a modest 60% accuracy on single-fact question answering, independent of context length". Even with a single supporting fact, most models held 85% accuracy only up to about 4,000 tokens.
+- **LongBench** (ACL 2024) covers English and Chinese in six kinds of task: questions about one document, questions about several, summarisation, few-shot learning, synthetic tasks and code completion. Among its eight models, retrieval helped those that were weak at long context, "but the performance still lags behind models that have strong long context understanding capability".
+- **MRCR** was introduced in the Gemini 1.5 report and is one of the three tasks of Michelangelo. "All models experience significant fall off in performance before 32K." After that drop, the Gemini models held their level from 128K up to 1M tokens, while the GPT and Claude models of 2024 had a steeper downward slope at 128K.
 
-**MRCR (Multi-Round Co-reference Resolution).** MRCR was introduced in the Gemini 1.5 report and is one of the three tasks of Michelangelo (Vodrahalli et al., Google DeepMind, 2024). The model must reproduce one answer from a long conversation ("the first poem about penguins") among adversarially similar ones. Michelangelo's Figure 1 caption reads: "All models experience significant fall off in performance before 32K." The paper also reports that after that initial drop the Gemini models' performance does not decrease from 128K to 1M tokens, while GPT and Claude models of 2024 have a more negative slope at 128K.
+</details>
 
-The benchmarks beyond the needle agree. **Finding one stated fact at length works well; combining, tracing and disambiguating facts degrades well before the window is full.** A million-token reader is not a million-token reasoner. Long context suits "find this in this pile"; RAG over a curated subset suits reasoning, because the subset is short enough for the model to use well. The numbers are for the 2024 models the papers tested; what carries over is the method, measuring at the real length on the real task.
+RULER also gives each model an **effective length** ([post 06](ctx-006)): the longest tested length at which its average stays above 85.6%, the score of Llama 2 7B at 4K.
+
+![RULER averages at 4K and 128K tokens: Gemini-1.5-Pro 96.7, 94.4; GPT-4 96.6, 81.2; GradientAI/Llama3 (70B) 95.1, 72.1; Llama3.1 (70B) 96.5, 66.6; Qwen2 (72B) 96.9, 53.7. Only the first stays above the 85.6% threshold.](diagrams/01-ruler-scores-by-length.svg)
+
+*All five start above 95%. Four cross the threshold inside the window that they claim.*
+
+### Is that still true of newer models?
+
+**Oolong** ([Bertsch et al.](https://arxiv.org/abs/2511.02817), 2025, revised 2026) asks questions that can need every line: sort many small pieces, then count or compare them. One part is synthetic, and the other uses transcripts of a role-playing show.
+
+> **Predict first.** On Oolong's synthetic part, GPT-5 scores 86% with 8K tokens of text. What does it score with 128K, a length well inside its window?
+>
+> - **A.** About 46%
+> - **B.** About 65%
+> - **C.** About 80%
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** It falls from 85.6 to 46.4. Gemini 3 Pro, the best model in the table, falls from 90.9 to 62.4. On the transcripts, GPT-5 scores 58.7 with one episode, 45.7 with two and 36.5 with three. Answer C is what a needle test would lead you to expect. But here many lines count, and the authors found that adding up the results is the bottleneck. At great lengths, some models also refused the task or ran out of output.
+
+</details>
+
+Our running models are not in that table. The [system card](https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card) of Claude Opus 5.6 (December 2026) tests something else: rebuilding programs inside one million-token window. The model scored 78.6%, and 95.4% when it was shown how much room was left. That tests long work in one window, not the combining of facts alone. Anthropic also warns: "As token count grows, accuracy and recall degrade" (["Context windows"](https://platform.claude.com/docs/en/build-with-claude/context-windows)).
+
+**Finding one planted sentence at length often works well. In these tests, combining and tracing facts, or telling them apart, gets worse well before the window is full.** A million-token reader is not yet a million-token reasoner. For reasoning, a curated subset that is short enough to be used well is often safer. Take the method along, and not the numbers: measure at your real length, on your real task.
 
 ---
 
 ## 4. When long context wins
 
-Loading beats retrieving in these cases:
+Loading beats retrieving for:
 
-- **Single-document workflows.** Reviewing a contract, summarising a paper, debugging one repository. The whole document fits, every query is global or local within it, and the cached prefix spreads the cost across the session.
-- **Many worked examples.** A specialised classification may benefit from a few hundred in-context examples (an illustrative count); loading and caching them beats retrieving a different subset per query, which also breaks the cache.
-- **Long working sessions.** A coding session that has touched many files keeps them loaded rather than reconstructing them by retrieval each turn.
-- **Low volume, high stakes.** On Claude Opus 4.6 a full 1,000,000-token load costs 5 dollars of input, uncached, at 5 dollars per million input tokens as of early 2026. Anthropic's ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) page (consulted October 2026) bills the model's whole window at standard pricing: "A 900k-token request is billed at the same per-token rate as a 9k-token request." For a legal review asked a handful of times, the cost of a wrong answer dwarfs that bill.
+- **One document at a time.** You review a contract, summarise a paper or debug one repository. It fits, and the cache spreads its cost over the session.
+- **Many worked examples.** A special classification task can profit from a few hundred of them (illustrative). Load and cache them all: a new selection for each query would break the cache.
+- **Long working sessions.** A coding session keeps the files it has touched, and need not fetch them each turn.
+- **Few questions, high stakes.** A full window on Claude Opus 5.6 costs 4 dollars of input uncached, and 20 cents from the cache. On this model, "A 900k-token request is billed at the same per-token rate as a 9k-token request" (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing)). In a legal review, a wrong answer costs more.
 
-In each case seeing everything together is worth the bill, provided material asked about more than once is cached.
+> **Watch out.** "Our retrieval was bad" is not on this list. The cause is often a poor chunker or a missing reranker ([post 11](ctx-011)). Loading everything is an expensive way around a small repair.
 
 ---
 
 ## 5. When RAG wins
 
-Retrieval beats loading in these cases:
+Retrieval beats loading for:
 
-- **Large or unbounded corpora.** Anything past question 1's room to spare, where large knowledge bases sit.
-- **Frequently changing corpora.** Each change invalidates the cached prefix and the long-context economics with it.
-- **High volume, low value per query.** At an illustrative million queries a day, every per-query saving is multiplied by a million.
-- **Precision.** RAG with reranking hands the model a short, focused layer 04; a whole corpus surrounds the answer with material that can pull it off course, the distraction failure mode of [post 06](ctx-006).
-- **Multi-tenant or per-user data.** Loading one user's data is fine; loading every user's is not. The corpus differs by tenant, and retrieval with a mandatory tenant filter keeps each prompt to its owner's data ([post 24](ctx-024) covers the governance side).
+- **Large or unbounded corpora** that fail question 1.
+- **Corpora that change often.** Each change throws away the cached prefix and its savings.
+- **Many queries of little value each,** over a large corpus. At a million queries a day (illustrative), a cent saved per query is 10,000 dollars a day.
+- **Precision.** A good reranker hands the model a short, focused layer 04. A whole corpus surrounds the answer with material that can pull it off course, the distraction of [post 06](ctx-006).
+- **Data of many tenants or users.** Loading one user's data is fine, and loading everybody's is not. Retrieval with a mandatory tenant filter keeps each prompt to its owner's data ([post 24](ctx-024)).
 
-RAG remains the default for knowledge systems and any corpus the model cannot comfortably hold or cache.
+> **Watch out.** One cached prefix with the documents of all customers would save many cache writes. It would also let one customer's answer quote another's contract.
+
+RAG remains the default for a corpus that the model cannot comfortably hold or cache. But what if the log holds both kinds of query? With one route, whole-document questions get five fragments, or lookups pay for the whole corpus.
 
 ---
 
 ## 6. Hybrid: routing per query
 
-A system whose query log holds both kinds needs neither option alone. When question 3 finds both global and local queries, a router picks the technique per query, as [post 17](ctx-017), section 7, builds it: rules where the query kinds are crisp, a small model call with a rubric where they are not, and RAG as the fall-through. A reference setup for an assistant over documents and a database:
+So a **router** picks the technique for each query ([post 17](ctx-017), section 7). Rules decide the easy cases, a small model call with a rubric decides the others, and RAG takes what is left. For an assistant over documents and a database:
 
 ```text
 query
@@ -103,88 +184,203 @@ query
   count over records        ->  text-to-SQL
 ```
 
-The top-k sizes are illustrative. Text-to-SQL is [post 17](ctx-017)'s route that turns a question into SQL (Structured Query Language) over a known schema.
+**Text-to-SQL** turns the question into a database query (Structured Query Language). The numbers of chunks are illustrative.
 
-Each route has its own cost and quality metric, and the router is evaluated like any component: a labelled set of real queries, routing accuracy on it, and every misroute read ([post 20](ctx-020)). A misroute costs more than a weaker answer: a count sent to vector search returns a confident number from whichever rows were retrieved.
+A misroute can cost more than a weaker answer: a count that goes to vector search comes back as a confident number, taken from whichever rows were found. So test the router like any other component ([post 20](ctx-020)): label real queries, measure how many go the right way, and read every misroute. Question 4 still has to be asked of the long route.
 
-A second hybrid pattern recurs: **retrieve, then read long**. Retrieve a generous set (top-30, illustrative) and pack all of it into one long-context call: retrieval keeps the corpus out of the window, and the model sees every candidate together. It costs more than a top-5 call, and whether it pays is measured on a golden set of multi-source questions.
+> **Watch out.** Give each route its own cost and quality score. Otherwise a change that improves one route can spoil the queries next door, and nobody notices.
+
+A second hybrid is **retrieve, then read long**. Fetch a generous set, say the top 30 (illustrative), and pack it into one long call. The model sees all candidates together, and the corpus stays out of the window. A golden set of questions with several sources shows whether that is worth the higher price.
 
 ---
 
 ## 7. Cost and latency arithmetic
 
-The workload of the worked comparison is illustrative: 1,000 queries a day over a 200,000-token corpus, a 100-token question and a 500-token answer on every route, a 5,000-token RAG call with an illustrative 0.001 dollars of embedding and reranking per query, and 10 cache writes a day, one after each quiet spell longer than the five-minute cache lifetime. The rates are cited: Claude Opus 4.6 at 5 dollars per million input tokens and 25 per million output, as of early 2026, with a five-minute cache write at 1.25 times and a cache read at 0.1 times the base input price, the rate for most models (Anthropic, "Pricing" and ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), consulted October 2026; [post 05](ctx-005)).
+Our workload is illustrative: 1,000 queries a day over 200,000 tokens, each with a 100-token question and a 500-token answer, thinking included. A RAG call has 5,000 input tokens in all, and 0.001 dollars go to embedding and reranking. Ten times a day, a quiet spell outlasts the cache's five minutes, and the corpus is written again.
 
-Per query, the uncached corpus costs $200{,}000 \times 5 / 10^6 = 1.00$ dollar, a cache write $1.25$ dollars and a cache read $0.10$; the question and answer add $100 \times 5 / 10^6 + 500 \times 25 / 10^6 = 0.013$ dollars. A RAG call costs $5{,}000 \times 5 / 10^6 + 0.0125 + 0.001 = 0.0385$ dollars. [`cost_latency.py`](codebox) does the arithmetic for the day:
+Claude Opus 5.6 costs 4 dollars per million input tokens and 20 per million output tokens. A five-minute cache write costs 1.25 times the input price, and a read 0.05 times ("Pricing" and ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching); [post 05](ctx-005)).
+
+> **Predict first.** The corpus is forty times as long as the RAG prompt. If it is cached, how much more does the day cost than with RAG?
+>
+> - **A.** About ten times as much
+> - **B.** About twice as much
+> - **C.** About forty times as much
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** It is 60 dollars against 31. Forty times the tokens at a twentieth of the price would be twice the input cost. The ten writes push that up, and the answers, which cost the same on both sides, pull it down again. Answer C forgets the discount of the cache.
+
+</details>
+
+Uncached, the corpus costs $200{,}000 \times 4 / 10^6 = 0.80$ dollars. Writing it costs 1.00, and reading it 0.04. The question and the answer add 0.0104. A RAG call costs $5{,}000 \times 4 / 10^6 = 0.02$ for its input, and 0.011 for the answer and the retrieval. [`cost_latency.py`](codebox) adds up the day:
+
+![Dollars per day on Claude Opus 5.6. Long context, uncached: 810.40. Cached: 60.00 = 20.40 in full + 39.60 from the cache. Hybrid, 10% long: 42.54 = 11.04 + 3.60 + 27.90 of RAG calls. RAG: 31.00.](diagrams/02-cost-per-day.svg)
+
+*Caching cuts the long-context day from 810.40 dollars, 26 times the price of RAG, to 60.00, about twice.*
+
+### The line has moved
+
+A cached token costs a twentieth of a fresh one here, so 100,000 cached tokens cost as much as a fresh prompt of 5,000. A smaller corpus that stays cached is *cheaper* to load than to search:
+
+![Dollars per day against corpus size. RAG stays at 31. The cached corpus rises from 10 dollars to 60 at 200,000 tokens and crosses the RAG line at about 83,000 tokens.](diagrams/03-break-even-size.svg)
+
+*Left of the crossing, loading everything is the cheaper design.*
+
+With ten writes a day, the lines cross at about 83,000 tokens. At the prices of Claude Opus 4.6, which reads its cache at a tenth, they cross at about 46,000. The crossing moves with your RAG call and your writes, so work out your own.
+
+This changes question 3: a small, stable and busy corpus can be cheaper to load even for local lookups, and no search stands in the way. Post 17 met the same rule. Its five chunks had 2,000 tokens, worth 40,000 cached ones. So the 25,000-token contract got cheaper from the 41st question on, and the 120,000-token diary never did.
+
+> **Watch out.** The crossing belongs to one price list. Claude Haiku 5.5 reads its cache at a tenth of the input price, and past 100,000 prompt tokens, cached ones included, every rate is five times as high.
+
+The hybrid sends only a tenth of the queries to the cached corpus.
+
+> **Find the mistake.** A colleague plans that route: "A thousand cached queries cost 60 dollars a day. We send 100 of them, evenly around the clock. That will be 6 dollars."
+
+<details>
+<summary>Show the mistake</summary>
+
+**The cache has expired each time.** A hundred queries in 24 hours are 14.4 minutes apart, and an entry lives for five. So each query writes the corpus again, and the day costs $100 \times 1.0104 = 101.04$ dollars: more than the thousand queries, and more than no caching at all (81.04). With the one-hour lifetime, the first write costs twice the input price, and each read renews the entry. Then the day costs 6.60 dollars. The hybrid's bar above assumes ten writes a day, which only holds if its long queries come in bursts.
+
+</details>
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
+room for a corpus in a 1,000,000-token window with a 30% reserve: 700,000 tokens
+one full window of input: 4.00 dollars, or 0.20 from the cache
+
+per query, Claude Opus 5.6, 200,000-token corpus, illustrative sizes
+  long context, none   corpus 0.8000 + rest 0.0104 = 0.8104
+  long context, write  corpus 1.0000 + rest 0.0104 = 1.0104
+  long context, read   corpus 0.0400 + rest 0.0104 = 0.0504
+  RAG                  5,000 in + 500 out + retrieval 0.001 = 0.0310
+
 per day, 1,000 queries, 10 cache writes a day
-  A  long context, uncached    1013.00
-  A  long context, cached       124.50   (paid in full 25.50, read from cache 99.00)
-  C  hybrid, 10% long            57.45   (long 22.80: in full 13.80, cache 9.00; RAG 34.65)
-  B  RAG                         38.50
-  against RAG: uncached 26.3 times, cached 3.2 times, hybrid 1.5 times
+  long context, uncached    810.40
+  long context, cached       60.00   (paid in full 20.40, read from cache 39.60)
+  hybrid, 10% long           42.54   (long 14.64: in full 11.04, cache 3.60; RAG 27.90)
+  RAG                        31.00
+  against RAG: uncached 26.1 times, cached 1.9 times, hybrid 1.4 times
+
+corpus size at which a cached load costs as much as RAG, in tokens
+  Opus 5.6: 103,000 if every call is a read, 83,065 with 10 writes a day
+  Opus 4.6: 51,000 if every call is a read, 45,740 with 10 writes a day
+
+the long route alone, 100 queries spread evenly over 24 hours, 14.4 minutes apart
+  uncached 81.04, five-minute cache 101.04, one-hour cache 6.60
+
+prefill before the first token, uncached, at 0.4 ms a token (illustrative)
+  long context   80.04 s
+  RAG             2.00 s
+  decode of the 500-token answer, either route: 16.00 s
 ```
 
-The figure below draws the four days to one scale.
+</details>
 
-![Four dashed horizontal bars of dollars per day at illustrative sizes on Claude Opus 4.6. Long context uncached runs past a broken axis to 1,013.00. Long context cached is 124.50: 25.50 paid in full and 99.00 read from the cache. The hybrid, 10% long, is 57.45: 13.80 in full, 9.00 from the cache and 34.65 of RAG calls. RAG alone is 38.50. A note gives the prefill before the first token, uncached: 80.04 seconds for the corpus, 2.00 for a RAG call.](diagrams/02-cost-per-day.svg)
+### The wait
 
-*Caching cuts the long-context day from 1,013.00 dollars to 124.50; retrieval cuts it to 38.50 by keeping the corpus out of the call.*
+At [post 04](ctx-004)'s illustrative rates for a frontier model, 0.4 milliseconds per input token and 32 per output token, the uncached corpus takes 80.04 seconds to read before the first token can appear, and the RAG call 2.00 seconds. The answer takes 16.00 seconds on either route. That flatters the long call, because the work of attention grows faster than the number of tokens ([post 03](ctx-003)).
 
-At these sizes, long context without caching costs about 26 times as much as RAG and with caching about 3 times; the hybrid stays within 1.5 times of RAG while sending the whole-document tenth of the traffic to long context. The ratios move with the corpus, the RAG call and the cache writes, each a variable in the snippet; a route that serves a tenth of the traffic sees longer quiet spells, so 10 writes a day flatters the hybrid.
-
-Latency follows the same tokens. At [post 04](ctx-004)'s illustrative frontier-class rates of 0.4 milliseconds per prefill token and 32 per decode token, the snippet prints 80.04 seconds of prefill before the first token for the uncached corpus against 2.00 seconds for the RAG call, and 16.00 seconds of decode for the answer on either route. The linear model understates the long call, because attention work grows faster than the token count ([post 03](ctx-003)). A cache hit skips the cached prefix's prefill, so the first token comes sooner; Anthropic's documentation gives no figure, and neither does this post ([post 05](ctx-005), section 5).
+A cache hit skips the prefix, so the first token comes sooner. Anthropic gives no figure for that, and we did not measure it ([post 05](ctx-005), section 5).
 
 ---
 
 ## 8. The forecast
 
-What follows is the author's expectation, not a measured trend.
+This is our expectation, and not a measured trend:
 
-- **Windows will keep growing.** The Gemini 1.5 report already tested recall up to 10 million tokens in research. Reasoning quality deep in the window is likely to improve more slowly than the size.
-- **Caching will keep getting cheaper.** Anthropic's price list already shows lower read multipliers on some newer models ([post 05](ctx-005)), and every such cut moves the line toward long context for medium corpora.
-- **Retrieval will keep improving too.** Better embedders, rerankers and routers move the other line.
-- **Hybrids will stay the production answer.** Neither extreme is the right architecture for most workloads at scale.
+- **Windows will keep growing.** The Gemini 1.5 report already tested recall up to 10 million tokens. Reasoning deep in the window will probably improve more slowly.
+- **Cached tokens will keep getting cheaper.** Claude Fable 5.2 already reads its cache at a fortieth of its input price ([post 05](ctx-005)). Each cut favours long context.
+- **Retrieval will improve too,** with better embedders, rerankers and routers.
+- **Hybrids will stay the usual answer in production,** because neither extreme fits most workloads.
 
-The lesson: **build a router, not a religion**. A system built on "long context will replace retrieval" or "retrieval will always win" is rebuilt when prices move; a system with a router changes a rule.
-
----
-
-## 9. What can go wrong?
-
-- **Loading the full corpus on every call, uncached.** The demo works; the first month's bill is about 26 times the RAG design's at section 7's sizes.
-- **A timestamp ahead of the corpus.** A date or the question sits before the document, the prefix differs on every call, and every call pays the cache write instead of the read.
-- **Trusting a needle score.** A model that scores near 100% on single-needle retrieval is assumed to reason over the whole window; questions that combine two clauses come back wrong or incomplete.
-- **Choosing long context because retrieval was hard.** A poorly tuned pipeline is replaced by the expensive option; the retrieval problem was a chunker or a missing reranker ([post 11](ctx-011)).
-- **One corpus for every tenant.** All customers' documents are loaded into one cached prefix to save writes, and one customer's answer quotes another's contract.
+So **build a router, not a religion**. A system built on "long context will replace retrieval" or "retrieval will always win" is rebuilt when prices move. With a router, you change a rule.
 
 ---
+
+## Case file: has Martha ever
+
+The writers' room is now yours to advise. The 1,200 scripts are final: 30 seasons of 40 scripts, 400,000 tokens each. RAG answers the many local questions well. But 25 times a week, somebody asks an "ever": "Has Paul ever been in hospital?" The model is Claude Opus 5.6.
+
+> **Case question 1.** How should it answer an "ever"?
+>
+> - **A.** Send each season to the model in a call of its own, 30 calls per question, and collect the scenes.
+> - **B.** Retrieve, then read long: the top 30 scenes in place of the top five.
+> - **C.** Load the last 70 scripts and search the older ones.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The serial fails question 1, but a season passes it: 400,000 tokens leave room to spare. An "ever" is global, so each script has to be read at least once. Answer B is a better search, and it may well find the bakery van. But if it finds nothing, you know only that the scene is not among 30. Answer C reads 70 scripts and leaves 1,130 to the search that failed. A question costs $30 \times 1.60 = 48$ dollars of input.
+
+</details>
+
+Thirty calls cost 48 dollars of input, so 25 questions a week would cost 1,200. The room now collects them, and each Friday a job asks all 25 about all 30 seasons: 750 calls, one after another, with the season cached for five minutes. By the rates of Section 7, reading a season uncached takes 160 seconds.
+
+> **Case question 2.** In which order should the job run?
+>
+> - **A.** Question by question: the first through all 30 seasons, then the second
+> - **B.** Season by season: all 25 questions about the first, then the next season
+> - **C.** Either way, because it is the same 750 calls with the same cache
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** Each season is written once, for $400{,}000 \times 5 / 10^6 = 2.00$ dollars, and read 24 times at 0.08. That is 3.92 dollars a season and 117.60 of input for the job. In order A, the job comes back to a season only after 29 others. At 160 seconds each, that is more than an hour, and the entry has long expired. All 750 calls would write, for 1,500 dollars, more than with no cache at all.
+
+</details>
+
+First you test the job on facts that the room knows. It finds 38 of 40 scenes that show the fact outright. Where two scenes of a season must be combined, it gets 23 of 40 right. Then come the first replies.
+
+> **Case question 3.** A person who knows the serial has time for one of them. Which needs that person most?
+>
+> - **A.** "Yes. Paul has been in hospital, in episode 655."
+> - **B.** "None found: no scene shows Martha with a cigarette."
+> - **C.** "None found: nobody who knew of the shop's debts has ever warned Martha."
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** It has to combine who knew with who spoke to Martha, and there your job gets little more than half right. It also crosses seasons, and no single call saw two of them. Answer A needs no expert: anybody can open episode 655 and look. Answer B is the kind of search in which the job found 38 of 40. It can still be wrong, so the reply says "none found", and not "never".
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Keep RAG for the local questions, and let a router send each "ever" to the Friday job. The job runs season by season, cites the episode for each scene, and never says "never". Questions that join facts across seasons go to a person, or into a table of who knew what and when, if the room keeps asking them. The first Friday finds the bakery van in episode 214. It also finds episode 902, in which Martha says that she will never drive in snow again. The driving lesson now has a story.
+
+</details>
 
 ## Common pitfalls
 
-1. **No caching for a long-context design.** Without a stable cached prefix the long-context option is the most expensive one on the table.
-2. **Reading NIAH as evidence of reasoning at length.** A needle test measures recall of one fact; RULER, BABILong and MRCR show combining facts degrading much earlier.
-3. **Choosing RAG when the corpus fits and is stable.** Loading is simpler and often better below the 200,000-token line.
-4. **No router when both kinds of query are common.** Whole-document questions get five fragments, and lookups pay for the whole corpus.
-5. **No evaluation per route.** A change to one route regresses quality on the queries routed across the boundary, and nothing notices.
+You have now met each of these traps:
+
+1. Loading a corpus without a cache, or with one that nobody reads in time.
+2. Taking a needle score for a measure of reasoning.
+3. Building a search over a small, stable corpus that you could load.
+4. Loading everything because the search was never repaired.
+5. One route for all queries, or one score for all routes.
+6. Reading "not among the chunks" as "never".
 
 ---
 
 ## Further reading
 
-- Hsieh, C.-P. *et al.*, *["RULER: What's the Real Context Size of Your Long-Context Language Models?"](https://arxiv.org/abs/2404.06654)* (NVIDIA, 2024): effective context length, Table 3.
+- Hsieh, C.-P. *et al.*, *["RULER: What's the Real Context Size of Your Long-Context Language Models?"](https://arxiv.org/abs/2404.06654)* (NVIDIA, 2024): Table 3.
 - Kuratov, Y. *et al.*, *["BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack"](https://arxiv.org/abs/2406.10149)* (NeurIPS 2024 Datasets and Benchmarks), the successor to *["In Search of Needles in a 11M Haystack"](https://arxiv.org/abs/2402.10790)* (2024).
 - Bai, Y. *et al.*, *["LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding"](https://arxiv.org/abs/2308.14508)* (ACL 2024).
 - Vodrahalli, K. *et al.*, *["Michelangelo: Long Context Evaluations Beyond Haystacks via Latent Structure Queries"](https://arxiv.org/abs/2409.12640)* (Google DeepMind, 2024): MRCR and its sibling tasks.
-- Gemini Team, Google, *["Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context"](https://arxiv.org/abs/2403.05530)* (2024): the needle results to 10 million tokens, and the origin of MRCR.
-- Google, *["Long context"](https://ai.google.dev/gemini-api/docs/long-context)* (Gemini API documentation, updated 22 June 2026, consulted October 2026).
-- Anthropic, *["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing)* and *["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)* (Claude API documentation, consulted October 2026): the rates and multipliers of section 7.
-- Anthropic, *["Long context prompting for Claude 2.1"](https://claude.com/blog/claude-2-1-prompting)* (December 2023): one sentence added to the start of the answer raised a needle-in-a-haystack score from 27% to 98%.
+- Bertsch, A. *et al.*, *["Oolong: Evaluating Long Context Reasoning and Aggregation Capabilities"](https://arxiv.org/abs/2511.02817)* (2025, revised October 2026): Table 2.
+- Gemini Team, Google, *["Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context"](https://arxiv.org/abs/2403.05530)* (2024): the needle results to 10 million tokens.
+- Google, *["Long context"](https://aistudio.google.com/docs/long-context)*, and Anthropic, *["Models overview"](https://platform.claude.com/docs/en/models/overview)*, *["Context windows"](https://platform.claude.com/docs/en/build-with-claude/context-windows)*, *["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing)* and *["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)* (consulted 24 December 2026).
+- Anthropic, *["Long context prompting for Claude 2.1"](https://claude.com/blog/claude-2-1-prompting)* (December 2023).
 
 ---
 
 ## What to read next
 
-- **[Post 26 - The modern agentic workflow](ctx-026):** where coding agents make this post's decision turn by turn inside one session.
-- **[Post 20 - Evaluation](ctx-020):** the golden set and the gate that answer question 4 and keep each route of the router honest.
+- **[Post 26 - The modern agentic workflow](ctx-026):** coding agents make this decision again and again in one session.
+- **[Post 20 - Evaluation](ctx-020):** the golden set and the gate behind question 4 and each route.

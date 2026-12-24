@@ -1,9 +1,9 @@
 id: ctx-025
 slug: 25-long-context-vs-rag
 title: "25 - Long context vs. RAG: a decision framework"
-summary: "Four questions decide between loading a corpus and retrieving from it: fit, stability, query scope and measured use. Benchmarks show recall at length is easy and reasoning is not, and caching decides the bill."
+summary: "Four questions decide between loading a corpus and retrieving from it: fit, stability, query scope and measured use. Benchmarks show that finding a planted sentence is easier than combining facts, and caching decides the bill."
 date: 2026-05-20
-updated: 2026-10-13
+updated: 2026-12-24
 status: complete
 part: "Part IV - Production-grade practice"
 level: intermediate

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-02-cost-per-day-title" aria-describedby="ctx-02-cost-per-day-desc">
-<title id="ctx-02-cost-per-day-title">Caching cuts the corpus bill; retrieval removes it</title>
-<desc id="ctx-02-cost-per-day-desc">Four horizontal bars of dollars per day for 1,000 queries over a 200,000-token corpus on Claude Opus 4.6, prices as of early 2026, every size illustrative and every segment dashed. Long context, uncached: 1,013.00, past a broken axis. Long context, cached, with 10 cache writes a day: 124.50, of which 25.50 is paid in full (the writes, the questions and the answers) and 99.00 is read from the cache. Hybrid, 10% of queries on long context: 57.45, made of 13.80 in full, 9.00 from the cache and 34.65 of RAG calls. RAG alone: 38.50. A note gives the prefill before the first token, uncached, at post 04's illustrative rates: 80.04 seconds for the corpus and 2.00 seconds for a RAG call.</desc>
+<title id="ctx-02-cost-per-day-title">With a cache, loading costs about twice as much as RAG</title>
+<desc id="ctx-02-cost-per-day-desc">Four horizontal bars of dollars per day for 1,000 queries over a 200,000-token corpus on Claude Opus 5.6, every size illustrative and every segment dashed. Long context, uncached: 810.40, past a broken axis. Long context, cached, with 10 cache writes a day: 60.00, of which 20.40 is paid in full (the writes, the questions and the answers) and 39.60 is read from the cache. Hybrid, 10% of queries on long context: 42.54, made of 11.04 in full, 3.60 from the cache and 27.90 of RAG calls. RAG alone: 31.00. A note gives the prefill before the first token, uncached, at post 04's illustrative rates: 80.04 seconds for the corpus and 2.00 seconds for a RAG call.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -138,8 +138,8 @@
 <marker id="ctx-02-cost-per-day-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="593">Caching cuts the corpus bill; retrieval removes it</text>
-<text x="40" y="76" class="t-subtitle" data-w="699">Dollars per day, 1,000 queries, Claude Opus 4.6 prices as of early 2026. Dashed: illustrative sizes.</text>
+<text x="40" y="48" class="t-title" data-w="693">With a cache, loading costs about twice as much as RAG</text>
+<text x="40" y="76" class="t-subtitle" data-w="718">Dollars per day, 1,000 queries, 200,000 tokens, prices of Claude Opus 5.6. Dashed: illustrative sizes.</text>
 <rect x="40" y="112" width="16" height="16" class="s-ink w15 nofill d-proj"/>
 <text x="72" y="124" class="t-label" data-w="70">paid in full</text>
 <rect x="176" y="112" width="16" height="16" class="s-blue w15 nofill d-proj"/>
@@ -148,19 +148,19 @@
 <text x="448" y="124" class="t-label" data-w="66">RAG calls</text>
 <text x="240" y="404" text-anchor="middle" class="t-tick" data-w="8">0</text>
 <path d="M320,144 L320,384" class="s-grid w075 nofill"/>
-<text x="320" y="404" text-anchor="middle" class="t-tick" data-w="16">20</text>
+<text x="320" y="404" text-anchor="middle" class="t-tick" data-w="16">10</text>
 <path d="M400,144 L400,384" class="s-grid w075 nofill"/>
-<text x="400" y="404" text-anchor="middle" class="t-tick" data-w="16">40</text>
+<text x="400" y="404" text-anchor="middle" class="t-tick" data-w="16">20</text>
 <path d="M480,144 L480,384" class="s-grid w075 nofill"/>
-<text x="480" y="404" text-anchor="middle" class="t-tick" data-w="16">60</text>
+<text x="480" y="404" text-anchor="middle" class="t-tick" data-w="16">30</text>
 <path d="M560,144 L560,384" class="s-grid w075 nofill"/>
-<text x="560" y="404" text-anchor="middle" class="t-tick" data-w="16">80</text>
+<text x="560" y="404" text-anchor="middle" class="t-tick" data-w="16">40</text>
 <path d="M640,144 L640,384" class="s-grid w075 nofill"/>
-<text x="640" y="404" text-anchor="middle" class="t-tick" data-w="23">100</text>
+<text x="640" y="404" text-anchor="middle" class="t-tick" data-w="16">50</text>
 <path d="M720,144 L720,384" class="s-grid w075 nofill"/>
-<text x="720" y="404" text-anchor="middle" class="t-tick" data-w="23">120</text>
+<text x="720" y="404" text-anchor="middle" class="t-tick" data-w="16">60</text>
 <path d="M800,144 L800,384" class="s-grid w075 nofill"/>
-<text x="800" y="404" text-anchor="middle" class="t-tick" data-w="23">140</text>
+<text x="800" y="404" text-anchor="middle" class="t-tick" data-w="16">70</text>
 <path d="M240,144 L240,384" class="s-rule w1 nofill"/>
 <path d="M240,384 L800,384" class="s-rule w1 nofill"/>
 <text x="520" y="428" text-anchor="middle" class="t-note" data-w="100">dollars per day</text>
@@ -170,36 +170,37 @@
 <rect x="240" y="152" width="544" height="36" class="w15 nofill s-ink d-proj" data-fit="skip"/>
 <rect x="792" y="152" width="24" height="36" class="f-neutral-soft" data-fit="skip"/>
 <rect x="792" y="152" width="24" height="36" class="w15 nofill s-ink d-proj" data-fit="skip"/>
-<text x="828" y="175" class="t-value b" data-w="59">1,013.00</text>
+<text x="828" y="175" class="t-value b" data-w="47">810.40</text>
 </g>
 <text x="40" y="236" class="t-label" data-w="144">Long context, cached</text>
 <g data-grid="skip">
-<rect x="240" y="212" width="102" height="36" class="f-neutral-soft" data-fit="skip"/>
-<rect x="240" y="212" width="102" height="36" class="w15 nofill s-ink d-proj" data-fit="skip"/>
-<text x="291" y="235" text-anchor="middle" class="t-label" data-w="37">25.50</text>
-<rect x="342" y="212" width="396" height="36" class="f-blue-soft" data-fit="skip"/>
-<rect x="342" y="212" width="396" height="36" class="w15 nofill s-blue d-proj" data-fit="skip"/>
-<text x="540" y="235" text-anchor="middle" class="t-label" data-w="37">99.00</text>
-<text x="750" y="235" class="t-value" data-w="47">124.50</text>
+<rect x="240" y="212" width="163.2" height="36" class="f-neutral-soft" data-fit="skip"/>
+<rect x="240" y="212" width="163.2" height="36" class="w15 nofill s-ink d-proj" data-fit="skip"/>
+<text x="321.6" y="235" text-anchor="middle" class="t-label" data-w="37">20.40</text>
+<rect x="403.2" y="212" width="316.8" height="36" class="f-blue-soft" data-fit="skip"/>
+<rect x="403.2" y="212" width="316.8" height="36" class="w15 nofill s-blue d-proj" data-fit="skip"/>
+<text x="561.6" y="235" text-anchor="middle" class="t-label" data-w="37">39.60</text>
+<text x="732" y="235" class="t-value" data-w="38">60.00</text>
 </g>
 <text x="40" y="296" class="t-label" data-w="115">Hybrid, 10% long</text>
 <g data-grid="skip">
-<rect x="240" y="272" width="55.2" height="36" class="f-neutral-soft" data-fit="skip"/>
-<rect x="240" y="272" width="55.2" height="36" class="w15 nofill s-ink d-proj" data-fit="skip"/>
-<rect x="295.2" y="272" width="36" height="36" class="f-blue-soft" data-fit="skip"/>
-<rect x="295.2" y="272" width="36" height="36" class="w15 nofill s-blue d-proj" data-fit="skip"/>
-<rect x="331.2" y="272" width="138.6" height="36" class="f-orange-soft" data-fit="skip"/>
-<rect x="331.2" y="272" width="138.6" height="36" class="w15 nofill s-orange d-proj" data-fit="skip"/>
-<text x="400.5" y="295" text-anchor="middle" class="t-label" data-w="37">34.65</text>
-<text x="481.8" y="295" class="t-value" data-w="199">57.45 = 13.80 + 9.00 + 34.65</text>
+<rect x="240" y="272" width="88.32" height="36" class="f-neutral-soft" data-fit="skip"/>
+<rect x="240" y="272" width="88.32" height="36" class="w15 nofill s-ink d-proj" data-fit="skip"/>
+<text x="284.16" y="295" text-anchor="middle" class="t-label" data-w="37">11.04</text>
+<rect x="328.32" y="272" width="28.8" height="36" class="f-blue-soft" data-fit="skip"/>
+<rect x="328.32" y="272" width="28.8" height="36" class="w15 nofill s-blue d-proj" data-fit="skip"/>
+<rect x="357.12" y="272" width="223.2" height="36" class="f-orange-soft" data-fit="skip"/>
+<rect x="357.12" y="272" width="223.2" height="36" class="w15 nofill s-orange d-proj" data-fit="skip"/>
+<text x="468.72" y="295" text-anchor="middle" class="t-label" data-w="37">27.90</text>
+<text x="592.32" y="295" class="t-value" data-w="199">42.54 = 11.04 + 3.60 + 27.90</text>
 </g>
 <text x="40" y="356" class="t-label" data-w="32">RAG</text>
 <g data-grid="skip">
-<rect x="240" y="332" width="154" height="36" class="f-orange-soft" data-fit="skip"/>
-<rect x="240" y="332" width="154" height="36" class="w15 nofill s-orange d-proj" data-fit="skip"/>
-<text x="317" y="355" text-anchor="middle" class="t-label" data-w="37">38.50</text>
-<text x="406" y="355" class="t-value" data-w="38">38.50</text>
+<rect x="240" y="332" width="248" height="36" class="f-orange-soft" data-fit="skip"/>
+<rect x="240" y="332" width="248" height="36" class="w15 nofill s-orange d-proj" data-fit="skip"/>
+<text x="364" y="355" text-anchor="middle" class="t-label" data-w="37">31.00</text>
+<text x="500" y="355" class="t-value" data-w="38">31.00</text>
 </g>
 <text x="40" y="468" class="t-note" data-w="674">Prefill before the first token, uncached, at post 04's illustrative rates: corpus 80.04 s, RAG call 2.00 s.</text>
-<text x="40" y="504" class="t-note" data-w="678">The hybrid stays within 1.5 times of RAG while whole-document queries still get the whole document.</text>
+<text x="40" y="504" class="t-note" data-w="643">The hybrid costs 1.4 times as much as RAG, if its long queries need only ten cache writes a day.</text>
 </svg>

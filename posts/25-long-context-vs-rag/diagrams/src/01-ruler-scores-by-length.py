@@ -52,12 +52,12 @@ for name, (_, eff, scores) in TABLE3.items():
 
 # the phrases and numbers the body and its alt text state
 for phrase in ("13 tasks in all, run on 17 models at lengths from 4K to 128K tokens",
-               "85.6%, the score of Llama 2 7B at 4K", "The figure below draws the scores themselves.",
-               "falls from 96.7 to 94.4", "falls from 96.6 to 81.2", "falls from 95.1 to 72.1",
-               "falls from 96.5 to 66.6", "falls from 96.9 to 53.7", "four of the five cross it inside the window"):
+               "85.6%, the score of Llama 2 7B at 4K", "All five start above 95%.",
+               "Four cross the threshold inside the window that they claim.",
+               *(f"{name} {scores[0]}, {scores[-1]}" for name, (_, _, scores) in TABLE3.items())):
     assert phrase in BODY, phrase
 inside = [n for n, (c, e, _) in TABLE3.items() if not e.startswith(">")]
-assert len(inside) == 4
+assert len(inside) == 4 and min(s[0] for _, _, s in TABLE3.values()) > 95
 
 SHORT = {"GradientAI/Llama3 (70B)": "Gradient Llama3 70B", "Llama3.1 (70B)": "Llama3.1 70B",
          "Qwen2 (72B)": "Qwen2 72B"}
