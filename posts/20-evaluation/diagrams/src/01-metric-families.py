@@ -13,11 +13,11 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("schema validators", "recall@N", "nDCG@5", "an intent classifier by its agreement with human labels, a prompt block with free-text output by a judge",
+for phrase in ("schema validators", "recall@N", "nDCG@5", "an intent classifier by its agreement with human labels", "a prompt block with free-text output by a judge",
                "citation validity", "Faithfulness", "Answer relevancy", "a judge over sampled transcripts",
                "fifty to a hundred outputs per release", "Thumbs up and down", "Refusal rate", "Cost per session",
-               "Absolute scoring", "Pairwise scoring", "A regression gate needs absolute scores",
-               "picks between two variants pairwise and guards the winner absolutely"):
+               "Absolute scoring", "Pairwise scoring", "A regression gate needs a number for each output",
+               "Choose between two variants pairwise, and guard the winner with absolute scores"):
     assert phrase in BODY, phrase
 
 ROWS = [

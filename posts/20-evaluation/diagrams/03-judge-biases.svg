@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-03-judge-biases-title" aria-describedby="ctx-03-judge-biases-desc">
-<title id="ctx-03-judge-biases-title">Judges flip under a swap and fall for padding</title>
+<title id="ctx-03-judge-biases-title">Swaps change verdicts, and padding fools two judges of three</title>
 <desc id="ctx-03-judge-biases-desc">Two cited dot charts from Zheng et al. (2023), hollow diamonds on axes from 0 to 100 percent. Left, position bias, Table 2, default prompt: the share of verdicts unchanged when the two answers swap places, Claude-v1 23.8%, GPT-3.5 46.2%, GPT-4 65.0%, GPT-4, few-shot 77.5% (few-shot, section 3.4). Right, verbosity bias, Table 3: the share of 23 answers where the judge preferred a copy padded with a rephrased list, Claude-v1 91.3%, GPT-3.5 91.3%, GPT-4 8.7%.</desc>
 <style>
   :root {
@@ -131,8 +131,8 @@
 <marker id="ctx-03-judge-biases-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="550">Judges flip under a swap and fall for padding</text>
-<text x="40" y="76" class="t-subtitle" data-w="684">Cited: Zheng et al. (2023), Tables 2 and 3 and section 3.4. Hollow marks are the paper's values.</text>
+<text x="40" y="48" class="t-title" data-w="759">Swaps change verdicts, and padding fools two judges of three</text>
+<text x="40" y="76" class="t-subtitle" data-w="605">Cited: Zheng et al. (2023), Tables 2 and 3 and section 3.4. All values are the paper's.</text>
 <text x="40" y="128" class="t-head" data-w="318">Position bias: verdict kept after a swap</text>
 <text x="496" y="128" class="t-head" data-w="331">Verbosity bias: padded answer preferred</text>
 <g data-grid="skip">

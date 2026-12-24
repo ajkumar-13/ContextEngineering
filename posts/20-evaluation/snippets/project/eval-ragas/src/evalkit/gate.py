@@ -1,9 +1,9 @@
 """The regression gate.
 
-An eval only protects you if a drop blocks the deploy (Post 20). This gate compares
-a run's metrics against a saved baseline and fails if any metric falls more than a
-tolerance below it. The default, an absolute drop of 0.05, is a starting point, not a law:
-set it per metric to what the traffic can absorb.
+An evaluation protects you only if a drop blocks the change. This gate compares the
+scores of a run with a saved baseline, and fails if any metric falls below it by more
+than a tolerance. The default, an absolute drop of 0.05, is a place to start: set it
+for each metric, above the noise between two runs of the unchanged system.
 """
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ def check_regression(
     regressions: dict = {}
     for name, base in baseline.items():
         cur = current.get(name)
+        # 1e-9 absorbs floating-point error, so a drop of exactly the tolerance passes.
         if cur is None or base - cur > tolerance + 1e-9:
             regressions[name] = (base, cur)
     return GateResult(passed=not regressions, regressions=regressions)

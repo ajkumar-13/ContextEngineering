@@ -1,8 +1,8 @@
 """Deterministic, offline evaluation metrics for a RAG system.
 
-These are the metrics computed without a model in the loop: the cheap,
-fast base of the eval pyramid (Post 20). The LLM-as-judge layer (``judge.py``)
-sits above them and needs a key.
+They need no model, so they are cheap and give the same score on every run. Whatever
+they cannot judge, such as faithfulness, goes to the judge in ``judge.py``, which
+needs a key.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 def recall_at_k(retrieved_ids: list, relevant_ids: set, k: int) -> float:
     """Fraction of the ground-truth relevant chunks that appear in the top-k retrieved."""
     if not relevant_ids:
-        return 1.0  # nothing to find; vacuously perfect
+        return 1.0  # nothing to find, so nothing was missed
     if k <= 0:
         raise ValueError("k must be positive")
     top = set(retrieved_ids[:k])

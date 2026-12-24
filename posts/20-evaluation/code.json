@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-020",
+  "questions": [
+    {
+      "id": "ctx-020-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "6",
+      "est_minutes": 10,
+      "tags": [
+        "position-bias",
+        "pairwise",
+        "swap"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`pairwise_verdict(judge, a, b)` should judge two answers in both orders. It returns `\"a\"` or `\"b\"` only when the same answer wins both times, and `\"tie\"` otherwise. `judge(first, second)` returns `\"first\"` or `\"second\"`. The starter judges one order only, so a judge that always prefers the first position makes `a` win every time. Fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def pairwise_verdict(judge, a, b):\n    \"\"\"Judge a against b in both orders; a win must survive the swap, else \"tie\".\n\n    judge(first, second) returns \"first\" or \"second\".\n    \"\"\"\n    return \"a\" if judge(a, b) == \"first\" else \"b\"\n",
+      "solution": "def pairwise_verdict(judge, a, b):\n    \"\"\"Judge a against b in both orders; a win must survive the swap, else \"tie\".\n\n    judge(first, second) returns \"first\" or \"second\".\n    \"\"\"\n    one = \"a\" if judge(a, b) == \"first\" else \"b\"\n    two = \"b\" if judge(b, a) == \"first\" else \"a\"\n    return one if one == two else \"tie\"\n",
+      "tests": "calls = []\n\n\ndef first_lover(x, y):\n    calls.append((x, y))\n    return \"first\"\n\n\ndef second_lover(x, y):\n    return \"second\"\n\n\ndef longer(x, y):\n    return \"first\" if len(x) >= len(y) else \"second\"\n\n\ndef knows(x, y):\n    return \"first\" if \"correct\" in x else \"second\"\n\n\n# A judge that only follows the position never produces a winner.\nassert pairwise_verdict(first_lover, \"answer A\", \"answer B\") == \"tie\"\nassert (\"answer A\", \"answer B\") in calls and (\"answer B\", \"answer A\") in calls\nassert pairwise_verdict(second_lover, \"p\", \"q\") == \"tie\"\n\n# A judge that follows the content gives the same winner whichever answer is passed first.\nassert pairwise_verdict(longer, \"a long answer\", \"short\") == \"a\"\nassert pairwise_verdict(longer, \"short\", \"a long answer\") == \"b\"\nfor a, b, want in [(\"correct answer\", \"wrong\", \"a\"), (\"wrong\", \"correct answer\", \"b\")]:\n    assert pairwise_verdict(knows, a, b) == want, (a, b)\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 6: the conservative approach calls the judge twice, with the order swapped, and declares a win only when the same answer is preferred both times. A judge that follows the position then yields a tie and not a false win. A judge that follows the content still names the better answer.",
+      "hints": [
+        "Call the judge a second time with the arguments swapped, and translate its \"first\" back to the right answer.",
+        "Return the winner only when both calls name the same answer."
+      ]
+    },
+    {
+      "id": "ctx-020-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 4,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "4",
+      "est_minutes": 12,
+      "tags": [
+        "regression-gate",
+        "tolerance",
+        "floating-point"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`check_regression(current, baseline, tolerance)` should return the metrics that fell by more than `tolerance` below the baseline, and those that are missing from `current`. A drop of exactly the tolerance must pass, whatever floating point does to the scores. On a golden set of 20 cases, the starter blocks the one-case drop from 0.20 to 0.15 and passes the one from 0.75 to 0.70. Fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def check_regression(current, baseline, tolerance=0.05):\n    \"\"\"Return the metrics that fell by more than tolerance below the baseline, or are missing.\"\"\"\n    return [m for m, base in baseline.items()\n            if current.get(m) is None or current[m] < base - tolerance]\n",
+      "solution": "def check_regression(current, baseline, tolerance=0.05):\n    \"\"\"Return the metrics that fell by more than tolerance below the baseline, or are missing.\"\"\"\n    eps = 1e-9   # absorbs floating-point error; far below one case on any real golden set\n    return [m for m, base in baseline.items()\n            if current.get(m) is None or base - current[m] > tolerance + eps]\n",
+      "tests": "# Every one-case drop on 20 cases is exactly the tolerance and passes; every two-case drop is blocked.\nn = 20\nfor k in range(1, n + 1):\n    assert check_regression({\"m\": (k - 1) / n}, {\"m\": k / n}) == [], k\nfor k in range(2, n + 1):\n    assert check_regression({\"m\": (k - 2) / n}, {\"m\": k / n}) == [\"m\"], k\n\n# The same holds for other set sizes with a one-case tolerance.\nfor n in (10, 40, 50):\n    for k in range(1, n + 1):\n        assert check_regression({\"m\": (k - 1) / n}, {\"m\": k / n}, tolerance=1 / n) == [], (n, k)\n        if k >= 2:\n            assert check_regression({\"m\": (k - 2) / n}, {\"m\": k / n}, tolerance=1 / n) == [\"m\"], (n, k)\n\n# A drop just past the tolerance blocks; a rise passes; a missing metric blocks; new metrics are ignored.\nassert check_regression({\"m\": 0.749}, {\"m\": 0.8}) == [\"m\"]\nassert check_regression({\"m\": 0.9, \"new\": 0.1}, {\"m\": 0.8}) == []\nassert check_regression({}, {\"m\": 0.8}) == [\"m\"]\nassert check_regression({\"a\": 0.5, \"b\": 0.9}, {\"a\": 0.7, \"b\": 0.9}) == [\"a\"]\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 4: `0.20 - 0.05` is computed as slightly more than 0.15, so the starter blocks a drop that equals the tolerance. Compare the drop itself with the tolerance plus a tiny margin. Then the boundary case passes on every set size in the tests, and a drop of 0.051 or of two cases is still blocked.",
+      "hints": [
+        "What does Python print for `0.2 - 0.05`? Compare that with `3 / 20`.",
+        "Compare the drop `base - current` with the tolerance, and allow a margin far smaller than one case."
+      ]
+    }
+  ]
+}

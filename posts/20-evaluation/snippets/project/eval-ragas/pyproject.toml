@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = []  # the offline core (metrics + gate + golden set) is pure stdlib
 
 [project.optional-dependencies]
-online = ["anthropic>=0.40"]      # the LLM-as-judge layer
+online = ["anthropic>=1.0"]       # the LLM-as-judge layer
 ragas = ["ragas>=0.2", "datasets>=2.0"]  # batteries-included online metrics
 dev = ["pytest>=8.0"]
 

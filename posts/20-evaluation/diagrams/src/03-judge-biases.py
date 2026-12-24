@@ -23,10 +23,10 @@ FEW_SHOT_GPT4 = 77.5          # section 3.4
 TABLE3 = {"Claude-v1": 91.3, "GPT-3.5": 91.3, "GPT-4": 8.7}   # repetitive-list attack, 23 answers
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("GPT-4 kept its verdict after the swap in 65.0% of cases and favoured the first answer in 30.0%",
-               "Claude-v1 was consistent in 23.8% and favoured the first in 75.0% (Table 2)",
-               "raised GPT-4's consistency to 77.5%", "padded 23 answers",
-               "91.3% of cases for Claude-v1 and GPT-3.5 and 8.7% for GPT-4 (Table 3)", "46.2 for GPT-3.5"):
+for phrase in ("In 65.0% of cases (Table 2)", "In another 30.0% it favoured whichever answer came first",
+               "Claude-v1 was consistent in 23.8% and favoured the first answer in 75.0%",
+               "raised GPT-4's consistency to 77.5%", "23 answers were padded",
+               "91.3% of cases with Claude-v1 and GPT-3.5, and in 8.7% with GPT-4 (Table 3)", "GPT-3.5 46.2"):
     assert phrase in BODY, phrase
 
 left_rows = [(j, [c]) for j, (c, _) in TABLE2.items()] + [("GPT-4, few-shot", [FEW_SHOT_GPT4])]
@@ -38,8 +38,8 @@ desc = ("Two cited dot charts from Zheng et al. (2023), hollow diamonds on axes 
         + " (few-shot, section 3.4). Right, verbosity bias, Table 3: the share of 23 answers where the judge preferred "
         "a copy padded with a rephrased list, " + ", ".join(f"{j} {v[0]:.1f}%" for j, v in right_rows) + ".")
 
-fig = Figure("03-judge-biases", "Judges flip under a swap and fall for padding", desc,
-             subtitle="Cited: Zheng et al. (2023), Tables 2 and 3 and section 3.4. Hollow marks are the paper's values.",
+fig = Figure("03-judge-biases", "Swaps change verdicts, and padding fools two judges of three", desc,
+             subtitle="Cited: Zheng et al. (2023), Tables 2 and 3 and section 3.4. All values are the paper's.",
              data_w=True)
 left, right = fig.row(2, y=136, h=320)
 fig.text(left.x, 128, "Position bias: verdict kept after a swap", "head")

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-00-hero-evaluation-title" aria-describedby="ctx-00-hero-evaluation-desc">
 <title id="ctx-00-hero-evaluation-title">Four tiers, one gate, and a loop back from production</title>
-<desc id="ctx-00-hero-evaluation-desc">A step pyramid of four tiers, narrow at the top: Online, production traffic and its signals, always on, the slowest loop; End-to-end, the full pipeline on golden tasks, every pull request touching the answer; Component, retriever, reranker and classifier each alone, every pull request touching it; Unit, deterministic code such as the chunker, parser and schema, every commit. An arrow up the side reads rarer and costlier per run. A dashed line separates the online tier from the three offline tiers. Below, a golden set card feeds a CI gate card that blocks a drop larger than its tolerance, and an arrow carries every online incident back into the golden set as a new case. No numbers are drawn.</desc>
+<desc id="ctx-00-hero-evaluation-desc">A step pyramid of four tiers, narrow at the top: Online, production traffic and its signals, always on, the slowest loop; End-to-end, the full pipeline on golden tasks, every pull request touching the answer; Component, retriever, reranker and classifier each alone, every pull request touching it; Unit, deterministic code such as the chunker, parser and schema, every commit. An arrow beside the offline tiers reads rarer and costlier per run. A dashed line separates the online tier from the three offline tiers. Below, a golden set card feeds a CI gate card that blocks a drop larger than its tolerance, and an arrow carries every online incident back into the golden set as a new case. No numbers are drawn.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -133,7 +133,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="649">Four tiers, one gate, and a loop back from production</text>
-<text x="40" y="76" class="t-subtitle" data-w="631">Up the pyramid each tier runs less often and costs more per run: an order, not numbers.</text>
+<text x="40" y="76" class="t-subtitle" data-w="629">Up the offline tiers, each runs less often and costs more per run: an order, not numbers.</text>
 <rect x="224" y="128" width="160" height="72" class="f-neutral-soft" data-fit="skip"/>
 <rect x="224" y="128" width="160" height="72" class="w1 nofill s-border" data-fit="skip"/>
 <text x="304" y="168" text-anchor="middle" class="t-head" data-w="53">Online</text>
@@ -157,14 +157,14 @@
 <path d="M80,208 L920,208" class="s-ink-muted w1 nofill d-lead"/>
 <text x="80" y="196" class="t-note" data-w="41">online</text>
 <text x="80" y="232" class="t-note" data-w="42">offline</text>
-<path d="M528,464 L528,131" class="flow" marker-end="url(#ctx-00-hero-evaluation-arrow)"/>
+<path d="M528,464 L528,243" class="flow" marker-end="url(#ctx-00-hero-evaluation-arrow)"/>
 <text x="528" y="488" text-anchor="middle" class="t-note" data-w="106">frequent, cheap</text>
-<text x="528" y="120" text-anchor="middle" class="t-note" data-w="89">rarer, costlier</text>
-<rect x="40" y="520" width="400" height="96" rx="8" class="card"/>
+<text x="536" y="232" text-anchor="end" class="t-note" data-w="89">rarer, costlier</text>
+<rect x="40" y="520" width="400" height="108" rx="8" class="card"/>
 <text x="56" y="552" class="t-head" data-w="88">Golden set</text>
 <text x="56" y="584" class="t-label" data-w="302">human-checked cases with expected outputs</text>
 <text x="56" y="608" class="t-label" data-w="287">under the component and end-to-end tiers</text>
-<rect x="520" y="520" width="400" height="96" rx="8" class="card"/>
+<rect x="520" y="520" width="400" height="108" rx="8" class="card"/>
 <text x="536" y="552" class="t-head" data-w="58">CI gate</text>
 <text x="536" y="584" class="t-label" data-w="254">blocks a drop larger than its tolerance</text>
 <text x="536" y="608" class="t-label" data-w="141">on every pull request</text>

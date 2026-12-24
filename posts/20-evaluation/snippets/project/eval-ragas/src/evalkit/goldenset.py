@@ -1,9 +1,8 @@
 """Load and run a golden set.
 
-A golden set is a small, fixed list of cases (question, ideal answer, and the ids
-of the chunks that should be retrieved) that is run on every change (post 20).
-This loader is dependency-free JSON; the runner is a pure function that scores a
-system's outputs against the set.
+A golden set is a small, fixed list of cases that is run on every change. Each case
+holds a question, the ideal answer, and the ids of the chunks that should be
+retrieved. ``score_run`` compares a system's outputs with the set.
 """
 from __future__ import annotations
 

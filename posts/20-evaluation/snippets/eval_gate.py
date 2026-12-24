@@ -1,9 +1,14 @@
-"""Post 20: the companion's regression gate (evalkit) run against post 11's toy RAG pipeline on a twenty-case golden set.
+"""What does a regression gate catch, and what slips past it?
 
-It imports evalkit from snippets/project/eval-ragas/src and loads post 11's toy pipeline (ragkit over a four-document
-corpus) from posts/11-rag-in-depth/snippets/toy_rag.py, with that script's own print silenced. No model, no network.
-The answer is a stand-in for a generator: the text of the top-ranked chunk. The numbers show the mechanism of
-the gate, not the size of any effect on a real corpus.
+A golden set of twenty questions scores the toy search pipeline of post 11. Then three changes try to pass the
+gate: one drops BM25, one drops the headers, the headings in front of the chunks, and one drops both.
+
+In the output, compare the first change's scores with the lines further down that list the cases which fell and
+rose. The mean of answer_match does not move, although four answers changed. The last line shows what floating
+point does to a tolerance that equals exactly one case.
+
+No model runs here. The text of the first chunk stands in for a generated answer. The numbers show how a gate
+works, and not how large such an effect is on real documents.
 """
 import contextlib
 import io
@@ -16,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parent / "project" / "eval-ragas" / "src"))
 from evalkit import DEFAULT_TOLERANCE, Case, check_regression, score_run  # noqa: E402
 
+# Post 11's script builds the corpus, the chunks and the rankers. We keep those and silence what it prints.
 with contextlib.redirect_stdout(io.StringIO()):
     RAG = runpy.run_path(str(ROOT / "posts" / "11-rag-in-depth" / "snippets" / "toy_rag.py"))
 chunks, bm25_bare, bm25_headed = RAG["chunks"], RAG["bm25_bare"], RAG["bm25_headed"]
@@ -33,19 +39,19 @@ ADDED = [  # ten more questions over the same corpus, each with a phrase only it
     ("Who should an escalated case be assigned to?", "not to a named person"),
     ("How long is order history kept after closing an account?", "kept for seven years"),
 ]
-# Each case is labelled by its phrase; the chunk ids are derived from the phrase on every run, so a chunker
-# change cannot leave the labels pointing at the wrong passage.
+# Each case is labelled by its answer phrase. The chunk ids are looked up from the phrase on every run, so a new
+# chunker cannot leave the labels pointing at the wrong passage.
 GOLDEN = [Case(f"g{n:02d}", q, phrase, [f"c{i:02d}" for i, c in enumerate(chunks) if phrase in c])
           for n, (q, phrase) in enumerate(RAG["GOLDEN"] + ADDED, start=1)]
 assert all(case.relevant_chunk_ids for case in GOLDEN)
 
 
-def baseline(q):  # post 11's pipeline: BM25 and the trigram ranker over headed chunks, fused by RRF
+def baseline(q):  # post 11's pipeline: both rankers over headed chunks, merged by reciprocal rank fusion
     lists = [[i for i, _ in bm25_headed.search(q, top_k=len(headed))], trigram_ranking(headed, q)]
     return [i for i, _ in rrf(lists, k=60)]
 
 
-def headers_dropped(q):  # the same fusion over bare chunks: a refactor that loses the contextual headers
+def headers_dropped(q):  # the same fusion over bare chunks: a refactor that loses the headers
     lists = [[i for i, _ in bm25_bare.search(q, top_k=len(chunks))], trigram_ranking(chunks, q)]
     return [i for i, _ in rrf(lists, k=60)]
 
@@ -54,7 +60,7 @@ def bm25_dropped(q):  # the trigram ranker alone over headed chunks: a change th
     return trigram_ranking(headed, q)
 
 
-def both_dropped(q):  # the trigram ranker alone over bare chunks: a change that loses BM25 and the headers
+def both_dropped(q):  # the trigram ranker alone over bare chunks: a change that loses both
     return trigram_ranking(chunks, q)
 
 
@@ -91,8 +97,8 @@ for name, system in [("BM25 dropped", bm25_dropped), ("headers dropped", headers
                 f"match {flips(per_case, saved_cases, 'answer_match')}")
 print("\n".join(lost))
 print(f"one case on {len(GOLDEN)} moves a score by {1 / len(GOLDEN):.3f}")
-# A drop of exactly one case sits on the tolerance: a naive comparison lets floating point decide which side,
-# while the companion's gate compares the drop with the tolerance plus 1e-9.
+# A drop of exactly one case sits on the tolerance. A simple comparison lets floating point decide on which side,
+# while check_regression compares the drop with the tolerance plus 1e-9.
 edge = [(b / len(GOLDEN), (b - 1) / len(GOLDEN)) for b in range(1, len(GOLDEN) + 1)]
 naive = [f"{b:.2f}" for b, c in edge if c < b - DEFAULT_TOLERANCE]
 gated = [f"{b:.2f}" for b, c in edge if not check_regression({"m": c}, {"m": b}).passed]

@@ -18,8 +18,8 @@
         "unit-tier"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A test checks that the prompt assembler always places the user instruction last in the request body. It calls no model. Where does this check belong in the evaluation pyramid, and how often should it run?",
+      "updated": "2026-12-23",
+      "prompt": "A test checks that the function which trims the chat history never returns more tokens than its budget. The function counts tokens and cuts, and calls no model. Where does this check belong in the evaluation pyramid, and how often should it run?",
       "select": "single",
       "options": [
         {
@@ -30,7 +30,7 @@
         },
         {
           "key": "b",
-          "text": "The component tier, on each pull request touching the assembler.",
+          "text": "The component tier, on each pull request touching the function.",
           "correct": false,
           "feedback": "The component tier scores pieces that use a model or rank for one. Code that calls no model is a unit test."
         },
@@ -47,7 +47,7 @@
           "feedback": "Online signals arrive after users have met the bug. A deterministic check belongs before the merge."
         }
       ],
-      "explanation": "Section 2 puts the deterministic code around the model (chunkers, parsers, schema validators, the prompt assembler) in the unit tier, run on every commit. Higher tiers exist for what a deterministic test cannot judge, and they run less often because each case costs more.",
+      "explanation": "Section 2 puts the deterministic code around the model in the unit tier, run on every commit. Trimming to a budget is such code: the same input always gives the same output. Higher tiers exist for what a deterministic test cannot judge, and they run less often because each case costs more.",
       "hints": [
         "Ask whether the check needs a model, a ranking or real traffic to give its verdict."
       ]
@@ -167,7 +167,7 @@
         "reference"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-23",
       "prompt": "An evaluation set holds questions, the pipeline's retrieved contexts and its responses, but no reference answers, reference contexts or reference ids. Which of the four Ragas metrics cannot be computed on it?",
       "select": "single",
       "options": [
@@ -187,7 +187,7 @@
           "key": "c",
           "text": "Context precision",
           "correct": false,
-          "feedback": "Context precision has a reference-free variant that judges relevance against the response instead of a reference answer."
+          "feedback": "Context precision has a variant without a reference, context utilisation, that compares each chunk with the response."
         },
         {
           "key": "d",
@@ -316,8 +316,8 @@
         "answer-match"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "A golden set has 20 cases. The saved baseline scores `answer_match` 0.75. After a change, 13 of the 20 cases match. Give the drop in `answer_match` and the net number of cases lost.",
+      "updated": "2026-12-23",
+      "prompt": "A golden set has 30 cases. The saved baseline scores `answer_match` 0.90. After a change, 24 of the 30 cases match. Give the drop in `answer_match` and the net number of cases lost.",
       "answer": {
         "parts": [
           {
@@ -328,14 +328,14 @@
           },
           {
             "label": "net cases lost",
-            "value": 2,
+            "value": 3,
             "tolerance": 0,
             "unit": "cases"
           }
         ]
       },
-      "precision_note": "0.75 - 13/20 = 0.75 - 0.65 = 0.10; one case on 20 moves the mean by 1/20 = 0.05, so 0.10 is two cases. The baseline 0.75 is 15 of 20.",
-      "explanation": "Section 4: on 20 cases each case moves `answer_match` by 0.05. The baseline 0.75 is 15 matching cases, the change leaves 13, so the mean falls by 0.10, two net cases, and the companion's gate at a tolerance of 0.05 blocks it.",
+      "precision_note": "0.90 - 24/30 = 0.90 - 0.80 = 0.10; one case on 30 moves the mean by 1/30 = 0.0333, so 0.10 is three cases. The baseline 0.90 is 27 of 30.",
+      "explanation": "Section 4: the baseline 0.90 is 27 matching cases out of 30. The change leaves 24, so the mean falls by 0.10, three net cases, and a gate with a tolerance of 0.05 blocks it. Net means losses minus gains: more than three cases may have broken.",
       "hints": [
         "Turn the baseline score into a count of matching cases first."
       ]
@@ -430,7 +430,7 @@
       "outcomes": [
         "o2"
       ],
-      "section": "10",
+      "section": "4",
       "est_minutes": 4,
       "tags": [
         "tolerance",
@@ -438,7 +438,7 @@
         "golden-set-size"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-23",
       "prompt": "A golden set has 40 cases. Following the advice to set a gate's tolerance between multiples of $1/n$, so that no drop lands exactly on the boundary, give the change in a mean score caused by one case, and the tolerance halfway between a one-case drop and a two-case drop.",
       "answer": {
         "parts": [
@@ -457,70 +457,10 @@
         ]
       },
       "precision_note": "1/40 = 0.025; halfway between 0.025 and 0.050 is 0.0375 (1.5 cases). Copying the twenty-case value 0.075 would let a two-case drop (0.05) through.",
-      "explanation": "Section 10: with a tolerance equal to a whole number of cases, a drop of exactly that many cases sits on the boundary and floating point decides it. A tolerance of 1.5 cases, here 0.0375, passes any one-case drop and blocks any drop of two or more, with no rounding in play.",
+      "explanation": "Section 4: with a tolerance equal to a whole number of cases, a drop of exactly that many cases sits on the boundary and floating point decides it. A tolerance of 1.5 cases, here 0.0375, passes any one-case drop and blocks any drop of two or more, with no rounding in play.",
       "hints": [
         "One case moves the mean by $1/n$.",
         "Take the midpoint of one and two cases' worth."
-      ]
-    },
-    {
-      "id": "ctx-020-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "6",
-      "est_minutes": 10,
-      "tags": [
-        "position-bias",
-        "pairwise",
-        "swap"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "`pairwise_verdict(judge, a, b)` should apply the conservative swap protocol: judge the two answers in both orders and return `\"a\"` or `\"b\"` only when the same answer wins both, and `\"tie\"` otherwise. `judge(first, second)` returns `\"first\"` or `\"second\"`. The starter judges one order only, so a judge that always prefers the first position makes `a` win every time. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def pairwise_verdict(judge, a, b):\n    \"\"\"Judge a against b in both orders; a win must survive the swap, else \"tie\".\n\n    judge(first, second) returns \"first\" or \"second\".\n    \"\"\"\n    return \"a\" if judge(a, b) == \"first\" else \"b\"\n",
-      "solution": "def pairwise_verdict(judge, a, b):\n    \"\"\"Judge a against b in both orders; a win must survive the swap, else \"tie\".\n\n    judge(first, second) returns \"first\" or \"second\".\n    \"\"\"\n    one = \"a\" if judge(a, b) == \"first\" else \"b\"\n    two = \"b\" if judge(b, a) == \"first\" else \"a\"\n    return one if one == two else \"tie\"\n",
-      "tests": "calls = []\n\n\ndef first_lover(x, y):\n    calls.append((x, y))\n    return \"first\"\n\n\ndef second_lover(x, y):\n    return \"second\"\n\n\ndef longer(x, y):\n    return \"first\" if len(x) >= len(y) else \"second\"\n\n\ndef knows(x, y):\n    return \"first\" if \"correct\" in x else \"second\"\n\n\n# A judge that only follows the position never produces a winner.\nassert pairwise_verdict(first_lover, \"answer A\", \"answer B\") == \"tie\"\nassert (\"answer A\", \"answer B\") in calls and (\"answer B\", \"answer A\") in calls\nassert pairwise_verdict(second_lover, \"p\", \"q\") == \"tie\"\n\n# A judge that follows the content gives the same winner whichever answer is passed first.\nassert pairwise_verdict(longer, \"a long answer\", \"short\") == \"a\"\nassert pairwise_verdict(longer, \"short\", \"a long answer\") == \"b\"\nfor a, b, want in [(\"correct answer\", \"wrong\", \"a\"), (\"wrong\", \"correct answer\", \"b\")]:\n    assert pairwise_verdict(knows, a, b) == want, (a, b)\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 6: the paper's conservative approach calls the judge twice with the order swapped and declares a win only when the same answer is preferred both times. A judge whose verdict follows the position then yields a tie instead of a false win, while a judge that follows the content still names the better answer.",
-      "hints": [
-        "Call the judge a second time with the arguments swapped, and translate its \"first\" back to the right answer.",
-        "Return the winner only when both calls name the same answer."
-      ]
-    },
-    {
-      "id": "ctx-020-q12",
-      "type": "code",
-      "track": "run",
-      "difficulty": 4,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "10",
-      "est_minutes": 12,
-      "tags": [
-        "regression-gate",
-        "tolerance",
-        "floating-point"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "`check_regression(current, baseline, tolerance)` should return the metrics whose score fell by more than `tolerance` below the baseline, or that are missing from `current`. A drop of exactly the tolerance must pass whatever the floating-point rounding of the scores. On a 20-case golden set the starter blocks the one-case drop from 0.20 to 0.15 while it passes the one from 0.75 to 0.70. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def check_regression(current, baseline, tolerance=0.05):\n    \"\"\"Return the metrics that fell by more than tolerance below the baseline, or are missing.\"\"\"\n    return [m for m, base in baseline.items()\n            if current.get(m) is None or current[m] < base - tolerance]\n",
-      "solution": "def check_regression(current, baseline, tolerance=0.05):\n    \"\"\"Return the metrics that fell by more than tolerance below the baseline, or are missing.\"\"\"\n    eps = 1e-9   # absorbs floating-point error; far below one case on any real golden set\n    return [m for m, base in baseline.items()\n            if current.get(m) is None or base - current[m] > tolerance + eps]\n",
-      "tests": "# Every one-case drop on 20 cases is exactly the tolerance and passes; every two-case drop is blocked.\nn = 20\nfor k in range(1, n + 1):\n    assert check_regression({\"m\": (k - 1) / n}, {\"m\": k / n}) == [], k\nfor k in range(2, n + 1):\n    assert check_regression({\"m\": (k - 2) / n}, {\"m\": k / n}) == [\"m\"], k\n\n# The same holds for other set sizes with a one-case tolerance.\nfor n in (10, 40, 50):\n    for k in range(1, n + 1):\n        assert check_regression({\"m\": (k - 1) / n}, {\"m\": k / n}, tolerance=1 / n) == [], (n, k)\n        if k >= 2:\n            assert check_regression({\"m\": (k - 2) / n}, {\"m\": k / n}, tolerance=1 / n) == [\"m\"], (n, k)\n\n# A drop just past the tolerance blocks; a rise passes; a missing metric blocks; new metrics are ignored.\nassert check_regression({\"m\": 0.749}, {\"m\": 0.8}) == [\"m\"]\nassert check_regression({\"m\": 0.9, \"new\": 0.1}, {\"m\": 0.8}) == []\nassert check_regression({}, {\"m\": 0.8}) == [\"m\"]\nassert check_regression({\"a\": 0.5, \"b\": 0.9}, {\"a\": 0.7, \"b\": 0.9}) == [\"a\"]\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 10: `0.20 - 0.05` is computed as slightly more than 0.15, so the strict comparison blocks a drop that equals the tolerance. Comparing the drop itself with the tolerance plus a tiny margin makes the boundary case pass on every set size, while a drop of 0.051 or two cases still blocks.",
-      "hints": [
-        "Print `0.2 - 0.05` and compare it with `3 / 20`.",
-        "Compare the drop `base - current` with the tolerance, and allow a margin far smaller than one case."
       ]
     },
     {
@@ -538,7 +478,7 @@
         "ci"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
+      "updated": "2026-12-23",
       "prompt": "Put the steps of a regression gate in order, from the scoring of the main branch after its last merge to the decision on a new pull request.",
       "answer": [
         "c",
@@ -554,7 +494,7 @@
         },
         {
           "key": "b",
-          "text": "Exit non-zero if any metric fell by more than its tolerance, so the pull request cannot merge"
+          "text": "Exit non-zero if any metric fell by more than its tolerance, so that the required check fails"
         },
         {
           "key": "c",
@@ -660,17 +600,17 @@
         "flipped-cases"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "In the snippet's run, the change that drops the BM25 half passes the gate with `answer_match` unchanged at 0.750, yet `answer_match` fell on two cases. In one sentence, how can both be true?",
+      "updated": "2026-12-23",
+      "prompt": "A team shortens its system prompt. On 60 golden cases the mean faithfulness stays at exactly 0.85, so the gate passes. Yet three answers that were faithful before are now unfaithful. In one sentence, how can both be true?",
       "answer": {
-        "model": "Because two other cases started to match, so the two gains cancel the two losses and the mean is unchanged.",
+        "model": "Three other answers became faithful, so the gains cancel the losses and the mean is unchanged.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|unclear)\\b)(?![\\s\\S]*\\b(no|none of the|not any|never|nothing)\\s+(other\\s+|more\\s+)?(cases?|questions?|ones?)\\b[^.;]{0,25}(improv|rose|rise|gain|fix|went up|got better|match))(?=[\\s\\S]*(\\b(others?|two|2|different|another|remaining|separate|g\\d\\d|cases?|questions?)\\b[^.;]{0,50}\\b(improv\\w*|rose|rises|risen|rising|gain\\w*|fix\\w*|went up|go(es)? up|got better|get better|flipped up|now match\\w*|started match\\w*|began match\\w*|newly match\\w*)|\\b(improv\\w*|rose|rises|risen|rising|gain\\w*|fix\\w*|went up|go(es)? up|got better|get better|flipped up|now match\\w*|started match\\w*|began match\\w*|newly match\\w*)\\b[^.;]{0,40}\\b(others?|two|2|different|another|elsewhere|g\\d\\d)\\b|\\b(cancel\\w*|offset\\w*|balanc\\w*|compensat\\w*|even(s|ed)? out|net(ted)? out|zero net|net (zero|0)|net (change|effect) (is |was |of )?(zero|0|nothing))\\b(?=[\\s\\S]*\\b(gain\\w*|rose|rise[sn]?|improv\\w*|better|fix\\w*|(?<!each )others?|elsewhere)\\b)|\\b(gain\\w*|rose|rise[sn]?|improv\\w*|better|fix\\w*|(?<!each )others?|elsewhere)\\b[\\s\\S]*\\b(cancel\\w*|offset\\w*|balanc\\w*|compensat\\w*|even(s|ed)? out|net(ted)? out|zero net|net (zero|0)|net (change|effect) (is |was |of )?(zero|0|nothing))\\b))(?=(\\S+\\s+){5,}\\S)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(not sure|no idea|unclear|i guess)\\b)(?![\\s\\S]*\\b(no|none|not any|never|nothing)\\b[^.;,]{0,40}\\b(improv|rose|gain|fix|better|faithful|pass|correct))(?![\\s\\S]*\\b(round\\w*|too small|tolerance|noise)\\b)(?=[\\s\\S]*(\\b(others?|another|different|three|3|elsewhere|as many|equal number|same number)\\b[^.;]{0,90}\\b(improv\\w*|rose|gain\\w*|fix\\w*|repaired|recovered|better|went up|now (match|pass)\\w*|(now|became|become|turned|are|is|were|got|flipped to|newly) (now )?(faithful|right|correct|good|supported)|pass(ed|es|ing)? now|start\\w* (to pass|passing|to be faithful)|(from |un\\w+ to )faithful)\\b|\\b(improv\\w*|rose|gain\\w*|fix\\w*|repaired|recovered|better|went up|now (match|pass)\\w*|(now|became|become|turned|are|is|were|got|flipped to|newly) (now )?(faithful|right|correct|good|supported)|pass(ed|es|ing)? now|start\\w* (to pass|passing|to be faithful)|(from |un\\w+ to )faithful)\\b[^.;]{0,60}\\b(others?|elsewhere|three|3|as many|cancel\\w*|offset\\w*|balanc\\w*|compensat\\w*|make up|made up)\\b|\\b(cancel\\w*|offset\\w*|balanc\\w*|compensat\\w*)\\b[^.;]{0,60}\\b(others?|gain\\w*|improve\\w*|elsewhere)\\b))(?=(\\S+\\s+){4,}\\S)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Section 4: the per-case lines show `answer_match` fell on g02 and g07 and rose on g04 and g05. The gains and losses cancel, so the mean holds and the gate passes; only reading the flipped cases shows that two questions broke.",
+      "explanation": "Section 4: a mean does not move when gains and losses cancel. If each answer scores 0 or 1, three others must have become faithful. Only reading the flipped cases shows that three answers broke.",
       "hints": [
-        "The mean is a sum divided by 20. What else could keep the sum the same?"
+        "The mean is a sum divided by 60. What else could keep the sum the same?"
       ]
     },
     {
@@ -688,18 +628,18 @@
         "caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-13",
-      "prompt": "When the noise floor of a judge-scored metric is measured by rerunning the unchanged suite several times, why must the harness's response cache be switched off? Answer in one sentence.",
+      "updated": "2026-12-23",
+      "prompt": "A team runs its unchanged suite five times, finds a noise floor of exactly zero for its judged faithfulness, and sets the tolerance to 0.01. The week after, pull requests that change nothing fail the gate at random. In one sentence, what most likely went wrong when the floor was measured?",
       "answer": {
-        "model": "Because with the cache on every rerun returns the same stored responses and verdicts, so the runs are identical and the measured spread is zero instead of the real run-to-run variation.",
+        "model": "The response cache was still on, so four of the five runs returned the stored verdicts of the first one and measured no variation at all.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|unclear)\\b)(?![\\s\\S]*\\b(cache|caching)\\b[^.;]{0,30}\\b(does not|doesn'?t|has no|won'?t|will not|cannot|can'?t)\\b[^.;]{0,20}\\b(affect|change|matter|influence)\\w*)(?![\\s\\S]*\\b(cache|caching)\\s+(is\\s+|was\\s+)?(off|disabled|switched off|turned off)\\b[^.;]{0,30}\\b(same|identical|zero)\\b)(?![\\s\\S]*\\bwithout\\s+(the\\s+|a\\s+)?(cache|caching)\\b[^.;]{0,30}\\b(same|identical|zero)\\b)(?=[\\s\\S]*(\\b(same|identical|stored|cached|saved|previous|earlier|first)\\b[^.;]{0,40}\\b(answers?|responses?|verdicts?|outputs?|scores?|results?|calls?|judgements?|judgments?)\\b|\\b(answers?|responses?|verdicts?|outputs?|scores?|results?|judgements?|judgments?)\\b[^.;]{0,40}\\b(same|identical|repeat\\w*|reused|replayed|cached|stored|never change|do not change|don'?t change)\\b|\\b(zero|no|0)\\b[^.;]{0,25}\\b(spread|variance|variation|noise|difference)\\b|\\b(spread|variance|variation|noise floor|noise)\\b[^.;]{0,40}\\b(zero|0|nothing|disappear\\w*|vanish\\w*|hidden|hides?|masked|underestimat\\w*|artificially low|too low)\\b))(?=(\\S+\\s+){5,}\\S)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(not sure|no idea|unclear|i guess)\\b)(?![\\s\\S]*\\b(cache|caching) (was|were|had been) (already )?(off|disabled|empty|switched off|turned off)\\b)(?![\\s\\S]*(?<!not )\\b(with|had) the cache (switched |turned )?(off|disabled)\\b)(?![\\s\\S]*\\b(cache|caching) (does not|doesn'?t|did not|didn'?t|is not|isn'?t|was not|wasn'?t) (the |to )?(matter|cause|reason|blame|play|on)\\b)(?![\\s\\S]*\\b(prompt cach|(verdicts?|results?) (were|was) (not|never) (cached|stored)))(?=[\\s\\S]*(\\b(cache|cached|caching|replay\\w*|re-?used?|memoi[sz]ed)\\b|\\b(stored|saved)\\b[^.;]{0,30}\\b(verdicts?|outputs?|results?|answers?|repl(y|ies)|responses?|scores?|judgements?)\\b))(?=(\\S+\\s+){4,}\\S)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Sections 4 and 5: the cache keys calls by prompt, model and parameters, so an unchanged suite gets the stored outputs back. Every rerun then gives the same scores, the floor reads as zero, and a tolerance set from it makes real reruns fail at random (section 10).",
+      "explanation": "Sections 4 and 5: the cache finds a call by its prompt, model and parameters. An unchanged suite makes the same calls, so it gets the stored outputs back, and the measured floor is zero. Later runs ask the judge afresh, and its real spread exceeds 0.01. Switch the cache off to measure the floor.",
       "hints": [
-        "What does a cached call return the second time it is made?",
-        "If every rerun gives the same scores, what spread does the measurement show?"
+        "Did the judge really see each answer five times?",
+        "Think of what the harness does to keep a repeated call from costing money."
       ]
     },
     {

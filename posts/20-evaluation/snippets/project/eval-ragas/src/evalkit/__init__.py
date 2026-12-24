@@ -1,17 +1,15 @@
-"""evalkit: a small, honest evaluation harness for RAG.
+"""evalkit: a small evaluation harness for retrieval-augmented generation (RAG).
 
-Companion code for Post 20 (Evaluation). It mirrors the eval pyramid:
-
-    Offline base (pure, unit-tested):
-        metrics    : recall@k, answer_match
+    Offline, with tests:
+        metrics    : recall@k and answer_match
         goldenset  : load a JSON golden set and score a run against it
-        gate       : the regression gate that blocks a deploy on a drop
+        gate       : the regression gate that blocks a change when a score drops
 
-    Online top (needs a key; imported lazily):
-        judge      : LLM-as-judge for faithfulness, with bias mitigations noted
+    Needs a key, and is imported only when you use it:
+        judge      : an LLM judge for faithfulness
 
-``ragas`` is the batteries-included alternative for the online metrics; this keeps
-the core dependency-free so the whole gate runs in CI without a key.
+The core needs no other library, so the gate runs in continuous integration (CI) without a key.
+Ragas is the ready-made alternative for metrics that need a judge.
 """
 from __future__ import annotations
 
