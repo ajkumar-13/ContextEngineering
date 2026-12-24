@@ -1,0 +1,15 @@
+id: ctx-c04
+slug: good-luck-walter
+title: "Case: good luck, Walter"
+summary: "Two days before a city marathon, its assistant calls hundreds of runners Walter. You choose the checks, read what comes back, and decide how the assistant may answer on the day of the race."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part IV - Production-grade practice"
+after_post: ctx-025
+level: intermediate
+reading_time: 11
+tags: [observability, privacy, evaluation, guardrails, debugging, mystery-case]
+hero: diagrams/01-from-the-question-to-the-phone.svg
+prerequisites: [ctx-020, ctx-021, ctx-022, ctx-023, ctx-024, ctx-025]

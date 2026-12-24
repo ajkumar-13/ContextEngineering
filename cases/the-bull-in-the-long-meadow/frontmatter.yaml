@@ -1,0 +1,15 @@
+id: ctx-c01
+slug: the-bull-in-the-long-meadow
+title: "Case: the bull in the Long Meadow"
+summary: "The assistant of a balloon company sends a birthday party to a field that nobody has used for months. You choose the checks, read what comes back, and decide what it may tell the guests on Sunday."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part I - Foundations"
+after_post: ctx-006
+level: intermediate
+reading_time: 12
+tags: [context-window, token-budget, prompt-caching, debugging, mystery-case]
+hero: diagrams/01-from-the-sheet-to-the-guests.svg
+prerequisites: [ctx-002, ctx-003, ctx-004, ctx-005, ctx-006]

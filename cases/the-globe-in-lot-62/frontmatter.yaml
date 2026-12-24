@@ -1,0 +1,15 @@
+id: ctx-c03
+slug: the-globe-in-lot-62
+title: "Case: the globe in lot 62"
+summary: "The assistant of an auction house tells a bidder that an old globe has no damage, and a porter finds some. You choose the checks, read what comes back, and decide how a bidder learns what condition a thing is in."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part III - Layers in depth"
+after_post: ctx-019
+level: intermediate
+reading_time: 11
+tags: [memory, vision, tool-design, system-prompt, debugging, mystery-case]
+hero: diagrams/01-what-can-reach-the-answer.svg
+prerequisites: [ctx-014, ctx-015, ctx-016, ctx-017, ctx-018, ctx-019]

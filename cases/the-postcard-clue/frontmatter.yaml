@@ -1,0 +1,15 @@
+id: ctx-c05
+slug: the-postcard-clue
+title: "Case: the postcard clue"
+summary: "A puzzle magazine asks for one word, and 175 readers send in the same wrong one. You choose the checks, cross out the suspects, and decide what has to change before the next clue."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part V - Workflow and builds"
+after_post: ctx-030
+level: intermediate
+reading_time: 11
+tags: [agents, approvals, tool-design, rag, debugging, mystery-case]
+hero: diagrams/01-from-the-clue-to-the-entry.svg
+prerequisites: [ctx-026, ctx-027, ctx-028, ctx-029, ctx-030]

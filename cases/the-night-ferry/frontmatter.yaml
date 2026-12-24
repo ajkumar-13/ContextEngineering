@@ -1,0 +1,15 @@
+id: ctx-c02
+slug: the-night-ferry
+title: "Case: the night ferry"
+summary: "A perfume comes out of the vat with more than twice the smoke oil that its card asks for, and nobody ever wrote that amount down. You follow one number back through the workshop's assistant, and decide how sheets are written from now on."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+kind: case
+part: "Part II - The WSCI operating system"
+after_post: ctx-013
+level: intermediate
+reading_time: 12
+tags: [wsci, retrieval, provenance, sub-agents, debugging, mystery-case]
+hero: diagrams/01-from-the-archive-to-the-bench.svg
+prerequisites: [ctx-007, ctx-008, ctx-009, ctx-010, ctx-011, ctx-012, ctx-013]
