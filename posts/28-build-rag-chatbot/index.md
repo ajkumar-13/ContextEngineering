@@ -1,6 +1,6 @@
 # 28 - Build #1: RAG chatbot from scratch
 
-> **TL;DR.** A chatbot for retrieval-augmented generation (RAG) fits into 381 lines of Python, and almost every function in it comes from an earlier post. In this post we read that program from the first file to its evaluation. It cites its sources, and its tests pass. It can also give a confident, neatly cited and wrong answer, and we look for the lines that let it.
+> **TL;DR.** A chatbot for retrieval-augmented generation (RAG) fits into 424 lines of Python, and almost every function in it comes from an earlier post. In this post we read that program from the first file to its evaluation. It cites its sources, and its tests pass. It can also give a confident, neatly cited and wrong answer, and we look for the lines that let it.
 
 ![Three lanes. Offline, the rag.ingest module: corpus files, chunk, header, embed, Chroma. Online, answer(): dense and BM25 candidates, fused to top-50, re-ranked to top-5, packed, generated. Evaluation: fixtures, eval.py, four Ragas means, then a dashed gate that the build does not have.](diagrams/00-hero-build-rag-chatbot.svg)
 
@@ -17,7 +17,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **The header model never sees the document.** So Anthropic's published gains for contextual retrieval do not carry over to this build.
 - **A key under another name switches the re-ranker off,** and nothing reports it.
 - **The evaluation measures and never decides.** It has three questions, one of them answerable without any retrieval, and no gate.
-- **None of this breaks a demo or a test.** We found each gap by reading the code against the post that it implements.
+- **None of this breaks a demo or a test.**
 
 **Have ten minutes?** Read [Section 3](#3-ingestion-chunks-headers-and-an-index-that-skips) for the index, [Section 7](#7-evaluation-four-ragas-metrics-and-the-missing-gate) for the evaluation, and [the case file](#case-file-the-week-before-the-orchestra) to repair the bot yourself.
 
@@ -45,7 +45,7 @@ A small violin workshop, which we invented, has put our chatbot on its website. 
 
 The maker opens the page about hire to see who wrote that. The sentence isn't there. It was taken out in June, when the page was rewritten and ingested again.
 
-Nothing crashed, and all five tests of the program pass. So let's read it, and ask of each function which post it implements and where it falls short. The parts:
+Nothing crashed, and all 22 tests pass. So let's read it, and ask of each function which post it implements and where it falls short. The parts:
 
 - sentence-aware chunks with overlap, and a model-written header for each ([post 11](ctx-011), Section 2);
 - two searches, one by meaning (**dense**) and one by words (**BM25**, Best Matching 25), merged by reciprocal rank fusion, or **RRF** ([post 09](ctx-009), Section 3);
@@ -54,7 +54,7 @@ Nothing crashed, and all five tests of the program pass. So let's read it, and a
 - a system prompt in blocks ([post 14](ctx-014), Section 2);
 - an evaluation with four Ragas metrics ([post 20](ctx-020), Section 5).
 
-It serves one user, one question at a time. Streaming, logins and fine-tuning are out of scope. Conversation, memory and GraphRAG wait until Section 9.
+It serves one user, one question at a time. Streaming, logins and fine-tuning are out of scope.
 
 ---
 
@@ -66,15 +66,15 @@ The hero figure shows three lanes. **Offline**, the `rag.ingest` module cuts eac
 rag-chatbot/
   data/corpus/       hire.md, repairs.md
   prompts/           system.md, chunk_header.md
-  src/rag/           381 lines of Python
-    ingest.py   120  chunk, contextual_header, ingest_path
-    retrieve.py  97  hybrid, rrf_merge, rerank, retrieve
-    eval.py      48  run: the four Ragas metrics
+  src/rag/           424 lines of Python
+    ingest.py   140  chunk, contextual_header, ingest_path
+    retrieve.py 106  hybrid, rrf_merge, rerank, retrieve
+    eval.py      58  run: the four Ragas metrics
     llm.py       47  small_llm (headers), chat_llm (answers)
-    chat.py      39  answer, and a prompt loop
+    chat.py      43  answer, and a prompt loop
     prompt.py    24  pack
     __init__.py   6  loads the keys from .env
-  tests/             fixtures.json, test_chunker.py, test_retriever.py
+  tests/             fixtures.json, and five files of tests
 ```
 
 All of it is in the [code panel](codebox). The five models are hosted, and an environment variable can replace each one. The evaluation also uses OpenAI's `text-embedding-3-small`, a name fixed in `eval.py`.
@@ -102,7 +102,7 @@ The project file declares `anthropic`, `voyageai`, `cohere`, `chromadb`, `rank-b
 
 ### Chunks
 
-`chunk` groups whole sentences until the next one would pass a target, and starts each new chunk with the tail of the last. That is [post 11](ctx-011)'s sentence-aware splitter, with `CHUNK_TARGET = 500` and `CHUNK_OVERLAP = 80`.
+`chunk` groups whole sentences until the next one would pass a target, and starts each new chunk with the tail of the last, if it fits. That is [post 11](ctx-011)'s splitter, with `CHUNK_TARGET = 500` and `CHUNK_OVERLAP = 80`.
 
 <details>
 <summary>Show the splitter</summary>
@@ -120,10 +120,11 @@ def chunk(text: str) -> list[str]:
             overlap: list[str] = []
             tail_len = 0
             for t in reversed(current):
-                tail_len += len(t.split())
+                t_len = len(t.split())
+                if tail_len >= CHUNK_OVERLAP or tail_len + t_len + s_len > CHUNK_TARGET:
+                    break    # enough overlap, or no room for more
                 overlap.insert(0, t)
-                if tail_len >= CHUNK_OVERLAP:
-                    break
+                tail_len += t_len
             current, current_len = overlap, tail_len
         current.append(s)
         current_len += s_len
@@ -134,7 +135,7 @@ def chunk(text: str) -> list[str]:
 
 </details>
 
-The 1,200 words of its test become chunks of 498, 498 and 366 words, each repeating the last 81 words of the one before. The workshop's two pages have 86 words each and make one chunk each.
+The 1,200 words of its test become chunks of 498, 498 and 366 words, each repeating the last 81 of the one before. A long list without full stops is cut at its line breaks. The workshop's two pages have 86 words each and make one chunk each.
 
 > **Watch out.** Those constants count words, because `chunk` measures with `len(s.split())`. Our pages take 1.30 tokens per word in OpenAI's `o200k_base` encoding, so 500 such words are about 650 tokens. At the 0.55 words per token that Anthropic gives for Claude ([post 04](ctx-004)), they would be about 900. Post 11 starts at 400 to 600 tokens. Put the unit into the name of a constant.
 
@@ -183,7 +184,7 @@ The id has a second blind spot: the embedding model is not in it. Change `RAG_EM
 
 ## 4. Retrieval: hybrid candidates, fusion and re-ranking
 
-**Candidates.** `hybrid` in [`retrieve.py`](codebox) embeds the question and takes the 50 nearest chunks from Chroma. For BM25 it reads every stored chunk once, at the first question, and keeps the texts and their word index for as long as the process runs. BM25 adds its own top 50. The text of each hit, too, comes from this kept copy.
+**Candidates.** `hybrid` in [`retrieve.py`](codebox) embeds the question and takes the 50 nearest chunks from Chroma. For BM25 it reads every stored chunk once, at the first question, and keeps the texts and their word index for as long as the process runs. BM25 adds up to 50 chunks that share a word with the question. Each hit's text, too, comes from this copy.
 
 **Fusion.** `rrf_merge` joins the two rankings.
 
@@ -216,7 +217,7 @@ This is [post 09](ctx-009)'s RRF with one difference. `enumerate` counts from 0,
 
 **B.** A re-ranker judges how well a text fits the question, and the old sentence answers it almost word for word. Nothing in either text says which rule is in force, so A asks for something that the model cannot see.
 
-We tried the pair on a small open re-ranker, `ms-marco-MiniLM-L-6-v2`, and not on Cohere's model. The old text won. With a question that said "has outgrown", like the new text, the new one won. In this test the wording decided, and not the date.
+We tried the pair on a small open re-ranker, `ms-marco-MiniLM-L-6-v2`, and not on Cohere's model. The old text won. With a question that said "has outgrown", like the new text, the new one won.
 
 Our index has only three chunks, so both versions should be packed, and the system prompt of Section 5 asks the model to report such a conflict. Why the father still read only one of them is a question for the case file. With more pages, the new version can also miss the top five.
 
@@ -375,7 +376,7 @@ The scores come from a model too. Here it is OpenAI's `gpt-6-luna`, from another
 
 - The column names in the loop are the older ones. The current ones are `user_input`, `response`, `retrieved_contexts` and `reference`, and version 0.4.4 still converts the old.
 - `evaluate()` still works in 0.4.4 and announces its own removal in a future version. The project pins `ragas` to 0.4.4 for that reason.
-- Without an embedding model of its own, answer relevancy fails in 0.4.4: the error is logged, and the score is missing. That is why `eval.py` passes one.
+- Without an embedding model of its own, answer relevancy fails in 0.4.4: the error is logged, and the score is missing. So `eval.py` passes one. A metric with a missing score gets no mean.
 - Pins matter below the library as well. Version 0.4.3 could no longer be imported once `langchain-community` 0.4 had dropped a module that it needed. Version 0.4.4 repairs that.
 
 </details>
@@ -409,7 +410,7 @@ In the terms of [post 07](ctx-007), this build does two of four operations. `ing
 
 ![A table of nine parts of the build, each with the post section it implements and where it departs from it. Only the bookend order matches its post exactly.](diagrams/01-module-map.svg)
 
-*Not every departure is a fault. No tools means no tool-use guidance, and ranks from 0 do no harm.*
+*Not every departure is a fault. Ranks from 0, for example, do no harm.*
 
 Most of these ideas lost something on the way into code. No demo shows that. You find it when you hold the code against the idea.
 
@@ -417,7 +418,7 @@ Most of these ideas lost something on the way into code. No demo shows that. You
 
 ## 10. Make it run
 
-**Without a key.** The five tests check the chunker (three) and `rrf_merge` (two). They need no key, because no test calls a function that builds a client. They show that chunks keep to their size and that an item ranked low twice stays last. Header, index, re-ranker, packing and answers are untested. [`offline_core.py`](codebox) runs some of these on the workshop's pages, with stand-ins for the providers.
+**Without a key.** The 22 tests need no key, because none builds a client. They show that chunks keep to their size and overlap, that both BM25 and `rrf_merge` rank as they should, and that a failed reply, a missing score or an empty index is reported. Headers, re-ranking, packing and answers are untested. [`offline_core.py`](codebox) runs some of these on the workshop's pages, with stand-ins for the providers.
 
 <details>
 <summary>Show the script's output</summary>
@@ -425,13 +426,13 @@ Most of these ideas lost something on the way into code. No demo shows that. You
 ```text
 1. Size of the build
    __init__.py     6 lines
-   chat.py        39 lines
-   eval.py        48 lines
-   ingest.py     120 lines
+   chat.py        43 lines
+   eval.py        58 lines
+   ingest.py     140 lines
    llm.py         47 lines
    prompt.py      24 lines
-   retrieve.py    97 lines
-   src/rag       381 lines of Python
+   retrieve.py   106 lines
+   src/rag       424 lines of Python
 
 2. Chunking (ingest.py)
    CHUNK_TARGET = 500, CHUNK_OVERLAP = 80, both counted in words
@@ -475,15 +476,15 @@ Most of these ideas lost something on the way into code. No demo shows that. You
 
 </details>
 
-**With keys.** Ingestion calls Claude Haiku 5.5 once for each new chunk and Voyage AI once for each file that has one. A question costs a Voyage AI embedding, a Cohere re-rank and a call to Claude Sonnet 5.6. The evaluation does that for each fixture, retrieves a second time, and then calls OpenAI's models to judge.
+**With keys.** Ingestion calls Claude Haiku 5.5 once for each new chunk and Voyage AI once for each file's batch of up to 500. A question costs a Voyage AI embedding, a Cohere re-rank and a call to Claude Sonnet 5.6. The evaluation does that for each fixture, retrieves a second time, and then calls OpenAI's models to judge.
 
-We made no such calls for this post. The real client libraries ran all three steps against a local stand-in for the four providers. That shows that the parts fit together, and not how good the answers are.
+We ran these steps only against local stand-ins for the four providers. That shows that the parts fit together, and not how good the answers are.
 
 ---
 
 ## Case file: the week before the orchestra
 
-It is September, and the school orchestra starts on Monday. The nephew has gone to university, and the bot is yours. By now the workshop has a long `handbook.md` beside its two pages. (All of this is invented.)
+It is September, and the school orchestra starts on Monday. The nephew has gone to university, and the bot is yours. By now the workshop has a long `handbook.md` beside its two pages.
 
 **Tuesday, 12:00.** You delete the old hire chunk from Chroma. You list the index: one record for the page, 15 euros. At 12:05 the bot on the website still tells a mother that swaps are free.
 
@@ -552,7 +553,7 @@ Before Monday, build the manifest, so that a new version of a page replaces the 
 
 ## Common pitfalls
 
-You have now met each of these:
+A last look at the traps, each of which you have now met:
 
 1. Adding the new version of a page without deleting the old one.
 2. Changing the embedding model and expecting the next ingest to notice.

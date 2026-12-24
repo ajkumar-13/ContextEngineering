@@ -3,7 +3,7 @@ slug: 12-compress-strategies
 title: "12 - Compress strategies"
 summary: "Six ways to shrink what is already in the context window, what each removes and what it costs in key facts, the two triggers that decide when to run them, and a replay set that shows when a summary change lost something."
 date: 2026-05-20
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part II - The WSCI operating system"
 level: intermediate

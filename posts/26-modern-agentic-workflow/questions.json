@@ -320,11 +320,11 @@
       ],
       "status": "reviewed",
       "updated": "2026-12-24",
-      "prompt": "A team wants the agent never to edit files under `vendor/`. Give the reason a PreToolUse hook that exits 2 is a better home for this than a rule in `AGENTS.md`.",
+      "prompt": "A team wants the agent never to edit files under `vendor/`. What can the model do with a rule in `AGENTS.md` that it cannot do with a PreToolUse hook that exits 2?",
       "answer": {
-        "model": "A rule in the prompt is a request the model follows most of the time; a hook is code that intercepts every edit call and blocks it, so the rule is enforced every time.",
+        "model": "Ignore it. A rule in the prompt is a request that the model follows most of the time; a hook is code that runs before every matching call and can block it.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?=\\s*(?:\\S+\\s+){3}\\S)(?![\\s\\S]*\\b(no|not any) (real )?difference\\b)(?![\\s\\S]*\\b(tokens?|costs?|cheaper|shell|bash|reviewed|git|undo\\w*|undoes|deleted|loaded into|more often)\\b)(?![\\s\\S]*\\bafter the (edit|tool|call)\\b)(?![\\s\\S]*\\b(ignore|skip|forget|overlook|miss|break|disobey)\\w* the hook)(?![\\s\\S]*\\bhooks?\\b[^.;,]{0,40}\\b(most of the time|sometimes|not always|(can|may|might) be ignored|is ignored|unreliab\\w*|only asks?|asks?|suggest\\w*|request)\\b)(?![\\s\\S]*(?<!so the )\\b(prompt|rules?|agents\\.md)\\b[^.;,]{0,40}(?<!not )(?<!n['’]t )\\b(every time|always (followed|obeyed|enforced|blocks)|blocks|guaranteed|deterministic)\\b)(?=[\\s\\S]*\\b(ignor\\w*|skip\\w*|forg[eo]t\\w*|overlook\\w*|miss(es|ed)?|break|disobey\\w*|not (always )?(follow|obey)\\w*|not always|n['’]t always|most of the time|sometimes|suggest\\w*|request\\w*|informs?|(only|just) (asks?|text)|asks?|depends? on|rely|relies|compliance|gets? lost|model decides|advice|guidance|not enforc\\w*|no guarantee|not guarantee\\w*|unreliab\\w*|the (prompt|rule) is not|slips?|drifts?)\\b)(?=[\\s\\S]*(?:(\\bhooks?\\b|\\bcode\\b|\\bhost\\b|\\bexit 2\\b)[^.]{0,90}\\b(every time|always|enforc\\w*|block\\w*|stops?|determinis\\w*|prevent\\w*|refus\\w*|no choice|guarantee\\w*|intercept\\w*|cannot be (ignored|skipped)|can['’]t (get around|be ignored|be skipped))\\b|can['’]t get around the hook|\\b(every time|always|enforced|blocked|intercepted|stopped)\\b[^.]{0,40}\\b(hooks?|code)\\b))[\\s\\S]*$"
+          "^(?![\\s\\S]*(?:\\b(?:cannot|can['’]?t|can not) (?:ignore|disobey|break|skip|overlook|disregard) (?:the |a )?(?:rule in (?:the |an? )?\\W?(?:agents|prompt|file)|agents|prompt\\b)))(?![\\s\\S]*(?:(?<!not )(?<!n['’]t )(?<!cannot )(?<!never )\\b(?:ignor|skip|forget|overlook|disregard|disobey|bypass)\\w* (?:the |this |a )?(?:hook|check|code|if\\b|function)|^\\W*nothing\\b|\\bboth are\\b|\\bcan (?:only )?(?:read|follow|obey|quote|understand)\\b(?!\\W* or not)))(?=[\\s\\S]*(?:\\b(?:ignor|forget|forgot|overlook|skip|disobey|break|violat|miss|bypass|disregard|neglect|deviat|misread|misunderst|refus|overrid|circumvent|override|oppose)\\w*|(?:\\bnot\\b|n['’]t\\b|\\bcannot\\b|\\bfail to\\b|\\bwithout\\b) (?:\\w+ ){0,2}(?:follow|obey|respect|listen|comply|stick|keep|do what|act on|care|adher)\\w*|\\banyway\\b|\\ball the same\\b|\\bstill (?:make|call|do|try|edit|send)\\b|\\bget around\\b|\\bgo(?:es)? (?:against|around|past)\\b|\\bact against\\b|\\bdecide\\b|\\bchoose\\b|\\btalked (?:\\w+ )?out\\b|\\b(?:persuad|trick|fool|manipulat|convinc)\\w*|\\bwork around\\b))"
         ]
       },
       "explanation": "Section 6: a sentence in the rules file informs the model, which follows it most of the time. A hook is code that the host runs before each matching call. That is why local security controls belong there (post 23, Section 5, D1).",
@@ -353,7 +353,7 @@
       "answer": {
         "model": "description",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|i think|i guess)\\b)(?![\\s\\S]*(?<!not )(?<!not the )(?<!not a )(?<!not its )\\b(name|title|trigger|keywords?|paths|tags?|instructions?)\\b)(?![\\s\\S]*\\b(not|isn'?t|never)\\s+(the\\s+|its\\s+|a\\s+)?`?description)(?=[\\s\\S]*\\bdescriptions?\\b)[\\s\\S]{0,160}$"
+          "^(?![\\s\\S]*(?:\\bnot (?:the )?\\W?description|\\bdescriptions?\\W* (?:and|or) |\\b(?:and|or) (?:the )?\\W?description))(?=[\\s\\S]*(?:\\bdescriptions?\\b))"
         ]
       },
       "explanation": "Section 4: Claude Code's documentation says of the `description` field: \"Claude uses this to decide when to apply the skill.\" An optional `when_to_use` field is appended to it. No list of keywords loads a skill, so the description has to say what the skill does and when to use it.",
@@ -434,7 +434,7 @@
           }
         ]
       },
-      "precision_note": "Uncached: 4,275,000 × 4 / 1,000,000 = 17.10. Cached: the reads are every window but the last, 4,275,000 - 159,000 = 4,116,000 tokens at 0.20 dollars per million = 0.8232; the writes are 12,000 + 49 × 3,000 = 159,000 tokens at 5 dollars per million = 0.795; total 1.6182. Billing every token at 0.05 times gives 0.855; forgetting the writes gives 0.8232.",
+      "precision_note": "Uncached: 4,275,000 × 4 / 10^6 = 17.10. Cached: reads are every window but the last, 4,116,000 × 0.20 / 10^6 = 0.8232; writes are 12,000 + 49 × 3,000 = 159,000, × 5 / 10^6 = 0.795; total 1.6182. Rejected: all tokens at 0.05 times (0.855), no writes (0.8232).",
       "explanation": "Section 7: a cached token costs a twentieth of the input price, so the bill of a long session shrinks to about a tenth here. The model still reads every token of the window on every call.",
       "hints": [
         "Without caching, every input token costs 4 dollars per million.",
@@ -474,7 +474,7 @@
           }
         ]
       },
-      "precision_note": "Call 20 reads 10,000 + 19 × 2,500 = 57,500, and 57,500 + 2,500 = 60,000 does not exceed the limit. Call 21 would read 60,000; 62,500 exceeds it, so it compacts to 15,000. From 15,000 the window reaches 57,500 seventeen calls later, so calls 39 and 57 compact too: 3 compactions. Reading the rule as 'compact once the window passes 60,000' gives a largest window of 60,000.",
+      "precision_note": "Call 20 reads 10,000 + 19 × 2,500 = 57,500, and 60,000 does not exceed the limit. Call 21 would reach 62,500, so it compacts to 15,000. The window is at 57,500 again 17 calls later, so calls 39 and 57 compact too. Rejected: 60,000, which compacts one call too late.",
       "explanation": "Section 7: a compaction policy turns the straight climb into a sawtooth whose peak sits just under the limit. Where exactly the peak lands depends on how the trigger is written, which is why a policy states its threshold precisely.",
       "hints": [
         "Find the first call whose window plus its append would pass 60,000.",
@@ -762,7 +762,7 @@
       "answer": {
         "model": "Select, acting on layer 02, tools and MCP descriptions.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|i think)\\b)(?![\\s\\S]*?(?:^|[.;,:\\n(])(?:(?!\\b(?:not|neither|nor|never)\\b|n't\\b)[^.;,:\\n(])*?\\b(compress\\w*|isolat\\w*|write|writes|writing|written)\\b)(?![\\s\\S]*\\b(not|isn'?t|never) (a |an )?select)(?=[\\s\\S]*\\bselect\\w*)(?=[\\s\\S]*(\\blayer\\s*(0?2|two)\\b|\\bsecond layer\\b|\\b02\\b|\\btools?\\b|\\bmcp descriptions?\\b))(?![\\s\\S]*\\blayer\\s*(0?[13456]|one|three|four|five|six)\\b)(?![\\s\\S]*\\b(history|system prompt|tool results?|chunks?|memory)\\b)[\\s\\S]*$"
+          "^(?![\\s\\S]*(?:\\blayer\\s*0?[13-6]\\b|\\bhistory\\b|\\bchunks?\\b|\\bnot select|(?<!not )(?<!no )\\b(?:compress|isolat|writ)(?:e|ion|es|ing)?\\b))(?=[\\s\\S]*(?:\\bselect))(?=[\\s\\S]*(?:\\b0?2\\b|\\blayer two\\b|\\bsecond\\b|\\btools?\\b|\\bmcp\\b))"
         ]
       },
       "explanation": "Section 2: the tool catalogue is the host's second decision. Loading only the definitions that a step needs is a select on layer 02, tools and MCP descriptions.",

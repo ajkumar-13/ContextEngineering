@@ -1,0 +1,33 @@
+# What a reader gets, file by file. Built by series-standard/tools/readerzip.py, which refuses names, email addresses,
+# computer paths, keys and notes about our own work. The decision notes, the changelog and the figure scripts stay in the
+# repository. The evaluation goes in, so that a reader can repeat it.
+files:
+  - README.md: download/README.md
+  - LICENSE
+  - pyproject.toml
+  - uv.lock
+  - .gitignore
+  - .python-version
+  - src/deposit_desk/__init__.py
+  - src/deposit_desk/__main__.py
+  - src/deposit_desk/cli.py
+  - src/deposit_desk/desk.py
+  - src/deposit_desk/example.py
+  - src/deposit_desk/rules.py
+  - src/deposit_desk/server.py
+  - scripts/bookkeeper.py
+  - scripts/evaluate.py
+  - scripts/evaluation-notes.md
+  - scripts/visit.py
+  - docs/ARCHITECTURE.md
+  - docs/EVALUATION.json
+  - docs/EVALUATION.md
+  - docs/SECURITY.md
+  - docs/diagrams/architecture.svg
+  - tests/conftest.py
+  - tests/test_cli.py
+  - tests/test_desk.py
+  - tests/test_evaluate.py
+  - tests/test_rules.py
+  - tests/test_server.py
+forbid: ["the series'", ctx-p01, ADR, "from our posts"]

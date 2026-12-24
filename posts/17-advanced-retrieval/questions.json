@@ -232,7 +232,7 @@
       "answer": {
         "model": "Because the chunk is pooled into one vector, the strong match on the one rare token is averaged with all the chunk's other tokens and diluted, so a chunk that matches the query's common words scores higher.",
         "accept": [
-          "^(?=(?:\\S+\\s+){4}\\S)(?![\\s\\S]*\\b(rare|identifier|e-4012)\\b[^.;]{0,30}(?<!not )(?<!n't )(?<!longer )\\b(dominat\\w*|stands? out|wins?)\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(maxsim|late[- ]interaction|colbert)\\b[^.;]{0,40}\\b(averag\\w*|pool\\w*|dilut\\w*|wash\\w*)\\b)(?![\\s\\S]*\\b(does not|doesn'?t|do not|don'?t|never|isn'?t|is not|aren'?t|are not|not|without|cannot|can'?t|won'?t)\\b[^.;]{0,15}\\b(pool\\w*|averag\\w*|dilut\\w*|wash\\w*|los[et]\\w*|mean)\\b)(?![\\s\\S]*\\b(keeps|preserves|retains) (every|each|all)\\b)(?=[\\s\\S]*\\b(pool\\w*|averag\\w*|mean(ed|s)?\\b|one vector|single vector|one embedding|single embedding|compress\\w*|collaps\\w*|squash\\w*|summed)\\b)(?=[\\s\\S]*\\b(dilut\\w*|wash\\w*|drown\\w*|fad(e|es|ed|ing)|disappear\\w*|vanish\\w*|weak\\w*|hardly|barely|little weight|averaged out|(not|no longer) stand out|no longer stands out|small part|swamp\\w*|outweigh\\w*|lost|loses?|hidden|blur\\w*|smear\\w*|overwhelm\\w*|outnumber\\w*|small share|counts? (for )?little|(averag\\w*|pool\\w*|mean|mix\\w*)\\b[^.;]{0,60}\\b(other|common) (words|tokens)|away)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\brare (?:\\w+ )?(?:token|identifier|word|id) (?:count|weigh|matter)s? (?:\\w+ )?more\\b))(?![\\s\\S]*(?:\\b(?:rare|identifier|id|token)\\b[^.;]{0,20}\\bdominat|\\bmaxsim\\b[^.;]{0,20}\\baverag|(?:\\bnot\\b|n['’]t\\b) (?:\\w+ )?(?:averag|pool|dilut)|\\bgets its own\\b|\\bbecause bm25\\b))(?=[\\s\\S]*(?:\\b(?:averag|mean|pool|dilut|blur|wash|drown|smear|smooth|mix|blend|squash|compress|squeez)\\w*|\\blost\\b|\\bdisappear\\w*|\\bvanish\\w*|\\b(?:little|small|less|hardly|low|tiny|no)\\b[^.;]{0,15}\\b(?:weight|counts?|influence|effect|share|part)|\\bcounts? (?:very |too )?little\\b|\\bhardly\\b|\\b(?:general|overall) (?:topic|meaning|theme|sense)|\\b(?:only|just) one (?:token |word )?(?:of|among|in)\\b|\\bone of (?:many|several|hundreds)))"
         ]
       },
       "explanation": "Section 4: the whole chunk is pooled into one vector, and which token matched which is averaged away. In the toy run, chunk B matches \"fix\" and \"error\" and beats chunk A, which holds E-4012, by 0.55 to 0.51. MaxSim keeps the best match of every query token and reverses the order.",
@@ -323,7 +323,7 @@
           }
         ]
       },
-      "precision_note": "Uncached: 8 x 40,000 x 2 / 10^6 = 0.64. Cached: 40,000 x 2 x 1.25 / 10^6 = 0.10 for the write, plus 7 x 40,000 x 2 x 0.05 / 10^6 = 0.028 for the reads, 0.128 in all. This is the arithmetic of dollars() in snippets/route_costs.py. Forgetting the write premium gives 0.108 and counting eight reads gives 0.132, and both are wrong. 0.13, rounded to cents, is accepted.",
+      "precision_note": "Uncached: 8 x 40,000 x 2 / 10^6 = 0.64. Cached: write 40,000 x 2 x 1.25 / 10^6 = 0.10, reads 7 x 40,000 x 2 x 0.05 / 10^6 = 0.028, together 0.128 (dollars() in snippets/route_costs.py). 0.13 is accepted. Rejected: no write premium (0.108), eight reads (0.132).",
       "explanation": "Section 6: the first call pays the write premium on the whole document. Every later call within the lifetime pays a twentieth of the input price for it. In this session, caching takes 80% off what the document costs.",
       "hints": [
         "First price one uncached call of the document.",
@@ -370,7 +370,7 @@
           }
         ]
       },
-      "precision_note": "ColBERT: 2,000,000 x 256 = 512,000,000 bytes, 512 MB. ColBERTv2: 2,000,000 x 36 = 72 MB. Single-vector: 4,000 chunks x 768 x 4 = 12,288,000 bytes, 12.288 MB, and 512 / 12.288 = 41.67. This is the arithmetic of snippets/route_costs.py with other sizes. Comparing ColBERTv2 gives 5.86, which is wrong. 42 is accepted.",
+      "precision_note": "ColBERT: 2,000,000 x 256 bytes = 512 MB. ColBERTv2: 2,000,000 x 36 = 72 MB. Single-vector: 4,000 chunks x 768 x 4 = 12.288 MB, and 512 / 12.288 = 41.67 (as in snippets/route_costs.py, with other sizes). 42 is accepted; 5.86, the ratio for ColBERTv2, is not.",
       "explanation": "Section 8: late interaction stores one vector per token and not one per chunk, so its index grows with the number of tokens. Compression narrows the gap, here from about 42 times to about 6, and does not close it. The bytes per vector are those of Santhanam et al. (2022).",
       "hints": [
         "Count the vectors first: one per token for late interaction, one per chunk for the other index.",
@@ -568,12 +568,12 @@
         "misroute"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "The post's router sends 14 of its 15 labelled questions to the right route. A colleague adds a new first rule: a question with the word \"notice\" goes to hybrid RAG. Now it is 15 of 15. In one sentence, why does that not show that the router has become better?",
+      "updated": "2026-12-24",
+      "prompt": "The post's router sends 14 of its 15 labelled questions to the right route. A colleague adds a new first rule: a question with the word \"notice\" goes to hybrid RAG. Now it is 15 of 15. What kind of questions do you need to find out whether the router has really become better?",
       "answer": {
-        "model": "The rule was written for the very question that it is tested on, so only new labelled questions can show whether it helps.",
+        "model": "New labelled questions that the colleague had not seen when writing the rule, because the rule was made for one of these 15.",
         "accept": [
-          "^(?=(?:\\S+\\s+){4}\\S)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(it (does|is) (show|better)|router (is|has become) (now )?(better|perfect))\\b)[\\s\\S]*(\\b(new|unseen|fresh|other|different|held[- ]out|more|real) (\\w+ )?(questions?|examples?|data|test set|cases?|wordings?)\\b|\\bsame (\\w+ )?(questions?|examples?|data|set|cases?)\\b|\\bover-?fit\\w*\\b|\\bmemori[sz]\\w*\\b|\\b(written|made|built|tuned|fitted|added|designed|tailored|chosen) (\\w+ )?(for|to|with|around|after|on) [^.;]{0,40}\\b(question|example|case|test|set)\\b|\\b(one|single) (known )?(question|example|case)\\b|\\bquestions? (it|the rule|they) (has|have|had|was|were) (already )?(seen|written|made)\\b)"
+          "^(?![\\s\\S]*(?:\\bwhat kind of\\b|(?<!not )(?<!than )(?<!of )(?<!besides )\\b(?:the same|these|those|the) (?:15|fifteen)\\b(?! are\\b| have\\b)|\\bagain\\b|\\bnone\\b|\\bproof\\b|(?<!not )\\balready (?:right|correct|answer\\w*)|\\b(?:easy|easier|short|shorter|training|harder) questions\\b|\\bnot new\\b|\\bno (?:new|other|more)\\b))(?=[\\s\\S]*(?:\\b(?:new|unseen|fresh|other|others|different|another|more|additional|further|extra|held[- ]?out|independent|unknown|real|untouched|later|future|separate)\\b|(?:\\bnot\\b|n['’]t\\b|\\bnever\\b|\\bnobody\\b|\\bno one\\b|\\bwithout\\b)[^.;]{0,40}\\b(?:see|seen|saw|know|knew|known|look\\w*|use|used|written|made|read|part|tuned|exist\\w*|view\\w*|in the)\\b|\\bfrom (?:real |the )?(?:users|customers|production|logs|practice)\\b))"
         ]
       },
       "explanation": "Section 7: rules that were written with the questions in view score too well on them. The new rule repairs one known question, and nobody knows what it does to others. \"How many contracts have a notice period below 30 days?\" has the word too, and it is a count. Test on labelled questions that the author of the rule has not seen.",

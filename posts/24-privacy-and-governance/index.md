@@ -94,7 +94,7 @@ Three techniques work in layers, the cheapest first:
 2. **Named-entity recognition (NER)** uses a small model to find names of people, places and organisations, for far less per call than an LLM.
 3. **An LLM classifier** reads for meaning, and catches "the patient in bed 4" or "her account balance". It costs a model call per check, so keep it for high-risk paths.
 
-[Presidio](https://presidio.dataprivacystack.org/), an open-source project that began at Microsoft and is now run by its community, packages the first two: "Named Entity Recognition, regular expressions, rule based logic and checksum". It can replace, redact, mask, hash or encrypt what it finds. Its documentation warns that "there is no guarantee that Presidio will find all sensitive information" (consulted 24 December 2026).
+[Presidio](https://presidio.dataprivacystack.org/), an open-source project that is now owned by its community, packages the first two: "Named Entity Recognition, regular expressions, rule based logic and checksum". It can replace, redact, mask, hash or encrypt what it finds. Its documentation warns that "there is no guarantee that Presidio will find all sensitive information" (consulted 24 December 2026).
 
 > **Tip.** The surest detector is a form. If parents type an allergy into a field called "Allergies", your code knows what it holds, with no model and no guess. Leave the free text to the detectors.
 
@@ -189,7 +189,7 @@ Let the store enforce this, with a scheduled job or a lifecycle policy. A clean-
 Some rules limit where personal data may be processed and stored, and your model provider processes every prompt. (All provider pages in this section were consulted on 24 December 2026.)
 
 - **Anthropic** separates two settings (["Data residency"](https://platform.claude.com/docs/en/manage-claude/data-residency)). `inference_geo` says where the model runs: `"global"`, the default, or `"us"`. The workspace geography says where data is stored, and `"us"` is the only choice. US-only inference costs 1.1 times the standard rate for all tokens on Claude 4.6 and later models, which includes all three of our running models.
-- **OpenAI** lets eligible organisations choose a region for each project, after contact with its sales team (["Data residency"](https://developers.openai.com/api/docs/guides/data-residency.md)). Requests then go to a regional address such as `eu.api.openai.com`. Some regions only store data and do not process it there. Models released since 5 March 2026 cost 10% more there.
+- **OpenAI** lets eligible organisations choose a region per project or per request, after contacting sales (["Data residency"](https://developers.openai.com/api/docs/guides/data-residency.md)). Requests then go to a regional address such as `eu.api.openai.com`. Some regions only store data and do not process it there. Models released since 5 March 2026 cost 10% more there.
 
 Check such a setting against your data-processing agreement with the provider.
 
@@ -422,7 +422,7 @@ A parent writes: "Juno has a severe peanut allergy and carries two pens. My sist
 <details>
 <summary>Check your answer</summary>
 
-**B.** Ask what the task needs. A note that says "`<PERSON_1>` has `<HEALTH_1>`" protects Juno's privacy and not Juno. The cook has no use for the aunt or the phone number. Answer C feels safe, but each extra fact ends up in one more prompt and one more note, and makes nobody safer. The trace of this call gets placeholders whatever the window gets. For the allergy, that takes the form field or the classifier. If the allergy comes from a form field, the code can pick it out without guessing.
+**B.** Ask what the task needs. A note that says "`<PERSON_1>` has `<HEALTH_1>`" protects Juno's privacy and not Juno. The cook has no use for the aunt or the phone number. Answer C feels safe, but each extra fact ends up in one more prompt and one more note, and makes nobody safer. The trace of this call gets placeholders whatever the window gets. For the allergy, that takes the form field or the classifier.
 
 </details>
 

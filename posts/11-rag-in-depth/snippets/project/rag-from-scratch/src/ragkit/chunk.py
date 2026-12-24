@@ -37,9 +37,9 @@ def chunk(
     """Group sentences into ~``target_tokens`` windows with ``overlap_tokens`` carryover.
 
     A chunk never splits a sentence. The next chunk repeats trailing sentences of the
-    previous one until they cover ``overlap_tokens``, but never all of them, so a
-    chunk of one sentence is not repeated. A sentence longer than the target becomes
-    a chunk of its own and is not dropped.
+    previous one until they cover ``overlap_tokens``, but only as many as leave room
+    for a new sentence, so no chunk is a mere repetition. A sentence longer than the
+    target becomes a chunk of its own and is not dropped.
     """
     if target_tokens <= 0:
         raise ValueError("target_tokens must be positive")
@@ -63,10 +63,11 @@ def chunk(
         chunks.append(Chunk(" ".join(cur), start_sentence=i, n_tokens=cur_tok))
         if j >= len(sents):
             break
-        # step back far enough to overlap ~overlap_tokens worth of trailing sentences
+        # Step back over trailing sentences to overlap ~overlap_tokens, as long as they fit into
+        # the next chunk together with its first new sentence. All of cur never does.
         back = 0
         acc = 0
-        while back < len(cur) - 1 and acc < overlap_tokens:
+        while acc < overlap_tokens and _tok(cur[-1 - back]) + acc + _tok(sents[j]) <= target_tokens:
             acc += _tok(cur[-1 - back])
             back += 1
         i = j - back

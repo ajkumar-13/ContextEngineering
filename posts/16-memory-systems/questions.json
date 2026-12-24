@@ -427,8 +427,7 @@
       "answer": {
         "model": "subject: for a procedural row it is the rule's scope.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(not|never|isn'?t)\\s+(in\\s+)?(the\\s+)?`?subject\\b)(?![\\s\\S]*\\bsubject`?\\s+(field\\s+)?(is|was)\\s+(not|never)\\b)(\\W*((it\\s+is|it'?s|the\\s+answer\\s+is|answer:)\\s+)?(the\\s+)?`?subject\\b|[\\s\\S]*\\b(in|is|uses|use|using)\\s+(the\\s+)?(existing\\s+)?`?subject`?\\b)",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|or|not|never)\\b)[\\s\\S]*\\b(field|by|into|row's)\\W+(called\\s+)?`?subject\\b(?!_)"
+          "^(?![\\s\\S]*(?:\\b(?:not|never|isn['’]t|or|and)\\s+(?:in\\s+)?(?:the\\s+)?[`'\"]?subject\\b|\\bsubject\\b\\W*\\s(?:or|and)\\b))(?=[\\s\\S]*(?:\\bsubject\\b))"
         ]
       },
       "explanation": "In a procedural row, `subject` holds the scope of the rule. No separate field is needed for it. The only field that is added is `trigger` (Section 3).",
@@ -456,7 +455,7 @@
       "answer": {
         "model": "mem-07, the refund request of 3 June. After 59 idle days it stands at 0.41, just above the cold line.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might|or)\\b)(?![\\s\\S]*(\\bno (episode|event|row|memory)\\b|\\bnone\\b|\\bnothing\\b|\\bneither\\b|\\b(is|was|already|gone|went|be) cold\\b|(\\bnot|n't) (be |have been )?(recalled|returned|come back|live)))[\\s\\S]*(\\bmem-?\\s?0?7\\b|\\brefund\\b|\\binvoice 88\\b)"
+          "^(?![\\s\\S]*(?:\\b(?:none|nothing|neither|no episode)\\b|\\btoo (?:old|low)\\b|\\b(?:not|n['’]t) (?:have )?(?:been )?(?:recall|return|come back)|(?<!not )(?<!not yet )(?<!n['’]t )(?<!n['’]t yet )\\b(?:is|was|already|be) (?:already )?cold\\b))(?=[\\s\\S]*(?:\\bmem[- ]?0?7\\b|\\brefund\\b|\\binvoice 88\\b))"
         ]
       },
       "explanation": "mem-07. From 3 June to 1 August there are 59 idle days, so its confidence is 1.00 minus 0.59, which is 0.41. That is not below 0.4, so the row is still live, and it shares words with the message. From 3 August on it is cold (Section 8).",
@@ -736,8 +735,7 @@
       "answer": {
         "model": "The wrong kind: rules, facts and events share one policy.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!besides )(?<!not the )(?<!unlike )\\b(no provenance|no expiry|wrong content)\\b)[\\s\\S]*(\\bwrong\\s+(memory\\s+)?kinds?\\b|\\bundifferentiated\\b|\\b(one|a single|single|same|shared)\\s+(table|store|policy|schema)\\b|\\b(mix|mixes|mixing|mixed|merg\\w*|lump\\w*|conflat\\w*)\\s+(the\\s+|all\\s+)?(three\\s+)?(memory\\s+)?kinds\\b|\\b(all|the)\\s+three\\s+kinds\\s+(in|share|sharing|stored\\s+in|kept\\s+in)\\s+(one|a\\s+single|the\\s+same|a\\s+shared))",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(not|n'?t)\\s+(the\\s+)?wrong\\s+(memory\\s+)?kind)[\\s\\S]*\\bfourth\\b[^.\\n]*?(\\bis|:|=)\\s*(the\\s+)?wrong\\s+(memory\\s+)?kinds?\\b"
+          "^(?![\\s\\S]*(?:\\b(?:not|isn['’]t) (?:the )?wrong (?:memory )?kind))(?=[\\s\\S]*(?:\\bwrong[- ](?:\\w+ )?(?:kinds?|types?)\\b|\\bkinds?\\b[^.;]{0,10}\\bwrong\\b))"
         ]
       },
       "explanation": "The wrong kind. All three kinds share one policy, so a rule fades like a preference, an event is packed as a standing fact, or a rule loses a contest of similarity and does not fire (Section 10).",

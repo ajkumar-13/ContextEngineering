@@ -5,6 +5,7 @@ wrapper that offers them over MCP.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 RETURN_WINDOW_DAYS = 30
@@ -37,6 +38,14 @@ def check_refund_eligibility(order: Order, amount_usd: float) -> Decision:
 
     Each request is judged on its own: nothing here adds up earlier partial refunds.
     """
+    # NaN ("not a number") is a float too. Every comparison with it is false, so no rule below would stop it.
+    # And True is a number to Python, equal to 1.
+    if isinstance(amount_usd, bool) or not math.isfinite(amount_usd):
+        return Decision(False, False, "Refund amount must be a number.")
+    cents = round(amount_usd, 2)
+    if abs(amount_usd - cents) > 1e-6:  # room for float error, as in 0.1 + 0.2
+        return Decision(False, False, "Refund amount must be in whole cents.")
+    amount_usd = cents
     if amount_usd <= 0:
         return Decision(False, False, "Refund amount must be positive.")
     if order.already_refunded:

@@ -1,5 +1,8 @@
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -16,15 +19,16 @@ def test_valid_buckets_are_the_four_documented():
     }
 
 
-def test_an_unfinished_reply_counts_as_reply_needed(monkeypatch):
+@pytest.mark.parametrize("error", [NoAnswer("refusal"), json.JSONDecodeError("cut off", "", 0)])
+def test_an_unfinished_reply_counts_as_reply_needed(monkeypatch, error):
     def no_answer(*args, **kwargs):
-        raise NoAnswer("refusal")
+        raise error
 
     monkeypatch.setattr(triage_module, "chat", no_answer)
     assert triage(THREAD)["bucket"] == "reply_needed"
 
 
-def test_capitals_in_a_bucket_do_not_matter(monkeypatch):
-    monkeypatch.setattr(triage_module, "chat",
-                        lambda *a, **k: {"bucket": "Promotional", "reason": "an advert", "confidence": 0.9})
-    assert triage(THREAD)["bucket"] == "promotional"
+@pytest.mark.parametrize("answer, bucket", [("Promotional", "promotional"), ("other", "reply_needed")])
+def test_capitals_do_not_matter_and_an_unknown_bucket_needs_a_reply(monkeypatch, answer, bucket):
+    monkeypatch.setattr(triage_module, "chat", lambda *a, **k: {"bucket": answer, "reason": "", "confidence": 0.9})
+    assert triage(THREAD)["bucket"] == bucket

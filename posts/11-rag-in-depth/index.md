@@ -309,7 +309,7 @@ When an answer is wrong, follow the gold phrase: parsed text, chunks, candidates
 
 ## 9. Make it run
 
-The [code panel](codebox) holds `ragkit`, a small package whose offline core needs no other library: `read_corpus`, `chunk`, `BM25`, `rrf` and `bookend_pack`, with eight tests in [`test_core.py`](codebox). [`toy_rag.py`](codebox) uses it. Only [`generate.py`](codebox) asks a model. It needs an application programming interface (API) key and is not run here.
+The [code panel](codebox) holds `ragkit`, a small package whose offline core needs no other library: `read_corpus`, `chunk`, `BM25`, `rrf` and `bookend_pack`, with 22 tests in [`test_core.py`](codebox). [`toy_rag.py`](codebox) uses it. Only [`generate.py`](codebox) asks a model. It needs an application programming interface (API) key and is not run here.
 
 ---
 

@@ -217,38 +217,38 @@
       ],
       "status": "reviewed",
       "updated": "2026-12-24",
-      "prompt": "To save money, a team stops its c6i.xlarge every evening and starts it again every morning. Which statement about the next morning is right?",
+      "prompt": "To save money, a team stops its c6i.xlarge every evening and starts it again every morning. The server has no Elastic IP. Last night an agent was halfway through a task in `tmux`, with its edits saved on the disk. What does a developer have to do this morning to go on?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The tmux session and the agent's process are gone, the server has a new public IPv4 address unless it has an Elastic IP, and its disk was billed overnight.",
+          "text": "Connect to the new address, open a new `tmux` session, and start the agent with `claude --continue`.",
           "correct": true,
-          "feedback": "Right. A stop clears the memory and gives the automatic address back, while the disk stays and is billed."
+          "feedback": "Right. The memory is empty and the automatic address has changed, but the edits and the conversation are on the disk."
         },
         {
           "key": "b",
-          "text": "The tmux session is still there, because tmux sessions survive a lost connection.",
+          "text": "Connect to the same address and attach to the `tmux` session, which survives a lost connection.",
           "correct": false,
-          "feedback": "They survive a lost SSH connection. A stopped machine loses everything in memory, and tmux lives there."
+          "feedback": "It survives a lost SSH connection. A stopped machine loses everything in memory, and `tmux` lives there. The address is a new one too."
         },
         {
           "key": "c",
-          "text": "Nothing was billed overnight, because a stopped instance costs nothing.",
+          "text": "Connect to the new address and attach to the old `tmux` session, in which the agent is waiting.",
           "correct": false,
-          "feedback": "The hours of the instance are no longer billed. Its disk still is, and so is an Elastic IP if it has one."
+          "feedback": "The address is right. But the session and the agent's process lived in memory, and the stop has cleared it."
         },
         {
           "key": "d",
-          "text": "The server keeps its automatic public address, because it was stopped and not deleted.",
+          "text": "Connect to the new address and begin the task again, because a stop clears the whole server.",
           "correct": false,
-          "feedback": "The automatic public address is given back at the stop. At the start, the server gets a new one."
+          "feedback": "A stop clears the memory and not the disk. The edits are still there, and so is the conversation."
         }
       ],
-      "explanation": "Section 6: a stop clears the memory, so tmux and the agent end, and `claude --continue` brings back only the conversation. The public IPv4 address changes unless the server has an Elastic IP. The disks, and an Elastic IP, are billed while the server is stopped.",
+      "explanation": "Section 6: a stop clears the memory, so tmux and the agent end, and `claude --continue` brings back only the conversation. The public IPv4 address changes unless the server has an Elastic IP.",
       "hints": [
         "Separate what lives in memory from what lives on the disk.",
-        "Then ask what AWS still charges for a stopped instance."
+        "Then ask which of the two a stop clears, and what happens to the address."
       ]
     },
     {
@@ -323,7 +323,7 @@
           }
         ]
       },
-      "precision_note": "Without a cache: 40 × 60,000 × 4 / 10^6 = 9.60 for input and 40 × 2,000 × 20 / 10^6 = 1.60 for output, 11.20 together. With it: reads 40 × 54,000 × 0.20 / 10^6 = 0.432, writes 40 × 6,000 × 5 / 10^6 = 1.20, output 1.60, 3.232 together. Forgetting the writes gives 2.03. Billing the written 10% at the plain input price gives 2.99.",
+      "precision_note": "Uncached: input 40 × 60,000 × 4 / 10^6 = 9.60, output 40 × 2,000 × 20 / 10^6 = 1.60, together 11.20. Cached: reads 40 × 54,000 × 0.20 / 10^6 = 0.432, writes 40 × 6,000 × 5 / 10^6 = 1.20, output 1.60, together 3.232. Rejected: no writes (2.03), writes at the input price (2.99).",
       "explanation": "Section 6: tokens times the rate. Without a cache, the task costs $9.60 + 1.60 = 11.20$ dollars. With it, the 54,000 tokens that each call reads cost 0.20 dollars per million, and the 6,000 that it writes cost 5. That makes $0.43 + 1.20 + 1.60 = 3.23$ dollars.",
       "hints": [
         "Price the input and the output separately, and add them.",
@@ -504,7 +504,7 @@
       "answer": {
         "model": "A webhook needs an inbound HTTPS port so that Telegram can reach the server, while long polling is a request that goes out from the server, so SSH stays the only inbound rule.",
         "accept": [
-          "^(?![\\s\\S]*\\b(?:maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(?:poll\\w*|getupdates)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,45}\\b(?:needs?|requires?|opens?|exposes?|uses?|has|keeps?|adds?|lets?|allows?|leaves?)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,40}\\b(?:inbound|incoming|ports?|connect\\w* in|connect to|come in|through the (?:firewall|security group))\\b)(?![\\s\\S]*\\b(?:poll\\w*|getupdates)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,15}\\b(?:is|are|comes?)\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|only|single|one|cannot|less|instead|web ?-?hooks?)\\b|n't)[^.;,]){0,12}\\b(?:inbound|incoming|in)\\b)(?![\\s\\S]*\\bweb ?-?hooks?\\b(?:(?!\\b(?:not|no|never|nothing|without|avoid|avoids|avoiding|single|one|cannot|less|instead|poll\\w*)\\b|n't)[^.;,]){0,35}\\b(?:outbound|outgoing|goes out|go out|calls? out)\\b)(?![\\s\\S]*\\bweb ?-?hooks?\\b(?:(?!\\bpoll)[^.;,]){0,20}\\b(?:(?:needs?|requires?|opens?|uses?) no|without|(?:does not|do not|would not|never|doesn't|don't|wouldn't) (?:need|require|open|use|expose|add))\\b)(?![\\s\\S]*\\bweb ?-?hooks?\\b(?:(?!\\bpoll)[^.;,]){0,25}\\b(?:uses?|over|through|via|shares?|on)\\b[^.;,]{0,12}\\bssh\\b)(?=[\\s\\S]*\\bweb ?-?hooks?\\b[^.;]{0,70}\\b(?:inbound|incoming|ports?|rules?|exposed?|exposes|(?:comes?|connects?|reach\\w*|calls?) (?:in|to|into)|open to)\\b(?! (?:messages?|replies|texts?|updates?))|[\\s\\S]*\\b(?:(?:poll\\w*|getupdates)|server|bridge|bot|we|it)\\b[^.;]{0,45}\\b(?:outgoing|outbound|goes out|go out|going out|calls? out|(?:connects?|talks?) to telegram|asks? telegram|fetch\\w* from telegram|(?:opens?|starts?|makes?) the (?:connection|request) itself)\\b|[\\s\\S]*(?:\\b(?:no|not|never|nothing|without|avoid\\w*|only|single|one|another|extra|second)\\b|n't)[^.;]{0,45}\\b(?:ports?|inbound|incoming|rules?|connects? to|connects? in|comes? in|reach\\w* (?:the|our|your) server)\\b(?! (?:messages?|replies|texts?|updates?)))(?=(?:\\S+\\s+){3}\\S)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\bwebhooks? (?:\\w+ )?(?:works?|runs?|is possible|does|goes) (?:\\w+ )?without\\b|\\bwebhooks? (?:does|do) ?(?:not|n['’]t) need\\b|\\bpolling (?:\\w+ )?(?:cannot|can['’]t|does ?n['’]t) work without\\b))(?![\\s\\S]*(?:\\bpoll\\w* (?:\\w+ )?(?:needs?|requires?|opens?|uses?) (?!no\\b)(?:\\w+ ){0,2}(?:inbound|port|public)|\\bwebhooks? (?:needs?|requires?|opens?|uses?) no\\b|\\bno webhooks\\b|\\bfaster\\b|\\bcosts?\\b|\\bonly send\\b|\\btoken\\b|\\bgives telegram access\\b))(?=[\\s\\S]*(?:\\bport|\\binbound\\b|\\boutbound\\b|\\bincoming\\b|\\boutgoing\\b|\\bgoes out\\b|\\bpublic\\b|\\bopen https\\b|\\b(?:asks|fetches|pulls|requests)\\b|\\b(?:from|to the) outside\\b|\\bby (?:our|the) server\\b|\\bfrom the server\\b|\\bour server (?:asks|starts|opens|calls)|\\bcall into\\b|\\bexpos\\w*|\\bfirewall\\b|\\breach\\w*|\\b(?:nobody|no ?one|nothing) (?:\\w+ ){0,3}connect|\\bitself\\b|\\bfrom the inside\\b|\\bclosed\\b))"
         ]
       },
       "explanation": "Section 5: the Bot API offers two ways to receive messages, and a bot uses one or the other. A webhook needs an inbound HTTPS port (443, 80, 88 or 8443). A long poll is opened from the server, so the one inbound rule, for SSH, stays the only one.",
@@ -532,7 +532,7 @@
       "answer": {
         "model": "-l",
         "accept": [
-          "^(?![\\s\\S]*\\b(not|never|without|instead of|rather than|isn't|no)\\s+(the\\s+)?[`'\\\"]?-l(?![\\w-]))(?![\\s\\S]*(?:^|[\\s`'\\\"(,/])-(?![lt]\\b)[a-z]\\b)(?=[\\s\\S]*(?:^|[\\s`'\\\"(])-l(?![\\w-]))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:(?:^|[\\s`'\"(])-(?![lt]\\b)[a-z]\\b|\\bnot\\s+\\W?-l\\b|--))(?=[\\s\\S]*(?:(?:^|[\\s`'’\"“(,])-l(?![\\w-])))"
         ]
       },
       "explanation": "Section 5: send-keys first looks each argument up as a key name. The flag `-l` (literal) turns that off, and the text arrives as plain characters.",

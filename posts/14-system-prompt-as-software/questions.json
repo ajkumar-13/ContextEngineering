@@ -208,7 +208,7 @@
       "answer": {
         "model": "One concept per rule. The line joins two unrelated constraints with \"and\", so split it into two rules on two lines: one for the approval of refunds and one for citing the order id.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\b(positive over negative|specific over vague|motivated by failure|examples beat|reviewed like code)\\b)(?![\\s\\S]*\\b(not|isn'?t|doesn'?t)\\s+(break|violate)\\w*\\s+(the\\s+)?one[- ]concept)(?![\\s\\S]*\\b(no need to|don'?t|do not|never|shouldn'?t)\\s+split)(?![\\s\\S]*(?<!not )(?<!n't )(?<!never )\\b(merge|combine)\\s+(them|it|the two|both|into)\\b|[\\s\\S]*\\bkeep (them|it|both) (together|as (is|one)|in one))(?=[\\s\\S]*\\b(one|single|1)[- ](concept|idea|thing|constraint)|[\\s\\S]*\\btwo\\s+(different\\s+|separate\\s+|unrelated\\s+)?(rules|concepts|constraints|instructions|things|ideas|requirements)|[\\s\\S]*\\brule\\s*(1|one|#1)\\b)(?=[\\s\\S]*\\b(split|separat\\w*|two (rules|lines|bullets)|break (it )?(up|into)|divide|one per line|own line)\\b)[\\s\\S]+"
+          "^(?![\\s\\S]*(?:\\bnot (?:one|a) concept|\\b(?:doesn['’]t|does not|not) break any\\b|\\bmerg|\\bpositive over\\b|\\bspecific over\\b|\\bmotivated by\\b|\\bexamples beat\\b))(?=[\\s\\S]*(?:\\bone[- ](?:concept|idea|thing|topic|constraint|instruction|point)\\b|\\b(?:two|2|both|several|different|unrelated) (?:\\w+ )?(?:concepts?|things?|ideas?|constraints?|instructions?|rules?|topics?|requirements?|demands?|points)\\b|\\b(?:first|1st) rule\\b|\\brule (?:1|one)\\b|\\bmix))(?=[\\s\\S]*(?:\\b(?:split|separat|divid|break it|broken|two (?:\\w+ )?(?:rules|lines|bullets)|another rule|own (?:line|rule)|its own|each (?:\\w+ ){0,3}(?:line|rule)|apart|cut it)\\w*))"
         ]
       },
       "explanation": "This is rule 1 of Section 3. If a rule joins two constraints with \"and\", a model that follows one half has partly complied, and nobody can see it. The line is positive and specific, and it carries its issue id, so the other rules are met. Split it into two rules.",
@@ -388,7 +388,7 @@
       "answer": {
         "model": "Only when a task matches the skill, which means that the agent judges from the description that the skill is relevant.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?!\\W*(always|at (the )?(start|launch|startup|beginning)|on every call|every call|at session start|when installed|at install))(?![\\s\\S]*(?<!not )\\b(always|on every (call|turn|request))\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!rather than )(?<!instead of )(?<!never )\\bat (session )?(start(-?up)?|launch)\\b)(?=[\\s\\S]*\\b(relevant|relevance|match(es|ed|ing)?|needs? (it|the skill)|calls? for|requires? it|applies|appl(y|ies) to|judges?|decides?|deems?|on demand|when (it'?s|it is) needed|when needed|task needs?|(is|it'?s|gets?) (used|chosen|selected|triggered|invoked)|(chooses|selects|uses|invokes) (it|the skill))\\b)[\\s\\S]+"
+          "^(?![\\s\\S]*(?:(?<!not )(?<!n['’]t )\\b(?:at|on) (?:the |every |each )?(?:start|beginning|launch|call|session)\\b|(?<!not )\\balways\\b|\\bnever\\b|\\binstalled\\b|\\bname is\\b|\\b(?:enough )?room\\b))(?=[\\s\\S]*(?:\\b(?:task|request|question|situation|work|job|user|turn|query)\\b[^.;]{0,25}\\b(?:match|need|call|fit|requir|ask|concern|relat|trigger)\\w*|\\b(?:match|need|fit|requir|relevan|trigger|appl|useful|suitable|on demand|help)\\w*|\\b(?:is|gets|being|when|actually) (?:used|invoked|called|activated|chosen|selected|needed)\\b|\\b(?:decid|choos|judg|pick)\\w*[^.;]{0,30}\\b(?:skill|use|load|read|it)\\b|\\bdemand\\b))"
         ]
       },
       "explanation": "The name and the description are loaded for every skill. The whole SKILL.md is read only when a task matches, so a skill that is not needed takes up very little of the window (Section 4).",
@@ -429,7 +429,7 @@
           }
         ]
       },
-      "precision_note": "First call: the tools are read, 2,000 x 2 x 0.05 / 10^6 = 0.0002 dollars. The system prompt is written, 6,000 x 2 x 1.25 / 10^6 = 0.0150 dollars. Together that is 0.0152 dollars, or 1.52 cents. Next call: 8,000 x 2 x 0.05 / 10^6 = 0.0008 dollars, or 0.08 cents. The nearest wrong method writes the whole prefix of 8,000 tokens again, which gives 2.00 cents.",
+      "precision_note": "First call: tools read, 2,000 x 2 x 0.05 / 10^6 = 0.0002 dollars; system prompt written, 6,000 x 2 x 1.25 / 10^6 = 0.0150; together 1.52 cents. Next call: 8,000 x 2 x 0.05 / 10^6 = 0.0008 dollars, 0.08 cents. Rejected: all 8,000 tokens written again (2.00 cents).",
       "explanation": "The edit changes the system prompt, so its cache entry no longer matches, and it is written again at 1.25 times the input price. The tools stand before the first breakpoint, in an entry that an earlier request wrote, so they are still read at 0.05 times. On the next call both entries exist, and the whole prefix is read (Section 5).",
       "hints": [
         "Anthropic builds the prefix from the tools first and then the system prompt. Which part did the edit change?",
@@ -470,7 +470,7 @@
           }
         ]
       },
-      "precision_note": "The cache-hit rate is the number of cached input tokens divided by all input tokens: 8,000 / 12,000 = 66.67%. 66.7% and 67% are also accepted. After the edit, the entry that ends at the tools still matches, and the system prompt is written again: 3,000 / 12,000 = 25%. Without the breakpoint after the tools it would be 0%.",
+      "precision_note": "Hit rate = cached input tokens / all input tokens. Warm: 8,000 / 12,000 = 66.67% (66.7% and 67% are accepted). After the edit, only the entry that ends at the tools matches: 3,000 / 12,000 = 25%. Without the breakpoint after the tools it would be 0%.",
       "explanation": "Section 7 defines the cache-hit rate as the share of input tokens read from the cache. An edit makes a short dip: the first call reads only the tools, which stand before the changed text and have a breakpoint of their own (Section 5). The next calls read all 8,000 tokens again.",
       "hints": [
         "Divide the cached tokens by all input tokens.",
@@ -497,7 +497,7 @@
       "answer": {
         "model": "The stand-in follows the last rule that matches, and that is now #412, so refunds above 1,000 dollars go to a manager again. The contradiction is not gone: both rules are still in the prompt, and a real model may follow either.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(contradiction|conflict|it|problem)( is|'s| has been| was| has)( now)? (gone|resolved|solved|fixed|removed|disappeared)\\b)(?!\\s*yes\\b)(?=[\\s\\S]*\\b(last|later|lower|below|bottom|order|position|afterwards|comes after|wins?|second)\\b)(?=[\\s\\S]*(\\bstill\\b|\\bnot (gone|resolved|solved|fixed|removed)\\b|n'?t (gone|resolved|solved|fixed|removed)\\b|\\bremains?\\b|(^|[.;,:]\\s*)no\\b|\\bboth rules (are|stay|stand)\\b))[\\s\\S]+$"
+          "^(?![\\s\\S]*(?:\\b(?:no|without) (?:\\w+ )?(?:contradiction|conflict|problem)|(?:\\bno longer\\b|\\bnot\\b|n['’]t\\b) (?:conflict|contradict|disagree)))(?![\\s\\S]*(?:(?<!not )(?<!n['’]t )\\b(?:is|was|['’]s|has been|are|it) (?:now )?(?:gone|resolved|solved|fixed|removed)\\b))(?![\\s\\S]*(?:^\\W*yes\\b|\\bfirst rule wins\\b))(?=[\\s\\S]*(?:\\b(?:last|later|latter|lower|lowest|below|bottom|order|position|afterwards|after|second|end)\\b))(?=[\\s\\S]*(?:\\bstill\\b|(?:\\bnot\\b|n['’]t\\b) (?:\\w+ )?(?:gone|resolved|solved|fixed|removed|disappear\\w*)|\\b(?:remains?|persists?|stays?)\\b|(?:^|[.;,:]\\s*)no\\b|\\bboth (?:rules )?(?:are|remain|stand|exist)\\b|\\bonly (?:hidden|hides?|masked)\\b))"
         ]
       },
       "explanation": "The stand-in follows the last rule that matches, one arbitrary way to settle a contradiction (Section 6). With #412 last, cases 04 and 05 go to a manager again. The two rules still demand different things above 1,000 and up to 2,000 dollars, so the linter is right to complain. A real model has no fixed rule for which of the two it follows.",
@@ -566,7 +566,7 @@
     },
     {
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "id": "ctx-014-q14",
       "type": "mcq",
       "track": "edge",
@@ -580,7 +580,7 @@
         "monitoring",
         "diagnosis"
       ],
-      "prompt": "On Tuesday you release a new version of a prompt. The regression set was green, and the replies look normal. In the charts, the refusal rate, tool-call distribution, reply length and citation rate have not changed. But the cache-hit rate has fallen from about 60% to 0% and stays there, and the input bill has risen. What is the most likely cause?",
+      "prompt": "On Tuesday you release a new version of a prompt. The regression set was green, and the replies look normal. The request has one cache breakpoint, at the end of the system prompt. In the charts, the refusal rate, tool-call distribution, reply length and citation rate have not changed. But the cache-hit rate has fallen from about 60% to 0% and stays there, and the input bill has risen. What is the most likely cause?",
       "select": "single",
       "options": [
         {
@@ -591,7 +591,7 @@
         },
         {
           "key": "b",
-          "text": "A value that is new on each call, such as a request id, was written into the system prompt",
+          "text": "The time of the call, to the second, was added to the system prompt",
           "correct": true,
           "feedback": "Right. The prefix now differs on every call, so nothing is read from the cache. The replies themselves are not affected."
         },
@@ -608,7 +608,7 @@
           "feedback": "That would show in the reply length or the citation rate, and neither has changed."
         }
       ],
-      "explanation": "A drop in the cache-hit rate that stays after a release suggests that something in the prefix changes from call to call (Section 7). A value such as a request id does not harm the replies, so they do not show it (Section 5).",
+      "explanation": "A drop in the cache-hit rate that stays after a release suggests that something in the prefix changes from call to call (Section 7). A clock in the system prompt does not harm the replies, so they do not show it (Section 5).",
       "hints": [
         "Which signal moved, and which did not?",
         "What makes a prefix differ on every call?"

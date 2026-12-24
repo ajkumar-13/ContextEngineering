@@ -35,6 +35,8 @@ def score_run(cases: list[Case], outputs: dict[str, dict], k: int = 5) -> dict[s
     ``outputs`` maps case id -> {"answer": str, "retrieved_ids": [str, ...]}.
     Returns aggregate metrics: ``context_recall@k`` and ``answer_match``.
     """
+    if not cases:
+        raise ValueError("no cases to score")
     recalls, matches = [], []
     for case in cases:
         out = outputs.get(case.id, {"answer": "", "retrieved_ids": []})

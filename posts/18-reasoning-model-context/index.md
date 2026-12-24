@@ -402,7 +402,7 @@ Approve the assistant for questions and for draft rulings, and leave the pairing
 
 ## Common pitfalls
 
-A last look at the traps:
+A last look at the traps, each of which you have now met:
 
 1. Sizing `max_tokens` for the answer and forgetting the thinking before it.
 2. Counting empty thinking blocks as nothing.

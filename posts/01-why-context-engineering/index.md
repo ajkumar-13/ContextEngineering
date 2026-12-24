@@ -232,8 +232,6 @@ This series is **framework-agnostic**. The examples use plain Python, the offici
 
 [Post 02](ctx-002) finds the six layers in a real request. [Post 03](ctx-003) explains how a model reads it: tokens, attention, positions, and the cache of past computation. [Post 04](ctx-004) adds the token budget, and [post 05](ctx-005) the price and the waiting time. [Post 06](ctx-006) names five ways in which a window fails: distraction, confusion, conflict, lost-in-the-middle and tool-storm.
 
-By the end of Part I you can name the layers in a raw request, estimate the tokens, waiting time and dollars of a prompt without running it, lay out a prefix so that it caches, and match a bug report to one of the five failures.
-
 ---
 
 ## Case file: the enquiry desk

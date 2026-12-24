@@ -354,9 +354,11 @@ Keep RAG for the local questions, and let a router send each "ever" to the Frida
 
 </details>
 
+---
+
 ## Common pitfalls
 
-You have now met each of these traps:
+A last look at the traps, each of which you have now met:
 
 1. Loading a corpus without a cache, or with one that nobody reads in time.
 2. Taking a needle score for a measure of reasoning.

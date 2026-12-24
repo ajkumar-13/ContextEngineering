@@ -1,7 +1,7 @@
 id: ctx-028
 slug: 28-build-rag-chatbot
 title: "28 - Build #1: RAG chatbot from scratch"
-summary: "A RAG chatbot in 381 lines of Python, read against the posts it implements: contextual chunk headers, hybrid retrieval with RRF and re-ranking, a bookend-packed prompt, a Ragas evaluation and the gate it still lacks."
+summary: "A RAG chatbot in 424 lines of Python, read against the posts it implements: contextual chunk headers, hybrid retrieval with RRF and re-ranking, a bookend-packed prompt, a Ragas evaluation and the gate it still lacks."
 date: 2026-05-20
 updated: 2026-12-24
 status: complete

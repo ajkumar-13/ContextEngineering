@@ -1,0 +1,58 @@
+[project]
+name = "deposit-desk"
+version = "0.1.0"
+description = "A small MCP server that pays back the deposits of an invented tool library, with every rule enforced in code."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+authors = [{ name = "axonn.in" }]
+dependencies = ["mcp==2.4.1", "pydantic>=2.12,<3"]
+
+[project.scripts]
+deposit-desk = "deposit_desk.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.1.1",
+    "pytest-cov==7.0.0",
+    "ruff==0.14.0",
+    "pyright==1.1.406",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/deposit_desk"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 128
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+extend-exclude = ["*.md", "diagrams"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF"]
+
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+exclude = ["**/.venv"]
+extraPaths = ["scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

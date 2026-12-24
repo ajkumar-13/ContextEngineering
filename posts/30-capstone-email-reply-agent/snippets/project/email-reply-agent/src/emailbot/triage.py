@@ -33,7 +33,7 @@ def triage(thread: list[dict]) -> dict:
             effort="low",
         )
     except (NoAnswer, json.JSONDecodeError) as e:
-        return {"bucket": "reply_needed", "reason": f"triager failed: {e}", "confidence": 0.0}
+        return {"bucket": "reply_needed", "reason": f"triager failed: {e}", "confidence": 0.0, "failed": True}
     bucket = out["bucket"].lower()   # this model may change the capitals of an enum value
     if bucket not in VALID_BUCKETS:
         bucket = "reply_needed"

@@ -374,7 +374,7 @@ A colleague would keep all forty, sort them by relevance to each question, and p
 <details>
 <summary>Check your answer</summary>
 
-**B.** The cache compares sequences and not collections. The first report differs, so everything from there on is new. With a second breakpoint after the instructions, those 2,000 tokens can still be read. In the order of arrival, all questions would share one prefix, and it could be read until the next report comes in. But then the evidence sits wherever it happened to arrive. Here the two goals pull apart, and you have to choose.
+**B.** The cache compares sequences and not collections. The first report differs, so everything from there on is new. With a second breakpoint after the instructions, those 2,000 tokens can still be read. In the order of arrival, all questions would share one prefix, and a new report would only be added behind it. But then the evidence sits wherever it happened to arrive. Here the two goals pull apart, and you have to choose.
 
 </details>
 

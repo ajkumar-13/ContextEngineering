@@ -43,7 +43,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 
 A village tool library lends drills, ladders and a cider press against a deposit. On Saturday morning, Alex writes to its assistant: "Could I have the 40 dollars for my drill back?" The assistant looks up the loan: one cordless drill, deposit 40 dollars, status `out`. It checks the amount with Alex and calls `repay_deposit`. The server answers `ok: true`.
 
-The drill is still in Alex's shed. Nobody cheated: Alex meant to drop it off on the way home. The server made three checks before it said yes, and its six tests pass. The word `out` was even in the model's window when it made the call.
+The drill is still in Alex's shed. Nobody cheated: Alex meant to drop it off on the way home. The server made three checks before it said yes, and its fifteen tests pass. The word `out` was even in the model's window when it made the call.
 
 The library is invented. The server is a real program, and it does give this answer. Let's find out why. It has:
 
@@ -82,7 +82,7 @@ For this build, stdio is the right default. It opens no port, and it is what Cla
 
 ## 3. Layout
 
-[`server.py`](codebox) has 135 lines, 107 of them not blank. Beside it lie four invented loans, the deposit policy, the prompt template, an `AGENTS.md` and six tests.
+[`server.py`](codebox) has 135 lines, 107 of them not blank. Beside it lie four invented loans, the deposit policy, the prompt template, an `AGENTS.md` and fifteen tests.
 
 <details>
 <summary>Show the files</summary>
@@ -98,7 +98,7 @@ mcp-server-full/
 ├── prompts/
 │   └── triage_intake.md         # the prompt template
 └── tests/
-    └── test_server.py           # six tests
+    └── test_server.py           # fifteen tests
 ```
 
 </details>
@@ -329,7 +329,7 @@ The path has to be absolute, on Windows with `/` or with each backslash doubled.
 
 ## 8. Tests
 
-The six tests call the tools as plain functions, with no host, no network and no key. The sixth asks for a ticket in a queue called `bogus` and expects an error, because no such queue exists.
+The fifteen tests call the tools as plain functions, with no host, no network and no key. One asks for a ticket in a queue called `bogus` and expects an error, because no such queue exists.
 
 <details>
 <summary>Show the test</summary>
@@ -353,9 +353,9 @@ When the server was first written, **this test failed**: `1 failed, 5 passed`. T
 
 Neither. The limits in `Field(...)` are notes on the signature, and Python itself ignores them. The SDK reads them when a call comes through the protocol. A test or a script that calls the function directly goes past it. Without a check of its own, `repay_deposit` returned a payment id for an amount of -5.
 
-That is the job of `@validate_call`. It comes from Pydantic, stands under `@mcp.tool(...)`, and applies the same limits to every call of the function. The published schema is the same with and without it. Now both paths refuse the wrong queue and the negative amount, and all six tests pass.
+That is the job of `@validate_call`. It comes from Pydantic, stands under `@mcp.tool(...)`, and applies the same limits to every call of the function. The published schema is the same with and without it. Now both paths refuse the wrong queue and the negative amount, and all tests pass.
 
-> **Watch out.** Test a safety rule on both paths. Our six tests cover the direct one. For the other, let a client from the SDK connect to the server object in memory and send a real `tools/call`. The silent `ValueError` of Section 4 shows up only there.
+> **Watch out.** Test a safety rule on both paths. Our tests cover the direct one. For the other, let a client from the SDK connect to the server object in memory and send a real `tools/call`. The silent `ValueError` of Section 4 shows up only there.
 
 **What we ran.** The tests pass with the pinned SDK 2.3.0 and with 2.4.1, the newest on 24 December 2026. With both, a small client also started the server over real stdio, listed what it offers, and made the calls described here.
 
@@ -398,7 +398,7 @@ Before real money moves, four things have to be added:
 
 The SDK also accepts `transport="sse"`, for the older HTTP with Server-Sent Events. That has been deprecated since revision 2025-03-26, so leave it alone.
 
-None of this calls for more tools. The work lies in keeping the catalogue small and the boundaries in code.
+None of this calls for more tools. [Project: deposit-desk](ctx-p01) adds the first two, and checks its whole policy in code.
 
 ---
 

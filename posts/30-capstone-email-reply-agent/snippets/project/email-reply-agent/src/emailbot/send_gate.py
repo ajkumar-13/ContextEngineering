@@ -11,9 +11,12 @@ import os
 import re
 from dataclasses import dataclass
 
-URL_RE = re.compile(r"https?://[^\s\)\]]+", re.IGNORECASE)
-MONEY_RE = re.compile(r"(?:\$|USD|INR|₹|€|£)\s?\d[\d,]*(?:\.\d+)?", re.IGNORECASE)
-TIME_RE = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
+# A link is whatever has two slashes, with or without a scheme, and it runs to the next blank. A pattern that
+# ends the link at a bracket would read https://known.example)@evil.example as a link to known.example.
+URL_RE = re.compile(r"(?:[a-z][a-z0-9+.-]{0,20}:)?[/\\]{2}[^ \t\r\n]+", re.IGNORECASE)
+URL_END = "/.,;:!?)]}>\"'’”“»…*"   # what may follow a link in a sentence
+MONEY_RE = re.compile(r"(?:[$₹€£]|\b(?:USD|EUR|GBP|INR))\s*\d", re.IGNORECASE)
+TIME_RE = re.compile(r"(?<!\d)([01]?\d|2[0-4]):([0-5]\d)(?!\d)")
 BUSINESS_START_H = int(os.environ.get("EMAILBOT_BUSINESS_START_H", "9"))
 BUSINESS_END_H = int(os.environ.get("EMAILBOT_BUSINESS_END_H", "18"))
 
@@ -21,7 +24,7 @@ BUSINESS_END_H = int(os.environ.get("EMAILBOT_BUSINESS_END_H", "18"))
 def known_urls_from_env() -> set[str]:
     """The operator's allow-list: comma-separated URLs in EMAILBOT_KNOWN_URLS."""
     raw = os.environ.get("EMAILBOT_KNOWN_URLS", "")
-    return {u.strip().rstrip("/") for u in raw.split(",") if u.strip()}
+    return {u.strip() for u in raw.split(",") if u.strip()}
 
 
 @dataclass(frozen=True)
@@ -38,19 +41,15 @@ class SendDecision:
         return cls(False, reason)
 
 
-def _urls_in(text: str) -> set[str]:
-    return {u.rstrip(".,;:") for u in URL_RE.findall(text or "")}
-
-
 def send_gate(draft_body: str, thread: list[dict], *, known_urls: set[str] | None = None) -> SendDecision:
     body = draft_body or ""
     thread_text = "\n".join(m.get("body", "") for m in thread)
 
     # 1. URL allow-list: only the operator's links; a link quoted from the thread is not trusted
-    allowed = {u.rstrip("/") for u in (known_urls if known_urls is not None else known_urls_from_env())}
-    for url in _urls_in(body):
-        if url.rstrip("/") not in allowed:
-            return SendDecision.BLOCK(f"unknown_url:{url}")
+    allowed = {u.rstrip(URL_END) for u in (known_urls if known_urls is not None else known_urls_from_env())}
+    for url in URL_RE.findall(body):
+        if url.rstrip(URL_END) not in allowed:
+            return SendDecision.BLOCK(f"unknown_url:{url.rstrip(URL_END)}")
 
     # 2. No new monetary terms
     if MONEY_RE.search(body) and not MONEY_RE.search(thread_text):

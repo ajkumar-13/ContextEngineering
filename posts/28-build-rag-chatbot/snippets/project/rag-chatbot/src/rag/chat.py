@@ -26,7 +26,11 @@ def main() -> None:
             break
         if not q:
             break
-        out = answer(q)
+        try:
+            out = answer(q)
+        except RuntimeError as err:    # a refused or cut-off reply, or an empty index
+            print(f"\n  no answer: {err}\n")
+            continue
         print()
         print(out["answer"])
         if out["sources"]:

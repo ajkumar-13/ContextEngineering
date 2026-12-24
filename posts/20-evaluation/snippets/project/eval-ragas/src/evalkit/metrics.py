@@ -10,7 +10,7 @@ from __future__ import annotations
 def recall_at_k(retrieved_ids: list, relevant_ids: set, k: int) -> float:
     """Fraction of the ground-truth relevant chunks that appear in the top-k retrieved."""
     if not relevant_ids:
-        return 1.0  # nothing to find, so nothing was missed
+        raise ValueError("relevant_ids is empty")  # a missing label must not score 1
     if k <= 0:
         raise ValueError("k must be positive")
     top = set(retrieved_ids[:k])
@@ -27,6 +27,8 @@ def answer_match(answer: str, ideal: str) -> float:
     A blunt proxy for correctness, enough to catch regressions on a golden set
     without a judge. Faithfulness/relevancy live in ``judge.py`` and Ragas.
     """
+    if not _normalise(ideal):
+        raise ValueError("ideal is empty")  # every answer contains the empty text
     return 1.0 if _normalise(ideal) in _normalise(answer) else 0.0
 
 

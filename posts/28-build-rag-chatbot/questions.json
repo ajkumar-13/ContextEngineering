@@ -285,7 +285,7 @@
           "key": "b",
           "text": "One call to Voyage AI, with one text",
           "correct": true,
-          "feedback": "Right. Each file with new chunks causes one call, and here it holds a single chunk."
+          "feedback": "Right. The new chunks of a file go out together, up to 500 in one call, and here it is a single chunk."
         },
         {
           "key": "c",
@@ -468,9 +468,7 @@
       "answer": {
         "model": "Words: len(s.split()) counts the pieces between spaces, not tokens.",
         "accept": [
-          "^(?![\\s\\S]*\\bwords?\\W?\\s+(?:should\\s+(?:be|say|read)|with|to|by|for)\\s+\\W?tokens?\\b)(?!(?:(?!\\bwords?\\b)[\\s\\S])*?(?<!not )(?<!not in )(?<!than )(?<!than in )\\btokens?\\b)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\bnot\\b(?:(?!tokens?)[^.;,]){0,30}\\bwords?\\b)(?![\\s\\S]*\\b(counts?|measures?|unit\\s+is|units?\\s+are|in|are|is)\\s+(both\\s+)?(\\w+\\s+)?tokens?\\b(?![\\s\\S]*\\bwords?\\b))(?=[\\s\\S]*\\b(words?|whitespace[- ]separated (pieces|items|strings)|split\\(\\)|s\\.split)\\b)[\\s\\S]*\\S",
-          "^\\W*(?:replace|change|swap)\\s+\\W?tokens?\\W?\\s+(?:with|to|by|for)\\s+\\W?words?\\b[\\s\\S]*$",
-          "^[^.;]{0,20}\\btokens?\\W?\\s+should\\s+(?:be|say|read)\\s+\\W?words?\\b[\\s\\S]*$"
+          "^(?![\\s\\S]*(?:\\b(?:replace|change|swap) words\\b|\\bwords\\W? should\\b|\\bnot (?:in )?words\\b|^\\W*tokens?\\b(?!\\W*(?:should|must|->|=>|is wrong|has to))))(?=[\\s\\S]*(?:\\bwords?\\b))"
         ]
       },
       "explanation": "Section 3: `split()` cuts a text at its spaces and line breaks, so `len(s.split())` counts words. Both `CHUNK_TARGET` and `CHUNK_OVERLAP` are in words.",
@@ -499,7 +497,7 @@
       "answer": {
         "model": "Voyage AI's, because `hybrid` embeds the question before anything else happens.",
         "accept": [
-          "^(?![\\s\\S]*\\b(?:not|never|isn't)\\s+(?:the\\s+)?(?:voyage|_vo))\\W*(?:(?:it(?:'s| is)|the|that|client|of|from|for|by|one)\\s+)*(?:voyage\\b|voyageai\\b|_vo\\b)[\\s\\S]*$"
+          "^(?![\\s\\S]*(?:\\bnot (?:the )?voyage|^\\W*(?:the )?(?:cohere|anthropic|openai|both)))(?=[\\s\\S]*(?:\\bvoyage))"
         ]
       },
       "explanation": "Sections 4 and 10: `retrieve` calls `hybrid`, which embeds the question with Voyage AI. The client is built at that moment and finds no key. Cohere's guard comes later, and without a key it only skips the re-ranking.",
@@ -532,7 +530,7 @@
         },
         {
           "key": "b",
-          "text": "Score every stored chunk with BM25 and keep the top 50"
+          "text": "Rank the chunks that share a word with the question by BM25, up to 50"
         },
         {
           "key": "c",

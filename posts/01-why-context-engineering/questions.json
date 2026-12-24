@@ -72,7 +72,7 @@
       "answer": {
         "model": "Tools (function calling and MCP), retrieval of outside data (RAG), and memory.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|without|never)\\s+(the\\s+)?(tools?|memory|memories|retrieval|rag)\\b)(?=[\\s\\S]*\\b(tools?|function[- ]calling|mcp|model context protocol)\\b)(?=[\\s\\S]*\\b(memory|memories|remember\\w*)\\b)(?=[\\s\\S]*\\b(retriev\\w*|rag|outside data|external data|retrieval-augmented|documents?|search)\\b)"
+          "^(?=[\\s\\S]*(?:\\btools?\\b|\\bfunctions?\\b|\\bmcp\\b))(?=[\\s\\S]*(?:\\bmemor(?:y|ies)\\b|\\bremember|\\bstored facts))(?=[\\s\\S]*(?:\\bretriev|\\bfetch|\\bdatabase|\\brag\\b|\\bdocuments?\\b|\\bknowledge\\b|\\bsearch|\\blook(?:s|ed|ing)? (?:\\w+ ){0,2}up\\b|\\b(?:outside|external|own|private) (?:data|sources?|information)\\b|\\bvector))"
         ]
       },
       "explanation": "Section 1 lists them in order. Models gained tools (function calling in June 2023, then MCP), access to outside data through retrieval-augmented generation, and memory. The system prompt and the conversation history existed already, and together they make the six layers.",
@@ -100,7 +100,7 @@
       "answer": {
         "model": "Layer 06, the user instruction.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|never|isn't|is not)\\s+(in\\s+)?(layer\\s*)?(0?6|six|sixth|the\\s+user)\\b)(?![\\s\\S]*\\blayers?\\s*0?[1-5]\\b(?!\\s*(to|and|through)\\s*0?[1-5]\\b))(?![\\s\\S]*\\b(0?6|six|sixth)\\b[^.;\\n]{0,12}\\b(is|are)\\s+(the\\s+)?(system prompt|tools?|memory|retrieved|conversation history)\\b)(?=[\\s\\S]*\\b(0?6|six|sixth)\\b)(?=[\\s\\S]*\\buser(\\W?s)?\\s+(instruction|message|sentence|prompt|query|question|input|request)\\b)"
+          "^(?![\\s\\S]*(?:\\blayer\\s*0?[1-5]\\b|\\bhistory\\b))(?=[\\s\\S]*(?:(?:^|\\D)0?6(?!\\d)|\\bsixth\\b|\\bsix\\b(?! layers)))(?=[\\s\\S]*(?:\\buser\\S*\\s+(?:instruction|message|prompt|query|question|input|request|sentence)|\\binstruction\\b))"
         ]
       },
       "explanation": "The table in Section 1 lists the six layers. The user's sentence is layer 06, the user instruction. It comes last, and it is often a small part of the tokens.",

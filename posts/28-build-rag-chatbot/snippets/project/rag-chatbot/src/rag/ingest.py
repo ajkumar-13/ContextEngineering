@@ -11,13 +11,13 @@ import re
 import sys
 from pathlib import Path
 
-import chromadb
 import voyageai
 
 from .llm import small_llm
 
 CHUNK_TARGET = 500
 CHUNK_OVERLAP = 80
+EMBED_BATCH = 500    # Voyage AI takes at most 1,000 texts in one request
 CHUNK_HEADER_PROMPT = (Path(__file__).resolve().parents[2] / "prompts" / "chunk_header.md").read_text(encoding="utf-8")
 
 _coll = None
@@ -28,6 +28,7 @@ def COLL():
     """The Chroma collection, opened on first use so importing needs no store on disk."""
     global _coll
     if _coll is None:
+        import chromadb    # here, because it is slow to load and the tests do without it
         client = chromadb.PersistentClient(path=os.environ.get("RAG_CHROMA_PATH", ".chroma"))
         _coll = client.get_or_create_collection("docs")
     return _coll
@@ -42,7 +43,16 @@ def _vo():
 
 
 def split_sentences(text: str) -> list[str]:
-    return [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
+    """Split after . ! and ?. What is still too long for a chunk, such as a list, is cut at its line breaks."""
+    pieces: list[str] = []
+    for s in re.split(r"(?<=[.!?])\s+", text.strip()):
+        if len(s.split()) <= CHUNK_TARGET:
+            pieces.append(s)
+            continue
+        for line in s.splitlines():
+            words = line.split()    # one line can be too long as well
+            pieces += [" ".join(words[i:i + CHUNK_TARGET]) for i in range(0, len(words), CHUNK_TARGET)]
+    return [p for p in pieces if p]
 
 
 def chunk(text: str) -> list[str]:
@@ -57,10 +67,11 @@ def chunk(text: str) -> list[str]:
             overlap: list[str] = []
             tail_len = 0
             for t in reversed(current):
-                tail_len += len(t.split())
+                t_len = len(t.split())
+                if tail_len >= CHUNK_OVERLAP or tail_len + t_len + s_len > CHUNK_TARGET:
+                    break    # enough overlap, or no room for more
                 overlap.insert(0, t)
-                if tail_len >= CHUNK_OVERLAP:
-                    break
+                tail_len += t_len
             current, current_len = overlap, tail_len
         current.append(s)
         current_len += s_len
@@ -93,24 +104,33 @@ def ingest_path(path: Path) -> int:
         header = contextual_header(title, c)
         full = f"[Document: {title}]\n[Summary: {header}]\n\n{c}"
         docs.append({"id": cid, "text": full, "title": title, "idx": i})
-    embs = _vo().embed([d["text"] for d in docs], model=os.environ.get("RAG_EMBED_MODEL", "voyage-4-lite"), input_type="document").embeddings
-    COLL().add(
-        ids=[d["id"] for d in docs],
-        embeddings=embs,
-        documents=[d["text"] for d in docs],
-        metadatas=[{"title": d["title"], "idx": d["idx"]} for d in docs],
-    )
+    for start in range(0, len(docs), EMBED_BATCH):
+        batch = docs[start:start + EMBED_BATCH]
+        embs = _vo().embed([d["text"] for d in batch], model=os.environ.get("RAG_EMBED_MODEL", "voyage-4-lite"), input_type="document").embeddings
+        COLL().add(
+            ids=[d["id"] for d in batch],
+            embeddings=embs,
+            documents=[d["text"] for d in batch],
+            metadatas=[{"title": d["title"], "idx": d["idx"]} for d in batch],
+        )
     return len(docs)
 
 
 def ingest_directory(root: Path) -> None:
-    total = 0
+    total, skipped = 0, []
     for p in sorted(root.rglob("*")):
         if p.suffix.lower() in {".md", ".txt"} and p.is_file():
-            n = ingest_path(p)
+            try:
+                n = ingest_path(p)
+            except RuntimeError as err:    # the header model refused: the other files can still go in
+                print(f"  ! {p.name}: {err}")
+                skipped.append(p.name)
+                continue
             print(f"  + {p.name}: {n} new chunks")
             total += n
     print(f"done. {total} new chunks indexed.")
+    if skipped:
+        raise SystemExit(f"not indexed: {', '.join(skipped)}")
 
 
 if __name__ == "__main__":

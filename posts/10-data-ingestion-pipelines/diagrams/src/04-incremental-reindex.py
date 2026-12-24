@@ -43,14 +43,14 @@ pages_now = sum(len(d["pages"]) for d in manifest.values())
 embedded = sum(1 for v, _ in run2 if v in ("embed", "replace"))
 deleted = sum(1 for v, _ in run2 if v in ("delete", "replace"))
 assert (pages_now, embedded, deleted) == (5, 2, 3)
-assert "Of the five pages now in the corpus, two were embedded: the edited one and the new one." in BODY
+assert "Of the five pages now in the index, two were embedded: the edited one and the new one." in BODY
 skipped = sum(1 for v, _ in run2 if v == "skip")
 assert skipped == 3
 
 desc = ("A table of the second ingest run of reindex.py, one row per page or document, with the hash "
         "check and the action: " + "; ".join(plain) +
         ". The two deleted faq.md rows are shaded red; the replace and embed actions are bold. Of the five pages "
-        "in the corpus after the run, two were embedded.")
+        "in the index after the run, two were embedded.")
 
 fig = Figure("04-incremental-reindex", "The second run embeds two pages and skips three", desc,
              subtitle="Run 2 of reindex.py: one page edited, one document withdrawn, one document added.",

@@ -3,7 +3,7 @@ slug: 10-data-ingestion-pipelines
 title: "10 - Data ingestion and document pipelines"
 summary: "How text gets out of PDFs, scans, tables and web pages and into an index, what each careless step does to it, and how to keep the index up to date by embedding only the pages that changed."
 date: 2026-05-18
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part II - The WSCI operating system"
 level: intermediate

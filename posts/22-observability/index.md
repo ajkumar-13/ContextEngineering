@@ -382,7 +382,7 @@ Meanwhile, riders at the new campsite station write that the assistant takes 40 
 <details>
 <summary>Check your answer</summary>
 
-**B.** Sixty of 2,000 sessions are 3%. If hardly any other session is slow, all sixty lie above the p95 and barely move it. (With another 2% slow elsewhere, it would jump.) And the p95 does not say how slow the sessions above it are: 40 seconds or 400 look the same. Here the mean would have told you more: 3% of sessions, each some 35 seconds longer, add about a second. So read more than one number, and split latency by station, as you split quality by release.
+**B.** Sixty of 2,000 sessions are 3%. If hardly any other session is slow, all sixty lie above the p95 and barely move it. (With another 3% slow elsewhere, it would jump.) And the p95 does not say how slow the sessions above it are: 40 seconds or 400 look the same. Here the mean would have told you more: 3% of sessions, each some 35 seconds longer, add about a second. So read more than one number, and split latency by station, as you split quality by release.
 
 A trace from the campsite shows the rest: the tool that asks for free bicycles times out twice before it answers. The count of timeouts should have risen too, by about 120 a day.
 

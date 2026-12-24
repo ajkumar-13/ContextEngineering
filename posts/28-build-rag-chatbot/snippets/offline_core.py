@@ -59,7 +59,7 @@ HEADER = "<one sentence from the header model>"
 store, env, cohere_calls = Collection(), {}, []
 embedder = SimpleNamespace(embed=lambda texts, model, input_type: SimpleNamespace(embeddings=[[] for _ in texts]))
 
-ing = load("ingest.py", {"CHUNK_TARGET", "CHUNK_OVERLAP", "split_sentences", "chunk", "_chunk_id", "ingest_path"},
+ing = load("ingest.py", {"CHUNK_TARGET", "CHUNK_OVERLAP", "EMBED_BATCH", "split_sentences", "chunk", "_chunk_id", "ingest_path"},
            COLL=lambda: store, _vo=lambda: embedder, os=SimpleNamespace(environ=env),
            contextual_header=lambda title, text: HEADER)
 ret = load("retrieve.py", {"rrf_merge", "rerank"}, os=SimpleNamespace(environ=env),

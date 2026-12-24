@@ -1,0 +1,46 @@
+id: ctx-p01
+slug: deposit-desk
+title: "Deposit desk"
+summary: "A local MCP server that pays back the deposits of an invented tool library: three tools, a resource and a prompt, six policy rules checked in code against its own records, a treasurer's approval outside the model's reach, one payment for each loan even after a kill, and a log of every decision."
+kind: cli
+status: released
+level: advanced
+after_post: ctx-029
+uses: [ctx-015, ctx-022, ctx-023, ctx-029]
+milestones:
+  - after_post: ctx-029
+    deliverable: "Release 0.1.0: the server, the commands for people, a scripted visit over stdio, and an evaluation with random calls, two servers at once and killed programs."
+problem: "A model that may pay out money gets a wrong sum, a trick in a message, or no answer to its call, and asks again. Tutorial servers check a limit and leave the rest of the policy to a text that the model may overlook. They forget everything at a restart, pay a repeated call twice, and accept from the model the facts and approvals on which their rules depend."
+users: "Developers who build an MCP server for an action that cannot be taken back, such as a repayment, a booking or a deletion, and want a small complete example to run with their own host, to attack, and to change into a desk for something else."
+impact: "Promised before the first complete run: no wrong payment in 300 random stretches of days, one payment in 100 of 100 simultaneous calls, nothing lost or doubled after 50 kills, and wrong payments found whenever one rule is removed. Measured: 0 in 13,056 calls, 100 of 100, 50 of 50, and the last one missed for one rule out of six. docs/EVALUATION.md has the details and what the tests do not show."
+stack:
+  language: python
+  frameworks: [mcp]
+runtime:
+  deploy: none
+  targets: []
+commands:
+  setup: "uv sync --frozen"
+  test: "uv run pytest --cov=src --cov-fail-under=85"
+  lint: "uv run ruff check . && uv run ruff format --check . && uv run pyright"
+  run: "uv run python scripts/visit.py"
+  eval: "uv run python scripts/evaluate.py"
+quality:
+  coverage_min: 85
+  evaluation: docs/EVALUATION.md
+data:
+  - name: invented-loans
+    source: src/deposit_desk/example.py
+    license: MIT
+security:
+  secrets: none
+  threat_notes: docs/SECURITY.md
+  audited: 2026-12-24                 # pip-audit on uv.lock, no known vulnerability (docs/SECURITY.md)
+release:
+  version: "0.1.0"
+  license: MIT
+  registry: null
+maintenance:
+  owner: "Ajay"
+  verified: 2026-12-24                # tests and commands on Windows, Python 3.11, 3.12 and 3.13
+  cadence: yearly

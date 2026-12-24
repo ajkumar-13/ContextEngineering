@@ -375,7 +375,7 @@
         ]
       },
       "precision_note": "1/n = 1/50 = 0.02; sqrt(0.8 x 0.2 / 50) = sqrt(0.0032) = 0.0566, written 0.057. Dividing sqrt(p(1-p)) by n instead gives 0.008; forgetting the square root gives 0.0032.",
-      "explanation": "Section 5: one case moves a mean by $1/n$, and post 11's standard error $\\sqrt{p(1-p)/n}$ says how far the set's score may sit from the score on all traffic. Here the error, about 0.057, is close to three cases, so a gate on these 50 cases can say they got worse but cannot claim traffic got worse by a few hundredths.",
+      "explanation": "Section 5: one case moves a mean by $1/n$, and post 11's standard error $\\sqrt{p(1-p)/n}$ says how far the set's score typically sits from the score on all traffic. Here the error, about 0.057, is close to three cases, so a gate on these 50 cases can say they got worse but cannot claim traffic got worse by a few hundredths.",
       "hints": [
         "The first part is a single division.",
         "For the second, compute $p(1-p)$, divide by $n$, then take the square root."
@@ -605,7 +605,7 @@
       "answer": {
         "model": "Three other answers became faithful, so the gains cancel the losses and the mean is unchanged.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not sure|no idea|unclear|i guess)\\b)(?![\\s\\S]*\\b(no|none|not any|never|nothing)\\b[^.;,]{0,40}\\b(improv|rose|gain|fix|better|faithful|pass|correct))(?![\\s\\S]*\\b(round\\w*|too small|tolerance|noise)\\b)(?=[\\s\\S]*(\\b(others?|another|different|three|3|elsewhere|as many|equal number|same number)\\b[^.;]{0,90}\\b(improv\\w*|rose|gain\\w*|fix\\w*|repaired|recovered|better|went up|now (match|pass)\\w*|(now|became|become|turned|are|is|were|got|flipped to|newly) (now )?(faithful|right|correct|good|supported)|pass(ed|es|ing)? now|start\\w* (to pass|passing|to be faithful)|(from |un\\w+ to )faithful)\\b|\\b(improv\\w*|rose|gain\\w*|fix\\w*|repaired|recovered|better|went up|now (match|pass)\\w*|(now|became|become|turned|are|is|were|got|flipped to|newly) (now )?(faithful|right|correct|good|supported)|pass(ed|es|ing)? now|start\\w* (to pass|passing|to be faithful)|(from |un\\w+ to )faithful)\\b[^.;]{0,60}\\b(others?|elsewhere|three|3|as many|cancel\\w*|offset\\w*|balanc\\w*|compensat\\w*|make up|made up)\\b|\\b(cancel\\w*|offset\\w*|balanc\\w*|compensat\\w*)\\b[^.;]{0,60}\\b(others?|gain\\w*|improve\\w*|elsewhere)\\b))(?=(\\S+\\s+){4,}\\S)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\b(?:no|none|never|nothing) (?:\\w+ )?(?:other|else|answer)[^.;]{0,20}\\b(?:chang|improv|better)|\\brounded\\b|\\btolerance\\b|\\btoo few\\b|\\bremoved\\b|\\bnois[ye]\\b|\\bhow can both\\b))(?=[\\s\\S]*(?:\\b(?:cancel|offset|compensat|balanc|outweigh|made up|make up|even out|evened|equal|add up to zero|add up to 0|net effect)\\w*|\\b(?:others?|another|different|unfaithful|elsewhere|some|as many|3|three)\\b[^.;]{0,50}\\b(?:improv\\w*|better|faithful|up|gains?|gained|fixed|right|correct|good|rose|repaired|recovered|flip\\w*)\\b|\\bgains?\\b))"
         ]
       },
       "explanation": "Section 4: a mean does not move when gains and losses cancel. If each answer scores 0 or 1, three others must have become faithful. Only reading the flipped cases shows that three answers broke.",
@@ -633,7 +633,7 @@
       "answer": {
         "model": "The response cache was still on, so four of the five runs returned the stored verdicts of the first one and measured no variation at all.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not sure|no idea|unclear|i guess)\\b)(?![\\s\\S]*\\b(cache|caching) (was|were|had been) (already )?(off|disabled|empty|switched off|turned off)\\b)(?![\\s\\S]*(?<!not )\\b(with|had) the cache (switched |turned )?(off|disabled)\\b)(?![\\s\\S]*\\b(cache|caching) (does not|doesn'?t|did not|didn'?t|is not|isn'?t|was not|wasn'?t) (the |to )?(matter|cause|reason|blame|play|on)\\b)(?![\\s\\S]*\\b(prompt cach|(verdicts?|results?) (were|was) (not|never) (cached|stored)))(?=[\\s\\S]*(\\b(cache|cached|caching|replay\\w*|re-?used?|memoi[sz]ed)\\b|\\b(stored|saved)\\b[^.;]{0,30}\\b(verdicts?|outputs?|results?|answers?|repl(y|ies)|responses?|scores?|judgements?)\\b))(?=(\\S+\\s+){4,}\\S)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\bcach\\w* (?:was|were|had been|is) (?:already |switched |turned )?(?:off|disabled|empty)\\b|\\bcach\\w* had no\\b|\\bprompt cach))(?=[\\s\\S]*(?:\\bcach|\\bstored (?:verdicts?|answers?|responses?|results?|outputs?|replies)|\\b(?:replay|re-?us)\\w*))(?=[\\s\\S]*(?:\\b(?:on|active|enabled|still|same|only|one|clear\\w*|because of|stored|replay\\w*|from|forgot\\w*|nobody|return\\w*|not|cached|served|came|re-?used|measured|answered|disable|instead|took|taken|got)\\b|n['’]t\\b))"
         ]
       },
       "explanation": "Sections 4 and 5: the cache finds a call by its prompt, model and parameters. An unchanged suite makes the same calls, so it gets the stored outputs back, and the measured floor is zero. Later runs ask the judge afresh, and its real spread exceeds 0.01. Switch the cache off to measure the floor.",

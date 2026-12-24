@@ -1,10 +1,10 @@
 """Loads the offline parts of the email agent without the libraries that the whole agent needs.
 
 The two scripts that show the drafter's request and the send gate import this file; it does nothing by
-itself. The package `emailbot` needs python-dotenv, and its modules llm, replies and draft need the
-anthropic, chromadb and voyageai libraries as soon as they are imported. The parts used here need only the
-standard library: send_gate.py and memory.py are loaded whole, and three functions, _render_thread from
-draft.py and pack_prior_replies and _embed from replies.py, are compiled from their exact source text.
+itself. The package `emailbot` needs python-dotenv, and its modules llm and draft need the anthropic
+library as soon as they are imported. The parts used here need only the standard library: send_gate.py and
+memory.py are loaded whole, and three functions, _render_thread from draft.py and pack_prior_replies and
+_embed from replies.py, are compiled from their exact source text.
 So the scripts run the agent's own code, not a copy of it.
 """
 import ast

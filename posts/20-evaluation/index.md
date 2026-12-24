@@ -14,7 +14,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **Test in four tiers.** Unit, component, end-to-end and online, each scored by the cheapest method that can judge it: a deterministic check, an LLM judge, or a person.
 - **The golden set is the asset.** Fifty carefully labelled cases beat a thousand noisy ones, by the author's rule of thumb.
 - **A gate that passes can hide broken answers.** In our run, a change kept the score at 0.750, broke two answers and repaired two others.
-- **The size of the set limits what the gate can see.** On twenty cases, one answer moves the score by 0.05, and the score itself may sit nearly 0.1 away from the score on all traffic.
+- **The size of the set limits what the gate can see.** On twenty cases, one answer moves the score by 0.05, and the score itself typically sits nearly 0.1 away from the score on all traffic.
 - **Faithful is not the same as true.** Faithfulness compares an answer with the retrieved text, and the text can be out of date.
 - **Judges have habits.** In a 2023 study, GPT-4 kept its verdict in only 65.0% of close pairs when the two answers swapped places.
 - **Every incident becomes a case,** so that the same fault cannot return unseen.
@@ -141,11 +141,11 @@ Score the main branch and save the result, the **baseline**. Then CI scores each
 ```python
 for name, base in baseline.items():
     cur = current.get(name)
-    if cur is None or base - cur > tolerance + 1e-9:
+    if cur is None or not base - cur <= tolerance + 1e-9:
         regressions[name] = (base, cur)
 ```
 
-A metric that falls by more than its tolerance fails the gate, and so does a missing one. The tolerance is an absolute drop on a scale from 0 to 1. Our default is 0.05. Set yours for each metric. A failed gate exits non-zero, and the pull request cannot merge if your repository requires the check.
+A metric that falls by more than its tolerance fails the gate. So does one that is missing or no number (NaN), hence the `not`. The tolerance is an absolute drop, by default 0.05. Set yours for each metric. A failed gate exits non-zero, and the pull request cannot merge if your repository requires the check.
 
 <details>
 <summary>Show a sketch of the CI job</summary>
@@ -257,7 +257,7 @@ Every judged metric has a **noise floor**, the spread between runs of the unchan
 
 > **Watch out.** Switch the cache off first. With it on, every rerun returns the stored verdict, and the floor reads as zero.
 
-The size of the set adds a second limit. On $n$ cases, one flipped answer moves a mean by $1/n$. And post 11's standard error, $\sqrt{p(1-p)/n}$, says how far a score on the set may sit from the score on all traffic. For a random sample with $n = 20$ and $p = 0.75$ it is about 0.097, nearly two cases. So a small drop on twenty cases says that these twenty got worse, and little about traffic.
+The size of the set adds a second limit. On $n$ cases, one flipped answer moves a mean by $1/n$. And post 11's standard error, $\sqrt{p(1-p)/n}$, says how far a score on the set typically sits from the score on all traffic. For a random sample with $n = 20$ and $p = 0.75$ it is about 0.097, nearly two cases. So a small drop on twenty cases says that these twenty got worse, and little about traffic.
 
 ---
 
@@ -327,7 +327,7 @@ A prompt edit becomes an ordinary diff that passes or fails. A rewritten pipelin
 
 ## 9. Make it run
 
-The [code panel](codebox) holds `evalkit`. Its offline core needs no other library: `load_golden_set`, `score_run`, `check_regression`, `recall_at_k` and `answer_match`. [`test_evalkit.py`](codebox) has six tests.
+The [code panel](codebox) holds `evalkit`. Its offline core needs no other library: `load_golden_set`, `score_run`, `check_regression`, `recall_at_k` and `answer_match`. [`test_evalkit.py`](codebox) has 15 tests.
 
 [`judge.py`](codebox) is a scaffold for a faithfulness judge on Claude Sonnet 5.6. It needs a key for the model's API (application programming interface), so it is not run here.
 

@@ -343,7 +343,7 @@ run 2, the next day:
 
 </details>
 
-Of the five pages now in the corpus, two were embedded: the edited one and the new one. The script compares page 1 with the old page 1, page 2 with the old page 2, and so on. That is fine for an edit.
+Of the five pages now in the index, two were embedded: the edited one and the new one. The script compares page 1 with the old page 1, page 2 with the old page 2, and so on. That is fine for an edit.
 
 > **Predict first.** A manual of 200 pages, all different, gets one new page after page 10. How many pages does this method embed?
 >

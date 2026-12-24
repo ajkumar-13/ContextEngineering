@@ -3,7 +3,7 @@ slug: 01-why-context-engineering
 title: "01 - Why context engineering, and why now"
 summary: "Why the work moved from engineering one prompt to assembling a six-layer context window, what is genuinely new, the five jobs of the work, and how to tell a context problem from a prompt or model problem."
 date: 2026-05-12
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part I - Foundations"
 level: beginner

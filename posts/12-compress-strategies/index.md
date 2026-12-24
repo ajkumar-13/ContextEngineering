@@ -471,7 +471,7 @@ Approve prompt Q with the medical notes pinned, one soft pass before each radio 
 
 ## Common pitfalls
 
-The traps, once more:
+A last look at the traps, each of which you have now met:
 
 1. Judging a pass by the tokens it removes.
 2. Letting a summariser rewrite the system prompt or the pinned turns.

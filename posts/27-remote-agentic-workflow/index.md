@@ -429,7 +429,11 @@ Sign the plan with a server that runs for the work and stops after it, and a bri
 
 </details>
 
+---
+
 ## Common pitfalls
+
+A last look at the traps, each of which you have now met:
 
 1. An agent outside `tmux`, or a server stopped under a running task.
 2. A new SSH port that the security group or the socket does not know.

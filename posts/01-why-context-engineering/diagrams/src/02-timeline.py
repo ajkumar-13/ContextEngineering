@@ -28,13 +28,13 @@ EVENTS = [
     (2024, 11, "below", "November 2024", "Model Context Protocol", "Anthropic, \"Introducing the Model Context "
      "Protocol\"", "In November 2024, Anthropic introduced the Model Context Protocol"),
     (2025, 6, "above", "June 2025", "Martin's essay, Karpathy's post", "Martin's blog; Karpathy on X",
-     "on his own blog in June 2025"),
+     "on a personal blog in June 2025"),
     (2025, 9, "above", "September 2025", "Anthropic Engineering article", "Anthropic Engineering, \"Effective "
      "context engineering for AI agents\"", "published \"Effective context engineering for AI agents\" in September 2025"),
 ]
 for *_, phrase in EVENTS:
     assert phrase in BODY, phrase
-assert "in a post on X on 25 June 2025" in BODY
+assert "post on X on 25 June 2025" in BODY
 
 X0, X1, Y0, Y1 = 72, 888, 2020, 2026            # the axis: 1 January 2020 to 1 January 2026
 AY = 328                                        # axis baseline

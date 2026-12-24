@@ -4,8 +4,9 @@ The name, the description and the parameters of every tool are part of the promp
 take window space and are billed on each call. This module estimates both.
 
 The token counts are estimates from the number of characters, so the module needs no
-tokeniser. They are good enough to compare two catalogues. For a bill, count with the
-provider's own tokeniser.
+tokeniser. They are good enough to compare two catalogues in English. Many other languages
+need more tokens for the same number of characters. For a bill, count with the provider's
+own tokeniser.
 """
 from __future__ import annotations
 
@@ -22,7 +23,8 @@ def estimate_tokens(text: str) -> int:
 
 def schema_tokens(tool_schema: dict) -> int:
     """Estimate the tokens one tool definition occupies when serialised into the prompt."""
-    return estimate_tokens(json.dumps(tool_schema, separators=(",", ":")))
+    # ensure_ascii=False counts "é" as one character, and not as the six of its escape "\u00e9"
+    return estimate_tokens(json.dumps(tool_schema, separators=(",", ":"), ensure_ascii=False))
 
 
 def catalog_tokens(tools: list[dict]) -> int:

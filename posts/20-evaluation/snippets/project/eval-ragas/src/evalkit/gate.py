@@ -25,13 +25,17 @@ def check_regression(
 ) -> GateResult:
     """Fail if any baseline metric drops by more than ``tolerance`` (absolute) in ``current``.
 
-    Metrics present in the baseline but missing from ``current`` count as a regression.
-    New metrics not in the baseline are ignored.
+    Metrics present in the baseline but missing from ``current`` count as a regression, and so
+    does NaN ("not a number"), which an evaluation library may return when a judge call fails.
+    New metrics not in the baseline are ignored. An empty baseline raises ValueError.
     """
+    if not baseline:
+        raise ValueError("baseline is empty")  # nothing to compare, so nothing could fail
     regressions: dict = {}
     for name, base in baseline.items():
         cur = current.get(name)
         # 1e-9 absorbs floating-point error, so a drop of exactly the tolerance passes.
-        if cur is None or base - cur > tolerance + 1e-9:
+        # Written as "not <=", because every comparison with NaN is false: a NaN score is blocked.
+        if cur is None or not base - cur <= tolerance + 1e-9:
             regressions[name] = (base, cur)
     return GateResult(passed=not regressions, regressions=regressions)

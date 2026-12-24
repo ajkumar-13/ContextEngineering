@@ -67,7 +67,7 @@
         "reading-order"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "prompt": "A research paper is set in two columns. After born-digital extraction, every page has text, but the sentences jump between two unrelated topics, line by line. Which change addresses the cause?",
       "select": "single",
       "options": [
@@ -81,7 +81,7 @@
           "key": "b",
           "text": "Run OCR on the pages instead of reading the text layer.",
           "correct": false,
-          "feedback": "The characters are right, and OCR would only guess them again. Some engines do find columns, but you would add recognition errors to repair the order."
+          "feedback": "The characters are right already, and only their order is wrong. OCR recovers characters, so it does not address the cause."
         },
         {
           "key": "c",
@@ -116,17 +116,18 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A pipeline receives a mixed batch of PDFs, and some of them are scans. It still tries born-digital text extraction on every file first. Why is that a sound first step?",
+      "updated": "2026-12-24",
+      "prompt": "A colleague wants to run OCR on every PDF of a mixed batch, so that there is only one path. Name one thing that gets worse for the born-digital files.",
       "answer": {
-        "model": "Reading the text layer is fast and needs no model, so it costs next to nothing. The pipeline turns to OCR or a layout-aware parser only when the output shows that this failed.",
+        "model": "OCR can misread characters that the text layer already holds exactly. It is also slower and dearer.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(it|this|that|born-digital(\\s+\\w+)?|extraction|the\\s+text\\s+layer)\\s+(is\\s+not|isn'?t|is\\s+never|was\\s+not|wasn'?t)\\s+(\\w+\\s+)?(cheap|free|fast|quick|inexpensive)\\b)(?![\\s\\S]*\\b(ocr|layout[- ]aware(\\s+\\w+)?|vision(\\s+\\w+)?\\s+models?|the\\s+parser)\\s+(is|are)\\s+(\\w+\\s+)?(cheaper|faster|quicker|free|less\\s+expensive)\\b)(?![\\s\\S]*\\b(it|this|born-digital(\\s+\\w+)?|extraction|reading\\s+the\\s+text\\s+layer)\\s+(is|are)\\s+(\\w+\\s+)?(expensive|costly|slow)\\b)(?=[\\s\\S]*(\\bcheap\\w*|\\bfree\\b|\\bcosts?\\s+(almost\\s+|next\\s+to\\s+|nearly\\s+|virtually\\s+)?nothing|\\bcosts?\\s+(very\\s+)?little|\\blow[- ]cost|\\blowest[- ]cost|\\bleast\\s+(expensive|costly)|\\binexpensive|\\bno\\s+(ml\\s+|vision\\s+)?model|\\bwithout\\s+(a|any)\\s+model|\\bno\\s+model\\s+(is\\s+)?(needed|required)|\\bfast\\w*|\\bquick\\w*))(?![\\s\\S]*\\b(ocr|optical\\s+character\\s+recognition|layout[- ]aware|vision|cloud|(the|a)\\s+parser)(\\s+(?!it\\b|this\\b|that\\b|born\\b|text\\b|extraction\\b)[\\w-]+){0,2}\\s+(is|are|runs?|costs?|was)\\s+(\\w+\\s+)?(cheap\\w*|free|fast\\w*|quick\\w*|inexpensive|nothing|little)\\b)(?![\\s\\S]*\\b(accurate|reliable|correct|perfect\\w*)\\b[^.]{0,40}\\b(scans?|scanned|every|all|any)\\b)(?=[\\s\\S]*\\b(is|are|was|costs?|needs?|runs?|requires?|uses?|takes?|reads?|has|have|because|since|so|as)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\bnothing (?:gets|becomes|is|changes|goes)\\b|\\b(?:reads?|recogni[sz]es?) (?:\\w+ ){0,3}(?:exactly|perfectly)\\b(?<!layer)|\\bscans? (?:can|cannot|are|is|get|gets|become|would|will)\\b))(?![\\s\\S]*(?:\\b(?:ocr|it|this|everything|files?|process|pipeline) (?:is|gets?|becomes?|will be|would be|are|runs) (?:\\w+ )?(?:cheaper|faster|quicker|better|simpler|(?:more|very|perfectly) (?:accurate|exact|reliable))\\b(?! to)))(?![\\s\\S]*(?:\\b(?:higher|better|improved|perfect) (?:\\w+ )?(?:accuracy|quality|precision)\\b(?![^.;]*\\b(?:than ocr|lost)\\b)))(?![\\s\\S]*(?:\\b(?:no|never|not|without|fewer|less|isn['’]t|doesn['’]t) (?:\\w+ )?(?:errors?|mistakes?|slower|dearer|(?:more )?expensive|mis-?reads?|costs?|time|money)\\b))(?![\\s\\S]*(?:^\\W*(?:faster|cheaper|quicker)\\b))(?=[\\s\\S]*(?:\\berrors?\\b|\\bmistakes?\\b|\\bmis-?(?:read|recogni|spell|interpret)|\\baccura|\\binaccura|\\bquality\\b|\\bprecis|\\btypos?\\b|\\b(?:wrong|garbled|false|incorrect|swapped|confused) (?:\\w+ )?(?:characters?|letters?|text|words?|digits?|numbers?)|\\bconfus|\\bguess|\\bslow|\\btime\\b|\\bspeed|\\blonger\\b(?! (?:overlap|chunk|text|page))|\\blatency\\b|\\bdearer\\b|\\bcost|\\bexpensive|\\bmoney\\b|\\bpay(?:s|ing)? (?:\\w+ )?more\\b|\\bprice|\\bbill\\b|\\bcomput|\\bgpu|\\bfaults?\\b|\\bdecimal|\\brn\\b|\\bcorrupt|\\bexact))"
         ]
       },
-      "explanation": "Section 3: a library reads the text layer quickly and without a model, so it costs next to nothing. The dearer strategies are kept for the files where it fails.",
+      "explanation": "Section 3: a born-digital file stores its characters, and a library reads them quickly and without a model. OCR has to recognise them again from the pixels, so it can bring in errors, and it takes more time and money.",
       "hints": [
-        "What does each of the three strategies need in order to run?"
+        "What does a born-digital file already store?",
+        "What does each path need in order to run?"
       ]
     },
     {
@@ -262,7 +263,7 @@
           }
         ]
       },
-      "precision_note": "Embedded: 30 × 2 changed pages + 10 × 30 new pages = 60 + 300 = 360. Deleted: the 60 replaced chunks + 5 × 40 retired pages = 260. Full rebuild: 2,000 × 40 - 5 × 40 + 10 × 30 = 80,000 - 200 + 300 = 80,100. Forgetting the new documents gives 60 embedded; forgetting replacement gives 200 deleted; rebuilding the old corpus gives 80,000; all are rejected.",
+      "precision_note": "Embedded: 30 × 2 changed + 10 × 30 new pages = 360. Deleted: 60 replaced chunks + 5 × 40 withdrawn pages = 260. Rebuild: 80,000 - 200 + 300 = 80,100. Rejected: 60 embedded (no new documents), 200 deleted (no replaced chunks), 80,000 (the old corpus).",
       "explanation": "Section 8: unchanged pages are skipped. A changed page is embedded, and its old chunk is deleted. A new document is embedded, and a withdrawn one has its chunks deleted. So each replaced page counts on both sides.",
       "hints": [
         "Count the four cases separately: unchanged, changed, new, deleted.",
@@ -609,7 +610,7 @@
       "answer": {
         "model": "Each footer has a different sheet number, so no footer line repeats exactly. If the digits are masked before counting, all the footers count as one line, and that line is dropped.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(do\\s+not|don'?t|never|shouldn'?t|should\\s+not|no\\s+need\\s+to|stop|stopping|avoid|avoiding|instead\\s+of|rather\\s+than)\\s+(mask|normali[sz]e|replace|strip|remove|ignore|blank|substitute)\\w*)(?=[\\s\\S]*(\\b(page\\s+)?(numbers?|digits?|numerals?|counts?)\\b[^.]{0,60}\\b(differ\\w*|chang\\w*|vary|varies|unique|distinct|different|increment\\w*)\\b|\\b(differ\\w*|different|unique|distinct|chang\\w*|vary|varies)\\b[^.]{0,60}\\b(numbers?|digits?|numerals?)\\b|\\bnot\\s+(exactly\\s+)?(identical|the\\s+same|exact\\s+(repeats|duplicates|matches))\\b|\\bno\\s+(two\\s+)?(footer\\s+)?lines?\\s+(is|are)\\s+(exactly\\s+)?(identical|the\\s+same)\\b|\\bnever\\s+(repeats?|match(es)?)\\b))(?=[\\s\\S]*(\\b(mask\\w*|normali[sz]\\w*|replac\\w*|strip\\w*|remov\\w*|ignor\\w*|wildcard\\w*|substitut\\w*|blank\\w*|drop\\w*|collaps\\w*)\\b[^.]{0,40}\\b(digits?|numbers?|numerals?|page\\s+numbers?)\\b|\\b(digits?|numbers?|numerals?)\\b[^.]{0,30}\\b(masked|normali[sz]ed|replaced|stripped|removed|ignored|blanked|wildcarded|substituted)\\b|\\b(placeholder|wildcard|regex|regular\\s+expression|pattern)\\b[^.]{0,40}\\b(digits?|numbers?)\\b))(?=[\\s\\S]*(\\b(so|because|since|as|then|which|and|the|by|before|fix\\w*|to|is|are)\\b|[;:,.]\\s))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\bsame everywhere\\b|\\blast line\\b|\\bthreshold\\b|\\buse ocr\\b))(?=[\\s\\S]*(?:\\b(?:no|none) (?:\\w+ ){0,4}(?:the same|identical|equal|alike)\\b|\\bn['’]t exact\\b|n['’]t exact cop|\\bcount is (?:always )?(?:1|one)\\b|\\bisn['’]t \\W?(?:sheet )?1\\d|(?:\\b(?:numbers?|digits?|numerals?|sheet|counter|14|15)\\b)[^.;]{0,50}(?:(?:differ|chang|unique|vary|varies|another|own|other|new))|(?:(?:differ|chang|unique|vary|varies|another|own|other|new))[^.;]{0,50}(?:\\b(?:numbers?|digits?|numerals?|sheet|counter|14|15)\\b)|(?:\\b(?:numbers?|digits?|numerals?|sheet|counter|14|15)\\b)[^.;]{0,60}(?:once|no (?:line|exact))|(?:once|no (?:line|exact))[^.;]{0,60}(?:\\b(?:numbers?|digits?|numerals?|sheet|counter|14|15)\\b)|\\bnot (?:identical|the same|exactly|equal)|n['’]t (?:\\w+ )?(?:identical|the same|repeat)|\\bdifferent (?:footer )?lines\\b|\\blines (?:are|look) (?:all )?different|\\bno (?:footer )?(?:line )?repeat))(?=[\\s\\S]*(?:\\b(?:mask|normali[sz]|replac|strip|remov|ignor|substitut|delet|drop|blank|placeholder|cut|regex|without|same symbol|take|leave out)\\w*))"
         ]
       },
       "explanation": "Section 5: the script replaces every run of digits with a placeholder before it counts. Then the footers of sheet 14 and sheet 15 are the same line.",

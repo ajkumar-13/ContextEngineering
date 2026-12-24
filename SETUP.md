@@ -35,13 +35,13 @@ A companion lives at `posts/NN-slug/snippets/project/<name>/`, with its own `pyp
 No test needs a key. Set `PYTHONDONTWRITEBYTECODE=1` to keep the tree clean.
 
 ```bash
-uv run --with pytest python -m pytest -q -p no:cacheprovider posts/11-rag-in-depth/snippets/project/rag-from-scratch/tests        # 8 tests
-uv run --with pytest python -m pytest -q -p no:cacheprovider posts/15-tools-and-mcp/snippets/project/tool-schemas/tests           # 8 tests
-uv run --with pytest python -m pytest -q -p no:cacheprovider posts/15-tools-and-mcp/snippets/project/mcp-quickstart/tests         # 7 tests
-uv run --with pytest python -m pytest -q -p no:cacheprovider posts/20-evaluation/snippets/project/eval-ragas/tests                # 6 tests
-uv run --with pytest --with rank-bm25 --with python-dotenv --with anthropic --with cohere --with voyageai --with chromadb python -m pytest -q -p no:cacheprovider posts/28-build-rag-chatbot/snippets/project/rag-chatbot/tests   # 5 tests
-uv run --with pytest --with "mcp==2.3.0" --with pydantic python -m pytest -q -p no:cacheprovider posts/29-build-mcp-server/snippets/project/mcp-server-full/tests   # 6 tests
-uv run --with pytest --with python-dotenv --with anthropic python -m pytest -q -p no:cacheprovider -c posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/pyproject.toml posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/tests   # 9 tests
+uv run --with pytest python -m pytest -q -p no:cacheprovider posts/11-rag-in-depth/snippets/project/rag-from-scratch/tests        # 22 tests
+uv run --with pytest python -m pytest -q -p no:cacheprovider posts/15-tools-and-mcp/snippets/project/tool-schemas/tests           # 23 tests
+uv run --with pytest --with "mcp==2.3.0" python -m pytest -q -p no:cacheprovider posts/15-tools-and-mcp/snippets/project/mcp-quickstart/tests         # 20 tests
+uv run --with pytest python -m pytest -q -p no:cacheprovider posts/20-evaluation/snippets/project/eval-ragas/tests                # 15 tests
+uv run --with pytest --with rank-bm25 --with python-dotenv --with anthropic --with cohere --with voyageai python -m pytest -q -p no:cacheprovider posts/28-build-rag-chatbot/snippets/project/rag-chatbot/tests   # 22 tests
+uv run --with pytest --with "mcp==2.3.0" --with pydantic python -m pytest -q -p no:cacheprovider posts/29-build-mcp-server/snippets/project/mcp-server-full/tests   # 15 tests
+uv run --with pytest --with python-dotenv --with anthropic python -m pytest -q -p no:cacheprovider -c posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/pyproject.toml posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/tests   # 37 tests
 ```
 
 ### Post 11 and post 20: the online extras
@@ -51,6 +51,8 @@ uv run --with pytest --with python-dotenv --with anthropic python -m pytest -q -
 ```bash
 uv sync --extra online
 ```
+
+The packages do not read `.env` themselves, so start your own script with `uv run --env-file .env python <script>.py`.
 
 ### Post 15: the quickstart server
 
@@ -62,7 +64,7 @@ uv run python server.py        # speaks MCP over stdio; normally an MCP host sta
 
 ### Post 28: the RAG chatbot, live
 
-Needs `ANTHROPIC_API_KEY` (headers and answers), `VOYAGE_API_KEY` (embeddings), `COHERE_API_KEY` (re-ranking; without it the pipeline skips that stage) and, for the evaluation, `OPENAI_API_KEY` in `.env`.
+Needs `ANTHROPIC_API_KEY` (headers and answers), `VOYAGE_API_KEY` (embeddings), `COHERE_API_KEY` (re-ranking; optional, and commented out in `.env.example`) and, for the evaluation, `OPENAI_API_KEY` in `.env`.
 
 ```bash
 cd posts/28-build-rag-chatbot/snippets/project/rag-chatbot
@@ -92,6 +94,23 @@ cp .env.example .env                          # then fill in the keys
 uv run python -m emailbot.run
 ```
 
+## Projects
+
+**deposit-desk** (`projects/deposit-desk/`, id `ctx-p01`) is released as version 0.1.0. It has an environment of its own, with its own `uv.lock`. It needs no key and, once installed, no network.
+
+```bash
+cd projects/deposit-desk
+uv sync --frozen
+uv run pytest                            # the tests
+uv run python scripts/visit.py           # a scripted afternoon over stdio
+uv run python scripts/evaluate.py        # the whole evaluation; writes docs/EVALUATION.md
+python ../../../series-standard/tools/readerzip.py .   # the zip for readers, from the sources
+```
+
+### The project page (for the axonn.in team)
+
+The website shows `index.md` with the figures in `diagrams/`, the code files that `frontmatter.yaml` lists under `code_files`, for reading only, and the zip named under `download: file`. Nothing else in the folder is shown or downloadable. The import, the links by id and the check of the zip's SHA-256 are described in Section 9 of the AI Security series' `SETUP.md`, and the same rules hold here. In the list of the series, the project stands after post 29, whose Section 10 links to it.
+
 ## Figures
 
 Every figure is regenerated from its source script, which needs the sibling `series-standard/` repository beside this one (two of post 29's also need the MCP SDK):
@@ -106,12 +125,12 @@ A source asserts that the phrases and numbers it draws are still in the post, so
 
 ## Checks
 
-The author's checks, with the sibling `series-standard/` repository beside this one:
+The author's checks, with the sibling `series-standard/` repository beside this one. The validator needs `jsonschema`, and stops with an error without it:
 
 ```bash
-python ../series-standard/tools/validate.py . --strict            # the whole series
-python ../series-standard/tools/validate.py . --posts 01 --strict # one post
-python tools/lint_repo.py                                         # validator plus the series checks
+uv run --with jsonschema python ../series-standard/tools/validate.py . --strict            # the whole series
+uv run --with jsonschema python ../series-standard/tools/validate.py . --posts 01 --strict # one post
+uv run --with jsonschema python tools/lint_repo.py                                         # validator plus the series checks
 python ../series-standard/tools/publish_rules.py .                # what is published
 python ../series-standard/tools/build_questions_html.py .         # question review viewer into .review/
 ```

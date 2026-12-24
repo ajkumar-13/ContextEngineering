@@ -1,0 +1,17 @@
+# Environment and tool output
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+
+# A desk file holds the members' names and what they were paid. It belongs to the library, not into a repository.
+*.sqlite3
+*.sqlite3-journal
+
+# This version file belongs to the project.
+!.python-version

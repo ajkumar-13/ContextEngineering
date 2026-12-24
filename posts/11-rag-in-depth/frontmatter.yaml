@@ -3,7 +3,7 @@ slug: 11-rag-in-depth
 title: "11 - RAG in depth"
 summary: "Which offline and online choices separate a demo RAG system from a production one: chunking, contextual retrieval, hybrid search with reciprocal rank fusion, reranking, cited prompts and an evaluation harness."
 date: 2026-05-19
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part II - The WSCI operating system"
 level: intermediate

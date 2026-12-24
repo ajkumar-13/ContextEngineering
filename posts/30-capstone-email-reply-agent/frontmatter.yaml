@@ -1,7 +1,7 @@
 id: ctx-030
 slug: 30-capstone-email-reply-agent
 title: "30 - Capstone: email reply agent"
-summary: "An email agent that puts the whole series to work: a triager, a drafter with memory and earlier replies, and a send gate in code, with what its nine tests prove, what the gate misses, and what a deployment still needs."
+summary: "An email agent that puts the whole series to work: a triager, a drafter with memory and earlier replies, and a send gate in code, with what its tests prove, what the gate misses, and what a deployment still needs."
 date: 2026-05-20
 updated: 2026-12-24
 status: complete

@@ -12,7 +12,9 @@ To implement live:
   5. Implement the three methods below using google-api-python-client:
        - users().threads().list / .get for the threads
        - users().drafts().create for write_draft, or your own database
-       - a local ledger for processed thread ids
+       - a local ledger with the id of the last message that was handled in each thread. The thread id alone
+         is not enough, because a customer's next email arrives in the same thread
+       - skip a thread whose last message is the user's own reply
 
 See https://developers.google.com/workspace/gmail/api/quickstart/python for
 Google's quickstart.
@@ -30,7 +32,7 @@ class GmailMailbox:
     def list_new_threads(self) -> list[dict]:
         raise NotImplementedError
 
-    def mark_processed(self, thread_id: str) -> None:
+    def mark_processed(self, thread: dict) -> None:
         raise NotImplementedError
 
     def write_draft(self, thread_id: str, body: str, meta: dict) -> str:

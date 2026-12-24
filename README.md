@@ -88,7 +88,7 @@ Every price, token count, window size, and percentage in a post is labelled in t
 
 Every script a post names opens in that post's code panel: press Run and it prints the numbers the post quotes. The scripts need only Python, some of them with the `tiktoken` tokeniser, and no key and no network call to a model.
 
-Six posts also carry a companion project, a small self-contained Python package with its own tests, shown in the same code panel:
+Six posts also carry one or two companion projects, each a small self-contained Python package with its own tests, shown in the same code panel:
 
 | Companion | What it is | Post |
 |---|---|---|
@@ -101,6 +101,10 @@ Six posts also carry a companion project, a small self-contained Python package 
 | Email reply agent | the capstone, against a fake mailbox | [post 30](ctx-030) |
 
 Every companion's test suite passes with no API key. A live run of the RAG chatbot, the email agent, or the evaluation judge needs provider keys, and each post says which steps were not run live.
+
+## The project
+
+[deposit-desk](ctx-p01), after post 29, is a local MCP server that pays back the deposits of an invented tool library. It checks every rule of its policy in code, leaves large sums to a person, and pays each loan once, even if it is killed in the middle. Its page tells how it was built, what was promised before the test and what was measured, and has a download with everything needed to run it. It needs no API key.
 
 ## The poster
 

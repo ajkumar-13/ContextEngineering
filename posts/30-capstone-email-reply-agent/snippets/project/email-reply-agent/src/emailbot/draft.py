@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+from email.utils import parseaddr
 from pathlib import Path
 
 from .llm import NoAnswer, chat
@@ -36,7 +37,8 @@ def _render_thread(thread: list[dict]) -> str:
 
 
 def draft(thread: list[dict]) -> dict:
-    sender = thread[-1]["from"]
+    # memory and search know the bare address, and an email may say "Ines <ines@riverhall.example>"
+    sender = parseaddr(thread[-1]["from"])[1] or thread[-1]["from"]
     last_msg = thread[-1]["body"]
     memory_block = recall_recipient(sender)
     prior = retrieve_prior_replies(last_msg, recipient=sender, k=5)

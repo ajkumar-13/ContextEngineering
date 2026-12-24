@@ -12,7 +12,7 @@ import math
 import re
 from collections import Counter
 
-_WORD = re.compile(r"[a-z0-9]+")
+_WORD = re.compile(r"[^\W_]+")  # letters and digits, without the underscore
 
 
 def tokenize(text: str) -> list[str]:

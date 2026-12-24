@@ -3,7 +3,7 @@ slug: 18-reasoning-model-context
 title: "18 - Context for reasoning models"
 summary: "Thinking tokens are billed as output, fill the window and can stay in the history. This post budgets them per effort level, steers adaptive thinking with the effort level, and keeps trace text out of the prefix and memory."
 date: 2026-05-26
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part III - Layers in depth"
 level: intermediate

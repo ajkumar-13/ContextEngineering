@@ -3,7 +3,7 @@ slug: 20-evaluation
 title: "20 - Evaluation"
 summary: "A four-tier evaluation pyramid, three metric families, a golden set and a CI regression gate turn changing an LLM system into improving it; the LLM judge has four failure modes to manage."
 date: 2026-05-12
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part IV - Production-grade practice"
 level: intermediate

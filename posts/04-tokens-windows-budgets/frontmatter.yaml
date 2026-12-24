@@ -3,7 +3,7 @@ slug: 04-tokens-windows-budgets
 title: "04 - Tokens, windows, and budgets"
 summary: "A million-token window does not make tokens free. This post measures how shape and language change a token count, then sizes an agent's tokens, dollars and seconds on an envelope, with a budget for each layer."
 date: 2026-05-13
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part I - Foundations"
 level: beginner

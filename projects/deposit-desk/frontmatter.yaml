@@ -1,0 +1,35 @@
+id: ctx-p01
+slug: deposit-desk
+title: "Project: deposit-desk"
+summary: "How we built a small MCP server that may pay out money: why the amount from the model is a check and not an order, why only a person can say that a tool is back, how a payment survives a killed program, and what happened when we removed the rules one by one."
+date: 2026-12-24
+updated: 2026-12-24
+status: complete
+level: advanced
+reading_time: 16
+tags: [context-engineering, project, mcp, tools, agents, permissions]
+hero: diagrams/01-two-doors.svg
+prerequisites: [ctx-015, ctx-029]
+after_post: ctx-029
+outcomes:
+  - id: o1
+    text: "Design a tool that moves money so that a wrong argument cannot move the wrong sum."
+  - id: o2
+    text: "Decide which facts and approvals must come from a person, and keep them out of the model's reach."
+  - id: o3
+    text: "Make a repeated or interrupted call harmless."
+  - id: o4
+    text: "Run the server with an MCP host of your own, and change its rules."
+# The files that the code panel shows, read-only. A link ](codebox) with one of these names opens it.
+code_files:
+  - src/deposit_desk/server.py
+  - src/deposit_desk/rules.py
+  - src/deposit_desk/desk.py
+  - src/deposit_desk/cli.py
+  - scripts/visit.py
+  - scripts/bookkeeper.py
+download:
+  version: "0.1.0"
+  file: download/deposit-desk-0.1.0.zip
+  bytes: 89374
+  sha256: "c2c25a58418b83e1741e634fb6c949cbc8939ae1553f5302fce6af7c8bc559c7"

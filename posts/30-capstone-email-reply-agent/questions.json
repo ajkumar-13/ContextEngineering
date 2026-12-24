@@ -167,7 +167,7 @@
       ],
       "status": "reviewed",
       "updated": "2026-12-24",
-      "prompt": "Which of these statements do the project's nine offline tests support?",
+      "prompt": "Which of these statements do the project's offline tests support?",
       "select": "single",
       "options": [
         {
@@ -192,10 +192,10 @@
           "key": "d",
           "text": "The search returns the most relevant earlier reply first.",
           "correct": false,
-          "feedback": "No test touches the search. And without a key it ranks by shared words, not by meaning."
+          "feedback": "The tests check that the search stays with one recipient, and not how it ranks the replies. That needs a key."
         }
       ],
-      "explanation": "Section 13 lists what the nine tests show: six behaviours of the gate and three of the triager's code. They test nothing about the quality of the drafts, about how the model sorts an email, or about the search.",
+      "explanation": "Section 13 says what the tests show: what the gate blocks and passes, and what the code does when something goes wrong. They show nothing about the quality of the drafts, how the model sorts an email, or the order of the search results.",
       "hints": [
         "Which of these can be checked without calling a model?"
       ]
@@ -211,44 +211,44 @@
       "section": "11",
       "est_minutes": 3,
       "tags": [
-        "gmail",
-        "oauth",
-        "scopes"
+        "deployment",
+        "cron",
+        "worker"
       ],
       "status": "reviewed",
       "updated": "2026-12-24",
-      "prompt": "The worker writes drafts into Gmail with `gmail.compose`. A second service sends them after approval. The team says: \"The worker cannot send.\" What is true?",
+      "prompt": "In a deployment, a cron job on Railway starts the worker every five minutes: at 8:00, 8:05, 8:10 and so on. The worker lists the new emails once, when it starts. One morning the 8:00 run is slow and ends at 8:12. An email arrives at 8:01. Which run picks it up?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It is right, because the worker does not have `gmail.send`.",
+          "text": "The 8:00 run, because it is still going when the email arrives",
           "correct": false,
-          "feedback": "`gmail.compose` covers sending too."
+          "feedback": "It made its list at 8:00, a minute before the email came, and does not look again."
         },
         {
           "key": "b",
-          "text": "The worker's code does not send, but its token could. If the drafts lay in the team's own database, `gmail.readonly` would be enough.",
-          "correct": true,
-          "feedback": "Right. Then the permission itself sets the limit, and not only the code."
+          "text": "The 8:05 run, which works beside the slow one",
+          "correct": false,
+          "feedback": "Railway skips a new run while the last one is still going. So the 8:05 run never starts."
         },
         {
           "key": "c",
-          "text": "It is right, because Google sends nothing without a person's approval.",
-          "correct": false,
-          "feedback": "Google knows nothing of your review page."
+          "text": "The 8:15 run",
+          "correct": true,
+          "feedback": "Right. The runs at 8:05 and 8:10 are skipped, and 8:15 is the first time in the schedule after the slow run has ended."
         },
         {
           "key": "d",
-          "text": "It is right, because the gate checks every email that leaves the mailbox.",
+          "text": "A run at 8:12, which makes up for the ones that were skipped",
           "correct": false,
-          "feedback": "The gate sees only what your code passes through it."
+          "feedback": "Skipped does not mean postponed. After 8:12, nothing starts before the next time in the schedule."
         }
       ],
-      "explanation": "Section 11: `gmail.compose` lets a program manage drafts and send emails. A worker that only reads mail and stores its drafts elsewhere needs less, and a token cannot do more than its scopes allow.",
+      "explanation": "Section 11: Railway starts a job by its schedule, and skips the new run if the last one is still going. At 8:05 and 8:10 the slow run blocks the next one, so the email waits 14 minutes. No offline test shows this, because the schedule belongs to the platform and not to the project.",
       "hints": [
-        "What does `gmail.compose` allow besides drafts?",
-        "Where else could the drafts be kept?"
+        "What does Railway do at 8:05, while the first run is still going?",
+        "When is the first time in the schedule after 8:12?"
       ]
     },
     {
@@ -560,7 +560,7 @@
       "answer": {
         "model": "Because an attacker can write the email, so the attacker's link is part of the thread, and the gate would trust it.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|not sure|i guess)\\b)(?![\\s\\S]*\\b(attackers?|senders?|strangers?|outsiders?|scammers?)\\s+(cannot|can['’]?t|could\\s*n[o'’]?t|never|is\\s+not\\s+able)\\b)(?![\\s\\S]*\\b(links?|urls?)\\s+(in|from)\\s+(the|an?)\\s+(thread|emails?)\\s+(is|are)\\s+(always\\s+|usually\\s+)?(safe|trusted|harmless)\\b)(?![\\s\\S]*\\b(reviewer|person|tuner|tove|human)\\s+(?:[\\w'’-]+\\s+){0,2}(approved|wrote|added|checked)\\b)(?=[\\s\\S]*(\\b(attack\\w*|malicious|untrusted|untrustworthy|strangers?|outsiders?|scam\\w*|phish\\w*|hackers?|adversar\\w*|inject\\w*|hostile|criminals?|harmful|dangerous|unsafe|fake)\\b|\\bfrom\\s+outside\\b|(?:\\bnot|n['’]t)\\s+(be\\s+)?trust\\w*|\\bexternal\\s+(text|content|input|sources?|emails?|links?|people|person)\\b|\\b(senders?|customers?|they|anyone|anybody|somebody|someone|whoever)\\s+(?:(?:can|could|may|might|else|who|from|outside)\\s+){0,3}(choose|chooses|decides?|picks?|puts?|plants?|writes?|controls?|includes?|inserts?|sends?|emails?)\\b))(?=[\\s\\S]*\\b(links?|urls?|emails?|threads?|messages?|mails?)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\bthread (?:is|was) (?:only )?written (?:only )?by us\\b))(?![\\s\\S]*(?:\\b(?:attackers?|senders?) (?:cannot|can['’]t|can not)\\b|\\bwhy is\\b|\\bare safe\\b|\\b(?:already|been|was|were) approved\\b|\\bmodel could invent\\b))(?=[\\s\\S]*(?:\\b(?:attack|malicious|phish|scam|untrust|stranger|outsid|hacker|criminal|fraud|harmful|dangerous|bad actor|evil|inject)\\w*|\\b(?:anyone|anybody|everyone|sender|customer|somebody|someone|outside|external)\\b[^.;]{0,50}\\b(?:his|her|their|a|any|own) (?:\\w+ )?link\\w*|\\b(?:anyone|anybody|everyone|sender|customer|somebody|someone|outside|external)\\b[^.;]{0,50}\\b(?:writ|put|plac|includ|add|control|insert|trust)\\w*|\\b(?:from|comes?|text)\\b[^.;]{0,12}\\b(?:outside|untrusted)\\b|(?:\\bnot\\b|n['’]t\\b|\\bcannot\\b) (?:be )?trust\\w*|\\b(?:only|just|written) by (?:us|the tuner|others)\\b|\\b(?:bad|dangerous|harmful) link|\\b(?:sender|customer) (?:\\w+ )?(?:decides|chooses|controls|writes)\\b))"
         ]
       },
       "explanation": "Section 9: an email is text from outside, so a link in the thread says nothing about whether it is safe. The gate therefore takes its list of links from the tuner only.",
@@ -584,16 +584,15 @@
       ],
       "status": "reviewed",
       "updated": "2026-12-24",
-      "prompt": "In one sentence: an earlier version of `llm.py` created the client for the model at the top level of the file, with a library that demands a key at once. Why did the triager's tests then fail on a machine without a key, although no test calls the model?",
+      "prompt": "In one sentence: suppose `llm.py` created the client for the model at the top level of the file, with a library that demands a key at once. Why would the triager's tests then fail on a machine without a key, although no test calls the model?",
       "answer": {
-        "model": "Because the test imports the triager, which imports llm.py, so the client was created at import time and demanded the key before any test ran.",
+        "model": "Because the test imports the triager, which imports llm.py, so the client is created at import time and demands the key before any test runs.",
         "accept": [
-          "^(?![\\s\\S]*\\bload\\w*\\s+(?:the|its)\\s+prompts?\\b)(?![\\s\\S]*\\b(maybe|perhaps|not sure|i guess)\\b)(?![\\s\\S]*\\btests?\\s+(?:[\\w'’-]+\\s+){0,2}(calls?|called|uses?|used|sends?|sent|makes?|made|contacts?|reach\\w*)\\s+(?:[\\w'’-]+\\s+){0,2}(model|api|network|llm|requests?|calls?)\\b)(?![\\s\\S]*\\b(not|never|n['’]t)\\s+(?:[\\w'’-]+\\s+){0,2}(created|built|made|imported|run)\\b)(?![\\s\\S]*\\blazily\\b)(?![\\s\\S]*\\bon first use\\b)(?![\\s\\S]*\\b(pytest|the tests?|test runner)\\s+(itself\\s+)?(needs?|requires?|reads?|checks?)\\s+(?:[\\w'’-]+\\s+){0,2}key\\b)(?![\\s\\S]*\\b(library|package|sdk)\\s+(was|is)\\s*(not|n['’]t)\\s+installed\\b)(?=[\\s\\S]*\\b(import\\w*|load\\w*|top[- ]level|module[- ]level|collect\\w*)\\b)(?=[\\s\\S]*\\b(client|constructor|llm\\.py|key)\\b)(?=[\\s\\S]*\\b(creat\\w*|build\\w*|built|construct\\w*|instantiat\\w*|ran|runs?|execut\\w*|demand\\w*|ask\\w*|need\\w*|requir\\w*|want\\w*|without|initiali[sz]\\w*)\\b)[\\s\\S]*\\S",
-          "^[\\s\\S]*\\bnot\\b[^.;]{0,25}\\bon first use,?\\s+but\\b[^.;]{0,15}\\b(?:at|on|during)\\s+import\\b[\\s\\S]*$",
-          "^[\\s\\S]*\\bimport\\w*\\s+(?:crashed|failed|broke|stopped)\\b[^.]*\\bkey\\b[\\s\\S]*$"
+          "^(?![\\s\\S]*(?:\\btests? (?:\\w+ )?(?:calls?|sends?|checks?|needs?) (?:the |a |an )?(?:model|request|key|api)|\\bpytest needs\\b|\\bprompt\\b))(?![\\s\\S]*(?:(?<!not )(?<!n['’]t )\\b(?:created|built|made) on first use\\b))(?=[\\s\\S]*(?:\\b(?:import\\w*|load\\w*|top[- ]level|start-?up)\\b))(?=[\\s\\S]*(?:\\b(?:client|key|crash\\w*)\\b))",
+          "^(?![\\s\\S]*(?:\\b(?:first use|on demand|calls? the model)\\b|\\bnot (?:at|on|during) import))(?=[\\s\\S]*(?:\\b(?:module|top|file)[- ]?level\\b))(?=[\\s\\S]*(?:\\bimport|\\bload))"
         ]
       },
-      "explanation": "Section 13: the test file imports the triager, and the triager imports `llm.py`. So the client was created before the first test ran, and it asked for the key. Now the client is created on first use.",
+      "explanation": "Section 13: a client that is created at import may demand its key at once. The test file imports the triager, and the triager imports `llm.py`, so this would happen before the first test runs. Created on first use, the client asks for no key here.",
       "hints": [
         "Which code runs when a file is imported, before any test?",
         "Follow the imports from the test file to `llm.py`."

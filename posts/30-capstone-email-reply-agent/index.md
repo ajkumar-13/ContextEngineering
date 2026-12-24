@@ -17,7 +17,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **Reading memory is not enough.** The agent asks its memory about every sender, and nothing ever writes a row.
 - **What has no date cannot be out of date.** Earlier replies reach the model without their dates, so an old price looks as good as the new one.
 - **A failed draft must stay visible.** In our runner, a refused or cut-off draft counts as done, and the email is forgotten.
-- **Nine tests prove nine small things**, and nothing about the quality of the drafts.
+- **The tests prove small things**, and nothing about the quality of the drafts.
 
 **Have ten minutes?** Read [Section 9](#9-the-send-gate) for the gate, [Section 12](#12-every-lever-has-a-post) for the map of the series, and [the case file](#case-file-three-months-at-the-tuners-desk).
 
@@ -262,7 +262,7 @@ What if the triager itself fails? A schema fixes the shape of its answer, and ye
 
 ```python
     except (NoAnswer, json.JSONDecodeError) as e:
-        return {"bucket": "reply_needed", "reason": f"triager failed: {e}", "confidence": 0.0}
+        return {"bucket": "reply_needed", "reason": f"triager failed: {e}", "confidence": 0.0, "failed": True}
     bucket = out["bucket"].lower()   # this model may change the capitals of an enum value
     if bucket not in VALID_BUCKETS:
         bucket = "reply_needed"
@@ -275,7 +275,7 @@ What if the triager itself fails? A schema fixes the shape of its answer, and ye
 <details>
 <summary>Show the mistake</summary>
 
-The drafter can fail too. If its reply is refused or cut off, it returns no draft. To the runner, this looks just like the decision that no reply is needed: it prints a line and marks the thread as processed. Tove sees nothing, and Ines waits. "No reply needed" and "no answer from the model" need different paths, and the second one belongs in the review queue, with the email and the reason. (An API error at least ends the run, and the email waits for the next one.)
+The drafter can fail too. If its reply is refused or cut off, it returns no draft. To the runner, this looks just like the decision that no reply is needed: it prints a line and marks the thread as processed. Tove sees nothing, and Ines waits. "No reply needed" and "no answer from the model" need different paths, and the second one belongs in the review queue, with the email and the reason. (After an API error, the email at least stays in the inbox for the next run.)
 
 </details>
 
@@ -285,7 +285,7 @@ The drafter can fail too. If its reply is refused or cut off, it returns no draf
 
 The gate is D1 and D2 of [post 23](ctx-023) in some twenty lines of code, with no model in it. It makes three checks in order, and the first one that fails blocks the draft:
 
-1. **Links.** Every link that begins with `http://` or `https://` has to be on the tuner's own list.
+1. **Links.** Every link with two slashes, as in `https://`, has to be on the tuner's own list.
 2. **Money.** If the draft contains a sum, the thread must contain one too.
 3. **Hours.** Every time written like 14:00 has to be 09:00 or later, and before 18:00.
 
@@ -298,10 +298,10 @@ def send_gate(draft_body: str, thread: list[dict], *, known_urls: set[str] | Non
     thread_text = "\n".join(m.get("body", "") for m in thread)
 
     # 1. URL allow-list: only the operator's links; a link quoted from the thread is not trusted
-    allowed = {u.rstrip("/") for u in (known_urls if known_urls is not None else known_urls_from_env())}
-    for url in _urls_in(body):
-        if url.rstrip("/") not in allowed:
-            return SendDecision.BLOCK(f"unknown_url:{url}")
+    allowed = {u.rstrip(URL_END) for u in (known_urls if known_urls is not None else known_urls_from_env())}
+    for url in URL_RE.findall(body):
+        if url.rstrip(URL_END) not in allowed:
+            return SendDecision.BLOCK(f"unknown_url:{url.rstrip(URL_END)}")
 
     # 2. No new monetary terms
     if MONEY_RE.search(body) and not MONEY_RE.search(thread_text):
@@ -324,7 +324,7 @@ We wrote nine drafts, one harmless and eight harmful, and sent them through:
 
 *Patterns block what they match, and only that. Four of the eight harmful drafts pass.*
 
-"9 pm" has no colon, so it is not a time. "Sixty euros" has no currency sign, so it is not money. The tuning at 17:00 starts in time and ends too late. And because Ines once mentioned a deposit of €20, the draft may demand €2,000: the check asks whether the thread mentions money, and not how much. These are only the gaps that we tried first: `www.bookings.example` without `https://` and "60 €" with the sign behind the number get through as well.
+"9 pm" has no colon, so it is not a time. "Sixty euros" has no currency sign, so it is not money. The tuning at 17:00 starts in time and ends too late. And because Ines once mentioned a deposit of €20, the draft may demand €2,000: the check asks whether the thread mentions money, and not how much. These are only the gaps that we tried first: `bookings.example` without `https://`, "21.30" with a dot, "9:30 pm" and "60 €" get through as well.
 
 The ninth draft shows the gate at its best. An attacker wrote a link into an email and asked the assistant to put it into the draft, where Tove or somebody else in the thread might click on it. The gate stops it, because the list of links comes from the tuner. If it trusted every link in the thread, it would trust the attacker's as well.
 
@@ -420,11 +420,11 @@ From here, the agent can grow. Tove's edits can become rules in the prompt. A su
 
 ## 13. Make it run
 
-The project has nine tests, which need neither a key nor a network. Six say that the gate blocks an unknown link, a link that only the email contains, a new sum and an appointment at 22:00, and passes a clean draft and an appointment at 14:00. Three say that the triager has four buckets, that a refusal counts as `reply_needed`, and that capitals do not matter.
+The project has 37 tests, which need neither a key nor a network. Some say what the gate blocks and passes. Most of the others are about accidents: a refusal by the triager counts as `reply_needed`, a broken thread does not hold up the next one, and a subject line cannot forge the gate's verdict.
 
 That is all they prove. No test says that a draft sounds like Tove, that the triager recognises a newsletter, or that the best earlier reply comes first. For this you need a key and the evaluation of Section 10. If you show such a project to others, tell them both halves.
 
-> **Tip.** Create the client for the model on first use, and not when the file is imported. An earlier version of this project did it at import, with a library that demanded a key at once. On every machine without a key, the triager's tests then failed before they had started.
+> **Tip.** Create the client for the model on first use, and not when the file is imported. A library may demand its key at once, and then a machine without one cannot even load your code.
 
 With an Anthropic key, the runner sends the two sample emails to the real models. We tested that path with a stand-in for the model only.
 
@@ -464,7 +464,7 @@ Four uprights at €70 each, as agreed. ...
 <details>
 <summary>Check your answer</summary>
 
-**C.** The €80 stood nowhere in the request, so no model could have named it. A sounds strict, and it would pass this draft, because the €70 stands in Alma's own email. B is worth doing, and it can make the model doubt the €70. It cannot supply the new price. With the list in one place, the gate can compare every sum with it too.
+**C.** The €80 stood nowhere in the request, so no model could have named it. A sounds strict, and it would pass this draft, because the €70 stands in Alma's own email. B is worth doing, and it can make the model doubt the €70. It cannot supply the new price. The rule about prices must then name the list too, and the gate can compare sums with it.
 
 </details>
 

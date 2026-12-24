@@ -3,7 +3,7 @@ slug: 03-how-llms-read-context
 title: "03 - How LLMs actually read context"
 summary: "How tokens, causal attention, positions and the KV cache explain why order, position and a stable prefix change what a prompt costs and what the model recalls, with the measured lost-in-the-middle curve."
 date: 2026-05-13
-updated: 2026-12-23
+updated: 2026-12-24
 status: complete
 part: "Part I - Foundations"
 level: intermediate

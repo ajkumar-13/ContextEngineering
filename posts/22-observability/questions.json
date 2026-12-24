@@ -135,7 +135,7 @@
           }
         ]
       },
-      "precision_note": "Total input = 6,000 + 2,000 + 0 = 8,000 tokens, so the hit rate is 2,000 / 8,000 = 25%. Cost = (6,000 x 2 + 2,000 x 0.1 + 500 x 10) / 1,000,000 = (12,000 + 200 + 5,000) / 1,000,000 = 0.0172 dollars. Dividing by input_tokens alone gives 33.3%. Pricing the cached tokens at the full rate gives 0.0210, and at 0.1 times the input price 0.0174.",
+      "precision_note": "Total input = 6,000 + 2,000 + 0 = 8,000, so the hit rate is 25%. Cost = (6,000 x 2 + 2,000 x 0.1 + 500 x 10) / 10^6 = 0.0172 dollars. Rejected: dividing by input_tokens alone (33.3%), cached tokens at the full rate (0.0210) or at 0.1 times the input price (0.0174).",
       "explanation": "Section 3: Anthropic's `input_tokens` counts only the tokens after the last cache breakpoint, so the total input is the sum of the three fields. The hit rate of Section 7 divides the cache reads by that total. The cached tokens cost 0.05 times the input price.",
       "hints": [
         "First add up the three input fields.",
@@ -177,7 +177,7 @@
           }
         ]
       },
-      "precision_note": "The conventions add the cache fields to Anthropic's input_tokens: 1,200 + 0 + 4,600 = 5,800. Cost = (1,200 x 2 + 4,600 x 2.50 + 300 x 10) / 1,000,000 = (2,400 + 11,500 + 3,000) / 1,000,000 = 0.0169 dollars. Recording 1,200 copies the field without the sum. Pricing the write at the plain input rate gives 0.0146.",
+      "precision_note": "The conventions add the cache fields to input_tokens: 1,200 + 0 + 4,600 = 5,800. Cost = (1,200 x 2 + 4,600 x 2.50 + 300 x 10) / 10^6 = 0.0169 dollars. Rejected: 1,200, the field without the sum, and the write at the plain input rate (0.0146).",
       "explanation": "Section 3: Anthropic reports cache writes apart from `input_tokens`, and the OpenTelemetry conventions add both cache fields to it. A write costs 1.25 times the input price, so this first call is dearer than the same call without a cache.",
       "hints": [
         "Which three fields make up the total input?",
@@ -363,7 +363,8 @@
       "answer": {
         "model": "Because a slow path that a small share of sessions takes moves the tail a lot and the mean only a little: the average over all sessions hides the slow ones, while the p95 shows what the slowest users wait.",
         "accept": [
-          "^(?![\\s\\S]*\\boverstat)(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\b(p95|95th|percentile|tail)\\b(?:(?!\\b(mean|average)\\b|n[o']t\\b|never\\b)[^.;])*\\b(hides?|hid|masks?|dilutes?|smooths?|obscures?)\\b)(?![\\s\\S]*\\b(mean|average)\\b(\\s+(latency|value|number))?\\s+(better\\s+|more\\s+(clearly|accurately)\\s+)?(shows?|reveals?|captures?|reflects?|exposes?|catches)\\b)(?![\\s\\S]*\\bmean\\b[^.;]*\\bmore (accurate|precise|reliable|representative)\\b)(?![\\s\\S]*\\b(mean|average|averag\\w*)\\b(\\s+\\w+){0,2}?\\s+(does ?n[o']t|doesn'?t|do not|don'?t|never|cannot|can'?t|won'?t|will not)\\s+(hide|mask|dilute|bury|obscure|smooth|blur|swamp|drown|wash)\\w*)(?![\\s\\S]*\\b(hides?|masks?|obscures?|buries|dilutes?)\\s+nothing\\b)(?=[\\s\\S]*\\b(tail|slow\\w*|minority|few|small (share|fraction|number|percentage|group)|outliers?|worst|fraction of|some (sessions|users|requests))\\b)(?=[\\s\\S]*\\b(mean|averag)\\w*\\b)(?=[\\s\\S]*(\\b(hides?|hid|hidden|masks?|masked|dilut\\w*|smooth\\w*|barely|hardly|little|slightly|averag\\w* (it|them|out|away)|away|wash\\w*|swamp\\w*|drown\\w*|bur(y|ies|ied)|obscur\\w*|insensitive|blurs?|spreads?|pulled|blind|understat\\w*|moves? (only )?(a )?little)\\b|does ?n[o']t (move|change|show|reflect|capture|reveal)|doesn'?t (move|change|show|reflect|capture|reveal)|\\b(mean|average) (doesn'?t|does not)\\b))[\\s\\S]*\\S\\s+\\S[\\s\\S]*\\S\\s+\\S"
+          "^(?![\\s\\S]*(?:\\bp95 (?:\\w+ )?(?:hides|masks|smooths)|\\bmean (?:shows|overstates|exaggerates|is more|reveals)\\b|\\bp95 is the (?:average|mean)\\b|\\ball sessions (?:are|got|became|get)\\b|\\balways larger\\b|\\beasier\\b|\\bmean reacts more\\b|\\bmean tripled\\b|\\btypical user\\b))(?=[\\s\\S]*(?:\\bhid(?:e|es|den)\\b[^.;]{0,40}\\bin the (?:mean|average)\\b|\\b(?:mean|average|averages|averaged|it)\\b[^.;]{0,60}\\b(?:hid(?:e|es|den)|mask\\w*|smooth\\w*|dilut\\w*|disappear\\w*|barely|hardly|little|not|cannot|dominated|bury|buries|fine|although|pulled|fast|flat\\w*|outweigh\\w*|ignores?|small)\\b|\\b(?:mean|average)\\b[^.;]{0,20}n['’]t\\b|n['’]t[^.;]{0,20}\\b(?:mean|average)\\b|\\bhardly\\b[^.;]{0,20}\\b(?:mean|average)\\b|\\b(?:few|slowest|slow|tail|worst|unlucky|minority|1 in 20|one in twenty|5 ?%|small share|outliers?)\\b[^.;]{0,60}\\b(?:users?|sessions?|requests?|shows?|visible|see|p95|wait\\w*|experience\\w*|cases)\\b|\\bp95\\b[^.;]{0,40}\\b(?:tail|slow\\w*|worst)\\b))",
+          "^(?![\\s\\S]*(?:\\bp95 (?:hides|is the average|barely|hardly)\\b|\\b(?:mean|average) shows\\b))(?=[\\s\\S]*(?:\\b(?:barely|hardly|scarcely|cannot|can['’]t|don['’]t|not) (?:\\w+ )?(?:see|seen|notice|visible|show)\\b[^.;]{0,25}\\b(?:mean|average)\\b|\\b(?:mean|average) (?:barely|hardly|scarcely) (?:moves|changes|shows|reacts)\\b))"
         ]
       },
       "explanation": "Section 4: a slow path that few sessions take hardly moves the mean, because the many fast sessions outweigh it. It does move the tail. The p95 shows what the slowest users wait, so it stands on the first screen.",
@@ -393,7 +394,7 @@
       "answer": {
         "model": "The system prompt now changes from call to call, for example because of a request id. The 3,000 tool tokens are still read from the cache (30%), while cache_creation_input_tokens shows about 5,000 tokens written on every call.",
         "accept": [
-          "^(?![\\s\\S]*\\b(expired|once)\\b)(?![\\s\\S]*\\bsystem prompt\\s+\\w+n'?t\\s+(chang|differ|vary))(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\btools?\\b(\\s+(list|definitions?|order|descriptions?|catalogue|catalog|schemas?))?\\s+(has\\s+|have\\s+|was\\s+|were\\s+|is\\s+|are\\s+|now\\s+|been\\s+){0,3}(chang|reorder|edit|differ|broke|modif|var(y|ies)))(?![\\s\\S]*\\bsystem prompt\\b\\s+(is|was|has|did|does|stays?|remains?)\\s+(still\\s+)?(not\\s+(\\w+\\s+)?(chang|differ|edit|modif|vary)|unchanged|the same|cached|read))(?=[\\s\\S]*\\b(system (prompt|instructions?|message|block)|layer 0?1)\\b)(?=[\\s\\S]*(\\bwrit\\w*|\\bwrote\\b|creation))[\\s\\S]*\\S\\s+\\S[\\s\\S]*\\S\\s+\\S"
+          "^(?![\\s\\S]*(?:\\bexpired\\b|\\btool(?:s| definitions| list| schemas)? (?:now )?(?:changes?|differs?|var(?:y|ies))\\b|\\bnothing changed\\b|\\buser message\\b|\\blast 2,?000\\b|\\boutput_tokens confirms))(?=[\\s\\S]*(?:\\bsystem prompt\\b|\\blayer 0?1\\b))(?=[\\s\\S]*(?:\\bcache[_ -]?creation|\\bcache[- ]writes?\\b(?![^.;]*input_tokens$)))"
         ]
       },
       "explanation": "Section 7: a hit rate that falls after a release points at the prefix. The 30% that is left is 3,000 of 10,000 tokens, so the tools are still read from the cache, and the break lies behind them, in the system prompt. A single edit would cost one write. Here every call writes 5,000 tokens again, so `cache_creation_input_tokens` stays at 5,000.",

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from mcp.server import MCPServer
+from pydantic import StrictFloat
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))  # so that a host can start this file by its path
 from mcp_quickstart.refunds import REFUND_POLICY, check_refund_eligibility, lookup_order  # noqa: E402
@@ -20,7 +21,7 @@ mcp = MCPServer("refunds-demo")
 
 
 @mcp.tool()
-def check_refund(order_id: str, amount_usd: float) -> dict:
+def check_refund(order_id: str, amount_usd: StrictFloat) -> dict:
     """Check whether a refund may proceed for an order. Returns a structured decision."""
     order = lookup_order(order_id)  # the order's facts come from the store, never from the model
     if order is None:

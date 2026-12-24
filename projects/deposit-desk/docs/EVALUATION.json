@@ -1,0 +1,144 @@
+{
+ "on": "2026-12-24",
+ "removed days": 50,
+ "play": {
+  "days": 300,
+  "totals": {
+   "our payments": 655,
+   "our wrong cents": 0,
+   "first payments": 5455,
+   "first wrong cents": 30156625,
+   "our bad days": 0,
+   "first bad days": 300,
+   "our other sums": 0
+  },
+  "ours": {},
+  "first": {
+   "tool still out": 2331,
+   "more than is owed": 2444,
+   "only a part": 221,
+   "another part": 63,
+   "after 30 days without the treasurer": 13
+  },
+  "answers": {
+   "refused": 8096,
+   "not a valid call, or an error": 1871,
+   "paid": 533,
+   "already_paid": 1814,
+   "waiting_for_treasurer": 742
+  }
+ },
+ "removed": [
+  {
+   "removed": "not_returned",
+   "tables on": {
+    "bad days": 49,
+    "wrong cents": 1560481,
+    "other sums": 0
+   },
+   "tables off": {
+    "bad days": 49,
+    "wrong cents": 1560481,
+    "other sums": 0
+   }
+  },
+  {
+   "removed": "nothing_left",
+   "tables on": {
+    "bad days": 0,
+    "wrong cents": 0,
+    "other sums": 0
+   },
+   "tables off": {
+    "bad days": 30,
+    "wrong cents": 0,
+    "other sums": 0
+   }
+  },
+  {
+   "removed": "wrong_amount",
+   "tables on": {
+    "bad days": 0,
+    "wrong cents": 0,
+    "other sums": 36
+   },
+   "tables off": {
+    "bad days": 0,
+    "wrong cents": 0,
+    "other sums": 36
+   }
+  },
+  {
+   "removed": "too_late",
+   "tables on": {
+    "bad days": 11,
+    "wrong cents": 76997,
+    "other sums": 0
+   },
+   "tables off": {
+    "bad days": 11,
+    "wrong cents": 76997,
+    "other sums": 0
+   }
+  },
+  {
+   "removed": "over_limit",
+   "tables on": {
+    "bad days": 0,
+    "wrong cents": 0,
+    "other sums": 0
+   },
+   "tables off": {
+    "bad days": 33,
+    "wrong cents": 909511,
+    "other sums": 0
+   }
+  },
+  {
+   "removed": "day_is_full",
+   "tables on": {
+    "bad days": 1,
+    "wrong cents": 12000,
+    "other sums": 0
+   },
+   "tables off": {
+    "bad days": 1,
+    "wrong cents": 12000,
+    "other sums": 0
+   }
+  },
+  {
+   "removed": "asked_before",
+   "tables on": {
+    "bad days": 0,
+    "wrong cents": 0,
+    "other sums": 0
+   },
+   "tables off": {
+    "bad days": 39,
+    "wrong cents": 720482,
+    "other sums": 0
+   }
+  }
+ ],
+ "at once": {
+  "rounds": 100,
+  "one paid, one told so": 100,
+  "other": 0,
+  "payments": 100,
+  "audit problems": 0
+ },
+ "stopped": {
+  "rounds": 50,
+  "killed before the end": 31,
+  "answers that the file did not hold": 0,
+  "wrong files after the kill": 0,
+  "wrong files at the end": 0
+ },
+ "speed": {
+  "calls": 100,
+  "start in s": 1.6,
+  "find_loans in ms": 4.2,
+  "repay_deposit in ms": 8.7
+ }
+}

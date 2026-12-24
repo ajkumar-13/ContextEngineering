@@ -202,7 +202,7 @@ latency of one call (10500 in, 400 out), illustrative rates:
 
 </details>
 
-To make a call finish sooner, shorten the answer first, unless the prompt is very long. **Streaming**, which shows the tokens as they are written, hides decode. It cannot hide prefill, because the first token waits until the whole prompt has been read. So an agent with a long context is slow to start even when it streams, and slower still when the model thinks first, as Claude Opus 5.6 and Sonnet 5.6 always do. At the mid rate, a full window would take 200 seconds to read.
+To make a call finish sooner, shorten the answer first, unless the prompt is very long. **Streaming**, which shows the tokens as they are written, hides decode. It cannot hide prefill, because the first token waits until the whole prompt has been read. So an agent with a long context is slow to start even when it streams, and slower still when the model thinks first, as Claude Opus 5.6 and Sonnet 5.6 often do. At the mid rate, a full window would take 200 seconds to read.
 
 Real rates vary with provider, model, load and hardware, so measure before you promise.
 
@@ -213,7 +213,7 @@ Real rates vary with provider, model, load and hardware, so measure before you p
 The three budgets pull against quality and against each other. On a task that is hard enough to need a strong model, you can favour two corners of the triangle at the expense of the third:
 
 - **Cheap and fast, at lower quality.** A cheap model on a small prompt. This suits high-volume classification, intent detection and simple extraction.
-- **Cheap and good, but slow.** A frontier model with prompt caching, batch processing or off-peak runs. This suits nightly analytics.
+- **Cheap and good, but slow.** A frontier model with batch processing or off-peak runs. This suits nightly analytics.
 - **Fast and good, but expensive.** A frontier model on a focused prompt, with cache hits and reserved capacity. This suits what the users of a paid product wait for.
 
 On an easy task, a cheap model may be good enough, and then you give up very little. When somebody claims all three corners for a hard task, check whether they compared it with an older generation of models, or measured a configuration that is not in production.
@@ -371,7 +371,7 @@ These five questions are a heuristic for common cases. Stop at the first that gi
 
 Questions 3 and 4 settle the choice between a smaller model on a longer prompt and a larger model on a shorter one: the smaller if the difficulty lies in the amount of input, the larger if it lies in the reasoning. The price step of Claude Haiku 5.5 does not overturn this: above 100,000 tokens it still costs a quarter of Claude Sonnet 5.6 per token.
 
-Two common patterns have names. In a **cascade**, the cheap model tries first, and the frontier model takes over only when a check ([post 20](ctx-020)) flags the answer. In **plan and execute**, a frontier model writes the plan once and cheaper models carry out the steps. Both aim to lower the average cost and keep the frontier model for the cases that need it.
+One task can also use both tiers: a cheap model tries first, and the frontier model takes over only when a check flags the answer. [Post 05](ctx-005) names this pattern and a second one.
 
 ---
 

@@ -1,9 +1,10 @@
 """Evaluation scaffold: the pipeline on past threads, scored against what the user really did.
 
-It prints five numbers and decides nothing:
+It prints six numbers and decides nothing:
   - tone fidelity, from 1 to 5, by a model as judge
   - factual faithfulness, from 1 to 5, by the same judge
   - decision accuracy: the triager's bucket against the one that the user's behaviour revealed
+  - triage_failed, the threads that the triager could not sort; its emergency answer is never counted as right
   - no_draft, the threads that needed a reply and got no draft; they have no scores
   - n, the number of threads
 
@@ -44,10 +45,12 @@ def _judge(reference: str, candidate: str, dimension: str) -> int:
 
 def run(fixtures_path: Path | str = Path("data/eval_fixtures.json")) -> dict:
     fixtures = json.loads(Path(fixtures_path).read_text(encoding="utf-8"))
-    tone, faith, decision_hits, no_draft = [], [], 0, 0
+    tone, faith, decision_hits, triage_failed, no_draft = [], [], 0, 0, 0
     for fx in fixtures:
         triage_out = triage_thread(fx["thread"])
-        if triage_out["bucket"] == fx["actual_bucket"]:
+        if triage_out.get("failed"):
+            triage_failed += 1
+        elif triage_out["bucket"] == fx["actual_bucket"]:
             decision_hits += 1
         if fx["actual_bucket"] != "reply_needed":
             continue
@@ -63,6 +66,7 @@ def run(fixtures_path: Path | str = Path("data/eval_fixtures.json")) -> dict:
         "tone_fidelity_mean": mean(tone) if tone else 0.0,
         "faithfulness_mean": mean(faith) if faith else 0.0,
         "decision_accuracy": decision_hits / len(fixtures) if fixtures else 0.0,
+        "triage_failed": triage_failed,
         "no_draft": no_draft,
         "n": len(fixtures),
     }
