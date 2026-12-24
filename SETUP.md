@@ -39,7 +39,7 @@ uv run --with pytest python -m pytest -q -p no:cacheprovider posts/11-rag-in-dep
 uv run --with pytest python -m pytest -q -p no:cacheprovider posts/15-tools-and-mcp/snippets/project/tool-schemas/tests           # 8 tests
 uv run --with pytest python -m pytest -q -p no:cacheprovider posts/15-tools-and-mcp/snippets/project/mcp-quickstart/tests         # 7 tests
 uv run --with pytest python -m pytest -q -p no:cacheprovider posts/20-evaluation/snippets/project/eval-ragas/tests                # 6 tests
-uv run --with pytest --with rank-bm25 --with python-dotenv --with openai --with cohere --with voyageai --with chromadb python -m pytest -q -p no:cacheprovider posts/28-build-rag-chatbot/snippets/project/rag-chatbot/tests   # 5 tests
+uv run --with pytest --with rank-bm25 --with python-dotenv --with anthropic --with cohere --with voyageai --with chromadb python -m pytest -q -p no:cacheprovider posts/28-build-rag-chatbot/snippets/project/rag-chatbot/tests   # 5 tests
 uv run --with pytest --with "mcp==2.3.0" --with pydantic python -m pytest -q -p no:cacheprovider posts/29-build-mcp-server/snippets/project/mcp-server-full/tests   # 6 tests
 uv run --with pytest --with pydantic --with python-dotenv --with openai python -m pytest -q -p no:cacheprovider -c posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/pyproject.toml posts/30-capstone-email-reply-agent/snippets/project/email-reply-agent/tests   # 7 tests
 ```
@@ -62,7 +62,7 @@ uv run python server.py        # speaks MCP over stdio; normally an MCP host sta
 
 ### Post 28: the RAG chatbot, live
 
-Needs `OPENAI_API_KEY` (headers, answers and the judge), `VOYAGE_API_KEY` (embeddings) and `COHERE_API_KEY` (re-ranking; without it the pipeline skips that stage) in `.env`.
+Needs `ANTHROPIC_API_KEY` (headers and answers), `VOYAGE_API_KEY` (embeddings), `COHERE_API_KEY` (re-ranking; without it the pipeline skips that stage) and, for the evaluation, `OPENAI_API_KEY` in `.env`.
 
 ```bash
 cd posts/28-build-rag-chatbot/snippets/project/rag-chatbot

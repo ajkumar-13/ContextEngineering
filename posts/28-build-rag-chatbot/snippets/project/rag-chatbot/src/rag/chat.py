@@ -1,4 +1,4 @@
-"""The chat loop. Single-turn for the starter; post 28, section 9, says how to add turns."""
+"""One question in, one cited answer out. There is no memory of earlier questions."""
 from __future__ import annotations
 
 from .llm import chat_llm

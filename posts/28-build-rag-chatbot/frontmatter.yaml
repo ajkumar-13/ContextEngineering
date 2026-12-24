@@ -1,13 +1,13 @@
 id: ctx-028
 slug: 28-build-rag-chatbot
 title: "28 - Build #1: RAG chatbot from scratch"
-summary: "A RAG chatbot in 369 lines of Python, read against the posts it implements: contextual chunk headers, hybrid retrieval with RRF and re-ranking, a bookend-packed prompt, a Ragas evaluation and the gate it still lacks."
+summary: "A RAG chatbot in 381 lines of Python, read against the posts it implements: contextual chunk headers, hybrid retrieval with RRF and re-ranking, a bookend-packed prompt, a Ragas evaluation and the gate it still lacks."
 date: 2026-05-20
-updated: 2026-10-13
+updated: 2026-12-24
 status: complete
 part: "Part V - Workflow and builds"
 level: advanced
-reading_time: 20
+reading_time: 16
 tags: [context-engineering, rag, hybrid-retrieval, reranking, prompt-assembly, evaluation, companion-code]
 hero: diagrams/00-hero-build-rag-chatbot.svg
 prerequisites: [ctx-009, ctx-011, ctx-014, ctx-020]
@@ -20,7 +20,7 @@ outcomes:
   - id: o3
     text: "Read the packed prompt the build sends and name the layer each part fills, the bookend order of the chunks and the blocks of the system prompt."
   - id: o4
-    text: "Run the build's offline tests and core, and say what they prove and which steps need the Voyage AI, Cohere and OpenAI keys."
+    text: "Run the build's offline tests and core, and say what they prove and which steps need the Anthropic, Voyage AI, Cohere and OpenAI keys."
   - id: o5
     text: "Harden a starter for real traffic: lazy clients, an index that drops stale chunks and re-embeds on a model change, a regression gate, the omitted extensions."
 recommended: [ctx-026, ctx-027]

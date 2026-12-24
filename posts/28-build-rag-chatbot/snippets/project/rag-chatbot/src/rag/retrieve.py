@@ -1,6 +1,6 @@
-"""Hybrid retrieval (dense + BM25) -> RRF -> cross-encoder rerank.
+"""The search of the online lane: dense and BM25 candidates, fused by rank, then re-ranked.
 
-The four-stage pipeline from post 09, section 1.
+These are two of the four levers of post 09. Packing, the last one, is in prompt.py.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from .ingest import COLL
 
 _voyage = None
 _cohere = None
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
 
 
 def _vo():
@@ -31,9 +32,8 @@ def _co():
     """The Cohere client, built on first use so importing needs no API key."""
     global _cohere
     if _cohere is None:
-        _cohere = cohere.Client()
+        _cohere = cohere.ClientV2()
     return _cohere
-_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
 
 
 def _tokenize(text: str) -> list[str]:
@@ -66,7 +66,7 @@ def rrf_merge(rankings: list[list[str]], *, k: int = 60) -> list[str]:
 
 
 def hybrid(query: str, *, top_n: int = 50) -> list[dict]:
-    q_emb = _vo().embed([query], model=os.environ.get("RAG_EMBED_MODEL", "voyage-3-lite")).embeddings[0]
+    q_emb = _vo().embed([query], model=os.environ.get("RAG_EMBED_MODEL", "voyage-4-lite"), input_type="query").embeddings[0]
     dense = COLL().query(query_embeddings=[q_emb], n_results=top_n)
     dense_ids = dense["ids"][0]
     ids, docs, metas = _all_docs()
@@ -85,7 +85,7 @@ def rerank(query: str, candidates: list[dict], *, k: int = 5) -> list[dict]:
     if not os.environ.get("COHERE_API_KEY"):
         return candidates[:k]
     resp = _co().rerank(
-        model=os.environ.get("RAG_RERANK_MODEL", "rerank-english-v3.0"),
+        model=os.environ.get("RAG_RERANK_MODEL", "rerank-v5.0-pro"),
         query=query,
         documents=[c["text"] for c in candidates],
         top_n=k,

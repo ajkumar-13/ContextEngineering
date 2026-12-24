@@ -1,9 +1,7 @@
-"""Post 28, section 5: the two messages pack() builds, with the layer each part fills and the bookend order.
+"""Post 28, Section 5: the two messages pack() builds, with the layer each part fills and the bookend order.
 
-Run from the series root:  uv run python posts/28-build-rag-chatbot/diagrams/src/02-packed-prompt.py
-Writes posts/28-build-rag-chatbot/diagrams/02-packed-prompt.svg.
 The packed order, the message roles, the system prompt's blocks and its token count are read from what the post's
-snippet (offline_core.py, which runs the companion's own pack) prints, and asserted. The ranks are
+snippet (offline_core.py, which runs the build's own pack) prints, and asserted. The ranks are
 ranks, not measurements. The question is the one the snippet packs.
 """
 import re
@@ -23,25 +21,25 @@ OUT = subprocess.run([sys.executable, str(POST / "snippets" / "offline_core.py")
 
 ORDER = [int(x) for x in re.search(r"five hits in rank order 1 to 5 are packed as: ([\d, ]+)", OUT).group(1).split(", ")]
 ROLES = re.search(r"messages: \[(.*)\]", OUT).group(1).replace("'", "").split(", ")
-m = re.search(r"system prompt blocks: \[(.*)\]; (\d+) tokens", OUT)
+m = re.search(r"system prompt blocks: \[(.*)\]; \d+ words, (\d+) tokens", OUT)
 BLOCKS, SYS_TOKENS = m.group(1).replace("'", "").split(", "), int(m.group(2))
 QUESTION = re.search(r"^\s+(Question: .+)$", OUT, re.M).group(1)
 assert ORDER == [1, 3, 4, 5, 2] and ROLES == ["system", "user"]
-assert BLOCKS == ["Identity", "Rules", "Format", "Knowledge"] and SYS_TOKENS == 187
-assert QUESTION == "Question: How long is a workspace invite valid?"
-for phrase in ("Five hits ranked 1 to 5 are packed as 1, 3, 4, 5, 2", "The snippet counts the file at 187 tokens",
+assert BLOCKS == ["Identity", "Rules", "Format", "Knowledge"] and SYS_TOKENS == 172
+assert QUESTION == "Question: How soon is a hire deposit returned?"
+for phrase in ("Five hits ranked 1 to 5 are packed as 1, 3, 4, 5, 2", "our 128 words come to 172 tokens in `o200k_base`",
                "Layers 02, 03 and 05 are empty: no tools, no memory, no history",
-               "The system message is layer 01, the system prompt",
-               "the sources as layer 04, retrieved chunks", "the `Question:` line as layer 06, the user instruction"):
+               "The system message is layer 01",
+               "the sources are layer 04, retrieved chunks", "the question is layer 06, the user instruction"):
     assert phrase in BODY, phrase
 
-desc = ("The two messages the companion's pack() builds, sent top to bottom. The system message is layer 01, the "
+desc = ("The two messages pack() builds, sent top to bottom. The system message is layer 01, the "
         f"system prompt: prompts/system.md with the blocks {', '.join(BLOCKS)}, {SYS_TOKENS} tokens. The user "
         "message holds the label Sources, then five retrieved chunks in the order "
         f"{', '.join(map(str, ORDER))}, layer 04, each opening with its bracketed title tag and the stored "
-        "document and summary lines, and last the line Question: How long is a workspace invite valid?, layer 06. "
+        f"document and summary lines, and last the line {QUESTION}, layer 06. "
         "Chunk 2, outlined, has moved from second place to the end of the sources. Layers 02, 03 and 05 are empty "
-        "in the starter: no tools, no memory, no history.")
+        "here: no tools, no memory, no history.")
 
 fig = Figure("02-packed-prompt", "Two messages, three layers, the best chunks at the ends", desc,
              subtitle="The messages pack() builds for five re-ranked chunks; ranks run from 1, the best, to 5.",
@@ -57,7 +55,7 @@ fig.fill(sys_box, "stable-soft", radius=8, fit=False)
 fig.outline(sys_box, "stable-line", radius=8)
 fig.text(SX + 16, 144, "prompts/system.md", "code")
 fig.text(SX + 16, 172, ", ".join(BLOCKS), "label")
-fig.text(SX + 16, 200, f"{SYS_TOKENS} tokens", "label")
+fig.text(SX + 16, 200, f"{SYS_TOKENS} tokens in o200k_base", "label")
 fig.text(LX, 160, "01 System", "head", color="stable-ink")
 fig.text(LX, 184, "prompt", "head", color="stable-ink")
 
@@ -98,5 +96,5 @@ fig.text(RX + 24, 316, "no tools, memory", "note")
 fig.text(RX + 24, 336, "or history", "note")
 assert last_chunk.y + 16 <= 528 <= last_chunk.bottom + 8
 
-fig.caption("The stable system prompt leads; the second-best chunk closes the sources; the question comes last.")
+fig.caption("The system prompt comes first and the question last.")
 fig.write()

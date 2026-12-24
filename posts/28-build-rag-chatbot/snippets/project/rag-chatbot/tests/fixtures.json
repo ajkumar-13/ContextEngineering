@@ -1,14 +1,14 @@
 [
   {
-    "question": "How long does a refund over $1000 take?",
-    "answer": "Refunds over $1000 require manager approval and are routed to the billing queue; they are processed during office hours (09:00 to 18:00 IST, weekdays)."
+    "question": "Who has to approve a repair of 400 euros?",
+    "answer": "The master maker, because repairs over 200 euros need the master maker's approval as well as the customer's."
   },
   {
-    "question": "How long is a workspace invite valid?",
-    "answer": "An Acme workspace invite is valid for 72 hours; after that a fresh invite is required."
+    "question": "How soon is a hire deposit returned?",
+    "answer": "Within 14 days of the instrument coming back, less the cost of any damage beyond normal wear."
   },
   {
-    "question": "Which Acme plans support SSO?",
-    "answer": "Single sign-on (Google, Microsoft, Okta) is available on the Business and Enterprise plans."
+    "question": "How long does it take to rehair a bow?",
+    "answer": "Rehairing a bow takes three working days."
   }
 ]

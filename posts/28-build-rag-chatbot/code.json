@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "ctx-028",
+  "questions": [
+    {
+      "id": "ctx-028-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5"
+      ],
+      "section": "8",
+      "est_minutes": 10,
+      "tags": [
+        "lazy-client",
+        "hardening"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "In the starter, the client is built when the module is imported, so importing it without `RAG_TOY_API_KEY` fails. Fix it so that importing the module needs no key, a call without a key still fails with the client's `RuntimeError`, and all calls share one client.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import os\n\n\nclass Client:\n    \"\"\"Stand-in for a provider SDK client: it refuses to be built without a key.\"\"\"\n    built = 0\n\n    def __init__(self):\n        if not os.environ.get(\"RAG_TOY_API_KEY\"):\n            raise RuntimeError(\"missing RAG_TOY_API_KEY\")\n        Client.built += 1\n\n    def complete(self, prompt):\n        return \"answer to \" + prompt\n\n\n_client = Client()\n\n\ndef complete(prompt):\n    return _client.complete(prompt)\n",
+      "solution": "import os\n\n\nclass Client:\n    \"\"\"Stand-in for a provider SDK client: it refuses to be built without a key.\"\"\"\n    built = 0\n\n    def __init__(self):\n        if not os.environ.get(\"RAG_TOY_API_KEY\"):\n            raise RuntimeError(\"missing RAG_TOY_API_KEY\")\n        Client.built += 1\n\n    def complete(self, prompt):\n        return \"answer to \" + prompt\n\n\n_client = None\n\n\ndef _get_client():\n    global _client\n    if _client is None:\n        _client = Client()\n    return _client\n\n\ndef complete(prompt):\n    return _get_client().complete(prompt)\n",
+      "tests": "import os\n\n# Importing (defining) the module above must not have needed the key.\nassert Client.built == 0, \"a client was built before any call\"\n\n# Without a key, a call fails loudly at call time.\nos.environ.pop(\"RAG_TOY_API_KEY\", None)\ntry:\n    complete(\"q\")\n    raise AssertionError(\"a call without a key must raise\")\nexcept RuntimeError:\n    pass\n\n# With a key, calls work and share one client.\nos.environ[\"RAG_TOY_API_KEY\"] = \"test\"\nassert complete(\"q1\") == \"answer to q1\"\nassert complete(\"q2\") == \"answer to q2\"\nassert complete(\"q3\") == \"answer to q3\"\nassert Client.built == 1, f\"expected one client, built {Client.built}\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 8: a lazy client is built by the first call and kept for the later ones, as `_claude()`, `_vo()` and `_co()` do in the build. A service, a test run or a health check can then start without a key, and a real call without one still fails where it is made.",
+      "hints": [
+        "Move the construction out of the module's top level, into a function that every call goes through.",
+        "Keep the client after it was built, so that later calls use the same one."
+      ]
+    }
+  ]
+}

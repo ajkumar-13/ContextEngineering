@@ -1,4 +1,4 @@
-"""System prompt (loaded from prompts/system.md) and bookend packing."""
+"""The packed prompt: the system prompt from its file, and the sources in bookend order."""
 from __future__ import annotations
 
 from pathlib import Path

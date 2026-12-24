@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="ctx-01-module-map-title" aria-describedby="ctx-01-module-map-desc">
 <title id="ctx-01-module-map-title">Every part traces to a post, and most depart from it</title>
-<desc id="ctx-01-module-map-desc">A table with one row per part of the companion and four columns: file, function, the earlier post and section it implements, and where it departs from it. ingest.py chunk, post 11 section 2, counts words, not tokens. contextual_header, post 11 section 2, sees the title, not the document. ingest_path, post 10 section 8, never deletes a stale chunk. retrieve.py rrf_merge, post 09 section 3, ranks from 0, RRF with k = 59. rerank, post 09 section 4, skipped if the key is named CO_API_KEY. prompt.py pack, post 09 section 5, as post 09. system.md, four blocks, post 14 section 2, no tool-use guidance because there are no tools. llm.py chat_llm, post 05 section 4, a prefix perhaps too short to cache. eval.py run, post 20 section 5, three fixtures and no gate.</desc>
+<desc id="ctx-01-module-map-desc">A table with one row per part of the build and four columns: file, function, the earlier post and section it implements, and where it departs from it. ingest.py chunk, post 11 section 2, counts words, not tokens. contextual_header, post 11 section 2, sees the title, not the document. ingest_path, post 10 section 8, never deletes a stale chunk. retrieve.py rrf_merge, post 09 section 3, ranks from 0, RRF with k = 59. rerank, post 09 section 4, skipped if the key is named CO_API_KEY. prompt.py pack, post 09 section 5, as post 09. system.md, four blocks, post 14 section 2, no tool-use guidance because there are no tools. llm.py chat_llm, post 05 section 4, a prefix too short to cache. eval.py run, post 20 section 5, three fixtures and no gate.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -131,7 +131,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="627">Every part traces to a post, and most depart from it</text>
-<text x="40" y="76" class="t-subtitle" data-w="570">The companion rag-chatbot, file by file; the last column is what hardening fixes.</text>
+<text x="40" y="76" class="t-subtitle" data-w="463">The build, file by file, with the post and section behind each part.</text>
 <rect x="40" y="328" width="880" height="36" class="f-orange-soft" data-fit="skip"/>
 <rect x="40" y="112" width="128" height="36" class="nofill"/>
 <rect x="168" y="112" width="184" height="36" class="nofill"/>
@@ -176,44 +176,44 @@
 <path d="M40,112H920M40,472H920" class="axis"/>
 <path d="M40,148H920" class="rule1"/>
 <text x="48" y="136" class="t-head" data-w="30">File</text>
-<text x="176" y="136" class="t-head" data-w="72">Function</text>
+<text x="176" y="136" class="t-head" data-w="34">Part</text>
 <text x="360" y="136" class="t-head" data-w="97">Implements</text>
-<text x="536" y="136" class="t-head" data-w="124">Departs from it</text>
+<text x="536" y="136" class="t-head" data-w="136">Where it departs</text>
 <text x="48" y="172" class="t-label" data-w="62">ingest.py</text>
 <text x="176" y="172" class="t-label" data-w="40">chunk</text>
-<text x="360" y="172" class="t-label" data-w="119">post 11, section 2</text>
+<text x="360" y="172" class="t-label" data-w="122">post 11, Section 2</text>
 <text x="536" y="172" class="t-label" data-w="169">counts words, not tokens</text>
 <text x="48" y="208" class="t-label" data-w="62">ingest.py</text>
 <text x="176" y="208" class="t-label" data-w="125">contextual_header</text>
-<text x="360" y="208" class="t-label" data-w="119">post 11, section 2</text>
+<text x="360" y="208" class="t-label" data-w="122">post 11, Section 2</text>
 <text x="536" y="208" class="t-label" data-w="213">sees the title, not the document</text>
 <text x="48" y="244" class="t-label" data-w="62">ingest.py</text>
 <text x="176" y="244" class="t-label" data-w="80">ingest_path</text>
-<text x="360" y="244" class="t-label" data-w="119">post 10, section 8</text>
+<text x="360" y="244" class="t-label" data-w="122">post 10, Section 8</text>
 <text x="536" y="244" class="t-label" data-w="183">never deletes a stale chunk</text>
 <text x="48" y="280" class="t-label" data-w="71">retrieve.py</text>
 <text x="176" y="280" class="t-label" data-w="66">rrf_merge</text>
-<text x="360" y="280" class="t-label" data-w="119">post 09, section 3</text>
+<text x="360" y="280" class="t-label" data-w="122">post 09, Section 3</text>
 <text x="536" y="280" class="t-label" data-w="200">ranks from 0: RRF with k = 59</text>
 <text x="48" y="316" class="t-label" data-w="71">retrieve.py</text>
 <text x="176" y="316" class="t-label" data-w="43">rerank</text>
-<text x="360" y="316" class="t-label" data-w="119">post 09, section 4</text>
+<text x="360" y="316" class="t-label" data-w="122">post 09, Section 4</text>
 <text x="536" y="316" class="t-label" data-w="278">skipped if the key is named CO_API_KEY</text>
 <text x="48" y="352" class="t-label" data-w="69">prompt.py</text>
 <text x="176" y="352" class="t-label" data-w="32">pack</text>
-<text x="360" y="352" class="t-label" data-w="119">post 09, section 5</text>
+<text x="360" y="352" class="t-label" data-w="122">post 09, Section 5</text>
 <text x="536" y="352" class="t-label" data-w="255">as post 09: best first, second best last</text>
 <text x="48" y="388" class="t-label" data-w="74">system.md</text>
 <text x="176" y="388" class="t-label" data-w="74">four blocks</text>
-<text x="360" y="388" class="t-label" data-w="119">post 14, section 2</text>
+<text x="360" y="388" class="t-label" data-w="122">post 14, Section 2</text>
 <text x="536" y="388" class="t-label" data-w="210">no tool-use guidance (no tools)</text>
 <text x="48" y="424" class="t-label" data-w="40">llm.py</text>
 <text x="176" y="424" class="t-label" data-w="57">chat_llm</text>
-<text x="360" y="424" class="t-label" data-w="119">post 05, section 4</text>
-<text x="536" y="424" class="t-label" data-w="222">prefix perhaps too short to cache</text>
+<text x="360" y="424" class="t-label" data-w="122">post 05, Section 4</text>
+<text x="536" y="424" class="t-label" data-w="164">prefix too short to cache</text>
 <text x="48" y="460" class="t-label" data-w="48">eval.py</text>
 <text x="176" y="460" class="t-label" data-w="22">run</text>
-<text x="360" y="460" class="t-label" data-w="119">post 20, section 5</text>
+<text x="360" y="460" class="t-label" data-w="122">post 20, Section 5</text>
 <text x="536" y="460" class="t-label" data-w="173">three fixtures and no gate</text>
-<text x="40" y="504" class="t-note" data-w="553">Only the packing matches its post exactly; every other row is something to harden.</text>
+<text x="40" y="504" class="t-note" data-w="329">Only the bookend order matches its post exactly.</text>
 </svg>

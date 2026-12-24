@@ -1,11 +1,15 @@
-"""Eval harness: the four Ragas metrics on a held-out fixture set."""
+"""The evaluation: four Ragas metrics, averaged over the fixture questions."""
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from datasets import Dataset
+from openai import OpenAI
 from ragas import evaluate
+from ragas.embeddings import embedding_factory
+from ragas.llms import llm_factory
 from ragas.metrics import (
     answer_relevancy,
     context_precision,
@@ -29,10 +33,13 @@ def run(fixtures_path: Path | str = Path("tests/fixtures.json")) -> dict:
             "contexts": ctxs,
             "ground_truth": fx["answer"],
         })
-    ds = Dataset.from_list(rows)
+    # The judge comes from another provider than the model that wrote the answers.
+    judge = llm_factory(os.environ.get("RAG_JUDGE_MODEL", "gpt-6-luna"), client=OpenAI(), max_tokens=4096)
     res = evaluate(
-        ds,
+        Dataset.from_list(rows),
         metrics=[faithfulness, answer_relevancy, context_precision, context_recall],
+        llm=judge,
+        embeddings=embedding_factory("text-embedding-3-small"),
     )
     return res.to_pandas().mean(numeric_only=True).to_dict()
 

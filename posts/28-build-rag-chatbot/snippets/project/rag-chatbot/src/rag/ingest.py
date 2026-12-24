@@ -1,7 +1,7 @@
-"""Ingest: chunk -> contextual header -> embed -> index in Chroma.
+"""The offline lane: chunk, write a header, embed, and store in Chroma.
 
-Idempotent on (file, chunk-index, chunk-text). Re-ingesting unchanged files
-is a no-op.
+A chunk is recognised by its file name, index and text, so ingesting an unchanged
+file again does nothing.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from .llm import small_llm
 
 CHUNK_TARGET = 500
 CHUNK_OVERLAP = 80
+CHUNK_HEADER_PROMPT = (Path(__file__).resolve().parents[2] / "prompts" / "chunk_header.md").read_text(encoding="utf-8")
 
 _coll = None
 _voyage = None
@@ -38,8 +39,6 @@ def _vo():
     if _voyage is None:
         _voyage = voyageai.Client()
     return _voyage
-
-CHUNK_HEADER_PROMPT = (Path(__file__).resolve().parents[2] / "prompts" / "chunk_header.md").read_text(encoding="utf-8")
 
 
 def split_sentences(text: str) -> list[str]:
@@ -94,7 +93,7 @@ def ingest_path(path: Path) -> int:
         header = contextual_header(title, c)
         full = f"[Document: {title}]\n[Summary: {header}]\n\n{c}"
         docs.append({"id": cid, "text": full, "title": title, "idx": i})
-    embs = _vo().embed([d["text"] for d in docs], model=os.environ.get("RAG_EMBED_MODEL", "voyage-3-lite")).embeddings
+    embs = _vo().embed([d["text"] for d in docs], model=os.environ.get("RAG_EMBED_MODEL", "voyage-4-lite"), input_type="document").embeddings
     COLL().add(
         ids=[d["id"] for d in docs],
         embeddings=embs,

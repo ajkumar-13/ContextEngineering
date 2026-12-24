@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ctx-00-hero-build-rag-chatbot-title" aria-describedby="ctx-00-hero-build-rag-chatbot-desc">
 <title id="ctx-00-hero-build-rag-chatbot-title">Two lanes build and answer; a third replays them</title>
-<desc id="ctx-00-hero-build-rag-chatbot-desc">Three lanes of the companion rag-chatbot. Offline, run by the rag.ingest module: corpus files (.md and .txt), chunk (500 words, 80 overlap), header (one sentence, OpenAI), embed (Voyage AI), into a Chroma collection that holds the chunks of layer 04. The collection is searched on every question by the online lane, run by answer(): candidates (dense with Voyage AI and BM25, top-50 each), fuse (RRF, k = 60, top-50), re-rank (Cohere, top-5), pack (layers 01, 04 and 06 in bookend order, in the per-turn colour) and generate (OpenAI, answer and sources). The evaluation lane: 3 fixtures, eval.py replaying them through answer(), Ragas computing four means with an OpenAI judge, and a regression gate on an absolute drop of 0.05, drawn dashed because the companion does not have it.</desc>
+<desc id="ctx-00-hero-build-rag-chatbot-desc">Three lanes of the build. Offline, run by the rag.ingest module: corpus files (.md and .txt), chunk (500 words, 80 overlap), header (one sentence, Claude Haiku 5.5), embed (Voyage AI), into a Chroma collection that holds the chunks of layer 04. The collection is searched on every question by the online lane, run by answer(): candidates (dense with Voyage AI and BM25, top-50 each), fuse (RRF, k = 60, top-50), re-rank (Cohere, top-5), pack (layers 01, 04 and 06 in bookend order, in the per-turn colour) and generate (Claude Sonnet 5.6, answer and sources). The evaluation lane: 3 fixtures, eval.py replaying them through answer(), Ragas computing four means with an OpenAI judge, and a regression gate on an absolute drop of 0.05, drawn dashed because the build does not have it.</desc>
 <style>
   :root {
     --ctx-bg: #FAFAF7;
@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="597">Two lanes build and answer; a third replays them</text>
-<text x="40" y="76" class="t-subtitle" data-w="675">Offline runs once per corpus change, online once per question. Dashed: not in the companion.</text>
+<text x="40" y="76" class="t-subtitle" data-w="630">Offline runs once per corpus change, online once per question. Dashed: not in the build.</text>
 <text x="40" y="128" class="t-head" data-w="244">Offline: the rag.ingest module</text>
 <rect x="40" y="144" width="160" height="104" rx="8" class="card"/>
 <text x="56" y="176" class="t-head" data-w="99">Corpus files</text>
@@ -147,7 +147,7 @@
 <rect x="400" y="144" width="160" height="104" rx="8" class="card"/>
 <text x="416" y="176" class="t-head" data-w="58">Header</text>
 <text x="416" y="208" class="t-label" data-w="95">one sentence,</text>
-<text x="416" y="232" class="t-label" data-w="51">OpenAI</text>
+<text x="416" y="232" class="t-label" data-w="115">Claude Haiku 5.5</text>
 <rect x="580" y="144" width="160" height="104" rx="8" class="card"/>
 <text x="596" y="176" class="t-head" data-w="57">Embed</text>
 <text x="596" y="208" class="t-label" data-w="106">headed chunks,</text>
@@ -180,8 +180,8 @@
 <text x="596" y="440" class="t-label" data-w="99">bookend order</text>
 <rect x="760" y="352" width="160" height="104" rx="8" class="card"/>
 <text x="776" y="384" class="t-head" data-w="74">Generate</text>
-<text x="776" y="416" class="t-label" data-w="113">answer, sources,</text>
-<text x="776" y="440" class="t-label" data-w="51">OpenAI</text>
+<text x="776" y="416" class="t-label" data-w="89">cited answer,</text>
+<text x="776" y="440" class="t-label" data-w="125">Claude Sonnet 5.6</text>
 <path d="M200,404 L217,404" class="flow" marker-end="url(#ctx-00-hero-build-rag-chatbot-arrow)"/>
 <path d="M380,404 L397,404" class="flow" marker-end="url(#ctx-00-hero-build-rag-chatbot-arrow)"/>
 <path d="M560,404 L577,404" class="flow" marker-end="url(#ctx-00-hero-build-rag-chatbot-arrow)"/>
@@ -210,6 +210,6 @@
 <path d="M560,580 L577,580" class="flow d-proj" marker-end="url(#ctx-00-hero-build-rag-chatbot-arrow)"/>
 <text x="760" y="560" class="t-note" data-w="99">post 20's gate,</text>
 <text x="760" y="580" class="t-note" data-w="89">not yet in the</text>
-<text x="760" y="600" class="t-note" data-w="75">companion</text>
-<text x="40" y="684" class="t-note" data-w="607">The index is written once per change; every question, live or replayed, runs the online lane.</text>
+<text x="760" y="600" class="t-note" data-w="33">build</text>
+<text x="40" y="684" class="t-note" data-w="355">Every question, live or replayed, runs the online lane.</text>
 </svg>

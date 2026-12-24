@@ -1,71 +1,111 @@
 # 28 - Build #1: RAG chatbot from scratch
 
-> **TL;DR.** This post's companion project is a retrieval-augmented generation (RAG) chatbot in 369 lines of Python whose every stage traces to an earlier post: sentence-aware chunks with a model-written header, hybrid retrieval fused by reciprocal rank fusion and re-ranked by a cross-encoder, a bookend-packed prompt under a block-structured system prompt, and a Ragas evaluation. Its five tests pass offline with no key; indexing, answering and scoring need Voyage AI, Cohere and OpenAI keys. Read against the posts it implements, it also shows what hardening means: an index that forgets stale chunks, a larger golden set, and the regression gate it does not yet have.
+> **TL;DR.** A chatbot for retrieval-augmented generation (RAG) fits into 381 lines of Python, and almost every function in it comes from an earlier post. In this post we read that program from the first file to its evaluation. It cites its sources, and its tests pass. It can also give a confident, neatly cited and wrong answer, and we look for the lines that let it.
+
+![Three lanes. Offline, the rag.ingest module: corpus files, chunk, header, embed, Chroma. Online, answer(): dense and BM25 candidates, fused to top-50, re-ranked to top-5, packed, generated. Evaluation: fixtures, eval.py, four Ragas means, then a dashed gate that the build does not have.](diagrams/00-hero-build-rag-chatbot.svg)
+
+*The offline lane writes the index. The online lane reads it for every question, and the evaluation sends fixed questions down the online lane.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The index never forgets.** An edited page is stored beside its old version, and both carry the same citation tag.
+- **A change of embedding model re-embeds nothing.** The chunk ids do not know the model, so every chunk counts as already stored.
+- **Chunks are counted in words.** 500 words are about 650 tokens in one tokeniser and perhaps 900 in Claude's.
+- **The header model never sees the document.** So Anthropic's published gains for contextual retrieval do not carry over to this build.
+- **A key under another name switches the re-ranker off,** and nothing reports it.
+- **The evaluation measures and never decides.** It has three questions, one of them answerable without any retrieval, and no gate.
+- **None of this breaks a demo or a test.** We found each gap by reading the code against the post that it implements.
+
+**Have ten minutes?** Read [Section 3](#3-ingestion-chunks-headers-and-an-index-that-skips) for the index, [Section 7](#7-evaluation-four-ragas-metrics-and-the-missing-gate) for the evaluation, and [the case file](#case-file-the-week-before-the-orchestra) to repair the bot yourself.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 09 - Select strategies](ctx-009), [Post 11 - RAG in depth](ctx-011), [Post 14 - The system prompt as software](ctx-014), [Post 20 - Evaluation](ctx-020).
-> **Safe to skip?** Skip it if a RAG service with hybrid retrieval, re-ranking, cited answers and an evaluation gate has already been built and run end to end.
+>
+> **Safe to skip?** Yes, if you have already built and run a RAG service with hybrid retrieval, re-ranking, cited answers and an evaluation gate.
 >
 > **After reading, you will be able to:**
 >
 > - Trace one question through the build's offline and online lanes, naming the module and function that runs each stage from ingest to cited answer.
 > - Map each module of the build to the earlier post and section whose principle it implements, and spot where the code departs from it.
 > - Read the packed prompt the build sends and name the layer each part fills, the bookend order of the chunks and the blocks of the system prompt.
-> - Run the build's offline tests and core, and say what they prove and which steps need the Voyage AI, Cohere and OpenAI keys.
+> - Run the build's offline tests and core, and say what they prove and which steps need the Anthropic, Voyage AI, Cohere and OpenAI keys.
 > - Harden a starter for real traffic: lazy clients, an index that drops stale chunks and re-embeds on a model change, a regression gate, the omitted extensions.
-
-![Three lanes. Offline, run by the rag.ingest module: corpus files, chunk, header, embed, into a Chroma collection. Online, run by answer: dense and BM25 candidates, fused by RRF to top-50, re-ranked to top-5, packed, then generated. Evaluation: fixtures, eval.py, four Ragas means, then a dashed regression gate that the companion does not have. Each stage that calls Voyage AI, Cohere or OpenAI names the provider.](diagrams/00-hero-build-rag-chatbot.svg)
-
-*The offline lane writes the index once per corpus change; the online lane selects from it on every question; the evaluation lane replays fixed questions through the online lane.*
 
 ---
 
 ## 1. The question: how do the earlier posts compose into one chatbot?
 
-Parts I to IV took retrieval, prompts and evaluation apart one lever at a time. This post puts them together in one program and asks of every function which earlier post it implements and where it falls short of it. The program is the post's companion project, in the [code panel](codebox): a single-user chatbot over a folder of Markdown or text files. Its scope:
+A small violin workshop, which we invented, has put our chatbot on its website. A father writes: "My daughter needs a larger violin. Can we swap her half-size?" The answer comes at once: "Yes. A swap to a larger size is free at any time [hire]." On Saturday the two of them stand at the counter, and the swap costs 15 euros.
 
-- **Chunks with contextual headers**: sentence-aware chunking with overlap and a model-written header per chunk ([post 11](ctx-011), section 2).
-- **Hybrid candidates fused by reciprocal rank fusion** (RRF): a dense and a BM25 (Best Match 25, a keyword-ranking function) ranking merged by rank ([post 09](ctx-009), section 3).
-- **Cross-encoder re-ranking** of the fused candidates ([post 09](ctx-009), section 4).
-- **Bookend packing with citation tags** ([post 09](ctx-009), section 5).
-- **A system prompt in blocks**, the checklist of [post 14](ctx-014), section 2.
-- **An evaluation** with the four Ragas metrics of [post 20](ctx-020), section 5.
+The maker opens the page about hire to see who wrote that. The sentence isn't there. It was taken out in June, when the page was rewritten and ingested again.
 
-Out of scope: streaming, multi-turn conversation, multi-tenant authentication, memory, GraphRAG, fine-tuning; section 9 says where the context-engineering ones attach.
+Nothing crashed, and all five tests of the program pass. So let's read it, and ask of each function which post it implements and where it falls short. The parts:
+
+- sentence-aware chunks with overlap, and a model-written header for each ([post 11](ctx-011), Section 2);
+- two searches, one by meaning (**dense**) and one by words (**BM25**, Best Matching 25), merged by reciprocal rank fusion, or **RRF** ([post 09](ctx-009), Section 3);
+- re-ranking by a cross-encoder ([post 09](ctx-009), Section 4);
+- bookend packing with citation tags ([post 09](ctx-009), Section 5);
+- a system prompt in blocks ([post 14](ctx-014), Section 2);
+- an evaluation with four Ragas metrics ([post 20](ctx-020), Section 5).
+
+It serves one user, one question at a time. Streaming, logins and fine-tuning are out of scope. Conversation, memory and GraphRAG wait until Section 9.
 
 ---
 
 ## 2. Architecture and layout
 
-The build has two lanes and a third that measures them, drawn in the figure at the top of the post. **Offline**, the `rag.ingest` module splits each file into overlapping chunks, asks a small model for a one-sentence header per chunk, embeds the headed chunks and adds them to a Chroma collection on disk. **Online**, `answer(query)` takes a dense ranking from Chroma and a BM25 ranking over the same chunks, fuses them with RRF, re-ranks the fused list with Cohere's hosted cross-encoder, packs the best five and calls the generator. The **evaluation** lane replays fixture questions through `answer` and scores the results with Ragas.
-
-The companion's layout:
+The hero figure shows three lanes. **Offline**, the `rag.ingest` module cuts each file into chunks, asks a small model for a header, embeds the result and stores it in Chroma, a vector database that lives in a folder. **Online**, `answer(query)` finds candidates, re-ranks them, packs the best five and calls the generator. The **evaluation** sends fixed questions through `answer` and scores what comes back.
 
 ```text
 rag-chatbot/
-  .env.example         keys and the four model ids
-  data/corpus/         onboarding.md, refunds.md
-  prompts/             system.md, chunk_header.md
-  src/rag/
-    llm.py             small_llm (headers), chat_llm (answers)
-    ingest.py          chunk, contextual_header, ingest_path
-    retrieve.py        hybrid, rrf_merge, rerank, retrieve
-    prompt.py          pack
-    chat.py            answer and the command-line loop
-    eval.py            run: the four Ragas metrics
-  tests/               fixtures.json, test_chunker.py, test_retriever.py
+  data/corpus/       hire.md, repairs.md
+  prompts/           system.md, chunk_header.md
+  src/rag/           381 lines of Python
+    ingest.py   120  chunk, contextual_header, ingest_path
+    retrieve.py  97  hybrid, rrf_merge, rerank, retrieve
+    eval.py      48  run: the four Ragas metrics
+    llm.py       47  small_llm (headers), chat_llm (answers)
+    chat.py      39  answer, and a prompt loop
+    prompt.py    24  pack
+    __init__.py   6  loads the keys from .env
+  tests/             fixtures.json, test_chunker.py, test_retriever.py
 ```
 
-`pyproject.toml` declares `openai`, `voyageai`, `cohere`, `chromadb`, `rank-bm25`, `pydantic`, `python-dotenv`, `ragas`, `langchain-community` and `datasets`, with `pytest` as a development extra; the re-ranker is a hosted call, so no local model is downloaded. Ingestion reads `.md` and `.txt` files only. The snippet of section 11 counts the code: `src/rag` holds 369 lines of Python ([`ingest.py`](codebox) 121, [`retrieve.py`](codebox) 97, [`eval.py`](codebox) 41, [`llm.py`](codebox) 41, [`chat.py`](codebox) 39, [`prompt.py`](codebox) 24, [`__init__.py`](codebox) 6), with the two prompts kept as files in `prompts/`. The table below maps each part to the post it implements.
+All of it is in the [code panel](codebox). The five models are hosted, and an environment variable can replace each one. The evaluation also uses OpenAI's `text-embedding-3-small`, a name fixed in `eval.py`.
 
-![A table of nine functions of the build, each with the post section it implements and where it departs: words counted as tokens, a title-only header, stale chunks kept, ranks from 0, re-ranking skipped under another key name, four prompt blocks, a prefix perhaps too short to cache, three fixtures and no gate; only pack matches post 09.](diagrams/01-module-map.svg)
+<details>
+<summary>Show the five models and the libraries</summary>
 
-*Every row has a post behind it; sections 3 to 7 say where each row stops short of its post.*
+| Job | Default | Provider's page, 24 December 2026 |
+|---|---|---|
+| Header | `claude-haiku-5-5` | [0.10 dollars per million input tokens, 0.50 for output](https://platform.claude.com/docs/en/about-claude/pricing), for prompts up to 100,000 tokens |
+| Answer | `claude-sonnet-5-6` | 2 dollars for input, 10 for output |
+| Embedding | `voyage-4-lite` | in the current [`voyage-4` family](https://docs.voyageai.com/docs/embeddings), 1,024 dimensions by default |
+| Re-ranking | `rerank-v5.0-pro` | [listed](https://docs.cohere.com/docs/rerank) beside `rerank-v5.0-fast` and older versions |
+| Judge | `gpt-6-luna` | [0.10 dollars for input, 0.50 for output](https://developers.openai.com/api/docs/models/gpt-6-luna) |
+
+The project file declares `anthropic`, `voyageai`, `cohere`, `chromadb`, `rank-bm25` and `python-dotenv`, and for the evaluation `ragas`, `openai` and `datasets`. The tests need `pytest`.
+
+</details>
 
 ---
 
-## 3. Ingestion: chunks, headers and an idempotent index
+## 3. Ingestion: chunks, headers and an index that skips
 
-`chunk` in [`ingest.py`](codebox) groups whole sentences up to a target and carries the tail of each chunk into the next:
+`ingest_path` in [`ingest.py`](codebox) takes one `.md` or `.txt` file through this lane.
+
+### Chunks
+
+`chunk` groups whole sentences until the next one would pass a target, and starts each new chunk with the tail of the last. That is [post 11](ctx-011)'s sentence-aware splitter, with `CHUNK_TARGET = 500` and `CHUNK_OVERLAP = 80`.
+
+<details>
+<summary>Show the splitter</summary>
 
 ```python
 def chunk(text: str) -> list[str]:
@@ -92,38 +132,63 @@ def chunk(text: str) -> list[str]:
     return chunks
 ```
 
-This is [post 11](ctx-011)'s sentence-aware splitter, but `CHUNK_TARGET = 500` and `CHUNK_OVERLAP = 80` count words, not tokens. The snippet measures 1.42 tokens per word on the sample corpus, so a full chunk of such prose is about 710 tokens, above [post 11](ctx-011)'s illustrative starting default of 400 to 600. On the companion's 1,200-word test text the chunks are 498, 498 and 366 words, each repeating the last 81 words of the one before. The two sample files (88 and 72 words) make two chunks in all.
+</details>
 
-`ingest_path` then skips what is stored and heads what is new:
+The 1,200 words of its test become chunks of 498, 498 and 366 words, each repeating the last 81 words of the one before. The workshop's two pages have 86 words each and make one chunk each.
+
+> **Watch out.** Those constants count words, because `chunk` measures with `len(s.split())`. Our pages take 1.30 tokens per word in OpenAI's `o200k_base` encoding, so 500 such words are about 650 tokens. At the 0.55 words per token that Anthropic gives for Claude ([post 04](ctx-004)), they would be about 900. Post 11 starts at 400 to 600 tokens. Put the unit into the name of a constant.
+
+### Headers
+
+Before a chunk is stored, Claude Haiku 5.5 writes one sentence about it. Title, sentence and chunk become one text, which is embedded, indexed for BM25, and later shown to the generator. So the header can help both searches and the answer.
+
+It is a weaker form of Anthropic's ["Introducing Contextual Retrieval"](https://www.anthropic.com/news/contextual-retrieval) (September 2024). There, the model reads the whole document with the chunk. The share of relevant chunks missing from the top 20 fell by 35% with contextual embeddings, by 49% with contextual BM25 added, and by 67% with re-ranking on top. Our `chunk_header.md` passes only the title and the chunk, so the model has to guess what surrounds it.
+
+> **Watch out.** Do not quote the 35, 49 and 67 percent for this build. They belong to a method that shows the model the document. Whether this header helps at all, your own golden set has to show. The repair is post 11's: pass the whole document, and cache it.
+
+### The index
+
+Then `ingest_path` decides what is new:
 
 ```python
     ids = [_chunk_id(title, i, c) for i, c in enumerate(chunks)]
     existing = set(COLL().get(ids=ids).get("ids") or [])
     new_pairs = [(i, c, cid) for i, (c, cid) in enumerate(zip(chunks, ids)) if cid not in existing]
-    if not new_pairs:
-        return 0
-    docs: list[dict] = []
-    for i, c, cid in new_pairs:
-        header = contextual_header(title, c)
-        full = f"[Document: {title}]\n[Summary: {header}]\n\n{c}"
-        docs.append({"id": cid, "text": full, "title": title, "idx": i})
 ```
 
-The **chunk id** hashes the file name, the chunk's index and its text, so re-ingesting an unchanged file makes no model call: half of the incremental re-indexing of [post 10](ctx-010), section 8. The **header** is [post 11](ctx-011)'s contextual retrieval: one headed text is embedded with Voyage AI, indexed for BM25 and shown to the generator. The **title** is kept as metadata and becomes the citation tag of section 5.
+Only the new pairs get a header, a vector and a record.
 
-The header is a weaker variant of Anthropic's method. ["Introducing Contextual Retrieval"](https://www.anthropic.com/news/contextual-retrieval) (Anthropic, September 2024) gives the model the whole document with the chunk, and its figures (the top-20 retrieval failure rate down 35% with contextual embeddings, 49% with contextual BM25 added and 67% with re-ranking, as [post 11](ctx-011) quotes them) are for that method. `prompts/chunk_header.md` gives the model only the title and the chunk, the failure [post 11](ctx-011) calls context written without the document. Anthropic's numbers do not transfer; the golden set has to show whether this header helps.
+The **chunk id** is a hash of the file name, the chunk's number and its text. So an unchanged file costs no model call the second time. That is half of the re-indexing in [post 10](ctx-010), Section 8.
 
-The idempotence has two gaps, both the stale index that [post 11](ctx-011), section 7, lists as a cause of conflict. A changed chunk gets a new id and a new record, and the old record is never deleted. And the id omits the embedding model: after `RAG_EMBED_MODEL` changes, re-ingesting embeds nothing, while queries use the new model. The fix is the manifest of [post 10](ctx-010), sections 7 and 8: per document, its hash, its chunk ids and the embedding model, checked before every ingest so that a changed document's old chunks are replaced.
+> **Find the mistake.** The maker's nephew, who set the bot up, looks at June's log. It says `+ hire.md: 1 new chunks`. He reports: "The new page reached the index. So the old sentence must come from the model's own memory."
 
-**Model ids.** The defaults, each a hosted model behind its provider's API (application programming interface) and each overridable by an environment variable, as consulted in October 2026: `voyage-3-lite`, which Voyage AI's ["Text embeddings"](https://docs.voyageai.com/docs/embeddings) page lists under "Older models", "still accessible from our API", with the `voyage-4` family current; `rerank-english-v3.0`, still listed on Cohere's ["Rerank"](https://docs.cohere.com/docs/rerank) page beside `rerank-v3.5`, `rerank-v4.0-pro` and `rerank-v4.0-fast`; and `gpt-4o-mini` for headers and answers, which OpenAI's model page prices at 0.15 dollars per million input tokens and 0.60 per million output tokens, with a 128,000-token window.
+<details>
+<summary>Show the mistake</summary>
+
+**The log counts what was added, and not what was removed.** The edited text has a new hash, so it was stored as a new record. No line of the program ever deletes one, and the old sentence is still there. The model invented nothing. It read what it was given.
+
+</details>
+
+![Left, hire.md on disk, with one rule: the exchange costs 15 euros. Right, the index with two records, both titled hire: the old one says that a swap is free, the new one that the exchange costs 15 euros.](diagrams/03-edited-page.svg)
+
+*The file has one rule, and the index has two. We ran this edit through `ingest_path`.*
+
+[Post 11](ctx-011), Section 7, lists such old chunks as a cause of conflict.
+
+The id has a second blind spot: the embedding model is not in it. Change `RAG_EMBED_MODEL`, ingest again, and every id is already there. Nothing is embedded, while each question now goes through the new model. If the two models differ in the number of dimensions, Chroma rejects the query. If they do not, the search compares vectors from two different spaces and gets worse without an error. (Voyage AI documents one exception: embeddings of its 4 series "are compatible with each other".)
+
+> **Tip.** One repair closes both gaps, the manifest of [post 10](ctx-010), Sections 7 and 8. For each document, record its hash, its chunk ids and the embedding model. When one of them changes, delete the old chunks and embed the new ones.
 
 ---
 
 ## 4. Retrieval: hybrid candidates, fusion and re-ranking
 
-**Candidates.** `hybrid` in [`retrieve.py`](codebox) embeds the question, takes the dense top-50 from Chroma and the BM25 top-50 from `rank-bm25` over every stored chunk (lower-cased, split on letters, digits and underscores, built once per process and cached). Both see the headed text, so the header helps both halves. `top_n=50` is top-N in [post 09](ctx-009)'s terms.
+**Candidates.** `hybrid` in [`retrieve.py`](codebox) embeds the question and takes the 50 nearest chunks from Chroma. For BM25 it reads every stored chunk once, at the first question, and keeps the texts and their word index for as long as the process runs. BM25 adds its own top 50. The text of each hit, too, comes from this kept copy.
 
-**Fusion.** The two rankings meet in `rrf_merge`:
+**Fusion.** `rrf_merge` joins the two rankings.
+
+<details>
+<summary>Show the code</summary>
 
 ```python
 def rrf_merge(rankings: list[list[str]], *, k: int = 60) -> list[str]:
@@ -134,34 +199,58 @@ def rrf_merge(rankings: list[list[str]], *, k: int = 60) -> list[str]:
     return sorted(scores, key=scores.get, reverse=True)
 ```
 
-This is [post 09](ctx-009)'s RRF with one difference: `enumerate` counts ranks from 0, so first place adds $1/(60 + 0) \approx 0.016667$ where [post 09](ctx-009)'s formula, ranking from 1, adds $1/61 \approx 0.016393$. Every score equals the 1-based formula with $k = 59$, a constant the RRF paper found not critical. Exact ties keep their first appearance: on the companion's own test, `x` ranked first and second and `y` ranked second and first both score 0.033060.
+</details>
 
-**Re-ranking.** `rerank` keeps `k=5`, top-k in [post 09](ctx-009)'s terms:
+This is [post 09](ctx-009)'s RRF with one difference. `enumerate` counts from 0, so a first place adds $1/60 \approx 0.016667$ and not $1/61 \approx 0.016393$. Every score is that of the usual formula with $k = 59$, and the authors of RRF found the choice of $k$ not critical. Ties keep the order of first appearance: in the build's own test, `x` is first and second, `y` is second and first, and both score 0.033060.
+
+**Re-ranking.** The merged top 50 go to Cohere's hosted **cross-encoder**, a model that reads the question together with one candidate and judges how well they fit.
+
+> **Predict first.** The father asked: "Can we swap her half-size?" The old chunk says "A swap to a larger size is free at any time." The new one says "A child who has outgrown an instrument can exchange it for the next size." Both are among the 50. Which one does the re-ranker probably put higher?
+>
+> - **A.** The new one, because it is the rule in force
+> - **B.** The old one
+> - **C.** Neither, because two versions of one page get the same score
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** A re-ranker judges how well a text fits the question, and the old sentence answers it almost word for word. Nothing in either text says which rule is in force, so A asks for something that the model cannot see.
+
+We tried the pair on a small open re-ranker, `ms-marco-MiniLM-L-6-v2`, and not on Cohere's model. The old text won. With a question that said "has outgrown", like the new text, the new one won. In this test the wording decided, and not the date.
+
+Our index has only three chunks, so both versions should be packed, and the system prompt of Section 5 asks the model to report such a conflict. Why the father still read only one of them is a question for the case file. With more pages, the new version can also miss the top five.
+
+</details>
+
+`rerank` keeps five. It opens with a guard:
 
 ```python
-def rerank(query: str, candidates: list[dict], *, k: int = 5) -> list[dict]:
-    if not candidates:
-        return []
     if not os.environ.get("COHERE_API_KEY"):
         return candidates[:k]
-    resp = _co().rerank(
-        model=os.environ.get("RAG_RERANK_MODEL", "rerank-english-v3.0"),
-        query=query,
-        documents=[c["text"] for c in candidates],
-        top_n=k,
-    )
-    return [candidates[r.index] for r in resp.results]
 ```
 
-The cross-encoder reads each candidate with the query, which is why it sees only the fused shortlist. Without `COHERE_API_KEY` it returns the fused top-5, and `_co()` builds the Cohere client only after that check, so the program runs without a Cohere key. The check has a blind spot: Cohere's Python SDK (software development kit) reads `CO_API_KEY` first, and with only that name set, `rerank` silently skips re-ranking.
+Without a key, you get the top five as fused, so the program also runs without Cohere.
 
-[Post 09](ctx-009)'s first lever, query construction, is absent: the question is embedded as typed, adequate for a single turn and the first thing multi-turn breaks.
+> **Watch out.** Cohere's own library looks for `CO_API_KEY` first. Export the key under that name only, and this guard skips the re-ranking without a word. Accept both names, and log every skipped re-rank.
+
+On our two pages you could not tell. Two chunks always fit into a top five, so re-ranking can only change their order. The 50 and the 5 are post 09's starting values, and your golden set should settle them.
+
+One lever of post 09 is missing: the question is embedded as typed. So "And the second one?" would find nothing useful.
 
 ---
 
 ## 5. The packed prompt
 
-`pack` in [`prompt.py`](codebox) builds the two messages the generator receives:
+`pack` in [`prompt.py`](codebox) builds what the generator will read:
+
+![The system message, layer 01, holds system.md with its four blocks. The user message holds five chunks in the order 1, 3, 4, 5, 2 as layer 04, each opening with its bracketed title, and the Question line as layer 06. Layers 02, 03 and 05 are empty.](diagrams/02-packed-prompt.svg)
+
+*Two messages, three of the six layers. The numbers in the boxes are ranks.*
+
+**The order.** Five hits ranked 1 to 5 are packed as 1, 3, 4, 5, 2. This is the bookend layout: models use the start and the end of a long input more reliably than its middle ([Liu et al., 2023](https://arxiv.org/abs/2307.03172); [post 03](ctx-003), Section 5). With two hits, it is the order of the ranks.
+
+<details>
+<summary>Show the code</summary>
 
 ```python
 def pack(query: str, hits: list[dict]) -> list[dict]:
@@ -182,64 +271,54 @@ def pack(query: str, hits: list[dict]) -> list[dict]:
     ]
 ```
 
-**The order is [post 09](ctx-009)'s bookend layout.** Five hits ranked 1 to 5 are packed as 1, 3, 4, 5, 2: the best first, the second best last among the sources, because models use the start and end of a long input more reliably than its middle ([Liu et al., 2023](https://arxiv.org/abs/2307.03172), in [post 03](ctx-003), section 5). Bookend packing is the packing step of select, not compression: nothing is removed. With two hits, as on the sample corpus, the bookend order is the rank order.
+</details>
 
-**The layers.** The system message is layer 01, the system prompt. The user message carries the sources as layer 04, retrieved chunks, and ends with the `Question:` line as layer 06, the user instruction, last as [post 02](ctx-002) orders them. Layers 02, 03 and 05 are empty: no tools, no memory, no history. The figure below draws the packed prompt.
+**The layers.** The system message is layer 01. The user message carries two: the sources are layer 04, retrieved chunks, and the question is layer 06, the user instruction, last as in [post 02](ctx-002). Layers 02, 03 and 05 are empty: no tools, no memory, no history.
 
-![Two messages sent top to bottom. The system message, layer 01, holds prompts/system.md with four blocks, Identity, Rules, Format and Knowledge, 187 tokens. The user message holds the label Sources, five chunks in the order 1, 3, 4, 5, 2 as layer 04, each opening with its bracketed title tag, and the Question line as layer 06. Layers 02, 03 and 05 are marked empty.](diagrams/02-packed-prompt.svg)
-
-*Two messages, three layers: the stable system prompt first, the chunks in bookend order, the question last.*
-
-**The system prompt.** `SYSTEM` is read from `prompts/system.md`. Its first two blocks:
+**The system prompt** is a file, `system.md`. Two of its four blocks matter most here:
 
 ```text
-# Identity
-You are a concise, accurate technical assistant for the Acme product.
-
 # Rules
 - Use only the sources below. If the answer is not in them, say
   "I could not find that in the provided sources."
-- Cite the source in [brackets] after every claim, e.g. [refunds].
+- Cite the source in [brackets] after every claim, e.g. [repairs].
 - If sources disagree, surface the disagreement and cite both.
-- Refuse anything outside Acme's product documentation.
+- Refuse anything outside the workshop's hire, repairs and sales.
+
+# Knowledge
+- The workshop makes, repairs and hires out violins, violas and cellos.
+- Repairs over 200 euros need the approval of the master maker.
 ```
 
-Format (plain prose, at most 200 words, bracketed-title citations) and Knowledge (two stable facts about Acme) follow. That is four of [post 14](ctx-014)'s five blocks: there is no tool-use guidance because the chatbot has no tools, and [post 14](ctx-014) asks only that a missing block be missing on purpose. The snippet counts the file at 187 tokens. The rules are [post 11](ctx-011)'s section 5 trio: say so when the sources lack the answer, cite in a parseable form, surface disagreement.
+The first three rules are the trio of [post 11](ctx-011), Section 5. Identity and Format are the other two blocks. The fifth of [post 14](ctx-014), tool-use guidance, is missing on purpose, because there are no tools.
 
-**Citations.** Each source opens with its title in brackets, `[refunds]`, then the stored text, which begins `[Document: refunds]` and the header. A cited title can be checked against the retrieved set, [post 20](ctx-020)'s citation validity; the companion asks for citations but does not check them.
+**Citations.** Each source opens with its title, `[hire]`, and the prompt asks for that tag after every claim. The build never checks whether the answer has one. [Post 20](ctx-020)'s citation validity, which asks whether the cited source was retrieved, would be a few lines.
 
-**Caching.** The system message is the same bytes on every call and comes first, the prefix a provider can cache, as [post 05](ctx-005), section 4, prescribes; the usage block `answer` returns reports cached tokens. Whether so short a prefix is cached depends on the provider's minimum, which OpenAI's ["Prompt caching"](https://developers.openai.com/api/docs/guides/prompt-caching) guide (consulted October 2026) says varies with request settings for models before GPT-5.6.
+> **Watch out.** That check would have passed the father's answer. Both versions of the page are called `[hire]`, so the tag says which page to open and not which version was read. A date in the tag would show the difference.
+
+**Caching.** The system prompt comes first and never changes, as [post 05](ctx-005), Section 4, asks. Still, nothing is cached. The build does not mark a prefix, and marking this one would change nothing: Claude Sonnet 5.6 caches from 512 tokens on, and our 128 words come to 172 tokens in `o200k_base`, or roughly 230 at Anthropic's words per token.
 
 ---
 
-## 6. Generation: the chat loop
+## 6. Generation: one call, no conversation
 
-`answer` in [`chat.py`](codebox) joins the stages:
+`answer` in [`chat.py`](codebox) joins the stages: it calls `retrieve`, `pack` and `chat_llm`, and returns the answer, the titles and ids of the sources, and the token usage.
 
-```python
-def answer(query: str, *, k: int = 5) -> dict:
-    hits = retrieve(query, k=k)
-    msgs = pack(query, hits)
-    out = chat_llm(msgs)
-    return {
-        "answer": out["text"],
-        "sources": [{"title": h["meta"]["title"], "id": h["id"]} for h in hits],
-        "usage": out["usage"],
-    }
-```
+`chat_llm` in [`llm.py`](codebox) sends the messages to Claude Sonnet 5.6. Three details belong to Anthropic's Messages API:
 
-`chat_llm` in [`llm.py`](codebox) sends the messages to OpenAI's Chat Completions API with `temperature=0.0`, which narrows the variation between runs without making answers identical, and returns the text and the usage block; `llm.py` is the one file to change for another provider. The returned answer, sources in rank order and token usage are the raw material of a trace. Run as a program, the `rag.chat` module wraps `answer` in a prompt loop.
+- **The system prompt is a parameter of its own.** `pack` returns it as a message, and `chat_llm` lifts it out. So another provider means changes in this one file.
+- **There is no `temperature`.** Sonnet 5.6 answers a request that sets one with an error. So expect two runs to differ in wording.
+- **`max_tokens` is 4,096 for an answer of at most 200 words,** because the model's thinking counts too. A reply that did not end by itself raises an error, so half an answer never reaches a customer.
+
+> **Tip.** Log the packed messages and the ranked hits with every answer. Titles, ids and usage are only the start of a trace ([post 22](ctx-022)). With the packed text, the nephew would have seen the old sentence at once.
 
 ---
 
-## 7. Evaluation: four Ragas metrics, and the gate the companion lacks
+## 7. Evaluation: four Ragas metrics, and the missing gate
 
-`run` in [`eval.py`](codebox) replays the fixtures and averages the four metrics of [post 20](ctx-020), section 5:
+`run` in [`eval.py`](codebox) sends the three questions of `fixtures.json` through the bot and hands the results to Ragas. The loop:
 
 ```python
-def run(fixtures_path: Path | str = Path("tests/fixtures.json")) -> dict:
-    fixtures = json.loads(Path(fixtures_path).read_text(encoding="utf-8"))
-    rows: list[dict] = []
     for fx in fixtures:
         out = answer(fx["question"])
         ctxs = [h["text"] for h in retrieve(fx["question"], k=5)]
@@ -249,105 +328,255 @@ def run(fixtures_path: Path | str = Path("tests/fixtures.json")) -> dict:
             "contexts": ctxs,
             "ground_truth": fx["answer"],
         })
-    ds = Dataset.from_list(rows)
-    res = evaluate(
-        ds,
-        metrics=[faithfulness, answer_relevancy, context_precision, context_recall],
-    )
-    return res.to_pandas().mean(numeric_only=True).to_dict()
 ```
 
-The column names are Ragas's older ones; the current documentation uses `user_input`, `response`, `retrieved_contexts` and `reference`, and Ragas 0.4.3, read in October 2026, still converts the older names. Its default judge is `gpt-4o-mini` through OpenAI, the model that wrote the answers, which invites the self-preference [post 20](ctx-020), section 6, warns about. Four gaps separate this from [post 20](ctx-020)'s harness:
+> **Predict first.** How many times does one evaluation of the three questions ask Voyage AI to embed a question?
+>
+> - **A.** Three times
+> - **B.** Four times, because the ground truths go along in one batch
+> - **C.** Six times
 
-- **The golden set is three questions.** `tests/fixtures.json` holds three pairs; one case moves a mean by a third. Grow it from real failures, labelled by answer, never by chunk id.
-- **The contexts are fetched twice.** `run` retrieves again after `answer` did, so each question pays for two embeddings and two re-rank calls, and the scored contexts need not be the ones the answer saw. `answer` should return the hit texts.
-- **One fixture is answered by the system prompt.** It asks how a refund over 1,000 dollars is handled, a fact also in the Knowledge block, so its answer can be right with retrieval broken.
-- **There is no gate.** `run` prints four means and compares them with nothing. The missing step is [post 20](ctx-020)'s, section 4: save the means of an approved run and, in CI (continuous integration), fail when any metric falls by more than an absolute 0.05 below its baseline, as [post 20](ctx-020)'s `check_regression` does.
+<details>
+<summary>Check your prediction</summary>
 
-Nothing here is quoted from a live evaluation run; it needs an OpenAI key and the network.
+**C.** `answer` retrieves, and then the next line retrieves again to get the texts, so each question is embedded twice and re-ranked twice. Worse than the cost, the scored contexts come from another search than the answer did, and nothing guarantees that the two agree. The ground truths go only to Ragas. The repair: let `answer` return the texts of its hits.
+
+</details>
+
+Then four metrics are averaged: faithfulness, answer relevancy, context precision and context recall ([post 20](ctx-020), Section 5). The golden set has these questions:
+
+1. Who has to approve a repair of 400 euros?
+2. How soon is a hire deposit returned?
+3. How long does it take to rehair a bow?
+
+> **Predict first.** Suppose that the search breaks, and every question reaches Claude Sonnet 5.6 with no sources at all. How many of the three could still be answered correctly from the prompt?
+>
+> - **A.** One
+> - **B.** None
+> - **C.** All three, because a model of this size knows about violins
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The first. The Knowledge block of the system prompt says that repairs over 200 euros need the master maker. The model may still obey the first rule and say that it found nothing, but a right answer would not prove that the search works. The other two are this workshop's own numbers. C mixes up general knowledge with a house rule: a guess of three days may hit, and that is luck.
+
+</details>
+
+So a golden question must have its answer in the corpus and nowhere else in the prompt. And three are too few, because one case can move a mean by a third. Grow the set from real failures, and label each case by its answer phrase, never by a chunk id. The father's question is a good fourth.
+
+### The judge
+
+The scores come from a model too. Here it is OpenAI's `gpt-6-luna`, from another provider than the answers. That is a cheap precaution against self-preference ([post 20](ctx-020), Section 6), and no substitute for checking the judge against human labels.
+
+> **Watch out.** Leave the judge out, and Ragas 0.4.4 picks `gpt-4o-mini`, a name written into its code. OpenAI will [switch that model off](https://developers.openai.com/api/docs/deprecations) on 14 January 2027. Name the judge, and pin the library.
+
+<details>
+<summary>Show four more details about Ragas</summary>
+
+- The column names in the loop are the older ones. The current ones are `user_input`, `response`, `retrieved_contexts` and `reference`, and version 0.4.4 still converts the old.
+- `evaluate()` still works in 0.4.4 and announces its own removal in a future version. The project pins `ragas` to 0.4.4 for that reason.
+- Without an embedding model of its own, answer relevancy fails in 0.4.4: the error is logged, and the score is missing. That is why `eval.py` passes one.
+- Pins matter below the library as well. Version 0.4.3 could no longer be imported once `langchain-community` 0.4 had dropped a module that it needed. Version 0.4.4 repairs that.
+
+</details>
+
+### The gate that is not there
+
+`run` prints four means and compares them with nothing, so it can never say no. The missing step is [post 20](ctx-020)'s, Section 4: save the means of an approved run, and let CI (continuous integration, the checks on every proposed change) fail when a metric falls by more than its tolerance, 0.05 by default there. With three cases, any flipped answer jumps over that line. The gate needs the larger golden set first.
 
 ---
 
 ## 8. Deployment
 
-**Secrets.** `.env.example` lists `OPENAI_API_KEY`, `VOYAGE_API_KEY`, `COHERE_API_KEY`, the four model ids and `RAG_CHROMA_PATH`; [`__init__.py`](codebox) loads a local `.env`. In production the same variables come from the platform's secret store.
+**Secrets.** `.env.example` lists the four keys, the five model names and the Chroma folder. In production they come from the platform's secret store.
 
-**A service.** A thin HTTP (Hypertext Transfer Protocol) layer, such as a FastAPI route `POST /chat` returning `answer(query)` as JSON (JavaScript Object Notation), turns the script into a service. Ingestion stays a separate job, run when the corpus changes, so serving never waits on embedding. The companion builds its clients on first use (section 11), so the service, its tests and its health check start without every key.
+**A service.** One web route that returns `answer(query)` makes the script a service. Ingestion stays a job of its own, run when the corpus changes. Every client is **lazy**, built on first use, so the service and its health check start without any key. A missing one shows up at the first real call, so check the keys when you deploy.
 
-**State.** The serving process is stateless; the Chroma directory and the corpus need a persistent volume or a managed store. On one server, `pgvector` in an existing Postgres removes a moving part ([post 11](ctx-011), section 3). Section 7's gate then runs on every pull request that touches a prompt, the chunker or a model id.
-
----
-
-## 9. What the build leaves out, and how to add it
-
-- **Multi-turn conversation.** Append recent turns as layer 05, conversation history, and rewrite the query before `retrieve` ([post 09](ctx-009), section 2).
-- **Memory.** Retrieve rows of the nine-field memory row ([post 16](ctx-016), section 3) and render them as one block of layer 03, memory and state, after the system prompt ([post 16](ctx-016), section 9).
-- **Untrusted sources.** Retrieved chunks come from outside the application; tag them as external with the trust tag of [post 23](ctx-023), section 5.
-- **Observability.** One span per retrieval and per model call, with candidates, packed top-k and usage ([post 22](ctx-022), section 3), kept in [post 22](ctx-022)'s trace store.
-- **Compression.** Once history exists, summarise older turns when the window passes a budget share ([post 12](ctx-012), section 3; the series' 80 and 95 percent triggers are its section 9).
-- **Sub-agents.** A tool-using sub-agent for a request such as "draft a refund email for this ticket", returning only its result ([post 13](ctx-013), section 2).
-- **Long-context routing.** A per-query router in front of `answer` that loads a short document whole ([post 25](ctx-025), section 6; [post 17](ctx-017), section 6).
+**State.** The Chroma folder and the corpus need a disk that survives a restart, or a managed store. If you already run Postgres, `pgvector` saves you a moving part ([post 11](ctx-011), Section 3).
 
 ---
 
-## 10. The lesson: one select pipeline around a write
+## 9. What the build leaves out, and what it teaches
 
-In the operations of [post 07](ctx-007), the build is two of the four. `ingest` is **write**: it parks the corpus in an index outside the window, the offline side of layer 04 in [post 07](ctx-007)'s section 7. `retrieve` and `pack` are **select**: [post 09](ctx-009)'s four levers with the first missing. The starter does no **compress** (every packed chunk goes in whole) and no **isolate** (one window serves the question).
+In the terms of [post 07](ctx-007), this build does two of four operations. `ingest` is **write**: it saves the corpus outside the window. `retrieve` and `pack` are **select**. Nothing is **compressed**, because each packed chunk goes in whole and the bookend order only moves it. Nothing is **isolated**, because one window does all the work. What you could add:
 
-The larger lesson is in the module map. Every function implements an earlier post, and almost every one departs from it somewhere: words counted as tokens, a header written without its document, an index that cannot forget, a re-ranker a key name can switch off, a golden set of three with no gate. None shows in a demo; each is found by reading the code against the post it came from.
+- **Conversation.** Send recent turns as layer 05, and rewrite the question before `retrieve` ([post 09](ctx-009), Section 2). Once there is a history, summarise its older part when a budget fills up ([post 12](ctx-012), Sections 3 and 9).
+- **Memory.** Render the rows of [post 16](ctx-016), Sections 3 and 9, as one block of layer 03.
+- **Trust.** If others can write into the corpus, tag its chunks as `external` ([post 23](ctx-023), Section 5).
+- **Traces.** One span for each retrieval and each model call ([post 22](ctx-022), Section 3).
+- **Sub-agents.** For a task such as "draft a reply to this complaint", which returns only its result ([post 13](ctx-013), Section 2).
+- **Routing.** A short document can go in whole, and a question about relations can go to GraphRAG ([post 17](ctx-017), Sections 3, 6 and 7; [post 25](ctx-025), Section 6).
+
+![A table of nine parts of the build, each with the post section it implements and where it departs from it. Only the bookend order matches its post exactly.](diagrams/01-module-map.svg)
+
+*Not every departure is a fault. No tools means no tool-use guidance, and ranks from 0 do no harm.*
+
+Most of these ideas lost something on the way into code. No demo shows that. You find it when you hold the code against the idea.
 
 ---
 
-## 11. Make it run
+## 10. Make it run
 
-**Offline, today.** The five tests check the chunker (three tests) and `rrf_merge` (two). The modules they import need their packages (all but `ragas` and `datasets`) but no key: the OpenAI, Voyage AI and Cohere clients and the Chroma collection are opened on first use, and no test uses them. All five pass, with no key set and no Chroma directory created. The tests prove that the chunker keeps to its word budget and that fusion ranks consistently high items above a consistently low one; they do not touch the header, the index, the re-ranker, the packing or the generator.
+**Without a key.** The five tests check the chunker (three) and `rrf_merge` (two). They need no key, because no test calls a function that builds a client. They show that chunks keep to their size and that an item ranked low twice stays last. Header, index, re-ranker, packing and answers are untested. [`offline_core.py`](codebox) runs some of these on the workshop's pages, with stand-ins for the providers.
 
-The snippet [`offline_core.py`](codebox) reads the companion's source, executes only its pure parts (`chunk`, `rrf_merge`, `pack`) and prints what they do on the sample corpus, counting tokens with tiktoken's `o200k_base` encoding, the one `gpt-4o-mini` uses. It runs in under a second. Its packing lines:
+<details>
+<summary>Show the script's output</summary>
 
 ```text
-4. Packing (prompt.py)
+1. Size of the build
+   __init__.py     6 lines
+   chat.py        39 lines
+   eval.py        48 lines
+   ingest.py     120 lines
+   llm.py         47 lines
+   prompt.py      24 lines
+   retrieve.py    97 lines
+   src/rag       381 lines of Python
+
+2. Chunking (ingest.py)
+   CHUNK_TARGET = 500, CHUNK_OVERLAP = 80, both counted in words
+   hire.md      86 words, 108 tokens -> 1 chunk
+   repairs.md   86 words, 116 tokens -> 1 chunk
+   both pages: 172 words, 224 tokens, 1.30 tokens per word; 500 such words are about 650 tokens
+   test text, 1200 words -> 3 chunks of [498, 498, 366] words
+   words repeated from the previous chunk: [81, 81]
+
+3. The hire page, edited once (ingest_path)
+   the old page:                    1 new chunk,  1 in the index
+   the old page again:              0 new chunks, 1 in the index
+   the edited page:                 1 new chunk,  2 in the index
+      [Document: hire] ... A swap to a larger size is free at any time.
+      [Document: hire] ... The exchange costs 15 euros, which covers setting up the larger instrument.
+   the same page, another model:    0 new chunks, 2 in the index
+
+4. Fusion and re-ranking (retrieve.py)
+   rrf_merge(['x', 'y', 'z'], ['y', 'x', 'z']) -> ['x', 'y', 'z']
+   scores: x 0.033060, y 0.033060, z 0.032258  (x and y tie)
+   first place adds 1/(60 + 0) = 0.016667; counted from 1 it would add 1/61 = 0.016393
+   ranks from 0 with k = 60 score like ranks from 1 with k = 59: True
+   key set only as CO_API_KEY: rerank keeps the fused order ['c1', 'c2', 'c3', 'c4', 'c5'], Cohere clients built: 0
+
+5. Packing (prompt.py)
    five hits in rank order 1 to 5 are packed as: 1, 3, 4, 5, 2
    two hits are packed as: 1, 2
    messages: ['system', 'user']
-   system prompt blocks: ['Identity', 'Rules', 'Format', 'Knowledge']; 187 tokens
+   system prompt blocks: ['Identity', 'Rules', 'Format', 'Knowledge']; 128 words, 172 tokens
+   both pages packed: user message 277 tokens; its first and last lines:
+     Sources:
+     [hire] [Document: hire]
+     ...
+     Question: How soon is a hire deposit returned?
+
+6. The golden set (tests/fixtures.json)
+   Who has to approve a repair of 400 euros?
+   How soon is a hire deposit returned?
+   How long does it take to rehair a bow?
 ```
 
-**Live, with keys.** These steps need the three keys of `.env.example` in a local `.env` and were not run for this post. Ingesting the sample corpus ([`ingest.py`](codebox)) makes an OpenAI header call per new chunk and a Voyage AI embedding call per file. The chat loop ([`chat.py`](codebox)) makes, per question, a Voyage AI embedding, a Cohere re-rank and an OpenAI generation. The evaluation ([`eval.py`](codebox)) makes the same calls per fixture, plus the judge's OpenAI calls. `pyproject.toml` pins `ragas` 0.4.3 and holds `langchain-community` below 0.4: with 0.4.2, which an unpinned install resolved in October 2026, `import ragas` fails on a missing `langchain_community.chat_models.vertexai`.
+</details>
+
+**With keys.** Ingestion calls Claude Haiku 5.5 once for each new chunk and Voyage AI once for each file that has one. A question costs a Voyage AI embedding, a Cohere re-rank and a call to Claude Sonnet 5.6. The evaluation does that for each fixture, retrieves a second time, and then calls OpenAI's models to judge.
+
+We made no such calls for this post. The real client libraries ran all three steps against a local stand-in for the four providers. That shows that the parts fit together, and not how good the answers are.
 
 ---
 
-## 12. What can go wrong?
+## Case file: the week before the orchestra
 
-- **An edited document answered from its old version.** A refund limit changes in `refunds.md`; re-ingestion adds the new chunk and keeps the old, and the bot cites both limits. Delete a file's previous chunk ids before adding new ones.
-- **A changed embedding model that changes nothing.** `RAG_EMBED_MODEL` is switched and the corpus re-ingested; every id exists, so nothing is re-embedded, and queries come from another model than the index. With other dimensions Chroma rejects the query; with equal ones retrieval silently degrades. Record the model per document and re-embed on change.
-- **A re-ranker switched off by a key name.** The Cohere key is exported as `CO_API_KEY`, the name the SDK reads first; `rerank` looks only for `COHERE_API_KEY`, returns the fused order, and nothing reports it. Accept both names; log skipped re-ranks.
-- **A header that guesses.** The header model sees a title and one chunk and writes a plausible sentence about a document it never read. Pass the whole document, cached, as [post 11](ctx-011) does.
-- **A green evaluation that proves little.** Three fixtures, one answerable from the system prompt, judged by the model that answered: the means can stay high while retrieval breaks.
-- **Swapping the re-ranker off on the sample corpus.** Two chunks pass the top-5 either way, so turning re-ranking off only reorders them, and the comparison shows nothing. The corpus needs more chunks than k.
+It is September, and the school orchestra starts on Monday. The nephew has gone to university, and the bot is yours. By now the workshop has a long `handbook.md` beside its two pages. (All of this is invented.)
+
+**Tuesday, 12:00.** You delete the old hire chunk from Chroma. You list the index: one record for the page, 15 euros. At 12:05 the bot on the website still tells a mother that swaps are free.
+
+> **Case question 1.** What do you do?
+>
+> - **A.** Ingest the page once more, so that its header is written again.
+> - **B.** Wait five minutes, until the provider's prompt cache has expired.
+> - **C.** Restart the chatbot.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** The process read all chunks at its first question and has worked from that copy ever since. The deleted text is still in it, and BM25 still finds it. We tried this on the build. The copy also works the other way: a chunk that is new to the index is missing from it, and is dropped even if Chroma finds it. Nobody restarted the bot in June. So the model that answered the father never saw the new rule.
+
+A changes nothing, because the index is already right. And a prompt cache (B) saves the work on an identical beginning. It does not bring old text back, and here nothing is cached anyway.
+
+</details>
+
+**Wednesday.** A customer reads: "Returning a violin late costs 15 euros [handbook]." There is no such fee. Thanks to your new log, you can see the packed source:
+
+```text
+[handbook] [Document: handbook]
+[Summary: This chunk sets out the fee for returning an instrument late.]
+
+The fee is 15 euros and is paid at the counter. Please bring the case and the bow ...
+```
+
+The heading, "Exchanging for a larger size", stands in the chunk before.
+
+> **Case question 2.** Where did the mistake begin?
+>
+> - **A.** In the summary line
+> - **B.** In the search, which packed a chunk about something else
+> - **C.** In the answer, because Claude Sonnet 5.6 made up a fee
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The header model got a title and a chunk that never names the exchange, and wrote a plausible guess. That guess was embedded and indexed with the chunk, so the search did its job when it brought the chunk to a question about late returns. And the generator repeated what its source said. One invented sentence misled both lanes. Give the header model the whole handbook.
+
+</details>
+
+**Thursday.** The limit goes up: only repairs over 300 euros need the master maker's approval now. You edit `repairs.md`, delete its old chunk, ingest and restart. A customer asks who has to approve a repair of 250 euros, and the bot says: "The master maker."
+
+> **Case question 3.** What did you miss?
+>
+> - **A.** The golden question about 400 euros, which was written for the old rule
+> - **B.** The system prompt
+> - **C.** The header of the chunk, which was written for the old text
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The Knowledge block still says 200 euros. A fact in two places has to be changed in two places, and nothing reminds you. The header (C) is new, because an edited text gets a new id and a new header. The golden question (A) plays no part when a customer asks. But look at it: 400 euros need approval under both limits, so a right answer to it does not show that a limit is out of date.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Before Monday, build the manifest, so that a new version of a page replaces the old one, and restart the bot after every ingest. Write the headers from the whole document. Keep the limit in `repairs.md` alone. Add two golden questions, one about 250 euros and the one that the father asked. He gets his 15 euros back, because the workshop's own website had promised a free swap.
+
+</details>
 
 ---
 
 ## Common pitfalls
 
-1. **Reading `CHUNK_TARGET` as tokens.** It counts words; at the sample's 1.42 tokens per word a 500-word chunk is about 710 tokens.
-2. **Quoting Anthropic's contextual-retrieval numbers for a title-only header.** The 35, 49 and 67 percent reductions belong to the method that shows the model the whole document.
-3. **Calling the bookend layout compression.** It reorders the packed chunks and removes nothing; it is the packing step of select.
-4. **Logging the answer without the packed prompt.** A bad answer cannot be debugged without the exact messages and ranked hits.
-5. **Treating `top_n=50` and `k=5` as settled.** They are [post 09](ctx-009)'s illustrative starting values; the golden set decides them for each corpus.
+You have now met each of these:
+
+1. Adding the new version of a page without deleting the old one.
+2. Changing the embedding model and expecting the next ingest to notice.
+3. A number without a unit, such as a chunk size in words that everybody reads as tokens.
+4. A fallback that says nothing, such as a re-ranker that a key name switches off.
+5. Borrowing the published gains of a method after leaving out the part that produced them.
+6. A golden question that the system prompt answers, in an evaluation that nobody has to pass.
 
 ---
 
 ## Further reading
 
-- Anthropic, ["Introducing Contextual Retrieval"](https://www.anthropic.com/news/contextual-retrieval) (September 2024): the header method with the whole document, and its retrieval-failure figures.
+- Anthropic, ["Introducing Contextual Retrieval"](https://www.anthropic.com/news/contextual-retrieval) (September 2024).
 - Cormack, G. V. *et al.*, ["Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods"](https://doi.org/10.1145/1571941.1572114) (SIGIR 2009).
-- Es, S. *et al.*, ["RAGAS: Automated Evaluation of Retrieval Augmented Generation"](https://arxiv.org/abs/2309.15217) (EACL 2024 demo), and the [Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/) (consulted October 2026).
-- [Voyage AI, "Text embeddings"](https://docs.voyageai.com/docs/embeddings); [Cohere, "Rerank"](https://docs.cohere.com/docs/rerank); OpenAI, [`gpt-4o-mini` model page](https://developers.openai.com/api/docs/models/gpt-4o-mini) and ["Prompt caching"](https://developers.openai.com/api/docs/guides/prompt-caching) (documentation, consulted October 2026).
-- LangChain, ["RAG from scratch"](https://github.com/langchain-ai/rag-from-scratch): notebooks that accompany a video playlist building RAG from indexing to generation (GitHub, consulted October 2026).
+- Es, S. *et al.*, ["Ragas: Automated Evaluation of Retrieval Augmented Generation"](https://arxiv.org/abs/2309.15217) (EACL 2024 demo), and the [Ragas documentation](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/).
+- Anthropic, ["Claude Sonnet 5.6 migration guide"](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide) and ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+- Voyage AI, ["Text embeddings"](https://docs.voyageai.com/docs/embeddings), and Cohere, ["Rerank"](https://docs.cohere.com/docs/rerank).
+- LangChain, ["RAG from scratch"](https://github.com/langchain-ai/rag-from-scratch): notebooks to a video series.
+
+All documentation was consulted on 24 December 2026.
 
 ---
 
 ## What to read next
 
-- **[Post 29 - Build #2: MCP server from scratch](ctx-029):** the second build, which puts tools behind the Model Context Protocol (MCP) with a permission boundary.
-- **[Post 30 - Capstone: email reply agent](ctx-030):** reuses this pipeline over prior replies inside an agent with memory and a send gate.
+- **[Post 29 - Build #2: MCP server from scratch](ctx-029):** the second build, which puts tools behind the Model Context Protocol (MCP).
+- **[Post 30 - Capstone: email reply agent](ctx-030):** the third build, an agent that also has to remember and to act.
