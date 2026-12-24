@@ -334,7 +334,7 @@ What a tool returns enters the window on the next call. [Post 13](ctx-013), Sect
 
 In a tool call, the model writes a JSON object so that code can act on it. In **structured output**, it writes one so that code can read the answer. By default, the schema of either is only guidance.
 
-**The guarantee comes from strict mode.** With `strict` set to true, says OpenAI's guide, function calls "reliably adhere to the function schema, instead of being best effort". Its Responses API tries to bring your schema into strict mode, while Chat Completions stays non-strict by default. Anthropic has `strict: true` for tools and `output_config.format` for answers (["Structured outputs"](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)). The technique is **constrained decoding**: at each step, only tokens that the schema's grammar allows can be chosen.
+**The guarantee comes from strict mode.** With `strict` set to true, says OpenAI's guide, function calls "reliably adhere to the function schema, instead of being best effort". Its Responses API tries to bring your schema into strict mode, while Chat Completions stays non-strict by default. Anthropic has `strict: true` for tools and `output_config.format` for answers (["Structured outputs"](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)). OpenAI's technique is **constrained decoding**: at each step, only tokens that the schema's grammar allows can be chosen.
 
 > **Predict first.** You turn on strict mode for `book_tug`, with its ship id, start time and integer number of tugs. Which of these mistakes does it prevent?
 >
